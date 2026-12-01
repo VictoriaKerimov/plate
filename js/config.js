@@ -17,9 +17,9 @@ const THEMES = {
    Get them from Google Maps: long-press the hall entrance and copy the numbers at the top. */
 const SCHOOLS = {
   umd: { name: 'UMD', halls: [
-    { id:'251-north',    name:'251 North',            lat:null, lng:null },
-    { id:'south-campus', name:'South Campus',         lat:null, lng:null },
-    { id:'the-y',        name:'Yahentamitsi (The Y)', lat:null, lng:null }
+    { id:'251-north',    name:'251 North',            lat:38.992753, lng:-76.949620 },
+    { id:'south-campus', name:'South Campus',         lat:38.983056, lng:-76.943679 },
+    { id:'the-y',        name:'Yahentamitsi (The Y)', lat:38.991006, lng:-76.944687 }
   ] },
   uconn: { name: 'UConn', halls: [
     { id:'uconn-connecticut-hall', name:'Connecticut Hall',     lat:null, lng:null },
