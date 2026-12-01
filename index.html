@@ -59,7 +59,7 @@
 
   <section class="card log">
     <h2>Log food</h2>
-    <div id="whereBox" style="margin-top:10px"><select id="where" aria-label="Where did you eat?"></select></div>
+    <div id="whereBox" style="margin-top:10px"><select id="where" aria-label="Where did you eat?"></select><p class="hint" id="whereNote"></p></div>
     <button type="button" class="btn" id="favOpen" style="width:100%;margin-top:12px">★ Favorites</button>
     <textarea id="food" placeholder="e.g. two slices of pepperoni pizza and a side salad"></textarea>
     <div id="preview"><img id="previewImg" alt="Food photo preview"><button id="clearPhoto" aria-label="Remove photo">×</button></div>
@@ -218,6 +218,14 @@
     <p class="hint">Asks where you ate each time you log food, and uses that dining hall’s menu when one is available. Choose None to turn it off.</p></div>
   <div class="field" id="defWhereField"><label for="sDefWhere">Default location</label><select id="sDefWhere"></select></div>
 
+<div id="geoRow">
+  <div class="switchrow" style="border-top:none;padding-top:0">
+    <div><strong>Guess dining hall from location</strong><small>Picks the nearest hall when you log food. Your location stays on this phone.</small></div>
+    <label class="sw"><input type="checkbox" id="sGeo" aria-label="Guess dining hall from location"><span></span></label>
+  </div>
+  <p class="hint" id="geoHint"></p>
+</div>
+  
   <div class="field"><label for="sTheme">Theme</label><select id="sTheme"></select></div>
   <div class="switchrow" style="border-top:none;padding-top:0">
     <div><strong>Light mode</strong></div>
@@ -251,6 +259,7 @@
 <script src="js/ai.js"></script>
 <script src="js/log.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/geo.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/coach.js"></script>
