@@ -5,10 +5,14 @@ function whereOpts(sel, placeholder, school){
   sel.innerHTML = ''; sel.add(new Option(placeholder, '')); sel.add(new Option('Not at a dining hall', 'none'));
   ((SCHOOLS[school] || {}).halls || []).forEach(h => sel.add(new Option(h.name, h.id)));
 }
-function resetWhere(){ $('#where').value = (profile && profile.defWhere) || ''; }
+function resetWhere(){
+  $('#where').value = (profile && profile.defWhere) || '';
+  $('#where').dataset.touched = '';
+  if (typeof guessHall === 'function') guessHall(true);
+}
 function syncDef(){
   const sc = $('#sSchool').value, cur = $('#sDefWhere').value;
-  $('#defWhereField').hidden = !sc;
+  $('#defWhereField').hidden = !sc; $('#geoRow').hidden = !sc;
   whereOpts($('#sDefWhere'), 'None (choose each time)', sc);
   $('#sDefWhere').value = [...$('#sDefWhere').options].some(o => o.value === cur) ? cur : '';
 }
@@ -35,7 +39,7 @@ $('#sProv').addEventListener('change', syncProv);
 function openSettings(){
   const p = profile || { name:'', calGoal:2000, waterGoal:64, school:'umd', theme:'lavender', provider:'gemini', keyG:'', modelG:'', keyA:'', modelA:'' };
   $('#sName').value = p.name; $('#sCal').value = p.calGoal; $('#sWater').value = p.waterGoal;
-  $('#sSchool').value = schoolOf(p); syncDef(); $('#sDefWhere').value = p.defWhere || ''; $('#sTheme').value = p.theme; $('#sLight').checked = !!p.light; provVals = { gemini: { key: p.keyG || '', model: p.modelG || '' }, anthropic: { key: p.keyA || '', model: p.modelA || '' } }; provCur = p.provider || 'gemini'; $('#sProv').value = provCur; showProv();
+  $('#sSchool').value = schoolOf(p); syncDef(); $('#sDefWhere').value = p.defWhere || ''; $('#sGeo').checked = !!p.geo; $('#geoHint').textContent = ''; $('#sTheme').value = p.theme; $('#sLight').checked = !!p.light; provVals = { gemini: { key: p.keyG || '', model: p.modelG || '' }, anthropic: { key: p.keyA || '', model: p.modelA || '' } }; provCur = p.provider || 'gemini'; $('#sProv').value = provCur; showProv();
   $('#setTitle').textContent = profile ? 'Settings' : 'Set up Plate';
   $('#setLead').textContent = profile ? 'Everything is saved on this phone only.' : 'Pick your goals. Everything is saved on this phone only.';
   $('#cancelSet').hidden = !profile; $('#setErr').textContent = '';
@@ -99,7 +103,7 @@ $('#saveSet').onclick = () => {
   provVals[provCur] = { key: $('#sKey').value.trim(), model: $('#sModel').value.trim() };
   profile = {
     name: $('#sName').value.trim().slice(0, 30), calGoal: cal, macros, macroPct, waterGoal: water,
-    school: $('#sSchool').value, defWhere: $('#sSchool').value ? $('#sDefWhere').value : '', theme: $('#sTheme').value, light: $('#sLight').checked,
+    school: $('#sSchool').value, defWhere: $('#sSchool').value ? $('#sDefWhere').value : '', geo: $('#sGeo').checked && !!$('#sSchool').value, theme: $('#sTheme').value, light: $('#sLight').checked,
     provider: provCur, keyG: (provVals.gemini || {}).key || '', modelG: (provVals.gemini || {}).model || '', keyA: (provVals.anthropic || {}).key || '', modelA: (provVals.anthropic || {}).model || '', body: readBody(), calMode: mode, addBurn: $('#sAddBurn').checked, confirmLog: $('#sConfirm').checked, coachName: profile && profile.coachName, coach: { strict: +$('#cStrict').value, detail: +$('#cDetail').value, nudges: +$('#cNudge').value, limit: Math.round(+$('#cLimit').value) >= 10 ? Math.round(+$('#cLimit').value) : CC.limit }
   };
   store.set('plate.profile', profile); menus = {}; fillWhere();
