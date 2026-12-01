@@ -218,14 +218,14 @@
     <p class="hint">Asks where you ate each time you log food, and uses that dining hall’s menu when one is available. Choose None to turn it off.</p></div>
   <div class="field" id="defWhereField"><label for="sDefWhere">Default location</label><select id="sDefWhere"></select></div>
 
-<div id="geoRow">
-  <div class="switchrow" style="border-top:none;padding-top:0">
-    <div><strong>Guess dining hall from location</strong><small>Picks the nearest hall when you log food. Your location stays on this phone.</small></div>
-    <label class="sw"><input type="checkbox" id="sGeo" aria-label="Guess dining hall from location"><span></span></label>
+  <div id="geoRow">
+    <div class="switchrow" style="border-top:none;padding-top:0">
+      <div><strong>Guess dining hall from location</strong><small>Picks the nearest hall when you log food, or “Not at a dining hall” if you’re not near one. Your location stays on this phone.</small></div>
+      <label class="sw"><input type="checkbox" id="sGeo" aria-label="Guess dining hall from location"><span></span></label>
+    </div>
+    <p class="hint" id="geoHint"></p>
   </div>
-  <p class="hint" id="geoHint"></p>
-</div>
-  
+
   <div class="field"><label for="sTheme">Theme</label><select id="sTheme"></select></div>
   <div class="switchrow" style="border-top:none;padding-top:0">
     <div><strong>Light mode</strong></div>
