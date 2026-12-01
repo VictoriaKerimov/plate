@@ -13,21 +13,23 @@ const THEMES = {
     vars:  { bg:'#121212', s1:'#1b1b1d', s2:'#262628', line:'#363639', text:'#f0f0f2', muted:'#9a9aa2', accent:'#9be3b5', accent2:'#cdf3da', on:'#0c2216', rp:'#ffd08a', rc:'#8fc4ff', rf:'#f5a3c7', m3:'#ff8a8a', water:'#7fd6e8', hr:'#ff9d90', hy:'#ffd60a', hg:'#a0eeb0' },
     light: { bg:'#f1f8f3', s1:'#ffffff', s2:'#e4f1e8', line:'#cfe3d6', text:'#14281c', muted:'#5d7a68', accent:'#23844b', accent2:'#1c6b3c', on:'#ffffff', rp:'#c77d0a', rc:'#2f7fd1', rf:'#d6457f', m3:'#d93b3b', water:'#1e9fb8', hr:'#f4968a', hy:'#ffc400', hg:'#86d8a0' } }
 };
+/* lat/lng are used by "Guess dining hall from location". Leave null to skip a hall.
+   Get them from Google Maps: long-press the hall entrance and copy the numbers at the top. */
 const SCHOOLS = {
   umd: { name: 'UMD', halls: [
-    { id:'251-north',    name:'251 North' },
-    { id:'south-campus', name:'South Campus' },
-    { id:'the-y',        name:'Yahentamitsi (The Y)' }
+    { id:'251-north',    name:'251 North',            lat:null, lng:null },
+    { id:'south-campus', name:'South Campus',         lat:null, lng:null },
+    { id:'the-y',        name:'Yahentamitsi (The Y)', lat:null, lng:null }
   ] },
   uconn: { name: 'UConn', halls: [
-    { id:'uconn-connecticut-hall', name:'Connecticut Hall' },
-    { id:'uconn-gelfenbien',       name:'Gelfenbien (Towers)' },
-    { id:'uconn-mcmahon',          name:'McMahon' },
-    { id:'uconn-north',            name:'North' },
-    { id:'uconn-northwest',        name:'Northwest' },
-    { id:'uconn-putnam',           name:'Putnam' },
-    { id:'uconn-south',            name:'South' },
-    { id:'uconn-whitney',          name:'Whitney' }
+    { id:'uconn-connecticut-hall', name:'Connecticut Hall',     lat:null, lng:null },
+    { id:'uconn-gelfenbien',       name:'Gelfenbien (Towers)',  lat:null, lng:null },
+    { id:'uconn-mcmahon',          name:'McMahon',              lat:null, lng:null },
+    { id:'uconn-north',            name:'North',                lat:null, lng:null },
+    { id:'uconn-northwest',        name:'Northwest',            lat:null, lng:null },
+    { id:'uconn-putnam',           name:'Putnam',               lat:null, lng:null },
+    { id:'uconn-south',            name:'South',                lat:null, lng:null },
+    { id:'uconn-whitney',          name:'Whitney',              lat:null, lng:null }
   ] }
 };
 const HALLS = Object.entries(SCHOOLS).flatMap(([k, s]) => s.halls.map(h => ({ ...h, school: k })));
