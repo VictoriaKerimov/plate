@@ -1,0 +1,306 @@
+# Plate spec (single source of truth)
+
+This file is kept up to date automatically from the design chat. Read it at the start of every session. When the app and this spec disagree, make the app match the spec for the phases that are unlocked. Do not start a later phase until the owner asks for it. Where this file says "follow-up", it means a change that is already folded into the sections below.
+
+# Plate redesign: full build prompt
+
+Paste this whole file into Claude Code (or any coding assistant) as the starting brief. Build one phase at a time. After each phase the app must still run, and I will review it before you start the next one.
+
+---
+
+## 0. How to work
+
+- Plate is an existing, working web app (see section 1). Extend it. Do not rewrite it from scratch, and do not remove an existing feature unless this brief says to.
+- Work in the six phases in section 12, in order. At the end of each phase, stop, summarize what changed, and list anything you were unsure about.
+- Keep it a static, phone-installable web app with no backend until phase 6. Store user data on the device (localStorage or IndexedDB). Wrap storage reads and writes in try/catch.
+- Mobile first. The app is used as a home-screen web app on a phone, mostly one-handed.
+- Prefer plain HTML, CSS and JavaScript. Do not add a heavy dependency without telling me why.
+- If a request here conflicts with how the current code works, say so and propose the smallest change that fits. Do not silently drop either one.
+- Never build anything that shames the user about food, weight or missed days (see section 2).
+
+## 1. What already exists (keep it)
+
+Plate is an AI calorie, macro and hydration tracker that I host on GitHub and install on my phone. Friends can use it too, and each person sets their own goals. Existing features:
+
+- Log food by describing it or taking a photo. The AI estimates calories and macros.
+- Main screen with nested colour-coded rings (calories outside; protein, carbs and fat inside), a calories-left label, a daily food quality score (1 to 100, green to red, resets daily), water tracking with a recommended amount, and a streak next to the name that opens a calendar of everything eaten.
+- Daily calories can be typed in or estimated from height and weight, with a separate switch for adding workout calories to the goal. Workouts are logged on the main screen. Apple Health import works through a Shortcuts-app route.
+- Macro goals can be set in grams or as a percentage of calories. Fibre and sugar show as progress rows.
+- Tap a logged food to edit portion and ingredients. The edit sheet opens on the ingredients view first. Dining hall dishes are not split into ingredients, but a self-built salad is. Favourites are saved for quick add.
+- Dining hall support: a daily GitHub Action fetches UMD menus (`scripts/fetch_menu.py`, `.github/workflows/menu.yml`). Halls are The Y (locationNum 19), South Campus (16) and 251 North (51). The app matches dining hall foods to menu items itself. If the AI estimate and the menu numbers differ a lot, it alerts on the main page and asks which version to log. A default "where did you eat" location is in settings, and location can be auto-selected from the phone (opt-in) but must never block logging.
+- ~~AI coach chat~~ **Delete it completely** (see the removal note below this list). It no longer exists in the app.
+- Themes: dark and lavender by default, a blue theme, and a light mode. Dark mode uses a very dark neutral grey background with the theme colour only on accents.
+- AI provider: Google Gemini free tier is the default, and Anthropic is an option. A "Request a change" link (Google Form) sits at the very bottom of the app.
+
+**Remove the AI coach entirely.** Delete the coach button next to settings, the chat screen, the strictness and detail sliders, the daily reminder dot, the free-limit warning and its reset time, the editable coach name, every setting for it, and any coach code, prompts, saved chat history and stored coach data on the device. Do not replace it with anything. The pet is the app's only companion. Keep the API key setting, because camera and describe logging still use it, and make sure nothing else breaks when the coach is gone (search the code for leftover references, imports and styles).
+
+**Remove UConn entirely.** Delete its menu feed, halls and settings. Only UMD dining remains.
+
+## 2. Tone and safety rules
+
+- Plain food is a feature, not a flaw. Some users, including me, find simple meals less mentally taxing. Never nudge people toward more variety, more flavours or more complicated food unless they ask.
+- No guilt, no streak-shaming, no red warning styling for going over a calorie target. Missed days and over-target days get a gentle message (see the copy bank).
+- Weight-loss targets need a safe pace and a conservative calorie floor, and the app should refuse to set a plan below it and say why in a neutral way. Do not show plans that push an aggressive deficit.
+- Leaderboards (phase 6) must never rank calories, weight or macros.
+- AI estimates are estimates. Label food-water and food-safety estimates as rough.
+
+## 2b. Look and feel (applies everywhere)
+
+The goal is one cohesive, bold, easy-to-read style, closer to bitePal. Do not copy bitePal's art, logo, name or text. Only the layout ideas and feel.
+
+- **Bigger type.** One bold sans-serif (system font stack is fine) used everywhere. Big numbers 44 to 56px bold. Card labels 15px in muted grey. Body text 17px minimum, row titles 18px semibold. Nothing the user has to read is under 13px. Tap targets 44px or more.
+- **One card component.** Every card on every screen is the same white card: about 28px radius, 20px padding, 12px gap between cards, soft shadow or none. A small muted label top-left, an optional round "+" button top-right, a "..." menu bottom-right. Sheets, popups and the camera screen use the same radii and the same buttons.
+- **Colour.** Keep the app's dark lavender theme. Cards are white on the scene background. One accent colour for primary actions and progress. No red for over-target or warnings anywhere (END buttons use the accent).
+- **Motion.** Sheets slide up, cards tap-press slightly, progress rings and bars animate. Keep it quick (under 250ms).
+- **Swipe.** Anything with options that sit side by side can be swiped as well as tapped: the week strip, the four main tabs, and the setup pages.
+
+## 3. Navigation
+
+- The bottom bar has **five equal-width slots**, left to right: **Meals**, **Workouts**, **Home**, **Data**, and a **quarter-circle "+" button** in the bottom-right corner. Home is the middle slot, so it sits exactly at the horizontal center of the screen.
+- The "+" is one slot wide (about 68px), shaped as a quarter circle anchored in the bottom-right corner (curved edge facing up and left), rising slightly above the bar. Tapping it opens the **quick menu** (section 8) from anywhere. Restyle the four tab slots (Meals, Workouts, Home, Data) as one floating rounded pill with a **faint grey outline**, ending just before the "+" slot so there is a clear gap between the pill and the quarter circle. The slot positions do **not** change: the four tabs stay exactly where the five-slot layout puts them (Home still exactly centred) and the pill is drawn around them, not resized to move them. The tabs are **icon-only, with no text labels** (give each an accessible name for screen readers). The selected tab gets a filled circle behind its icon, icons are large, and the same style is used on every screen. **Icons must never be clipped:** draw each icon in a 28px box with at least 2px of padding inside its viewBox, never set overflow hidden on the pill, a slot or the selected circle, and make sure the pill is tall enough for the selected circle plus its padding. Check every icon (Meals, Workouts, Home, Data) in both selected and unselected states on a real phone width, and fix any edge that is cut off.
+
+**Meals icon (knife and fork).** The knife currently reads like a backwards 4. Replace it with this one, which has a tall curved blade with a straight spine, a short handle, and a fork with three tines. It fits the 24px grid with padding, so it also fixes the clipping. Use it unchanged, and match the stroke width of the other tab icons:
+
+```html
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M5 3v5a3 3 0 0 0 6 0V3"/>
+  <path d="M8 3v18"/>
+  <path d="M20 3C17 4.5 15.5 7.5 15.5 11v1.5c0 .8.7 1.5 1.5 1.5h3Z"/>
+  <path d="M20 14v7"/>
+</svg>
+```
+- **Swipe between tabs:** swiping sideways on the screen moves between the four tabs in order (Meals, Workouts, Home, Data), with the page sliding and the pill's selected circle following. Tapping an icon does the same slide. A swipe only counts when it starts outside controls that already use sideways gestures (the week strip, drag-to-reorder, sliders, horizontally scrolling rows) and is clearly more sideways than vertical, so normal vertical scrolling never triggers it. The first and last tabs do not wrap around.
+- **Page dots:** four small dots (about 6px, 8px apart) sit just above the bottom bar, centred on the screen, one per tab in the same order. The current tab's dot is filled in the accent colour and the others are muted grey. The dots follow the swipe as the page slides, and tapping a dot jumps to that tab. They stay clear of the quarter-circle "+" and the safe-area inset, and they do not appear over the camera, sheets or the quick menu.
+- **Hold the dots to scrub:** pressing and holding the dots (about a quarter of a second) enters scrub mode, like holding the progress bar on TikTok. While the finger is down, the whole screen locks so it can only move sideways: vertical scrolling and the normal swipe gesture are off, and the dots grow slightly and show a soft highlight. Dragging left or right then moves through the tabs very fast: the pages follow the finger at about three times its distance, and the dots track along. On release the app snaps to the nearest tab and everything unlocks. A quick tap on a dot still just jumps to that tab, and a touch cancel (a call, a notification) must also unlock everything. Scrolling must never stay locked.
+- Leave room at the bottom for the iPhone home indicator (safe-area inset) so the bar and the "+" never sit under it.
+- Meal prep features (planner, pantry, dislikes, expiry tracking, dining hall suggestions) live **only** in the Meals tab, never on Home.
+
+## 4. Home screen
+
+Home is a **scrolling stack of cards** under the pet scene.
+
+- **Pet scene (top):** the pet sitting in a simple flat scene you draw yourself (sky, rolling hills, a small house or similar, in the app's colours). The sky switches between day and night with the time of day. Over the scene: name with a status line under it (a moon icon and "Fasting" while a fast is running, otherwise the pet's mood), a settings icon top-right, a "Today" pill with a calendar icon bottom-left (tapping it jumps to the week strip), the streak flame with its count bottom-right (tap opens the streak calendar in Data).
+- **Week strip:** a sticky header that appears once the pet scrolls out of view. "Today" with a small arrow on the left, then a row of the seven days (M T W T F S S) with the date number under each letter. The selected day sits in a white pill, and a small dot under a date means something was logged that day. Swipe the strip left or right to change weeks, tap a day to show that day's cards below. Past days can be edited. Future days are view-only. Tapping "Today" opens a month picker.
+- **Cards, default order:**
+  1. **Calories:** label "Calories eaten" with a small swap icon that flips it to "Calories left". Big number, round "+" top-right (opens logging), three thin mini bars for Carbs, Fats and Proteins under it, and "Goal: 2,004 kcal" with a "..." menu. Full macro detail, rings, fibre and sugar stay in the Data tab.
+  2. **Water:** label, big "0 oz", round "+" top-right, and a grid of cup icons that fill as water is logged (one cup is the user's default container). "Goal: 85 oz" with a "..." menu. Details in section 7.
+  3. **Fasting card** (only if fasting is on, spec below).
+  4. **Food quality:** the daily score with a ring and "No score yet" until something is logged. Nothing else on this card: no award slots and no "Unlock awards" link (awards arrive in phase 3 and live in Data).
+  5. **Weight:** optional, **off by default**. When the user turns it on it shows the latest weight with a "+" to log. Only neutral wording such as "At goal" or nothing, never "X to go" or a coloured warning.
+  6. Fibre is **not** a Home card. Fibre and sugar stay in the Data tab only.
+  7. Later cards (hidden until their phase exists): **Calories left to burn** (phase 4, from the smart plan and workouts), **Meal plan** (phase 5, today's planned meals).
+- **Layout:** there is no reorder button on Home. Reordering lives in **Settings > Layout** (see below).
+- The logged-food list no longer appears on Home. It lives in the Data tab, grouped by meal.
+- **Fasting card (only if intermittent fasting is on):** one of the Home cards (default position: third, after Calories and Water), never directly under the pet. There is **no clock or dial**. The card contains: the label "Fasting"; a big elapsed timer counting up (HH:MM:SS, updating every second while Home is open); a **Started** time (day and time, with a pencil to edit it); a **Goal** time (start plus goal length); "Goal: 12h" with a ... menu (change goal length, delete this fast); and a round **END** button inside a ring that fills toward the goal. With no fast running, the card shows a **Start fast** button and a goal-length picker (hours, custom, defaulting to the setup value). The user starts and ends their own fasts, so there are no daily windows and nothing crosses midnight. Past the goal the timer keeps counting and the ring stays full, with one quiet line ("Goal reached"), no celebration and no warning. END works at any time with no judgement. Logging food during a fast is always allowed and shows one quiet line ("Logged during your fast"), with no streak, score or warning. Every finished fast is saved on the device (start, end, goal) for Trends. Hidden entirely if fasting is off. Use the app's own theme colours and neutral/accent only, never red.
+- On opening the app with an active streak, play a full-page fire animation (phase 3). It must be skippable with a tap and auto-dismiss after a couple of seconds.
+
+## 4b. Data tab
+
+All macros live here. The Data tab is a scrolling page of **sections** that the user can rearrange. Default order:
+
+1. **Today:** the nested colour-coded rings (calories outside; protein, carbs and fat inside), calories left, and macro progress rows for fibre and sugar (neutral grey dots, no extra rings), with the existing "eaten/goal" labels.
+2. **Food log:** everything logged for the day, in four collapsible dropdowns: **Breakfast, Lunch, Dinner, Snack** (snack includes dessert). Each dropdown header shows the meal name, how many items it holds, and its total calories. Tapping a food opens the existing edit sheet. Empty meals stay visible but show a quiet "nothing logged" line. The logged-food list no longer appears on Home.
+3. **Food quality:** today's score on the 1 to 100 line.
+4. **Streak calendar:** the existing calendar of everything eaten, with each day's food quality as a small colour circle and number. Tapping a day shows that day's food log, in the same four dropdowns.
+5. **Trends:** calories, macros, water and workouts over a week or a month, plus weight if the user logs it. If fasting is on, include a neutral row such as "3 of 4 fasts reached your goal", never a score or streak.
+6. **Awards:** the local achievements list, showing earned and locked.
+7. **History and favourites:** a searchable list of everything logged, and the favourites list.
+
+**Meal type:** every logged food has one meal type (breakfast, lunch, dinner or snack). The logging flow (section 8) suggests one from the time of day, and the user can change it when logging or later from the edit sheet. Foods already logged before this change get a meal type from the time they were logged. A snack logged during a fasting window is allowed and never flagged.
+
+**Rearranging:** there is **no "Edit layout" button in the Data tab**. It moves to **Settings > Layout**, one screen with two lists, "Home cards" and "Data sections". In each list the user can drag items to reorder them (touch), use up and down arrows, and hide or show each one, with a "Reset to default" for each list. The layout is saved on the device and applies immediately. Dragging must work by touch on a phone. The Data tab itself has no page title and no edit controls: it opens straight onto the same week strip as Home (sticky, kept in sync), then the sections.
+
+## 5. Setup flow (phase 1)
+
+Shown on first launch. Everything can be changed later in settings.
+
+**Welcome page:** a random one of the six pets waves and says hi.
+
+**Progress bar:** fills slowly after each section and has small tick marks showing where each section starts. Between sections a random pet pops up with a short line, like "okay, now about your goal".
+
+**Rules:** only *About you* is mandatory. Every other section has a "Skip" option. Anything left blank defaults to the middle case (for example, maintenance goal and moderate activity).
+
+**Sections:**
+
+1. **About you (mandatory):** name, age, sex used in the calorie formula, height, weight, then pick a pet, name it, and pick its personality (cheerful, chill or sassy). This section also asks for an **AI API key**:
+   - A clear guided card sequence, each step led by a different pet: sign in, click "Create API key", copy it, paste it here. The first step links to Google AI Studio (aistudio.google.com/apikey). Include a "Paste" button and a check that confirms the key works before moving on.
+   - A **"Skip for now"** option. With no key, camera and describe logging are switched off with a friendly message, and dining hall search and build-your-own still work using menu numbers. Settings has a place to add the key later.
+   - State plainly that the key stays on this phone and must not be shared.
+2. **Goal:** lose, maintain or gain. Target weight and pace, with the safe-pace limit from section 2. Blank means maintain.
+3. **Activity:** daily activity outside workouts, and workouts per week. Blank means moderate.
+4. **Training:** type of gains (strength, muscle, endurance, general fitness, fat loss), typical workout length, days available, equipment (gym, dumbbells, bodyweight only), experience level, and whether to add automatic rest days and adjust the plan when a day is missed (default no).
+5. **Food:**
+   - Campus dining (UMD or none) and default hall.
+   - If they eat at a dining hall: how many times per week they can go. If unlimited, ask diet style and then skip straight to the next section.
+   - Diet style and allergies.
+   - Intermittent fasting option, so people don't snack at night. If turned on, the user picks a **default fast length in hours** (custom number, no presets, blank defaults to 12). Turning it on shows the Fasting card on Home (section 4), and the user starts each fast from the Fasting card.
+   - Meals per day, and whether they snack or have dessert and how often. This feeds the food predictor and the meal planner.
+   - **Meal complexity** scale (1 to 5, how much work a meal is to make).
+   - **Food simplicity** scale (1 to 5, how plain the food itself is): 1 single plain foods (plain white rice), 2 one food with one addition (mac and cheese), 3 a simple combo (rice and chicken, a sandwich), 4 a dish with a few flavours, 5 multi-flavour dishes with sauces and layers. Respect this firmly.
+   - There is **no food-dislikes question** in setup (see the dislikes database in section 10).
+
+**Finish screen:** "Here's your plan" with calories, macros, water goal and a workout outline, with a note that all of it can be changed anytime. The **smart plan** is on by default: workout calories burned are added to the daily goal, and the setup should explain this in one sentence.
+
+## 6. Pets
+
+Six animals: **fox, bunny, cat, dog, penguin, terrapin.** The user picks one and names it. Speech bubbles only, no voice. No accessories in phase 1 (see phase 3).
+
+**The pet area is a fixed size; the bubble itself is not.** The speech bubble can grow and shrink to fit its text (one line or two). But the box that holds the pet and the bubble stays the same height at all times, with room reserved for a two-line bubble, so the pet, the scene and everything below never move when the message changes. A one-line bubble simply leaves empty space above it inside that reserved area. Keep every line in the copy bank short enough for two lines, and if a message is ever longer, cut it off with an ellipsis instead of pushing the layout. The pet's position stays the same for every message and mood, including the petting reactions.
+
+**Art style:** hand-drawn look in flat SVG: dark outlines (about 3px), soft rounded shapes, fluffy cheek tufts on the fox, bunny, cat and dog, a white muzzle, whiskers on the fox, bunny and cat, and a bushy or distinct tail per animal. All animals share the same face system, so each mood works on every animal. The **fox is finished and must not be redrawn.** If a reference implementation is attached, port its drawing code. Otherwise use these notes:
+
+- **Fox:** orange, white cheeks and muzzle, white-tipped bushy tail, dark socks.
+- **Bunny:** cream, long ears with pink insides, round white tail.
+- **Cat:** grey-lavender, pink inner ears, forehead stripes, long curved tail.
+- **Dog:** golden, floppy brown ears, bigger dark nose.
+- **Penguin:** dark body, white belly and heart-shaped white face patch, **wide flat two-part orange beak**, flippers, orange feet.
+- **Terrapin:** an original character. Brown skin, **yellow belly**, red shell with gold plate lines, black outlines, and a small **Maryland state flag** on the belly. Do **not** add any university logo or mascot likeness, and do not name or style it as an existing mascot. The user can name it anything in setup.
+
+**Eyes:** sleepy-lid eyes (half-closed, calm) are the default. Tall oval eyes are used for excited and hungry. A happy squint is used for proud and when petted. Closed eyes are for sleeping.
+
+**Moods and triggers:**
+
+| Mood | When | Look |
+|---|---|---|
+| Happy (default) | normal state | lid eyes, smile |
+| Excited | a daily goal was hit | big tall eyes, open mouth, stars |
+| Sleepy | night time **and** a fast is running | closed eyes, "zzz" |
+| Hungry | a meal is overdue, or a fast is within about 30 minutes of its goal | tall eyes, small "o" mouth |
+| Proud | an award or streak milestone | happy squint, stars |
+| Gentle | missed a day, or went over calories | low lid eyes, flat mouth, one small tear |
+
+**Petting:** tapping the pet plays one of four reactions at random (never the same one twice in a row). Each has its own face and animation, and the pet returns to its mood afterward.
+
+1. "You're lookmaxing." Smug face, sparkles, head tilt.
+2. "Sigma [species] grindset: log your calories, workout, touch grass." Determined face and brows, a small double jump. ([species] is the animal's species name.)
+3. "You are giving main character energy, no cap." Happy squint, open mouth, a flip, hearts floating up.
+4. "huss huss huss". Closed happy eyes, fast side-to-side shake, sound lines.
+
+**Personality** (chosen in setup): cheerful, chill or sassy changes the wording of mood lines only, not the art. The petting lines and gentle messages are the same for all of them.
+
+## 7. Water (phase 1)
+
+- Setup and settings let the user add several **containers** with a name and size (for example 32 oz bottle, 12 oz cup, 16 oz mug).
+- Logging water is tap-a-container, with x1, x2 and half options. The Home water card shows a grid of cup icons (one cup is the default container) that fill as water is logged, and its "+" opens the "Water intake" sheet from section 8, where the user can also type an amount.
+- The existing recommended daily amount stays, shown next to the goal.
+- **Hydration from food:** when the AI logs a meal it also estimates water content (soup, fruit and yogurt are high). Show it as a separate "from food" portion of the daily total. It counts toward the goal by default, with a toggle to count drinks only. Label it as a rough estimate.
+
+## 8. Logging (phase 2)
+
+**The "+" quick menu.** Tapping the "+" opens a dark rounded popup above the button (over a dimmed screen, tap outside to close). It has two parts:
+
+- A list of rows, each with a title, a small grey subtitle and a round icon button on the right: **Workout** ("401 kcal left", phase 4), **Weight** (latest weight), **Water** (today's amount), **Fasting** (goal time, with an accent **END** button while a fast is running or a **Start** button when not).
+- Under the rows, three equal large buttons in a row: **Scan**, **Describe** and **Dining hall**.
+
+Rows and buttons for features that do not exist yet are hidden, not greyed out. Water opens a small sheet titled "Water intake" with the container chips from section 7, a big "0 oz" field and a numeric keypad, and a "Log water" button. Weight opens a similar sheet. Manual calories entry (the old "Enter kcal") moves to the **Calories card's "..." menu** as "Enter calories", so no feature is lost.
+
+**Scan** opens an **in-app camera view** (live camera with the rear camera, full screen, works as a home-screen web app) styled like the iPhone camera:
+
+- A close button top-left. A **plate guide** sits over the live picture: the area outside a large centred circle is slightly dimmed and the circle has a thin white rim, with the hint "Fit your plate in the circle".
+- Bottom bar: a gallery button on the left (opens the photo picker) and a big white round shutter in the middle. There are no other modes and no swiping between modes.
+- After the shutter, show the photo with "Retake" and "Use photo", then the AI estimate card (editable items, calories and macros) with the meal type picker.
+- If camera permission is denied, show "Allow access to your camera to log and analyze meals" with an "Open settings" button, and keep the gallery button working.
+- With no API key, show "Add an API key to use this" with a link to the key guide. Dining hall logging still works.
+
+**Describe** is a plain **white page with a blinking cursor** and the keyboard already up (open it from the tap so the keyboard appears on iPhone). Just a close button top-left, one large text area with a quiet hint, and a round send button above the keyboard. Nothing else on the page. After the AI estimates, show the result card with the meal type picker. With no API key, show the same "Add an API key" message.
+
+**Dining hall** is a database page, in two levels:
+
+1. **Hall picker:** three big boxes, **The Y**, **South Campus** and **251 North**. Top right of the header: a **star** button (opens Favorites) and an **Add food** button.
+2. **Hall page** (after tapping a hall): back arrow, the hall's name, and the same star and Add food buttons top-right. Under them a **search box** to find a specific food. Below the search box a "Build your own" section with that hall's stations (salad bar, yogurt bowl, and so on), then that day's menu grouped by Breakfast, Lunch and Dinner. Typing in the search box filters everything. Each food row shows its name and calories, a small star to favourite it, and tapping the row opens a serving and meal type sheet to log it. Tapping a station opens its ingredient checklist (below).
+
+**Favorites** (the star): a list of favourited foods, each showing its hall, that you can tap to log in one step, with the star to remove it. It also includes the app's existing favourites.
+
+**Add food** (the button): lets someone add their own food to the local dining hall database. A sheet with three ways to add:
+
+- **Nutrition info:** name, serving description, calories, protein, carbs, fat (fibre and sugar optional).
+- **Photo:** take or pick a photo of the food or of its nutrition label, and the AI proposes a name and numbers.
+- **Describe:** type a description such as "4 chicken tenders with honey mustard" and the AI estimates the numbers.
+
+For the two AI ways, always show the numbers in editable fields so the person checks and corrects them before saving, and mark the saved food "estimated". With no API key only Nutrition info works, and the other two show the "Add an API key" message. A saved food is stored on the device and appears in **all three** halls' search and in the menu lists, tagged "Added by you". It stays permanently until the person edits or deletes it, and it is per-person and does not sync.
+
+**Rules for all logging methods:**
+
+- Every flow ends with a **meal type** picker (Breakfast, Lunch, Dinner, Snack), preselected from the time of day and changeable with one tap. The food is saved under that meal in the Data tab's food log.
+- The existing "where did you eat" default, favourites list, and edit sheet continue to work. Location never blocks logging.
+- Dining hall items are matched from the menu data by the app. The AI does **not** copy menu numbers itself.
+- **AI sanity check:** when a food comes from the dining hall dataset, the AI checks once per logged meal (not per search result) whether the calories or macros look off for that dish and portion. If they differ a lot, show the existing alert on the main page and ask which version to log. A big calorie gap switches the whole meal. A macro-only gap switches just that macro. With no API key, skip the check and show a small "not checked" note.
+- Foods the user adds to the dining hall database (the Add food button) are saved on the device, appear in all three halls, and stay permanently. They can edit or delete them. They are per-person and do not sync. The AI sanity check does not run on foods the user added themselves.
+
+**Build-your-own stations:** a "Build your own" section sits above the regular dishes. Each station opens an ingredient checklist with editable amounts, and it totals calories and macros live, like the existing ingredient editor. The ingredient list is specific to each station. Starting stations:
+
+| Hall | Stations |
+|---|---|
+| The Y | Salad bar, yogurt bowl, stir fry, Mexican |
+| South Campus | Salad bar, yogurt bowl |
+| 251 North | Salad bar, yogurt bowl |
+
+Use any station and ingredient names the menu feed provides. Users can add or edit stations and ingredients themselves (saved on the device). More stations (for example a Mongolian grill) can be added later.
+
+## 9. Workouts tab (phase 4)
+
+**Logging:** log every kind of workout. Lifting records exercise, sets, reps and weight. Cardio records type, duration, distance and effort. Other activities (a sport, a class, a walk) record duration and effort. Show past weights per exercise so progress is visible. Burned calories feed the smart plan as they do today.
+
+**Goals:** strength, muscle, endurance, general fitness, fat loss. Fat loss leans toward a mix of lifting and cardio and never adds extra training to make up for eating less.
+
+**Planner:** picks a split from days per week, goal, session length and equipment, shows which split it chose and why, and lets the user switch to another that fits. Starting point:
+
+- 2 days: full body twice. 3 days: full body, or push/pull/legs. 4 days: upper/lower. 5 to 6 days: push/pull/legs or a body-part split. Fat loss and endurance add cardio days.
+
+**Custom workouts:** the user can build their own from the library (or their own exercises), set sets and reps, save a template, and put it on any day. Planner suggestions and custom workouts can sit side by side.
+
+**Rest and recovery:** automatic rest days and plan adjustment after a missed day only if the user said yes in setup.
+
+**Exercise library:** every exercise shows a short how-to, the **equipment needed**, the **muscle groups targeted** (primary and secondary), and a fixed **easy / medium / hard** tag that is the same for everyone. Suggestions respect the user's experience level. The user can filter by tag and add their own exercises (which also get a tag).
+
+**Warm-up and cool-down:** a toggle. When on, each session starts and ends with a short routine matched to that day's muscles. Can be turned off in settings or for a single workout.
+
+## 10. Meals tab (phase 5)
+
+All meal prep lives here only.
+
+- **Planner:** builds a week of meals from calorie and macro goals, the diet style and allergies, the default fast length, snacks and dessert preferences (it reserves room for them), meal complexity, and food simplicity.
+- **Food simplicity is firm.** At low simplicity levels the planner suggests plain meals and never tries to talk the user into variety. Foods the user logs often are treated as safe foods to build around.
+- **Dining hall plans:** if the user has a dining hall plan with limited visits per week, the planner schedules those visits against the real upcoming menus (so the menu feed must fetch several days ahead, not just today). If the plan is unlimited, ask in the Meals tab whether they still want to cook for themselves. If yes, the planner runs normally. If no, then every morning, as soon as that day's menu is available, show suggestions from the menu ranked by the foods the user logs most (their favourites) and kept on the healthier side. Show them when the app is opened; a web app cannot reliably push notifications.
+- **Dislikes database (local):** built as the user plans. When the planner shows something the user dislikes, they mark it, and it is excluded from every other meal. Each entry can have exceptions, for example "avocado: no, except mashed on toast or guacamole". The exception is typed into a textbox, an AI reads it and turns it into a list of **disallowed preparations**, and the app shows the parsed result ("Not allowed: sliced, raw chunks, in salads") for the user to confirm before it saves.
+- **Shopping horizon:** the user chooses how many days ahead they buy food for (for example 3, 5, 7 or 14).
+- **Pantry and expiry tracking:** record what was bought, when it was opened, and when it should be used or thrown out. The planner groups recipes that share perishables into the same window so less food is wasted (for example, tofu bought for several days is used in two or three meals close together). Use conservative shelf-life estimates, strictest for raw meat, fish and leftovers, let the user override them, and show a note that this is guidance and not a food-safety guarantee.
+
+## 11. Awards, streak fire, and customization (phase 3)
+
+- **Streak fire:** full-page fire animation when the app opens with an active streak. Skippable, auto-dismissing.
+- **Local awards:** shown only in the Data tab's Awards section (not on Home) as **hexagon badges** (locked ones greyed with a small lock). Based on data already on the phone (first workout, streak lengths, hitting water seven days in a row, trying every logging method, and so on). Stored on the device. Keep a list in one file so it is easy to extend.
+- **Challenges:** replaces nothing, and sits in the Data tab next to Awards. A "Challenges" section with a coin balance (a coin icon and number) top-right. Two groups, **Daily** (resets each day, shows "1h left") and **Weekly** (shows "2d left"). Each row has a hexagon icon, a title, a short line, a thin progress bar with "0 / 3", and its coin reward. Examples: "Start fresh, log your first meal", "Hydration hero, hit your water goal 5 days", "Fasting flow, reach your fasting goal 3 times" (only for users with fasting on), "Try something new, log a dish you haven't before", "Move a little, log a workout". Rules: never challenges about weight, calorie deficits, skipping meals or eating less, never penalties, and an unfinished challenge just resets quietly with no message. Coins are only spent on customization (below). Keep the challenge list in one file so it is easy to extend. The streak row on Home may show a small chest icon with a dot when a reward is ready to claim.
+- **Customization:** backgrounds and pet accessories (hats, glasses, scarves, small held items). Awards and coins unlock them. Accessories are **not** part of phase 1. Decide the counts with me before building this phase.
+
+## 12. Phases
+
+1. **Foundation:** the look-and-feel rules (section 2b), the floating five-slot bottom bar with the quarter-circle "+" and the quick menu, a Home made of a pet scene, week strip and reorderable cards, a Data tab holding the rings, macros, food log (in Breakfast, Lunch, Dinner and Snack dropdowns) and streak calendar with rearrangeable sections, setup flow (welcome, About you with pet and API key step, progress bar, optional sections), the six pets with moods and petting, and the water containers update. Remove UConn.
+2. **Logging:** the in-app camera with plate guide, the empty-page Describe screen, the dining hall pages (three-hall picker, search, build your own, favourites star, Add food), the saved dining hall additions, the build-your-own stations, and the AI sanity check.
+3. **Polish and rewards:** streak fire, awards, challenges with coins, the Data tab's Trends, Awards and History sections, and accessory and background customization.
+4. **Workouts tab:** logging, splits, custom workouts, exercise library, warm-up and cool-down.
+5. **Meals tab:** planner, pantry and expiry tracking, dislikes database, and the dining hall suggestions. Extend the menu feed to fetch several days ahead.
+6. **Friends and leaderboard:** needs a small online backend (Firebase or Supabase free tier). Accounts, friend codes or usernames, opt-in sharing, and a leaderboard on streaks, workouts completed, water goals hit and challenges won. Never calories, weight or macros. A shared profile shows only the pet, name and stats the person chooses.
+
+## 13. Copy bank (pet speech)
+
+| Moment | Line |
+|---|---|
+| Happy | Hi! Ready to log something tasty? |
+| Excited (goal hit) | Goal hit! Let's go! |
+| Sleepy (fasting, night) | Fasting... zzz. See you in the morning. |
+| Hungry | a meal is overdue, or a fast is within about 30 minutes of its goal | tall eyes, small "o" mouth |
+| Proud (award or milestone) | "Nice!" or "Good job!" (pick randomly) |
+| Gentle (missed day or over calories) | Don't worry, tomorrow is a new day. |
+| Pets (4 reactions) | See section 6 |
+
+Personality variants (cheerful, chill, sassy) reword these lines. I will supply the wording.
+
+## 14. Done means
+
+- Every phase leaves the app runnable on a phone as a home-screen web app, with existing features still working.
+- No UConn code or settings remain after phase 1.
+- Skipping the API key never breaks the app.
+- Home is exactly the middle slot of the bottom bar, and the "+" never sits under the iPhone home indicator.
+- Macros and rings appear only in the Data tab, and the user's section order there is saved.
+- Nothing in the app shames the user about food, weight or missed days.
