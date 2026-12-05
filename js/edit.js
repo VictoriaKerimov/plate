@@ -20,7 +20,7 @@ function mapIng(it){
 /* favorites */
 function favFrom(e){
   const f = { id: 'f' + Date.now(), name: e.name }; KEYS.forEach(k => { f[k] = num(e[k]); });
-  f.health = num(e.health); if (num(e.water) > 0) f.water = num(e.water); f.hall = e.hall || ''; if (e.portion) f.portion = e.portion; if (e.base) f.base = e.base; if (e.simple) f.simple = true; if (e.ing) f.ing = e.ing.map(i => ({ ...i })); return f;
+  f.health = num(e.health); f.hall = e.hall || ''; if (e.portion) f.portion = e.portion; if (e.base) f.base = e.base; if (e.simple) f.simple = true; if (e.ing) f.ing = e.ing.map(i => ({ ...i })); return f;
 }
 const locText = h => h === 'none' ? 'Not at a dining hall' : (h ? hallName(h) : '(no data)');
 function renderFavs(){
@@ -211,7 +211,6 @@ $('#edSave').onclick = () => {
   } else {
     delete e.ing; EF.forEach(([k, sel]) => { e[k] = Math.max(0, num($(sel).value)); }); e.portion = ed.portion; e.simple = true; if (ed.base) e.base = ed.base; else delete e.base;
   }
-  if (num(e.water) > 0 && k0 > 0) e.water = Math.round(e.water * num(e.kcal) / k0 * 10) / 10;  // food water scales with the portion
   if (ed.fav && !ed.wasFav){ const f = favFrom(e); e.favId = f.id; favs.push(f); saveFavs(); }
   else if (!ed.fav && ed.wasFav){ favs = favs.filter(x => x.id !== e.favId); delete e.favId; saveFavs(); }
   if (ed.pending){ $('#edit').close(); if (ed.after) ed.after(); return; }

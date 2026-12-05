@@ -247,7 +247,7 @@ function openStartEdit(){
 /* ---- "..." card menus ---- */
 const MENUS = {
   cal: () => [['See full details in Data', () => showDataSection('today')], ['Change daily goal', () => $('#openSettings').click()]],
-  water: () => [['Undo last water', undoWater, !today().adds.length], ['Water settings', () => $('#openSettings').click()]],
+  water: () => [['Undo last water', undoWater, !canUndoWater()], ['Water settings', () => $('#openSettings').click()]],
   fast: () => {
     const night = dailyWin() ? [skippedTonight() ? ['Don’t skip tonight', () => skipTonight(true)] : ['Skip tonight', () => skipTonight()]] : [];
     const win = [['Edit daily window', openWindow]];
@@ -283,20 +283,19 @@ function keypad(pad, out, maxLen){
   return { get: () => +v || 0, set: x => { v = x ? String(x) : ''; show(); } };
 }
 const wd = keypad($('#wdPad'), $('#wdVal'), 5), wt = keypad($('#wtPad'), $('#wtVal'), 5);
-let wdMult = 1, wdBase = 0;
+/* Water intake: chips for the secondary containers (only if there are any), the typed amount and the keypad.
+   Each chip tap adds its size to the amount, so two taps of "Cup: 12 oz" make 24 oz. */
 function openWater(){
-  wdMult = 1; wdBase = 0; wd.set(0);
-  document.querySelectorAll('input[name=wdMult]').forEach(r => r.checked = r.value === '1');
-  const box = $('#wdChips'); box.innerHTML = '';
-  containersOf(profile).forEach(c => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'schip';
-    b.innerHTML = `<span></span><small></small>`; b.querySelector('span').textContent = c.name; b.querySelector('small').textContent = `${ozText(c.oz)} oz`;
-    b.onclick = () => { wdBase = num(c.oz); wd.set(ozText(wdBase * wdMult)); box.querySelectorAll('.schip').forEach(x => x.classList.toggle('on', x === b)); };
+  wd.set(0);
+  const box = $('#wdChips'), extra = extraCupsOf(profile); box.innerHTML = ''; box.hidden = !extra.length;
+  extra.forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'schip'; b.textContent = cupLine(c);
+    b.setAttribute('aria-label', `Add ${cupLine(c)}`);
+    b.onclick = () => wd.set(ozText(Math.min(400, wd.get() + num(c.oz))));
     box.append(b);
   });
   $('#waterDlg').showModal();
 }
-document.querySelectorAll('input[name=wdMult]').forEach(r => r.onchange = () => { wdMult = +r.value; if (wdBase) wd.set(ozText(wdBase * wdMult)); });
 $('#wdLog').onclick = () => { const v = wd.get(); if (v > 0 && v <= 400){ addWater(v); $('#waterDlg').close(); } };
 function openWeight(){ const w = lastWeight(); wt.set(w ? w.lb : 0); $('#weightDlg').showModal(); }
 $('#wtLog').onclick = () => {

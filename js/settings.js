@@ -23,7 +23,7 @@ function fillWhere(){
   $('#whereBox').hidden = !asks(); resetWhere();
 }
 
-let provCur = 'gemini', provVals = {}, consDraft = [];
+let provCur = 'gemini', provVals = {}, consDraft = null;
 function showProv(){
   const g = provCur === 'gemini', v = provVals[provCur] || {};
   $('#sKey').value = v.key || ''; $('#sModel').value = v.model || ''; $('#sModel').placeholder = DEF_MODEL[provCur];
@@ -54,7 +54,7 @@ function openSettings(){
   if (typeof fastSettings === 'function'){ const fs = fastSettings(); $('#sFastOn').checked = !!fs.on; $('#sFastHours').value = fs.hours || 12; $('#sFastHoursBox').hidden = !fs.on;
     const dw = fs.daily || {}; $('#sFastDaily').checked = !!dw.on; $('#sFastFrom').value = dw.start || '21:00'; $('#sFastTo').value = dw.end || '07:00'; $('#sFastTimes').hidden = !dw.on; }
   $('#sMode').value = p.calMode || 'own'; $('#sAddBurn').checked = !!p.addBurn; $('#sConfirm').checked = p.confirmLog !== false;
-  consDraft = JSON.parse(JSON.stringify(containersOf(p))); consEditor($('#sCons'), consDraft); $('#sFoodWater').checked = !p.drinksOnly;
+  consDraft = cupDraft(p); cupEditor($('#sCons'), consDraft);
   $('#sRerun').hidden = !profile;
   estimate(); syncDef(); loadMac(p);
   if (!dlg.open) dlg.showModal();
@@ -102,7 +102,7 @@ $('#saveSet').onclick = () => {
   if (mode === 'est' && !est) return $('#setErr').textContent = 'Fill in age, sex, height and weight for an estimate, or choose “Put in your own”.';
   if (!(cal >= 800 && cal <= 6000)) return $('#setErr').textContent = 'Enter a daily calorie goal between 800 and 6,000.';
   if (!(water >= 16 && water <= 300)) return $('#setErr').textContent = 'Enter a water goal between 16 and 300 oz.';
-  const cons = cleanCons(consDraft); if (cons.err) return $('#setErr').textContent = cons.err;
+  const cons = cleanCups(consDraft); if (cons.err) return $('#setErr').textContent = cons.err;
   stashMac();
   const macros = {}, macroPct = {}, mrec = macroRec(cal);
   for (const k in MACN){
@@ -115,7 +115,7 @@ $('#saveSet').onclick = () => {
     name: $('#sName').value.trim().slice(0, 30), calGoal: cal, macros, macroPct, waterGoal: water,
     school: $('#sSchool').value, defWhere: $('#sSchool').value ? $('#sDefWhere').value : '', geo: $('#sGeo').checked && !!$('#sSchool').value, theme: $('#sTheme').value, light: $('#sLight').checked,
     provider: provCur, keyG: (provVals.gemini || {}).key || '', modelG: (provVals.gemini || {}).model || '', keyA: (provVals.anthropic || {}).key || '', modelA: (provVals.anthropic || {}).model || '', body: readBody(), calMode: mode, addBurn: $('#sAddBurn').checked, confirmLog: $('#sConfirm').checked, pet: Object.assign({}, profile && profile.pet, { species: $('#sPet').value || 'fox', name: $('#sPetName').value.trim().slice(0, 24), personality: $('#sPetPers').value }),
-    containers: cons.list, drinksOnly: !$('#sFoodWater').checked
+    mainCup: cons.main, containers: cons.extra
   });
   const fh = +$('#sFastHours').value;
   const oldFast = (profile.food || {}).fasting || {}, fa = $('#sFastFrom').value, fb = $('#sFastTo').value;

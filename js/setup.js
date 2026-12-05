@@ -73,7 +73,7 @@ function draftFrom(p){
     activity: Object.assign({ level: '', perWeek: null }, p.activity || {}),
     training: Object.assign({ type: '', length: null, days: [], equipment: '', level: '', autoRest: false, adjustMissed: false }, p.training || {}),
     food: Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastOn: false, fastHours: '', meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 3 }, p.food || {}, (() => { const fs = typeof fastSettings === 'function' ? fastSettings() : {}; const dw = fs.daily || {}; return { fastOn: !!fs.on, fastHours: fs.on ? fs.hours : '', fastDaily: !!dw.on, fastFrom: dw.start || '21:00', fastTo: dw.end || '07:00', fastSince: dw.since || null }; })()),
-    containers: JSON.parse(JSON.stringify(containersOf(p)))
+    cups: cupDraft(p)
   };
 }
 /* Blank answers -> middle case */
@@ -197,7 +197,7 @@ const PAGES = [
   { id: 'key', sec: 0, draw: drawKey, check: checkKey, cta: () => keyStep < 3 ? 'Next' : (keyState === 'ok' || (S.hadKey && !S.key.trim()) ? 'Continue' : 'Check key') },
 
   { id: 'goal', sec: 1, draw(el){
-      const g = S.goal, b = S.body, box = h('div');
+      const g = S.goal, b = S.body, box = h('div'), cupBox = h('div', { class: 'cupedit' });
       const drawBox = () => {
         box.innerHTML = '';
         if (g.type !== 'lose' && g.type !== 'gain'){
@@ -223,8 +223,11 @@ const PAGES = [
       add(el, h('h2', { class: 'stitle', text: 'Your goal' }),
         h('p', { class: 'lead', text: 'Pick one, or skip to keep your weight steady.' }),
         chips([['lose', 'Lose weight'], ['maintain', 'Maintain'], ['gain', 'Gain weight']], () => g.type, v => { g.type = v; drawBox(); }, { label: 'Goal' }),
-        box);
-      drawBox();
+        box,
+        h('h3', { class: 'sect', text: 'Your water container' }),
+        h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Optional. Pick what you usually drink from. If you skip this, Plate uses a 16 oz bottle.' }),
+        cupBox);
+      drawBox(); cupEditor(cupBox, S.cups);
     },
     check(){
       const g = S.goal, b = S.body, t = num(g.target);
@@ -393,6 +396,8 @@ function checkKey(){
 }
 
 /* ---------- Finish screen ---------- */
+/* "3 bottles of 32 oz" for the plan screen. */
+function cupCount2(goal){ const c = cleanCups(S.cups).main || DEF_MAIN, n = Math.ceil(goal / c.oz); return `${n} ${n === 1 ? c.name.toLowerCase() : c.name.toLowerCase().replace(/s?$/, 's')} of ${ozText(c.oz)} oz`; }
 function planNow(){
   const d = withDefaults(S), pl = planCalories(S.body, d.activity, d.goal);
   return { d, pl, water: waterRecOz(+S.body.lb), macros: macroRec(pl.target) };
@@ -401,19 +406,16 @@ function drawPlan(el){
   const { d, pl, water, macros } = planNow(), g = d.goal;
   const goalLine = g.type === 'lose' ? `To lose about ${g.pace} lb a week${g.target ? `, toward ${g.target} lb` : ''}.` : g.type === 'gain' ? `To gain about ${g.pace} lb a week${g.target ? `, toward ${g.target} lb` : ''}.` : 'To keep your weight steady.';
   const days = d.training.days.length || d.activity.perWeek;
-  const consBox = h('div', { id: 'suCons' });
   add(el, h('div', { class: 'spet' }, h('div', { class: 'sbub', text: S.pet.name.trim() ? `${S.pet.name.trim()} says: looking good!` : 'Looking good!' }), h('div', { class: 'art', html: petArt(S.pet.species || 'fox', 'proud') })),
     h('h2', { class: 'stitle', text: 'Here’s your plan' }),
     h('div', { class: 'plan' },
       h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Plate keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
-      h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: 'Recommended for your weight. Water from food counts too.' })),
+      h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),
     h('p', { class: 'smart', text: 'Smart plan is on: calories you burn in logged workouts are added to that day’s goal, so you can eat a bit more on active days.' }),
-    field('Your water containers', h('p', { class: 'hint', style: 'margin:0 0 6px', text: 'Tap one on the home screen to log it. Add the cups and bottles you actually use.' }), consBox),
     !S.key && !S.hadKey ? h('p', { class: 'hint', text: 'No AI key yet, so photo and describe logging are off for now. Add one anytime in settings.' }) : null,
     h('p', { class: 'hint', text: 'All of this can be changed anytime in settings.' }));
-  consEditor(consBox, S.containers);
 }
 
 /* ---------- Flow ---------- */
@@ -477,7 +479,7 @@ function skipSection(){
   pageIx = PAGES.indexOf(last); go(1);
 }
 function finishSetup(){
-  const { d, pl, water } = planNow(), base = profile || {}, cons = cleanCons(S.containers);
+  const { d, pl, water } = planNow(), base = profile || {}, cons = cleanCups(S.cups);
   if (cons.err){ $('#suErr').textContent = cons.err; return; }
   const b = S.body, key = S.key.trim(), prov = key ? S.keyProv : (base.provider || 'gemini');
   profile = Object.assign({}, base, {
@@ -489,7 +491,7 @@ function finishSetup(){
     modelG: base.modelG || '', modelA: base.modelA || '',
     addBurn: true, confirmLog: base.confirmLog !== false,
     pet: { species: S.pet.species, name: (S.pet.name.trim() || petName(S.pet.species)).slice(0, 20), personality: S.pet.personality || 'cheerful' },
-    goal: d.goal, activity: d.activity, training: d.training, food: d.food, containers: cons.list, drinksOnly: !!base.drinksOnly, setupDone: true
+    goal: d.goal, activity: d.activity, training: d.training, food: d.food, mainCup: cons.main, containers: cons.extra, setupDone: true
   });
   store.set('plate.profile', profile);
   $('#setupDlg').close();
