@@ -1,7 +1,7 @@
 /* ---------- Bottom tab bar and the log sheet ---------- */
 (function(){
-  const tabs = document.querySelectorAll('.tab'), btns = document.querySelectorAll('.tabbar [data-go]');
-  const ORDER = ['meals', 'work', 'home', 'data'], ind = document.querySelector('.tb-ind');
+  const tabs = document.querySelectorAll('.tab'), btns = document.querySelectorAll('.tabbar .tb[data-go]');
+  const dots = document.querySelectorAll('.pgdots [data-go]'), ORDER = ['meals', 'work', 'home', 'data'], ind = document.querySelector('.tb-ind');
   let cur = 'home';
   /* The filled circle slides to the selected tab. */
   function moveInd(){
@@ -16,6 +16,7 @@
     document.body.dataset.tab = id;
     /* A day picked in the week strip applies on Home and Data only. */
     if ((id === 'meals' || id === 'work') && activeDay){ activeDay = null; if (profile) render(); }
+    dots.forEach(d => { const on = d.dataset.go === id; d.classList.toggle('on', on); on ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current'); });
     btns.forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     moveInd();
     if (id !== cur){
@@ -29,12 +30,13 @@
   window.goTab = go;
   document.body.dataset.tab = 'home';
   btns.forEach(b => b.onclick = () => go(b.dataset.go));
+  dots.forEach(d => d.onclick = () => go(d.dataset.go));
   addEventListener('resize', moveInd);
   requestAnimationFrame(() => { moveInd(); requestAnimationFrame(() => ind && ind.classList.add('ready')); });
 
   /* Swipe sideways on the page to move between tabs, in bar order, with no wrap-around.
      Skipped when the swipe starts on something that already uses sideways gestures. */
-  const SKIP = '.wk-days, .lgrip, input, select, textarea, .tabbar, dialog, .pet';
+  const SKIP = '.pgdots, .wk-days, .lgrip, input, select, textarea, .tabbar, dialog, .pet';
   const scrollsX = el => { for (; el && el !== document.body; el = el.parentElement){ const ox = getComputedStyle(el).overflowX; if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth) return true; } return false; };
   let sx = null, sy = 0, st = 0;
   const main = document.querySelector('main');

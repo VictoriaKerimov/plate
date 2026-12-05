@@ -408,7 +408,13 @@ body[data-tab=home] main>header,body[data-tab=data] main>header,body:not([data-t
 main{overflow-x:clip}
 .plus{border-top-left-radius:100%;width:var(--side);height:var(--side)}
 @media (min-width:461px){.tabbar{border:none;border-radius:0}}
-main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+/* Page dots: one per tab, centred just above the pill, showing the pages can be swiped. */
+.pgdots{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);display:flex;z-index:2;padding:0 6px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);transition:opacity .15s}
+.pgdots button{width:14px;height:24px;padding:0;border:none;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgdots i{display:block;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 55%,transparent);transition:background .2s,transform .2s}
+.pgdots .on i{background:var(--accent);transform:scale(1.15)}
+body:has(dialog[open]) .pgdots{opacity:0;pointer-events:none}
 
 /* ---------- Home: pet scene ---------- */
 #tabHome{gap:12px}
