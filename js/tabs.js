@@ -54,6 +54,54 @@
   }, { passive: true });
   main.addEventListener('touchcancel', () => { sx = null; }, { passive: true });
 
+  /* Hold the page dots (~250ms) to scrub: pages follow the finger at 3x its distance, snap on release.
+     While scrubbing the screen is locked to sideways movement; every exit path unlocks it. */
+  const dotBox = document.querySelector('.pgdots'), HOLD = 250, GAIN = 3;
+  let hold = null, scrub = null, ate = false;
+  const pageOf = id => document.querySelector(`.tab[data-tab="${id}"]`);
+  function startScrub(e){
+    hold = null;
+    scrub = { id: e.pointerId, x0: e.clientX, i0: ORDER.indexOf(cur), w: Math.min(innerWidth, 460) };
+    try { dotBox.setPointerCapture(e.pointerId); } catch {}
+    document.body.classList.add('scrubbing');
+  }
+  function moveScrub(e){
+    if (!scrub || e.pointerId !== scrub.id) return;
+    const p = Math.max(0, Math.min(ORDER.length - 1, scrub.i0 + GAIN * (e.clientX - scrub.x0) / scrub.w));
+    const i = Math.round(p);
+    if (ORDER[i] !== cur) go(ORDER[i]);
+    /* The page leans toward the next one as the finger moves, then snaps on release. */
+    pageOf(cur).style.transform = `translateX(${((i - p) * scrub.w * 0.6).toFixed(1)}px)`;
+  }
+  function endScrub(){
+    clearTimeout(hold); hold = null;
+    if (!scrub) return;
+    const page = pageOf(cur);
+    if (page){ page.style.transition = 'transform .18s ease-out'; page.style.transform = ''; setTimeout(() => { page.style.transition = ''; }, 200); }
+    try { dotBox.releasePointerCapture(scrub.id); } catch {}
+    scrub = null; ate = true; setTimeout(() => { ate = false; }, 350);
+    document.body.classList.remove('scrubbing');
+  }
+  dotBox.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    clearTimeout(hold);
+    hold = setTimeout(() => startScrub(e), HOLD);
+  });
+  dotBox.addEventListener('pointermove', e => {
+    if (scrub) return moveScrub(e);
+    /* Moving off before the hold completes is not a hold. */
+    if (hold && e.pointerType !== 'mouse' && Math.abs(e.movementX || 0) > 12){ clearTimeout(hold); hold = null; }
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dotBox.addEventListener(t, endScrub));
+  addEventListener('pointerup', endScrub); addEventListener('pointercancel', endScrub);
+  addEventListener('touchend', endScrub); addEventListener('touchcancel', endScrub);
+  addEventListener('blur', endScrub);
+  document.addEventListener('visibilitychange', endScrub);
+  /* A finished scrub must not also count as a tap on the dot under the finger. */
+  dotBox.addEventListener('click', e => { if (ate){ e.stopPropagation(); e.preventDefault(); } }, true);
+  /* iOS: block page scrolling only while scrubbing. */
+  document.addEventListener('touchmove', e => { if (scrub) e.preventDefault(); }, { passive: false });
+
   /* The logging sheet (Describe / photo). The corner + opens the quick menu (home.js), which leads here. */
   const dlg = $('#logDlg');
   window.openLogSheet = () => {
