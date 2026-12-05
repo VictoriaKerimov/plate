@@ -3,14 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#151129">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Plate">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <title>Plate</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -25,27 +22,81 @@
   </header>
 
   <section class="tab" id="tabHome" data-tab="home">
-    <section class="card petcard">
+    <div class="scene" id="scene">
+      <svg class="scene-bg" id="sceneBg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div class="scene-top">
+        <div class="scene-who"><h1 id="sceneName">Hi</h1><p class="scene-status" id="sceneStatus"></p></div>
+        <div class="hbtns"><button class="icon glass" id="sceneCoach" aria-label="Coach"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg><span class="dot" aria-hidden="true"></span><span class="bdg" aria-hidden="true">!</span></button><button class="icon glass" id="sceneSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+      </div>
       <div class="bubwrap"><div class="bub" id="petBub" aria-live="polite"></div></div>
       <div class="pet" id="pet" role="button" tabindex="0"></div>
-      <p class="petname" id="petName"></p>
-    </section>
-    <section class="card leftcard">
-      <span id="leftBig">0</span><small id="leftLbl">calories left</small>
-    </section>
-    <button type="button" class="card qmini" id="qHome" aria-label="Food quality. Open in Data.">
-      <span class="qm-l">Food quality</span><span class="qb" id="qHomeScore"><i></i>—</span>
-    </button>
-    <section class="card water">
-      <div class="wtop"><h2>Water</h2><span id="waterText"></span></div>
-      <div class="track wtrack"><i id="waterBar" style="background:var(--water);width:0"></i><i id="waterFoodBar" style="width:0"></i></div>
-      <p class="hint" id="waterSub"></p>
-      <div class="wmult">
-        <div class="seg" role="radiogroup" aria-label="How much of the container"><label><input type="radio" name="wMult" value="0.5"><span>Half</span></label><label><input type="radio" name="wMult" value="1" checked><span>×1</span></label><label><input type="radio" name="wMult" value="2"><span>×2</span></label></div>
-        <button class="btn undo" id="undoWater" aria-label="Undo last water">Undo</button>
+      <div class="scene-bot">
+        <button type="button" class="glass pillbtn" id="todayPill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="todayPillTxt">Today</span></button>
+        <button type="button" class="glass pillbtn" id="sceneStreak" aria-label="Streak. Open calendar."></button>
       </div>
-      <div class="wcons" id="wCons"></div>
-    </section>
+    </div>
+    <div class="weekbar" id="weekBar">
+      <button type="button" class="wk-today" id="wkToday" aria-label="Pick a date"><span id="wkTodayTxt">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+      <div class="wk-days" id="wkDays" role="listbox" aria-label="Days of the week"></div>
+    </div>
+    <p class="viewnote" id="viewNote" hidden></p>
+    <div class="hcards dsecs" id="homeCards">
+      <section class="dsec" data-sec="cal">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Calories eaten</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Calories eaten up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Calories eaten down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Calories eaten"><span></span></label></span></div>
+        <div class="card hcard" id="hc-cal">
+          <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></span><button type="button" class="cplus" id="calPlus" aria-label="Add to Calories eaten"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+          <div class="bignum" id="calBig">0</div>
+          <div class="minibars" id="calBars"></div>
+          <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+        </div>
+      </section>
+      <section class="dsec" data-sec="water">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Water</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Water up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Water down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Water"><span></span></label></span></div>
+        <div class="card hcard" id="hc-water">
+          <div class="chead"><span class="clbl">Water</span><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+          <div class="bignum" id="waterBig">0 oz</div>
+          <p class="csub" id="waterSub"></p>
+          <div class="cups" id="cups"></div>
+          <div class="cfoot"><span id="waterGoal">Goal</span><button type="button" class="cmenu" data-menu="water" aria-label="Water options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+        </div>
+      </section>
+      <section class="dsec" data-sec="fast">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Fasting</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Fasting up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Fasting down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Fasting"><span></span></label></span></div>
+        <div class="card hcard" id="hc-fast">
+          <div class="chead"><span class="clbl">Fasting</span></div>
+          <div id="fastBody"></div>
+          <div class="cfoot"><span id="fastGoalTxt">Goal</span><button type="button" class="cmenu" data-menu="fast" aria-label="Fasting options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+        </div>
+      </section>
+      <section class="dsec" data-sec="quality">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Food quality</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Food quality up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Food quality down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Food quality"><span></span></label></span></div>
+        <div class="card hcard" id="hc-quality">
+          <div class="chead"><span class="clbl">Food quality</span></div>
+          <div class="qrow"><div class="ringbox" id="qRing"></div><div><div class="qnum" id="qNum">No score yet</div><p class="csub" id="qSub"></p></div></div>
+          <div class="hexes" aria-label="Award slots, locked"><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
+          <div class="cfoot"><button type="button" class="linkbtn" id="unlockAwards">Unlock awards</button><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+        </div>
+      </section>
+      <section class="dsec" data-sec="weight">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Weight</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Weight up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Weight down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Weight"><span></span></label></span></div>
+        <div class="card hcard" id="hc-weight">
+          <div class="chead"><span class="clbl">Weight</span><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+          <div class="bignum" id="weightBig">No weight yet</div>
+          <p class="csub" id="weightSub"></p>
+          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+        </div>
+      </section>
+      <section class="dsec" data-sec="fibre">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Fibre</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Fibre up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Fibre down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Fibre"><span></span></label></span></div>
+        <div class="card hcard" id="hc-fibre">
+          <div class="chead"><span class="clbl">Fibre</span></div>
+          <div class="qrow"><div class="ringbox" id="fibRing"></div><div><div class="qnum">Daily level</div><p class="csub" id="fibSub"></p></div></div>
+          <div class="cfoot"><button type="button" class="linkbtn" id="fibLink">View your fibre intake</button><button type="button" class="cmenu" data-menu="fibre" aria-label="Fibre options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+        </div>
+      </section>
+    </div>
+    <button type="button" class="btn wide" id="homeOrderBtn" aria-pressed="false">Change order</button>
+    <div class="layoutbar" id="homeLayoutBar" hidden><p class="hint">Drag the handle or use the arrows to reorder. Turn a card off to hide it.</p><button type="button" class="rec" id="homeLayoutReset">Reset to default</button></div>
   </section>
 
   <section class="tab" id="tabData" data-tab="data" hidden>
@@ -174,6 +225,72 @@
     <input type="file" id="photoIn" accept="image/*" hidden>
     <p id="status" role="status"></p>
   </section>
+</dialog>
+
+<dialog id="quickMenu" class="qmenu" aria-label="Quick add">
+  <div class="qm-rows">
+    <div class="qm-row"><div><strong>Weight</strong><small id="qmWeight"></small></div><button type="button" class="qm-ic" id="qmWeightBtn" aria-label="Log weight"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg></button></div>
+    <div class="qm-row"><div><strong>Water</strong><small id="qmWater"></small></div><button type="button" class="qm-ic" id="qmWaterBtn" aria-label="Log water"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></button></div>
+    <div class="qm-row" id="qmFastRow"><div><strong>Fasting</strong><small id="qmFast"></small></div><button type="button" class="qm-ic qm-word" id="qmFastBtn">Start</button></div>
+  </div>
+  <div class="qm-btns">
+    <button type="button" id="qmKcal"><span class="qm-ic"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg></span>Enter kcal</button>
+    <button type="button" id="qmDescribe"><span class="qm-ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>Describe</button>
+  </div>
+  <button type="button" class="qm-scan" id="qmScan"><span><strong>Scan food</strong><small id="qmLeft"></small></span><span class="qm-cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button>
+</dialog>
+
+<dialog id="waterDlg" class="sheet">
+  <div class="edhead"><h2>Water intake</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="schips" id="wdChips" role="group" aria-label="Containers"></div>
+  <div class="seg wmultseg" role="radiogroup" aria-label="How much of the container"><label><input type="radio" name="wdMult" value="0.5"><span>Half</span></label><label><input type="radio" name="wdMult" value="1" checked><span>×1</span></label><label><input type="radio" name="wdMult" value="2"><span>×2</span></label></div>
+  <div class="padval"><span id="wdVal">0</span> <small>oz</small></div>
+  <div class="keypad" id="wdPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
+  <button type="button" class="btn primary wide" id="wdLog">Log water</button>
+</dialog>
+
+<dialog id="weightDlg" class="sheet">
+  <div class="edhead"><h2>Weight</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="padval"><span id="wtVal">0</span> <small>lb</small></div>
+  <div class="keypad" id="wtPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
+  <button type="button" class="btn primary wide" id="wtLog">Log weight</button>
+</dialog>
+
+<dialog id="kcalDlg" class="sheet">
+  <div class="edhead"><h2>Enter kcal</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="field"><label for="kcName">Name (optional)</label><input type="text" id="kcName" maxlength="60" placeholder="Quick calories"></div>
+  <div class="field"><label for="kcKcal">Calories</label><input type="number" id="kcKcal" inputmode="numeric" min="0" max="5000"></div>
+  <div class="three field">
+    <div><label for="kcP">Protein g</label><input type="number" id="kcP" inputmode="decimal" min="0" placeholder="Optional"></div>
+    <div><label for="kcC">Carbs g</label><input type="number" id="kcC" inputmode="decimal" min="0" placeholder="Optional"></div>
+    <div><label for="kcF">Fat g</label><input type="number" id="kcF" inputmode="decimal" min="0" placeholder="Optional"></div>
+  </div>
+  <div class="field"><span class="lbl">Meal</span><div class="seg mealseg" id="kcMealSeg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="kcMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="kcMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="kcMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="kcMeal" value="Snack"><span>Snack</span></label></div></div>
+  <p class="hint" id="kcErr"></p>
+  <button type="button" class="btn primary wide" id="kcLog">Log it</button>
+</dialog>
+
+<dialog id="cardMenu" class="popmenu" aria-label="Card options"><div id="cardMenuItems"></div></dialog>
+
+<dialog id="monthDlg" class="sheet">
+  <div class="calnav"><button class="icon" id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button class="icon" id="mNext" aria-label="Next month">›</button></div>
+  <div class="dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+  <div class="cgrid" id="mGrid"></div>
+  <div class="actions"><button class="btn" data-close>Close</button><button class="btn primary" id="mToday">Today</button></div>
+</dialog>
+
+<dialog id="fastGoalDlg" class="sheet">
+  <div class="edhead"><h2 id="fgTitle">Goal length</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="stepper"><button type="button" class="icon" id="fgMinus" aria-label="One hour less">−</button><div class="padval"><span id="fgVal">12</span> <small>hours</small></div><button type="button" class="icon" id="fgPlus" aria-label="One hour more">+</button></div>
+  <div class="field"><label for="fgCustom">Custom hours</label><input type="number" id="fgCustom" inputmode="decimal" min="1" max="72" step="0.5"></div>
+  <button type="button" class="btn primary wide" id="fgSave">Save</button>
+</dialog>
+
+<dialog id="fastStartDlg" class="sheet">
+  <div class="edhead"><h2>Started</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="field"><label for="fsWhen">When did this fast start?</label><input type="datetime-local" id="fsWhen"></div>
+  <p class="hint" id="fsErr"></p>
+  <button type="button" class="btn primary wide" id="fsSave">Save</button>
 </dialog>
 
 <dialog id="coachDlg">
@@ -316,6 +433,13 @@
     <label class="sw"><input type="checkbox" id="sLight" aria-label="Light mode"><span></span></label>
   </div>
 
+  <h3 class="sect">Intermittent fasting</h3>
+  <div class="switchrow" style="border-top:none;padding-top:0">
+    <div><strong>Fasting card on Home</strong><small>Start and end your own fasts. Logging food is always allowed.</small></div>
+    <label class="sw"><input type="checkbox" id="sFastOn" aria-label="Intermittent fasting"><span></span></label>
+  </div>
+  <div class="field" id="sFastHoursBox"><label for="sFastHours">Default fast length (hours)</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
+
   <h3 class="sect">AI coach</h3>
   <div class="tune">
     <div class="field"><label for="cStrict"><span>Strictness</span><span id="cStrictV"></span></label><input type="range" id="cStrict" min="1" max="5" step="1"><div class="rng"><span>Gentle</span><span>Strict</span></div></div>
@@ -345,6 +469,7 @@
 <script src="js/ai.js"></script>
 <script src="js/log.js"></script>
 <script src="js/water.js"></script>
+<script src="js/fasting.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/geo.js"></script>
@@ -354,7 +479,8 @@
 <script src="js/coach.js"></script>
 <script src="js/pets.js"></script>
 <script src="js/tabs.js"></script>
-<script src="js/data.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/home.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

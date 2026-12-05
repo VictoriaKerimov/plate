@@ -90,11 +90,11 @@ function mouth(t,a){
 var blush='<ellipse cx="70" cy="113" rx="9.5" ry="5.5" fill="#F2848F" opacity="0.6"/><ellipse cx="170" cy="113" rx="9.5" ry="5.5" fill="#F2848F" opacity="0.6"/>';
 var star=function(x,y,s){return '<path d="M'+x+' '+(y-s)+'L'+(x+s*.3)+' '+(y-s*.3)+'L'+(x+s)+' '+y+'L'+(x+s*.3)+' '+(y+s*.3)+'L'+x+' '+(y+s)+'L'+(x-s*.3)+' '+(y+s*.3)+'L'+(x-s)+' '+y+'L'+(x-s*.3)+' '+(y-s*.3)+'Z" fill="#F5B83D" stroke="#3B2418" stroke-width="1.2" stroke-linejoin="round"/>';};
 var heart=function(x,y){return '<path d="M'+x+' '+(y+5)+'C'+(x-10)+' '+(y-2)+' '+(x-5)+' '+(y-9)+' '+x+' '+(y-3)+'C'+(x+5)+' '+(y-9)+' '+(x+10)+' '+(y-2)+' '+x+' '+(y+5)+'Z" fill="#F2748F" stroke="#3B2418" stroke-width="1.2" stroke-linejoin="round"/>';};
-var zz='<text x="190" y="52" font-size="20" style="fill:var(--muted);font-family:Figtree,system-ui,sans-serif">z</text><text x="208" y="32" font-size="15" style="fill:var(--muted);font-family:Figtree,system-ui,sans-serif">z</text>';
+var zz='<text x="190" y="52" font-size="20" style="fill:var(--muted);font-family:inherit">z</text><text x="208" y="32" font-size="15" style="fill:var(--muted);font-family:inherit">z</text>';
 var moods={
  happy:{n:'Happy',e:'lid',m:'smile',b:1,x:function(){return ''},l:['Hi! Ready to log something tasty?']},
  excited:{n:'Excited',e:'tallbig',m:'open',b:1,x:function(){return star(22,70,9)+star(218,62,7)+star(28,108,5)},l:['Goal hit! Let\'s go!']},
- sleepy:{n:'Sleepy',e:'closed',m:'tiny',b:0,x:function(){return zz},l:['Fasting window... zzz. See you in the morning.']},
+ sleepy:{n:'Sleepy',e:'closed',m:'tiny',b:0,x:function(){return zz},l:['So sleepy... zzz. See you in the morning.']},
  hungry:{n:'Hungry',e:'tall',m:'o',b:0,x:function(){return ''},l:['My tummy is making noises. Meal time?']},
  proud:{n:'Proud',e:'happy',m:'smile',b:1,x:function(){return star(120,30,9)+star(40,80,6)+star(200,80,6)},l:['Nice!','Good job!']},
  gentle:{n:'Gentle',e:'lidlow',m:'flat',b:0,x:function(){return '<path d="M80 118Q75 126 80 129Q85 126 80 118Z" fill="#6FB4E8" stroke="#3B2418" stroke-width="1"/>'},l:['Don\'t worry, tomorrow is a new day.']}
@@ -126,8 +126,9 @@ function petSVG(species,mood,label){
 var MILESTONES=[3,7,14,21,30,50,75,100,150,200,250,300,365];
 function petMood(s){
   var now=new Date(),h=now.getHours(),d=today(),es=d.entries||[];
-  var fasting=typeof inFastingWindow==='function'?inFastingWindow(now):null;
-  if(fasting===true||(fasting===null&&(h>=22||h<5)))return 'sleepy';
+  var fasting=typeof inFastingWindow==='function'?inFastingWindow(now):null,night=h>=21||h<6;
+  /* Sleepy: night time while a fast is running. People who don't use fasting: late at night. */
+  if((fasting===true&&night)||(fasting===null&&(h>=22||h<5)))return 'sleepy';
   if(s.goal>0&&s.kcal>s.goal)return 'gentle';
   var hit=(s.goal>0&&s.kcal>=s.goal*.9)||(profile.waterGoal&&d.water>=profile.waterGoal)||(s.tp>0&&s.p>=s.tp);
   if(hit)return 'excited';
@@ -135,6 +136,11 @@ function petMood(s){
   if(es.length&&MILESTONES.indexOf(n)>=0)return 'proud';
   var y=new Date();y.setDate(y.getDate()-1);
   if(!es.length&&!hasFood(dayKey(y))&&Object.keys(days).some(function(k){return k<dayKey(y)&&hasFood(k);}))return 'gentle';
+  if(fasting===true){
+    /* During a fast: hungry only in the last 30 minutes before its goal, never a meal-overdue nudge. */
+    var tg=typeof fastToGoal==='function'?fastToGoal(+now):null;
+    return tg!=null&&tg<=30*6e4&&tg>0?'hungry':'happy';
+  }
   if(h>=7&&h<21){
     var last=es.reduce(function(m,e){var t=+e.id;return t>1e12&&t>m?t:m;},0);
     var ever=es.length||Object.keys(days).some(hasFood);
@@ -155,7 +161,7 @@ function renderPet(s){
   var label=(info.name||A[info.sp].n)+', feeling '+moods[mood].n.toLowerCase()+'. Tap to pet.';
   box.innerHTML=petSVG(info.sp,mood,label);
   document.getElementById('petBub').textContent=pick(moods[mood].l);
-  document.getElementById('petName').textContent=info.name||A[info.sp].n;
+  if(window.onPetMood)window.onPetMood(info.name||A[info.sp].n,moods[mood].n);
 }
 function petTap(){
   var box=document.getElementById('pet'),svg=box.querySelector('svg');if(!svg||!cur)return;

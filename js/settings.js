@@ -35,6 +35,7 @@ function syncProv(){
   provCur = $('#sProv').value; showProv();
 }
 $('#sProv').addEventListener('change', syncProv);
+$('#sFastOn').addEventListener('change', e => { $('#sFastHoursBox').hidden = !e.target.checked; });
 
 function openSettings(){
   const p = profile || { name:'', calGoal:2000, waterGoal:64, school:'umd', theme:'lavender', provider:'gemini', keyG:'', modelG:'', keyA:'', modelA:'' };
@@ -49,6 +50,7 @@ function openSettings(){
   const pet = p.pet || {}, ps = $('#sPet');
   if (!ps.options.length && window.PET_KEYS) PET_KEYS.forEach(k => ps.add(new Option(PET_NAMES[k], k)));
   ps.value = pet.species || 'fox'; $('#sPetName').value = pet.name || ''; $('#sPetPers').value = pet.personality || 'cheerful';
+  if (typeof fastSettings === 'function'){ const fs = fastSettings(); $('#sFastOn').checked = !!fs.on; $('#sFastHours').value = fs.hours || 12; $('#sFastHoursBox').hidden = !fs.on; }
   $('#sMode').value = p.calMode || 'own'; $('#sAddBurn').checked = !!p.addBurn; $('#sConfirm').checked = p.confirmLog !== false;
   consDraft = JSON.parse(JSON.stringify(containersOf(p))); consEditor($('#sCons'), consDraft); $('#sFoodWater').checked = !p.drinksOnly;
   $('#sRerun').hidden = !profile;
@@ -113,6 +115,8 @@ $('#saveSet').onclick = () => {
     provider: provCur, keyG: (provVals.gemini || {}).key || '', modelG: (provVals.gemini || {}).model || '', keyA: (provVals.anthropic || {}).key || '', modelA: (provVals.anthropic || {}).model || '', body: readBody(), calMode: mode, addBurn: $('#sAddBurn').checked, confirmLog: $('#sConfirm').checked, coachName: profile && profile.coachName, pet: Object.assign({}, profile && profile.pet, { species: $('#sPet').value || 'fox', name: $('#sPetName').value.trim().slice(0, 24), personality: $('#sPetPers').value }), coach: { strict: +$('#cStrict').value, detail: +$('#cDetail').value, nudges: +$('#cNudge').value, limit: Math.round(+$('#cLimit').value) >= 10 ? Math.round(+$('#cLimit').value) : CC.limit },
     containers: cons.list, drinksOnly: !$('#sFoodWater').checked
   });
+  const fh = +$('#sFastHours').value;
+  profile.food = Object.assign({}, profile.food || {}, { fasting: { on: $('#sFastOn').checked, hours: fh >= 1 && fh <= 72 ? Math.round(fh * 2) / 2 : 12 } }); delete profile.food.fast;
   store.set('plate.profile', profile); menus = {}; fillWhere();
   applyTheme(profile.theme, profile.light); dlg.close(); render(); renderLimit();
 };
