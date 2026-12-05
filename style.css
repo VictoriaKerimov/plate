@@ -732,3 +732,70 @@ dialog.dh{background:var(--bg);padding-top:calc(10px + env(safe-area-inset-top))
 .sv-step b{display:block;font-size:22px}
 .sv-step small{display:block;color:var(--muted);font-size:15px;min-height:20px}
 .sv-kcal{font-size:44px;font-weight:800;line-height:1.05}
+
+/* ---------- Add food, build-your-own stations, dining hall check ---------- */
+.dh-addbtn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--text);font:700 15px var(--font);cursor:pointer;white-space:nowrap}
+.dh-addbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.dh-addbtn[hidden]{display:none}
+.sv-mine{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.sv-mine[hidden]{display:none}
+.af-lead{margin:0 0 10px}
+.af-modes{margin-bottom:12px}
+.af-modes span{font-size:15px;padding:8px 4px}
+.af [hidden],.st [hidden]{display:none!important}
+.af textarea{width:100%;min-height:110px;margin-top:4px}
+.af-img{margin-top:10px}
+.af-key{margin:6px 0 10px;color:var(--text)}
+.af-key .linkbtn{color:var(--accent2)}
+.af-estnote{margin:0 0 10px;padding:10px 14px;border-radius:16px;background:var(--s2);font-size:15px}
+.af-two{grid-template-columns:1fr 1fr}
+.st-sec{margin:4px 0 14px}
+.st-h{font-size:20px;font-weight:800;margin:6px 4px 10px}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st-chip{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:76px;padding:14px 16px;border:none;border-radius:22px;background:#fff;color:#1d1733;text-align:left;cursor:pointer;transition:transform .12s}
+.st-chip:active{transform:scale(.97)}
+.st-chip strong{font-size:18px;font-weight:750;line-height:1.2}
+.st-chip small{font-size:14px;color:#6f6890}
+.st-add{background:transparent;border:1.5px dashed var(--line);color:var(--text)}
+.st-total .bignum{font-size:44px;font-weight:800;line-height:1.05}
+.st-tip{margin:10px 0 8px}
+.st-row{display:grid;grid-template-columns:1fr 64px auto 38px;align-items:center;gap:6px;min-height:56px;border-top:1px solid #eee9fa}
+.st-row:first-child{border-top:none}
+.st-check{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;min-width:0}
+.st-check input{position:absolute;opacity:0;width:1px;height:1px}
+.st-check i{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:2px solid #c9c1e6;display:grid;place-items:center}
+.st-check input:checked+i{background:#7a5cff;border-color:#7a5cff}
+.st-check input:checked+i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.st-check input:focus-visible+i{outline:2px solid #7a5cff;outline-offset:2px}
+.st-nm{font-size:16px;font-weight:600;line-height:1.25}
+.st-amt{width:64px;min-height:40px!important;padding:6px 8px;border-radius:12px!important;border:1px solid #e4def8;background:#f7f5fd;color:#1d1733;text-align:center;font-size:16px}
+.st-u{font-size:14px;color:#6f6890;min-width:28px}
+.st-kc{text-align:right;font-weight:700;font-size:15px;color:#b3abd0}
+.st-row.on .st-kc{color:#1d1733}
+.st-more{margin-top:12px}
+.st-edit{display:block;margin:8px auto 0;background:none;border:none;color:var(--accent2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.st-erow{padding:12px 0;border-top:1px solid var(--line)}
+.st-erow:first-child{border-top:none}
+.st-etop{display:flex;gap:8px;align-items:center}
+.st-etop .st-en{flex:1}
+.st-del{width:44px;height:44px;border:none;background:none;color:var(--muted);font-size:22px;cursor:pointer}
+.st-per{margin:8px 0 4px;font-size:13px;color:var(--muted)}
+.st-egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.st-egrid label{display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.st-egrid input{width:100%;min-height:42px;padding:6px 8px}
+.st-danger{display:flex;justify-content:space-between;margin-top:10px}
+.st-danger .linkbtn,.sv-mine .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.checknote{display:block;width:100%;margin:0;padding:14px 18px;border:none;border-radius:22px;background:#fff;color:#1d1733;text-align:left;font:600 16px var(--font);box-shadow:inset 4px 0 0 var(--accent);cursor:pointer}
+.checknote[hidden]{display:none}
+/* header row holds the buttons; the big page title sits under it so it never gets cut off */
+.dh-sp{flex:1}
+.dh-title{font-size:30px;font-weight:800;line-height:1.15;margin:0 4px 14px;overflow-wrap:anywhere}
+/* white cards inside dark pages: use the light card colours for everything inside */
+.dh-card{--text:#1d1733;--muted:#6f6890;--s1:#fff;--s2:#f0ecfb;--line:#e4def8;--accent2:#5b3fd1}
+.st-row input.st-amt{background:#f7f5fd;color:#1d1733;border:1px solid #e4def8}
+.st-row{grid-template-columns:minmax(0,1fr) 54px 30px 34px;gap:5px}
+.st-row input.st-amt{width:54px;padding:6px 4px}
+.st-nm{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.st-check{gap:8px}
+@media (max-width:340px){.st-nm{font-size:15px}.st-u{font-size:13px}}
+.st-total{position:sticky;top:-20px;z-index:1;margin:0 -20px;padding:6px 20px 10px;background:var(--s1)}

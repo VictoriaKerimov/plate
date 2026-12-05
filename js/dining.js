@@ -23,7 +23,7 @@ function toggleFav(h, m){
   if (f) favs = favs.filter(x => x !== f);
   else {
     const b = parseServing(m.serving);
-    favs.push({ id: 'f' + Date.now(), name: m.name, menuKey: mkey(m), hall: h, kcal: num(m.cal), p: num(m.p), c: num(m.c), f: num(m.f), fiber: num(m.fiber), sugar: num(m.sugar), sodium: num(m.sodium), health: 0, portion: 1, simple: true, ...(b ? { base: b } : {}) });
+    favs.push({ id: 'f' + Date.now(), name: m.name, menuKey: mkey(m), hall: h, kcal: num(m.cal), p: num(m.p), c: num(m.c), f: num(m.f), fiber: num(m.fiber), sugar: num(m.sugar), sodium: num(m.sodium), health: 0, portion: 1, simple: true, ...(b ? { base: b } : {}), ...(m.mine ? { mine: true, myId: m.id } : {}) });
   }
   saveFavs(); if (typeof renderFavs === 'function') renderFavs();
   return !f;
@@ -53,7 +53,7 @@ function show(v){
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   $('#dhTitle').textContent = v === 'halls' ? 'Dining hall' : v === 'favs' ? 'Favorites' : short(hall);
-  $('#dhStar').hidden = v === 'favs';
+  $('#dhStar').hidden = v === 'favs'; $('#dhAdd').hidden = v === 'favs';
   $('#dhHalls').hidden = v !== 'halls'; $('#dhHall').hidden = v !== 'hall'; $('#dhFavs').hidden = v !== 'favs';
   dlg.scrollTop = 0;
 }
@@ -84,14 +84,25 @@ async function drawHall(){
   list.innerHTML = '<p class="dh-empty">Loading the menu…</p>'; note.hidden = true;
   menuData = await loadMenu(h);
   if (h !== hall) return;
-  if (!menuData){ list.innerHTML = ''; list.append(el('p', 'dh-empty', 'This hall’s menu isn’t available right now. Check your connection and try again.')); return; }
-  if (menuData.date !== dayKey()){ note.hidden = false; note.textContent = `Today’s menu isn’t posted yet. This is the menu from ${dayText(menuData.date)}.`; }
+  if (!menuData){ note.hidden = false; note.textContent = 'This hall’s menu isn’t available right now. Check your connection and try again.'; menuData = { meals: {} }; }
+  else if (menuData.date !== dayKey()){ note.hidden = false; note.textContent = `Today’s menu isn’t posted yet. This is the menu from ${dayText(menuData.date)}.`; }
   drawList();
 }
 function drawList(){
   const list = $('#dhList'), q = $('#dhSearch').value.trim().toLowerCase(), lists = mealLists(menuData);
   list.innerHTML = '';
   let any = false;
+  /* Build your own stations (js/stations.js) */
+  if (window.stationsSection){ const sec = stationsSection(hall, q); if (sec){ list.append(sec); any = true; } }
+  /* Foods the person added themselves show in every hall */
+  const mine = (window.myFoods ? myFoods() : []).filter(i => !q || i.name.toLowerCase().includes(q));
+  if (mine.length){
+    any = true;
+    const det = el('details', 'dh-meal'); det.open = true;
+    const sum = el('summary'); sum.append(el('span', '', 'Added by you'), el('small', '', `${mine.length} item${mine.length === 1 ? '' : 's'}`));
+    const card = el('div', 'dh-card'); mine.forEach(i => card.append(foodRow(i)));
+    det.append(sum, card); list.append(det);
+  }
   MEAL3.forEach(ml => {
     const items = q ? lists[ml].filter(i => i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q)) : lists[ml];
     if (!items.length) return;
@@ -119,7 +130,7 @@ function starBtn(on, label, onTap){
 }
 function foodRow(i){
   const row = el('div', 'dh-row'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', `Log ${i.name}, ${Math.round(num(i.cal))} calories`);
-  const info = el('div', 'dh-info'); info.append(el('strong', '', i.name), el('small', '', i.serving || '1 serving'));
+  const info = el('div', 'dh-info'); info.append(el('strong', '', i.name), el('small', '', [i.serving || '1 serving', i.mine ? (i.est ? 'Added by you, estimated' : 'Added by you') : ''].filter(Boolean).join(' · ')));
   const kc = el('span', 'dh-kc', `${Math.round(num(i.cal))}`); kc.append(el('small', '', ' kcal'));
   const on = !!favOf(hall, i);
   const star = starBtn(on, on ? `Remove ${i.name} from favorites` : `Add ${i.name} to favorites`, s => {
@@ -139,6 +150,7 @@ function openServing(m, h){
   sv = { m, h, s: 1, b: parseServing(m.serving) };
   $('#svName').textContent = m.name;
   $('#svPer').textContent = `1 serving is ${m.serving || '1 serving'} · ${Math.round(num(m.cal))} kcal · ${short(h)}`;
+  $('#svMine').hidden = !m.mine;
   const ml = mealFor(new Date());
   document.querySelectorAll('input[name=svMeal]').forEach(r => r.checked = r.value === ml);
   drawServing(); $('#svDlg').showModal();
@@ -157,7 +169,7 @@ $('#svPlus').onclick = () => { const i = STEPS.findIndex(x => x > sv.s); sv.s = 
 function entryFrom(m, h, s, meal){
   const b = parseServing(m.serving);
   return { id: Date.now(), name: String(m.name).slice(0, 80), kcal: Math.round(num(m.cal) * s), p: num(m.p) * s, c: num(m.c) * s, f: num(m.f) * s,
-    fiber: num(m.fiber) * s, sugar: num(m.sugar) * s, sodium: num(m.sodium) * s, portion: s, simple: true, ...(b ? { base: b } : {}), meal, hall: h, src: 'menu' };
+    fiber: num(m.fiber) * s, sugar: num(m.sugar) * s, sodium: num(m.sodium) * s, portion: s, simple: true, ...(b ? { base: b } : {}), meal, hall: h, src: m.mine ? 'mine' : 'menu' };
 }
 $('#svLog').onclick = () => {
   const meal = (document.querySelector('input[name=svMeal]:checked') || {}).value || mealFor(new Date());
@@ -166,10 +178,12 @@ $('#svLog').onclick = () => {
 };
 
 /* Log and stay on the page, so several foods from one meal are quick to add. */
-function logOne(e){
+function logOne(e, label){
   if (activeDay && activeDay > dayKey()) selectDay(dayKey());   // future days are view only
   commitLog([e], 0, `Logged ${e.name}.`);
-  toast(`Added ${e.name} to ${e.meal}`);
+  /* Menu foods get one AI sanity check per meal when the page closes (js/dhcheck.js). */
+  const checked = e.src === 'menu' && window.dhCheck ? dhCheck.add(e) : null;
+  toast(`Added ${label || e.name} to ${e.meal}${checked === false ? ' · not checked' : ''}`);
 }
 function toast(t){
   const n = $('#dhToast'); n.textContent = t; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
@@ -190,8 +204,9 @@ function drawFavs(){
     const star = starBtn(true, `Remove ${f.name} from favorites`, () => { favs = favs.filter(x => x.id !== f.id); saveFavs(); if (typeof renderFavs === 'function') renderFavs(); drawFavs(); });
     const go = () => {
       const meal = (document.querySelector('input[name=dfMeal]:checked') || {}).value || ml;
-      const copy = JSON.parse(JSON.stringify(f)); delete copy.menuKey;
+      const copy = JSON.parse(JSON.stringify(f)); delete copy.menuKey; delete copy.mine;
       Object.assign(copy, { id: Date.now(), meal, hall: f.hall || '', favId: f.id });
+      if (f.menuKey && f.hall && !f.mine) copy.src = 'menu';
       logOne(copy);
     };
     row.onclick = go; row.onkeydown = ev => { if (ev.key === 'Enter') go(); };
@@ -206,4 +221,9 @@ function openDining(){
   show('halls'); drawHalls(); dlg.showModal();
 }
 window.openDining = openDining;
+$('#svEdit').onclick = () => { const id = sv.m.id; $('#svDlg').close(); openAddFood(id); };
+$('#svDel').onclick = () => { const id = sv.m.id; $('#svDlg').close(); deleteMyFood(id); toast('Deleted'); drawList(); };
+$('#dhAdd').onclick = () => { if (window.openAddFood) openAddFood(); };
+dlg.addEventListener('close', () => { if (window.dhCheck) dhCheck.run(); });
+window.dhApi = { hall: () => hall, logOne, toast, redraw: () => { if (view === 'hall' && menuData) drawList(); }, short, el };
 })();
