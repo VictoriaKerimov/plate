@@ -411,17 +411,22 @@ dialog.sheet[open]{animation:sheetup .22s var(--ease)}
 .sheet .schips{margin-bottom:12px}
 
 /* header lives only off Home; Home has the scene instead */
-body[data-tab=home] main>header,body:not([data-tab]) main>header{display:none}
+body[data-tab=home] main>header,body[data-tab=data] main>header,body:not([data-tab]) main>header{display:none}
 
 /* ---------- Bottom bar: four tabs inside one pill, then the corner + ---------- */
-.tabbar{--side:calc(var(--slot) + env(safe-area-inset-bottom) * .5);grid-template-columns:repeat(4,1fr) calc(var(--side) + 10px);padding:8px 0 calc(env(safe-area-inset-bottom) + 8px) 10px;background:linear-gradient(to bottom,transparent,var(--bg) 35%);border-top:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.tabbar::before{content:"";position:absolute;left:10px;right:calc(var(--side) + 10px);top:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border-radius:999px;background:var(--s1);border:1px solid color-mix(in srgb,var(--muted) 35%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
+.tabbar{--side:calc(var(--slot) + env(safe-area-inset-bottom) * .5);grid-template-columns:repeat(5,1fr);padding:8px 0 calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(to bottom,transparent,var(--bg) 35%);border-top:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tabbar::before{content:"";position:absolute;left:6px;right:calc(var(--slot) + 2px);top:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border-radius:999px;background:var(--s1);border:1px solid color-mix(in srgb,var(--muted) 35%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
 .tb{z-index:1;min-height:64px;gap:2px;padding:6px 0 5px;color:var(--muted);font-weight:600}
-.tb svg{width:26px;height:26px;padding:0;box-sizing:content-box;border-radius:50%;transition:background .2s,color .2s}
-.tb>svg{width:26px;height:26px;padding:7px;margin:-7px 0 -5px}
+.tb{min-height:64px;padding:0;-webkit-tap-highlight-color:transparent}
+.tb svg{width:28px;height:28px;overflow:visible;stroke-width:2;transition:color .2s}
 .tb.on{color:var(--on)}
-.tb.on>svg{background:var(--accent);stroke:var(--on)}
-.tb.on span{color:var(--text)}
+/* The Meals icon uses a 24-unit viewBox (the others 28), so a thinner stroke draws the same 2px line. */
+.tb[data-go=meals] svg{stroke-width:1.72}
+.tb-ind{position:absolute;left:0;top:16px;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:var(--accent);z-index:0;pointer-events:none}
+.tb-ind.ready{transition:transform .22s var(--ease)}
+.tab.in-r{animation:tabr .22s var(--ease)}.tab.in-l{animation:tabl .22s var(--ease)}
+@keyframes tabr{from{transform:translateX(48px);opacity:.3}}@keyframes tabl{from{transform:translateX(-48px);opacity:.3}}
+main{overflow-x:clip}
 .plus{border-top-left-radius:100%;width:var(--side);height:var(--side)}
 @media (min-width:461px){.tabbar{border:none;border-radius:0}}
 main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
@@ -591,6 +596,21 @@ dialog.qmenu[open]{animation:qmin .2s var(--ease)}
 
 /* month picker reuses the calendar grid */
 #mGrid button.logged::after{background:var(--accent)}
+
+/* Settings > Layout */
+.lhead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}
+.lhead h3{margin:0;font-size:18px;font-weight:700}
+.llist{display:grid;gap:8px}
+.lrowi{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 4px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
+.lrowi.drag{border-color:var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.4);position:relative;z-index:2}
+.lgrip{display:grid;place-items:center;width:44px;height:44px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lgrip svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.lname{flex:1;min-width:0}
+.lname b{display:block;font-size:17px;font-weight:600}
+.lname small{display:block;font-size:13px;color:var(--muted)}
+.lrowi .icon.sm{background:var(--s1);font-size:18px}
+.lrowi .sw{margin-left:4px}
+#dataSecs .dsec-bar{margin-top:4px}
 
 @media (prefers-reduced-motion:reduce){*,dialog[open]{animation:none!important}}
 

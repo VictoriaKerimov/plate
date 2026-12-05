@@ -36,13 +36,12 @@
       </div>
     </div>
     <div class="weekbar" id="weekBar">
-      <button type="button" class="wk-today" id="wkToday" aria-label="Pick a date"><span id="wkTodayTxt">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <div class="wk-days" id="wkDays" role="listbox" aria-label="Days of the week"></div>
+      <button type="button" class="wk-today" aria-label="Pick a date"><span class="wk-today-txt">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+      <div class="wk-days" role="listbox" aria-label="Days of the week"></div>
     </div>
     <p class="viewnote" id="viewNote" hidden></p>
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Calories eaten</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Calories eaten up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Calories eaten down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Calories eaten"><span></span></label></span></div>
         <div class="card hcard" id="hc-cal">
           <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></span><button type="button" class="cplus" id="calPlus" aria-label="Add to Calories eaten"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="calBig">0</div>
@@ -51,7 +50,6 @@
         </div>
       </section>
       <section class="dsec" data-sec="water">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Water</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Water up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Water down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Water"><span></span></label></span></div>
         <div class="card hcard" id="hc-water">
           <div class="chead"><span class="clbl">Water</span><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="waterBig">0 oz</div>
@@ -61,7 +59,6 @@
         </div>
       </section>
       <section class="dsec" data-sec="fast">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Fasting</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Fasting up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Fasting down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Fasting"><span></span></label></span></div>
         <div class="card hcard" id="hc-fast">
           <div class="chead"><span class="clbl">Fasting</span></div>
           <div id="fastBody"></div>
@@ -69,16 +66,13 @@
         </div>
       </section>
       <section class="dsec" data-sec="quality">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Food quality</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Food quality up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Food quality down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Food quality"><span></span></label></span></div>
         <div class="card hcard" id="hc-quality">
           <div class="chead"><span class="clbl">Food quality</span></div>
           <div class="qrow"><div class="ringbox" id="qRing"></div><div><div class="qnum" id="qNum">No score yet</div><p class="csub" id="qSub"></p></div></div>
-          <div class="hexes" aria-label="Award slots, locked"><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="hex" aria-hidden="true"><svg viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z"/><rect x="14.5" y="20" width="11" height="9" rx="2"/><path d="M16.5 20v-3a3.5 3.5 0 0 1 7 0v3"/></svg></span></div>
-          <div class="cfoot"><button type="button" class="linkbtn" id="unlockAwards">Unlock awards</button><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="weight">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Weight</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Weight up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Weight down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Weight"><span></span></label></span></div>
         <div class="card hcard" id="hc-weight">
           <div class="chead"><span class="clbl">Weight</span><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="weightBig">No weight yet</div>
@@ -86,25 +80,17 @@
           <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
-      <section class="dsec" data-sec="fibre">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Fibre</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Fibre up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Fibre down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Fibre"><span></span></label></span></div>
-        <div class="card hcard" id="hc-fibre">
-          <div class="chead"><span class="clbl">Fibre</span></div>
-          <div class="qrow"><div class="ringbox" id="fibRing"></div><div><div class="qnum">Daily level</div><p class="csub" id="fibSub"></p></div></div>
-          <div class="cfoot"><button type="button" class="linkbtn" id="fibLink">View your fibre intake</button><button type="button" class="cmenu" data-menu="fibre" aria-label="Fibre options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
-        </div>
-      </section>
     </div>
-    <button type="button" class="btn wide" id="homeOrderBtn" aria-pressed="false">Change order</button>
-    <div class="layoutbar" id="homeLayoutBar" hidden><p class="hint">Drag the handle or use the arrows to reorder. Turn a card off to hide it.</p><button type="button" class="rec" id="homeLayoutReset">Reset to default</button></div>
   </section>
 
   <section class="tab" id="tabData" data-tab="data" hidden>
-    <div class="dhead2"><h2 class="ttl">Data</h2><button type="button" class="btn" id="layoutBtn" aria-pressed="false">Edit layout</button></div>
-    <div class="layoutbar" id="layoutBar" hidden><p class="hint">Drag the handle or use the arrows to reorder. Turn a section off to hide it.</p><button type="button" class="rec" id="layoutReset">Reset to default</button></div>
+    <div class="weekbar">
+      <button type="button" class="wk-today" aria-label="Pick a date"><span class="wk-today-txt">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+      <div class="wk-days" role="listbox" aria-label="Days of the week"></div>
+    </div>
     <div class="dsecs" id="dataSecs">
       <section class="dsec" data-sec="today">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Today</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Today up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Today down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Today"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>Today</h2></div>
         <div class="dsec-body">
         <section class="card hero">
           <div class="hero-r">
@@ -124,13 +110,13 @@
         </div>
       </section>
       <section class="dsec" data-sec="log">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Food log</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Food log up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Food log down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Food log"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>Food log</h2></div>
         <div class="dsec-body">
           <div class="card mlog" id="foodLog"></div>
         </div>
       </section>
       <section class="dsec" data-sec="quality">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Food quality</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Food quality up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Food quality down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Food quality"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>Food quality</h2></div>
         <div class="dsec-body">
         <section class="card health">
           <div class="htop"><h2>Today</h2><span id="hScore">—</span></div>
@@ -140,7 +126,7 @@
         </div>
       </section>
       <section class="dsec" data-sec="streak">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Streak calendar</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Streak calendar up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Streak calendar down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Streak calendar"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>Streak calendar</h2></div>
         <div class="dsec-body">
         <div class="card calcard">
           <div class="calnav">
@@ -155,19 +141,19 @@
         </div>
       </section>
       <section class="dsec" data-sec="trends">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Trends</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Trends up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Trends down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Trends"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>Trends</h2></div>
         <div class="dsec-body">
         <div class="card soon"><p class="hint">Charts of your week and month. Coming soon.</p></div>
         </div>
       </section>
       <section class="dsec" data-sec="awards">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Awards</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Awards up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Awards down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Awards"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>Awards</h2></div>
         <div class="dsec-body">
         <div class="card soon"><p class="hint">Badges you earn along the way. Coming soon.</p></div>
         </div>
       </section>
       <section class="dsec" data-sec="history">
-        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>History and favourites</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move History and favourites up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move History and favourites down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show History and favourites"><span></span></label></span></div>
+        <div class="dsec-bar"><h2>History and favourites</h2></div>
         <div class="dsec-body">
         <div class="card soon"><p class="hint">Past meals and your saved favourites. Coming soon.</p></div>
         </div>
@@ -200,10 +186,16 @@
 </main>
 
 <nav class="tabbar" aria-label="Main">
-  <button class="tb" data-go="meals"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/></svg><span>Meals</span></button>
-  <button class="tb" data-go="work"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg><span>Workouts</span></button>
-  <button class="tb on" data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-  <button class="tb" data-go="data"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Data</span></button>
+  <span class="tb-ind" aria-hidden="true"></span>
+  <button class="tb" data-go="meals" aria-label="Meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 3v5a3 3 0 0 0 6 0V3"/>
+    <path d="M8 3v18"/>
+    <path d="M20 3C17 4.5 15.5 7.5 15.5 11v1.5c0 .8.7 1.5 1.5 1.5h3Z"/>
+    <path d="M20 14v7"/>
+  </svg></button>
+  <button class="tb" data-go="work" aria-label="Workouts"><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></button>
+  <button class="tb on" data-go="home" aria-label="Home" aria-current="page"><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <button class="tb" data-go="data" aria-label="Data"><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
   <span class="tb-slot" aria-hidden="true"></span>
   <button class="plus" id="plusBtn" aria-label="Log food"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
@@ -365,6 +357,16 @@
 </dialog>
 
 
+<dialog id="layoutDlg" class="full">
+  <div class="edhead"><h2>Layout</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <p class="lead">Drag the handle or use the arrows to reorder. Turn an item off to hide it. Changes save right away.</p>
+  <div class="lhead"><h3>Home cards</h3><button type="button" class="rec" id="homeLayoutReset">Reset to default</button></div>
+  <div class="llist" id="homeList"></div>
+  <div class="lhead"><h3>Data sections</h3><button type="button" class="rec" id="dataLayoutReset">Reset to default</button></div>
+  <div class="llist" id="dataList"></div>
+  <button type="button" class="btn primary wide" data-close>Done</button>
+</dialog>
+
 <dialog id="settings">
   <h2 id="setTitle">Set up Plate</h2>
   <p class="lead" id="setLead">Everything is saved on this phone only.</p>
@@ -439,6 +441,9 @@
     <label class="sw"><input type="checkbox" id="sFastOn" aria-label="Intermittent fasting"><span></span></label>
   </div>
   <div class="field" id="sFastHoursBox"><label for="sFastHours">Default fast length (hours)</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
+
+  <h3 class="sect">Layout</h3>
+  <button type="button" class="btn wide" id="openLayout">Home cards and Data sections</button>
 
   <h3 class="sect">AI coach</h3>
   <div class="tune">
