@@ -135,6 +135,7 @@ function chips(opts, get, set, { multi = false, col = false, label = '' } = {}){
   };
   draw(); w.redraw = draw; return w;
 }
+const add = (el, ...kids) => el.append(...kids.flat().filter(k => k != null && k !== false));
 const field = (label, ...kids) => h('div', { class: 'field' }, label ? h('span', { class: 'lbl', text: label }) : null, ...kids);
 function numInput(id, val, attrs, onin){
   const i = h('input', Object.assign({ type: 'number', id, inputmode: 'decimal' }, attrs)); i.value = val ?? '';
@@ -157,7 +158,7 @@ function slider(label, val, words, set){
 const PAGES = [
   { id: 'welcome', sec: -1, draw(el){
       const sp = randPet();
-      el.append(h('div', { class: 'spet wave' }, h('div', { class: 'bub', text: 'Hi! Welcome to Plate.' }), h('div', { class: 'art', html: petArt(sp, 'excited') })),
+      add(el, h('div', { class: 'spet wave' }, h('div', { class: 'sbub', text: 'Hi! Welcome to Plate.' }), h('div', { class: 'art', html: petArt(sp, 'excited') })),
         h('h2', { class: 'stitle', text: 'Let’s set things up' }),
         h('p', { class: 'lead', text: 'A few quick questions so your goals fit you. Only the first part is required, the rest you can skip. Everything stays on this phone and can be changed later in settings.' }));
     }, cta: 'Let’s go' },
@@ -166,7 +167,7 @@ const PAGES = [
       const b = S.body;
       const sex = chips([['m', 'Male'], ['f', 'Female']], () => b.sex, v => { b.sex = v; }, { label: 'Sex used in the formula' });
       const nameIn = h('input', { type: 'text', id: 'suName', autocomplete: 'given-name', maxlength: 30 }); nameIn.value = S.name; nameIn.oninput = () => { S.name = nameIn.value; };
-      el.append(h('h2', { class: 'stitle', text: 'About you' }),
+      add(el, h('h2', { class: 'stitle', text: 'About you' }),
         h('p', { class: 'lead', text: 'Used to estimate how many calories you need. A starting point, not medical advice.' }),
         field('Your name', nameIn),
         h('div', { class: 'three field' },
@@ -199,7 +200,7 @@ const PAGES = [
       };
       drawGrid();
       nameIn.value = p.name; nameIn.placeholder = p.species ? petName(p.species) : 'Name your pet'; nameIn.oninput = () => { p.name = nameIn.value; };
-      el.append(h('h2', { class: 'stitle', text: 'Pick your pet' }),
+      add(el, h('h2', { class: 'stitle', text: 'Pick your pet' }),
         h('p', { class: 'lead', text: 'Your pet keeps you company on the home screen. Tap it later for a surprise.' }),
         grid,
         h('div', { class: 'field' }, h('label', { for: 'suPetName', text: 'Name your pet' }), nameIn),
@@ -214,7 +215,7 @@ const PAGES = [
       const drawBox = () => {
         box.innerHTML = '';
         if (g.type !== 'lose' && g.type !== 'gain'){
-          box.append(h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Plate uses maintain.' })); return;
+          add(box, h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Plate uses maintain.' })); return;
         }
         const lose = g.type === 'lose', paces = lose ? LOSE_PACES : GAIN_PACES;
         const okP = v => !lose || paceOk(b, S.activity.level ? S.activity : { level: 'moderate' }, v);
@@ -227,13 +228,13 @@ const PAGES = [
         };
         const blocked = lose && paces.some(v => !okP(v));
         const pc = chips(paces.map(v => [v, `${v} lb`, 'a week', !okP(v)]), () => +g.pace, v => { g.pace = v || g.pace; showEst(); }, { label: 'Pace' });
-        box.append(h('div', { class: 'field' }, h('label', { for: 'suTarget', text: 'Target weight (lb)' }), tgt),
+        add(box, h('div', { class: 'field' }, h('label', { for: 'suTarget', text: 'Target weight (lb)' }), tgt),
           field(lose ? 'Pace' : 'Pace (slow gains are mostly muscle)', pc),
           blocked ? h('p', { class: 'hint', text: 'Faster paces are greyed out because they would need fewer calories than Plate’s safe minimum for your body, or more than 1% of your weight a week.' }) : null,
           est);
         showEst();
       };
-      el.append(h('h2', { class: 'stitle', text: 'Your goal' }),
+      add(el, h('h2', { class: 'stitle', text: 'Your goal' }),
         h('p', { class: 'lead', text: 'Pick one, or skip to keep your weight steady.' }),
         chips([['lose', 'Lose weight'], ['maintain', 'Maintain'], ['gain', 'Gain weight']], () => g.type, v => { g.type = v; drawBox(); }, { label: 'Goal' }),
         box);
@@ -251,7 +252,7 @@ const PAGES = [
 
   { id: 'activity', sec: 2, draw(el){
       const a = S.activity;
-      el.append(h('h2', { class: 'stitle', text: 'How much you move' }),
+      add(el, h('h2', { class: 'stitle', text: 'How much you move' }),
         h('p', { class: 'lead', text: 'Not counting workouts. Those get added on top when you log them.' }),
         field('Daily activity', chips(Object.entries(ACTIVITY).map(([k, v]) => [k, v.name, v.hint]), () => a.level, v => { a.level = v; }, { col: true, label: 'Daily activity' })),
         field('Workouts per week', chips([[0, 'None'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']], () => a.perWeek, v => { a.perWeek = v === '' ? null : v; }, { label: 'Workouts per week' })),
@@ -260,7 +261,7 @@ const PAGES = [
 
   { id: 'train1', sec: 3, draw(el){
       const t = S.training;
-      el.append(h('h2', { class: 'stitle', text: 'Training' }),
+      add(el, h('h2', { class: 'stitle', text: 'Training' }),
         h('p', { class: 'lead', text: 'Used to plan workouts later. Skip if you don’t lift or train.' }),
         field('What kind of gains?', chips(GAINS, () => t.type, v => { t.type = v; }, { label: 'Kind of gains' })),
         field('Typical workout length', chips([[20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '60 min'], [90, '90 min']], () => t.length, v => { t.length = v || null; }, { label: 'Workout length' })),
@@ -269,7 +270,7 @@ const PAGES = [
 
   { id: 'train2', sec: 3, draw(el){
       const t = S.training;
-      el.append(h('h2', { class: 'stitle', text: 'When and where' }),
+      add(el, h('h2', { class: 'stitle', text: 'When and where' }),
         field('Days you can train', chips(DAYS.map(d => [d, d]), () => t.days, v => { t.days = v; }, { multi: true, label: 'Days you can train' })),
         field('Equipment', chips(EQUIP, () => t.equipment, v => { t.equipment = v; }, { label: 'Equipment' })),
         sw('Add rest days automatically', 'Builds rest days into your plan.', () => t.autoRest, v => { t.autoRest = v; }),
@@ -284,10 +285,10 @@ const PAGES = [
         const sel = h('select', { id: 'suHall' }); sel.add(new Option('None (choose each time)', ''));
         ((SCHOOLS[f.school] || {}).halls || []).forEach(x => sel.add(new Option(x.name, x.id)));
         sel.value = f.hall; sel.onchange = () => { f.hall = sel.value; };
-        box.append(h('div', { class: 'field' }, h('label', { for: 'suHall', text: 'Default dining hall' }), sel),
+        add(box, h('div', { class: 'field' }, h('label', { for: 'suHall', text: 'Default dining hall' }), sel),
           field('Dining hall visits per week', chips(VISITS, () => f.visits, v => { f.visits = v === '' ? null : v; }, { label: 'Visits per week' })));
       };
-      el.append(h('h2', { class: 'stitle', text: 'Food' }),
+      add(el, h('h2', { class: 'stitle', text: 'Food' }),
         h('p', { class: 'lead', text: 'Plate can use dining hall menus to fill in calories for you.' }),
         field('Campus dining', chips([['umd', 'UMD'], ['', 'None']], () => f.school, v => { f.school = v; if (!v) f.hall = ''; drawBox(); }, { label: 'Campus dining' })),
         box);
@@ -297,7 +298,7 @@ const PAGES = [
   { id: 'food2', sec: 4, draw(el){
       const f = S.food, other = h('input', { type: 'text', id: 'suAllergy', maxlength: 80, placeholder: 'Anything else' });
       other.value = f.allergyOther; other.oninput = () => { f.allergyOther = other.value; };
-      el.append(h('h2', { class: 'stitle', text: 'Diet and allergies' }),
+      add(el, h('h2', { class: 'stitle', text: 'Diet and allergies' }),
         field('Diet style', chips(DIETS, () => f.diet, v => { f.diet = v; }, { label: 'Diet style' })),
         field('Allergies', chips(ALLERGENS.map(a => [a, a]), () => f.allergies, v => { f.allergies = v; }, { multi: true, label: 'Allergies' })),
         h('div', { class: 'field' }, h('label', { for: 'suAllergy', text: 'Other allergies' }), other));
@@ -305,7 +306,7 @@ const PAGES = [
 
   { id: 'food3', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
-      el.append(h('h2', { class: 'stitle', text: 'Eating rhythm' }),
+      add(el, h('h2', { class: 'stitle', text: 'Eating rhythm' }),
         field('Intermittent fasting', chips(FASTS.map(x => [x.id, x.name, x.id ? `eat ${hourText(x.start)} to ${hourText(x.end)}` : '']), () => f.fastId, v => { f.fastId = v; }, { label: 'Intermittent fasting' })),
         field('Meals per day', chips([[2, '2'], [3, '3'], [4, '4'], [5, '5']], () => f.meals, v => { f.meals = v || null; }, { label: 'Meals per day' })),
         field('Snacks', chips(OFTEN, () => f.snacks, v => { f.snacks = v; }, { label: 'Snacks' })),
@@ -314,7 +315,7 @@ const PAGES = [
 
   { id: 'food4', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
-      el.append(h('h2', { class: 'stitle', text: 'How you like to eat' }),
+      add(el, h('h2', { class: 'stitle', text: 'How you like to eat' }),
         h('p', { class: 'lead', text: 'Plain food is great. Plate plans around what feels easy for you and won’t push you toward fancier food.' }),
         slider('Meal complexity: how much work a meal is to make', f.complexity, COMPLEX, v => { f.complexity = v; }),
         slider('Food simplicity: how plain the food itself is', f.simplicity, SIMPLE, v => { f.simplicity = v; }));
@@ -333,7 +334,7 @@ const KEY_STEPS = [
 function drawKey(el){
   if (keyPets.length !== 4){ keyPets = []; for (let i = 0; i < 4; i++) keyPets.push(randPet(keyPets)); }
   const st = KEY_STEPS[keyStep];
-  el.append(h('h2', { class: 'stitle', text: 'Connect the AI' }),
+  add(el, h('h2', { class: 'stitle', text: 'Connect the AI' }),
     h('p', { class: 'lead', text: 'Plate uses AI to read food photos and descriptions. It needs your own free key from Google. Takes about two minutes.' }));
   const card = h('div', { class: 'keycard' },
     h('div', { class: 'keypet' }, h('div', { class: 'art', html: petArt(keyPets[keyStep], keyStep === 3 && keyState === 'ok' ? 'excited' : 'happy') })),
@@ -349,16 +350,16 @@ function drawKey(el){
     };
     card.querySelector('.keybody').append(h('div', { class: 'lrow' }, inp, paste), h('p', { class: 'hint', id: 'suKeyMsg', role: 'status' }));
   }
-  el.append(card);
+  add(el, card);
   const dots = h('div', { class: 'kdots', 'aria-hidden': 'true' }); KEY_STEPS.forEach((_, i) => dots.append(h('i', { class: i === keyStep ? 'on' : '' })));
   const nav = h('div', { class: 'knav' });
   if (keyStep > 0){ const b = h('button', { type: 'button', class: 'rec', text: 'Previous step' }); b.onclick = () => { keyStep--; drawPage(); }; nav.append(b); }
   if (keyStep < 3){ const b = h('button', { type: 'button', class: 'rec', text: 'I already have a key' }); b.onclick = () => { keyStep = 3; drawPage(); }; nav.append(b); }
-  el.append(dots, nav,
+  add(el, dots, nav,
     h('p', { class: 'keysafe', text: '🔒 Your key stays on this phone and is only sent to the AI service to run your requests. Don’t share it with anyone.' }));
   const skip = h('button', { type: 'button', class: 'btn ghost', text: 'Skip for now' });
   skip.onclick = () => { S.key = ''; keyState = 'skipped'; go(1); };
-  el.append(skip);
+  add(el, skip);
   if (keyStep === 3) showKeyMsg();
 }
 function keyMsg(t, err){ const m = $('#suKeyMsg'); if (m){ m.textContent = t; m.classList.toggle('err', !!err); } }
@@ -406,7 +407,7 @@ function drawPlan(el){
   const goalLine = g.type === 'lose' ? `To lose about ${g.pace} lb a week${g.target ? `, toward ${g.target} lb` : ''}.` : g.type === 'gain' ? `To gain about ${g.pace} lb a week${g.target ? `, toward ${g.target} lb` : ''}.` : 'To keep your weight steady.';
   const days = d.training.days.length || d.activity.perWeek;
   const consBox = h('div', { id: 'suCons' });
-  el.append(h('div', { class: 'spet' }, h('div', { class: 'bub', text: S.pet.name.trim() ? `${S.pet.name.trim()} says: looking good!` : 'Looking good!' }), h('div', { class: 'art', html: petArt(S.pet.species || 'fox', 'proud') })),
+  add(el, h('div', { class: 'spet' }, h('div', { class: 'sbub', text: S.pet.name.trim() ? `${S.pet.name.trim()} says: looking good!` : 'Looking good!' }), h('div', { class: 'art', html: petArt(S.pet.species || 'fox', 'proud') })),
     h('h2', { class: 'stitle', text: 'Here’s your plan' }),
     h('div', { class: 'plan' },
       h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Plate keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
@@ -449,7 +450,7 @@ function drawPage(){
 function popPet(line, then){
   clearTimeout(popTimer);
   const pop = $('#suPop'); pop.innerHTML = '';
-  pop.append(h('div', { class: 'spet' }, h('div', { class: 'bub', text: line }), h('div', { class: 'art', html: petArt(randPet(), 'excited') })));
+  pop.append(h('div', { class: 'spet' }, h('div', { class: 'sbub', text: line }), h('div', { class: 'art', html: petArt(randPet(), 'excited') })));
   pop.hidden = false; requestAnimationFrame(() => pop.classList.add('in'));
   const fin = () => { clearTimeout(popTimer); pop.onclick = null; pop.classList.remove('in'); pop.hidden = true; then(); };
   pop.onclick = fin; popTimer = setTimeout(fin, 1500);
@@ -544,7 +545,8 @@ $('#sRerun').onclick = () => { applyTheme(profile.theme, profile.light); dlg.clo
 /* ---------- No key: photo and describe logging are off ---------- */
 function syncNoKey(){
   const none = !aiKey(), st = $('#status'); if (!st) return;
-  ['#food', '#photoBtn', '#logBtn'].forEach(s => { const e = $(s); if (e) e.hidden = none; });
+  ['#food', '#photoBtn'].forEach(s => { const e = $(s); if (e) e.hidden = none; });
+  const lb = $('#logBtn'); if (lb && lb.parentElement) lb.parentElement.style.display = none ? 'none' : '';
   if (none && $('#preview')) $('#preview').style.display = 'none';
   let n = $('#noKeyNote');
   if (none && !n){
