@@ -100,71 +100,78 @@ function resolveDiffs(made, diffs){
   });
 }
 
+/* Runs the AI estimate (plus dining hall menu matching) for a description and/or photo.
+   Used by the camera, the Describe page and the older log sheet.
+   Resolves { made, w, msg, tags } or { cancelled: true } if the person backs out of the menu-vs-AI choice. Throws on errors. */
+async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
+  const atHall = !!hall && hall !== 'none';
+  const mi = atHall ? await menuItems(meal, hall) : [];
+  const content = [];
+  if (img) content.push({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: img.split(',')[1] } });
+  content.push({ type:'text', text: `Meal: ${meal}\nWhat I ate: ${text || '(see photo)'}${atHall ? `\nI ate at the ${hallName(hall)} dining hall at ${schoolName(hall)}.` : ''}${menuContext(mi, hall, meal)}` });
+  let out;
+  try { const raw = await callAI(SYSTEM, content, 1000); out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); }
+  catch (err) { throw err instanceof SyntaxError ? new Error('Got a confusing reply. Try again.') : err; }
+  const t = Date.now();
+  let matched = 0;
+  const diffs = [], menuIds = new Set();
+  const made = (out.items || []).map((it, i) => {
+    const orig = JSON.parse(JSON.stringify(it));   // the AI's own numbers, before the menu overwrites them
+    const ings = Array.isArray(it.ingredients) ? it.ingredients : [];
+    let ingHit = false;
+    ings.forEach(g => { if (applyMenu(g, mi)){ matched++; ingHit = true; } });
+    const hit = ings.length < 2 && applyMenu(it, mi);
+    if (hit) matched++;
+    const build = (src, h) => {
+      const mg = mapIng(src), base = h ? src._base : (mg.ing ? null : parseServing(src.amount));
+      return {
+        id: t + i, meal, hall: hall || '', name: String(src.name || 'Food').slice(0, 80),
+        kcal: Math.round(num(src.calories)), p: num(src.protein_g), c: num(src.carbs_g), f: num(src.fat_g),
+        fiber: num(src.fiber_g), sugar: num(src.sugar_g), sodium: num(src.sodium_mg), health: Math.max(0, Math.min(100, Math.round(num(src.health)))), water: Math.max(0, Math.min(64, Math.round(num(src.food_water_oz) * 10) / 10)), ...mg,
+        ...(h ? { portion: src._menu, simple: true } : {}),
+        ...(base ? { base, ...(h ? {} : { portion: 1, simple: true }) } : {})
+      };
+    };
+    const e = build(it, hit);
+    if (hit || ingHit){
+      menuIds.add(e.id);
+      const ai = build(orig, false), c = compareEntries(e, ai);
+      if (c) diffs.push({ ...c, idx: i, menu: e, ai });
+    }
+    return e;
+  });
+  const w = Math.round(num(out.water_oz));
+  if (!made.length && w <= 0) throw new Error('I couldn’t find any food in that. Try describing it differently.');
+  const msg = !atHall ? 'Logged.' : !mi.length ? 'Logged. No menu for today, so I estimated.' : matched ? `Logged. ${matched} matched to the menu.` : 'Logged. Nothing matched the menu, so I estimated.';
+  if (diffs.length && !(await resolveDiffs(made, diffs))) return { cancelled: true };
+  const tags = new Map();
+  if (atHall) made.forEach((e, i) => {
+    const d = diffs.find(x => x.idx === i);
+    tags.set(e.id,
+      !mi.length ? 'No menu today, estimated'
+      : !menuIds.has(e.id) ? 'Not on menu, estimated'
+      : d && d.kind === 'cal' && e === d.ai ? 'AI estimate (menu differed)'
+      : d && d.kind === 'mac' && d.macros.some(k => e[k] === d.ai[k]) ? 'On menu, some macros from AI'
+      : 'On menu');
+  });
+  return { made, w, msg, tags };
+}
+
 $('#logBtn').onclick = async () => {
   const text = $('#food').value.trim(), meal = $('#meal').value, hall = asks() ? $('#where').value : '';
   if (!text && !photo) return setStatus('Describe what you ate or add a photo.', true);
   if (!aiKey()){ setStatus('Add your API key in settings first.', true); return openSetup('key'); }
   const btn = $('#logBtn'); btn.disabled = true; setStatus('Analyzing…');
   try {
-    const atHall = !!hall && hall !== 'none';
-    const mi = atHall ? await menuItems(meal, hall) : [];
-    const content = [];
-    if (photo) content.push({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: photo.split(',')[1] } });
-    content.push({ type:'text', text: `Meal: ${meal}\nWhat I ate: ${text || '(see photo)'}${atHall ? `\nI ate at the ${hallName(hall)} dining hall at ${schoolName(hall)}.` : ''}${menuContext(mi, hall, meal)}` });
-    const raw = await callAI(SYSTEM, content, 1000);
-    const out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-    const t = Date.now();
-    let matched = 0;
-    const diffs = [], menuIds = new Set();
-    const made = (out.items || []).map((it, i) => {
-      const orig = JSON.parse(JSON.stringify(it));   // the AI's own numbers, before the menu overwrites them
-      const ings = Array.isArray(it.ingredients) ? it.ingredients : [];
-      let ingHit = false;
-      ings.forEach(g => { if (applyMenu(g, mi)){ matched++; ingHit = true; } });
-      const hit = ings.length < 2 && applyMenu(it, mi);
-      if (hit) matched++;
-      const build = (src, h) => {
-        const mg = mapIng(src), base = h ? src._base : (mg.ing ? null : parseServing(src.amount));
-        return {
-          id: t + i, meal, hall: hall || '', name: String(src.name || 'Food').slice(0, 80),
-          kcal: Math.round(num(src.calories)), p: num(src.protein_g), c: num(src.carbs_g), f: num(src.fat_g),
-          fiber: num(src.fiber_g), sugar: num(src.sugar_g), sodium: num(src.sodium_mg), health: Math.max(0, Math.min(100, Math.round(num(src.health)))), water: Math.max(0, Math.min(64, Math.round(num(src.food_water_oz) * 10) / 10)), ...mg,
-          ...(h ? { portion: src._menu, simple: true } : {}),
-          ...(base ? { base, ...(h ? {} : { portion: 1, simple: true }) } : {})
-        };
-      };
-      const e = build(it, hit);
-      if (hit || ingHit){
-        menuIds.add(e.id);
-        const ai = build(orig, false), c = compareEntries(e, ai);
-        if (c) diffs.push({ ...c, idx: i, menu: e, ai });
-      }
-      return e;
-    });
-    const w = Math.round(num(out.water_oz));
-    if (!made.length && w <= 0) return setStatus('I couldn’t find any food in that. Try describing it differently.', true);
-    const msg = !atHall ? 'Logged.' : !mi.length ? 'Logged. No menu for today, so I estimated.' : matched ? `Logged. ${matched} matched to the menu.` : 'Logged. Nothing matched the menu, so I estimated.';
-    if (diffs.length){
-      setStatus('');
-      if (!(await resolveDiffs(made, diffs))){ setStatus('Not added. Your text is still there if you want to change it.'); return; }
+    const r = await estimateFood({ text, photo, meal, hall });
+    if (r.cancelled){ setStatus('Not added. Your text is still there if you want to change it.'); return; }
+    setStatus('');
+    if (profile.confirmLog !== false && r.made.length){
+      if (!(await confirmLog(r.made, r.w, r.tags))){ setStatus('Not added. Your text is still there if you want to change it.'); return; }
     }
-    const tags = new Map();
-    if (atHall) made.forEach((e, i) => {
-      const d = diffs.find(x => x.idx === i);
-      tags.set(e.id,
-        !mi.length ? 'No menu today, estimated'
-        : !menuIds.has(e.id) ? 'Not on menu, estimated'
-        : d && d.kind === 'cal' && e === d.ai ? 'AI estimate (menu differed)'
-        : d && d.kind === 'mac' && d.macros.some(k => e[k] === d.ai[k]) ? 'On menu, some macros from AI'
-        : 'On menu');
-    });
-    if (profile.confirmLog !== false && made.length){
-      setStatus('');
-      if (!(await confirmLog(made, w, tags))){ setStatus('Not added. Your text is still there if you want to change it.'); return; }
-    }
-    commitLog(made, w, msg);
+    commitLog(r.made, r.w, r.msg);
   } catch (err) {
-    setStatus(err instanceof SyntaxError ? 'Got a confusing reply. Try again.' : err.message, true);
+    setStatus(err.message, true);
   } finally { btn.disabled = false; }
 };
 
