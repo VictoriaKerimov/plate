@@ -23,6 +23,7 @@
   <section class="tab" id="tabHome" data-tab="home">
     <div class="scene" id="scene">
       <svg class="scene-bg" id="sceneBg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div class="scene-fade" id="sceneFade" aria-hidden="true"></div>
       <div class="scene-top">
         <div class="scene-who"><h1 id="sceneName">Hi</h1><p class="scene-status" id="sceneStatus"></p></div>
         <div class="hbtns"><button class="icon glass" id="sceneSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
@@ -30,9 +31,14 @@
       <div class="bubwrap"><div class="bub" aria-live="polite"><span id="petBub"></span></div></div>
       <div class="pet" id="pet" role="button" tabindex="0"></div>
       <div class="scene-bot">
-        <button type="button" class="glass pillbtn" id="sceneStreak" aria-label="Streak. Open calendar."></button>
+        <button type="button" class="sbtn" id="sceneToday" aria-label="Today. Show today's food log."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span></button>
+        <div class="sright">
+          <button type="button" class="sbtn" id="sceneStreak" aria-label="Streak. Open calendar."><span class="emo" aria-hidden="true">🔥</span><b id="sceneStreakN">0</b></button>
+          <button type="button" class="sbtn" id="sceneShop" aria-label="Shop"><span class="emo" aria-hidden="true">🏪</span></button>
+        </div>
       </div>
     </div>
+    <div class="scene-space" id="sceneSpace" aria-hidden="true"></div>
     <button type="button" class="checknote" id="dhCheckNote" hidden><span></span></button>
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
@@ -48,6 +54,7 @@
           <div class="chead"><span class="clbl">Water</span><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="waterBig">0 oz</div>
           <div class="cups" id="cups"></div>
+          <button type="button" class="wover" id="wOver" hidden></button>
           <div class="cfoot"><span id="waterGoal">Goal</span><button type="button" class="cmenu" data-menu="water" aria-label="Water settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
@@ -74,6 +81,7 @@
         </div>
       </section>
     </div>
+    <p class="foot homefoot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
   </section>
 
   <section class="tab" id="tabData" data-tab="data" hidden>
@@ -171,10 +179,10 @@
     </section>
   </section>
 
-  <p class="foot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
 </main>
 
 <div class="bfade" aria-hidden="true"></div>
+<p class="dh-toast home-toast" id="homeToast" role="status" hidden></p>
 <nav class="tabbar" aria-label="Main">
   <span class="tb-ind" aria-hidden="true"></span>
   <div class="pgdots" role="group" aria-label="Pages"><span class="pgcur" aria-hidden="true"></span><button type="button" data-go="meals" aria-label="Meals page"><i></i></button><button type="button" data-go="work" aria-label="Workouts page"><i></i></button><button type="button" data-go="home" aria-label="Home page" class="on" aria-current="page"><i></i></button><button type="button" data-go="data" aria-label="Data page"><i></i></button></div>
@@ -357,6 +365,7 @@
   <div class="padval"><span id="wdVal">0</span> <small>oz</small></div>
   <div class="keypad" id="wdPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
   <button type="button" class="btn primary wide" id="wdLog">Log water</button>
+  <div class="wdtools"><button type="button" class="btn" id="wdUndo">Undo last</button><button type="button" class="btn" id="wdSet">Set total</button><button type="button" class="btn" id="wdReset">Reset today to 0</button></div>
 </dialog>
 
 <dialog id="weightDlg" class="sheet">

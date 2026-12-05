@@ -10,3 +10,20 @@
   else { applyTheme(profile.theme, profile.light); render(); }
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) guessHall(); });
+
+/* A new day starts at 0. A home-screen app can sit in the background for days, so re-check the date whenever it
+   comes back (visibilitychange, pageshow, focus) and at the next local midnight while open, and re-render Home. */
+let shownDay = dayKey();
+function checkNewDay(){
+  if (!profile) return;
+  const k = dayKey();
+  if (k !== shownDay || activeDay){ shownDay = k; activeDay = null; }
+  render(); if (typeof drawScene === 'function') drawScene();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDay(); });
+addEventListener('pageshow', checkNewDay);
+addEventListener('focus', checkNewDay);
+(function atMidnight(){
+  const n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
+  setTimeout(() => { checkNewDay(); atMidnight(); }, next - n);
+})();

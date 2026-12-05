@@ -69,6 +69,14 @@ function tapCup(i){
   d.cups[i] = d.cups[i] > 0 ? 0 : d.cupOz;
   setWater(d);
 }
+/* Replace today's total with the true amount (0 resets the day). Poured in again from the first icon. */
+function setWaterTotal(oz){
+  const d = cupState(today()); snapWater(d);
+  d.water = Math.max(0, ozText(oz)); d.cups = null; cupState(d);
+  setWater(d);
+}
+/* The "+N oz extra" chip: clears what went past the last icon. */
+function clearWaterExtra(){ const d = cupState(today()); if (!(num(d.over) > 0)) return; snapWater(d); d.over = 0; setWater(d); }
 function undoWater(){
   const d = today(), list = undoable(d), a = list.pop(); d.adds = list;
   if (!a) return;
@@ -106,6 +114,7 @@ function renderWater(d){
       box.append(b);
     }
   }
+  const ov = $('#wOver'); if (ov){ ov.hidden = !(num(d.over) > 0); ov.textContent = `+${ozText(d.over)} oz extra`; ov.setAttribute('aria-label', `${ozText(d.over)} oz past your goal. Tap to clear it.`); ov.onclick = clearWaterExtra; }
   [...box.children].forEach((b, i) => {
     const lv = d.cups[i] || 0, fill = Math.max(0, Math.min(1, lv / s));
     b.querySelector('.cup-w').style.transform = `translateY(${(28 * (1 - fill)).toFixed(2)}px)`;
