@@ -408,6 +408,17 @@
   <button type="button" class="btn primary wide" id="fgSave">Save</button>
 </dialog>
 
+<dialog id="fastWinDlg" class="sheet">
+  <div class="edhead"><h2>Daily window</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="switchrow" style="border-top:none;padding-top:0">
+    <div><strong>Night fast every day</strong><small>Starts and ends on its own. You can still start your own fasts.</small></div>
+    <label class="sw"><input type="checkbox" id="fwOn" aria-label="Daily night window"><span></span></label>
+  </div>
+  <div class="twotime" id="fwTimes"><div class="field"><label for="fwFrom">Starts at</label><input type="time" id="fwFrom"></div><div class="field"><label for="fwTo">Ends at</label><input type="time" id="fwTo"></div></div>
+  <p class="hint" id="fwErr"></p>
+  <button type="button" class="btn primary wide" id="fwSave">Save</button>
+</dialog>
+
 <dialog id="fastStartDlg" class="sheet">
   <div class="edhead"><h2>Started</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
   <div class="field"><label for="fsWhen">When did this fast start?</label><input type="datetime-local" id="fsWhen"></div>
@@ -562,7 +573,13 @@
     <div><strong>Fasting card on Home</strong><small>Start and end your own fasts. Logging food is always allowed.</small></div>
     <label class="sw"><input type="checkbox" id="sFastOn" aria-label="Intermittent fasting"><span></span></label>
   </div>
-  <div class="field" id="sFastHoursBox"><label for="sFastHours">Default fast length (hours)</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
+  <div id="sFastHoursBox"><div class="field"><label for="sFastHours">Default fast length (hours)</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
+    <div class="switchrow" style="border-top:none;padding-top:0">
+      <div><strong>Daily night window</strong><small>A fast starts and ends on its own every night.</small></div>
+      <label class="sw"><input type="checkbox" id="sFastDaily" aria-label="Daily night window"><span></span></label>
+    </div>
+    <div class="twotime" id="sFastTimes"><div class="field"><label for="sFastFrom">Starts at</label><input type="time" id="sFastFrom"></div><div class="field"><label for="sFastTo">Ends at</label><input type="time" id="sFastTo"></div></div>
+  </div>
 
   <h3 class="sect">Layout</h3>
   <button type="button" class="btn wide" id="openLayout">Home cards and Data sections</button>

@@ -49,6 +49,7 @@ function applyTheme(id, light){
 
 /* ---------- Render ---------- */
 function render(){
+  if (typeof syncDailyFast === 'function') syncDailyFast();
   const d = today(); d.workouts ||= [];
   const sum = { kcal:0, p:0, c:0, f:0, fiber:0, sugar:0, sodium:0 };
   d.entries.forEach(e => { for (const k in sum) sum[k] += num(e[k]); });

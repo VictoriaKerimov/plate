@@ -72,7 +72,7 @@ function draftFrom(p){
     goal: Object.assign({ type: '', target: '', pace: 0.5 }, p.goal || {}),
     activity: Object.assign({ level: '', perWeek: null }, p.activity || {}),
     training: Object.assign({ type: '', length: null, days: [], equipment: '', level: '', autoRest: false, adjustMissed: false }, p.training || {}),
-    food: Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastOn: false, fastHours: '', meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 3 }, p.food || {}, (() => { const fs = typeof fastSettings === 'function' ? fastSettings() : {}; return { fastOn: !!fs.on, fastHours: fs.on ? fs.hours : '' }; })()),
+    food: Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastOn: false, fastHours: '', meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 3 }, p.food || {}, (() => { const fs = typeof fastSettings === 'function' ? fastSettings() : {}; const dw = fs.daily || {}; return { fastOn: !!fs.on, fastHours: fs.on ? fs.hours : '', fastDaily: !!dw.on, fastFrom: dw.start || '21:00', fastTo: dw.end || '07:00', fastSince: dw.since || null }; })()),
     containers: JSON.parse(JSON.stringify(containersOf(p)))
   };
 }
@@ -85,7 +85,7 @@ function withDefaults(s){
     activity: { level: a.level || 'moderate', perWeek },
     training: { type: t.type || 'general', length: t.length || 45, days: t.days.slice(), equipment: t.equipment || 'dumbbells', level: t.level || 'beginner', autoRest: !!t.autoRest, adjustMissed: !!t.adjustMissed },
     food: { school: f.school, hall: f.school ? f.hall : '', visits: f.school ? f.visits : null, diet: f.diet, allergies: f.allergies.slice(), allergyOther: f.allergyOther.trim().slice(0, 80),
-      fasting: { on: !!f.fastOn, hours: num(f.fastHours) >= 1 && num(f.fastHours) <= 72 ? num(f.fastHours) : 12 },
+      fasting: { on: !!f.fastOn, hours: num(f.fastHours) >= 1 && num(f.fastHours) <= 72 ? num(f.fastHours) : 12, daily: dailyPatch({ on: !!f.fastSince, since: f.fastSince }, f.fastOn && f.fastDaily && f.fastFrom && f.fastTo && f.fastFrom !== f.fastTo, f.fastFrom, f.fastTo) },
       meals: f.meals || 3, snacks: f.snacks || 'sometimes', dessert: f.dessert || 'sometimes', complexity: +f.complexity || 3, simplicity: +f.simplicity || 3 }
   };
 }
@@ -294,9 +294,15 @@ const PAGES = [
       const f = S.food;
       const hrsIn = numInput('suFastH', f.fastHours, { min: 1, max: 72, step: 0.5, placeholder: '12' }, v => { f.fastHours = v; });
       const hrs = h('div', { class: 'field' }, h('label', { for: 'suFastH', text: 'Default fast length in hours (blank means 12)' }), hrsIn);
-      hrs.hidden = !f.fastOn;
+      const tIn = (id, get, set) => { const i = h('input', { type: 'time', id }); i.value = get(); i.oninput = () => set(i.value); return i; };
+      const times = h('div', { class: 'twotime' },
+        h('div', { class: 'field' }, h('label', { for: 'suFastFrom', text: 'Starts at' }), tIn('suFastFrom', () => f.fastFrom, v => { f.fastFrom = v; })),
+        h('div', { class: 'field' }, h('label', { for: 'suFastTo', text: 'Ends at' }), tIn('suFastTo', () => f.fastTo, v => { f.fastTo = v; })));
+      times.hidden = !f.fastDaily;
+      const daily = h('div', {}, sw('Daily night window', 'Optional. A fast starts and ends on its own every night. Otherwise you start each fast from the Fasting card.', () => f.fastDaily, v => { f.fastDaily = v; times.hidden = !v; }), times);
+      hrs.hidden = daily.hidden = !f.fastOn;
       add(el, h('h2', { class: 'stitle', text: 'Eating rhythm' }),
-        sw('Intermittent fasting', 'Adds a Fasting card to Home where you start and end each fast. Logging food is always allowed.', () => f.fastOn, v => { f.fastOn = v; hrs.hidden = !v; }), hrs,
+        sw('Intermittent fasting', 'Adds a Fasting card to Home where you start and end each fast. Logging food is always allowed.', () => f.fastOn, v => { f.fastOn = v; hrs.hidden = daily.hidden = !v; }), hrs, daily,
         field('Meals per day', chips([[2, '2'], [3, '3'], [4, '4'], [5, '5']], () => f.meals, v => { f.meals = v || null; }, { label: 'Meals per day' })),
         field('Snacks', chips(OFTEN, () => f.snacks, v => { f.snacks = v; }, { label: 'Snacks' })),
         field('Dessert', chips(OFTEN, () => f.dessert, v => { f.dessert = v; }, { label: 'Dessert' })));
