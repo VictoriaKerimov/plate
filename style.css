@@ -411,10 +411,15 @@ main{overflow-x:clip}
 main{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 /* Page dots: one per tab, centred just above the pill, showing the pages can be swiped. */
 .pgdots{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);display:flex;z-index:2;padding:0 6px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent);transition:opacity .15s}
-.pgdots button{width:14px;height:24px;padding:0;border:none;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgdots{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pgdots button{touch-action:none;width:14px;height:24px;padding:0;border:none;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pgdots i{display:block;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 55%,transparent);transition:background .2s,transform .2s}
 .pgdots .on i{background:var(--accent);transform:scale(1.15)}
 body:has(dialog[open]) .pgdots{opacity:0;pointer-events:none}
+/* Scrub mode: dots grow a little and get a soft highlight; the page can't scroll. */
+.pgdots{transition:opacity .15s,transform .15s,box-shadow .15s}
+.scrubbing .pgdots{transform:translateX(-50%) scale(1.35);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+body.scrubbing{touch-action:none}
 
 /* ---------- Home: pet scene ---------- */
 #tabHome{gap:12px}
