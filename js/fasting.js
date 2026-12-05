@@ -1,16 +1,7 @@
 /* ---------- Intermittent fasting ----------
-   profile.food.fast = { id, start, end }   eating window in hours (8.5 = 8:30 AM); end < start means it crosses midnight
+   profile.food.fast = { start, end }   eating window in hours (8.5 = 8:30 AM); end < start means it crosses midnight
    profile.food.fastDay = { day, pause } or { day, open, until }   today-only changes, ignored on any other day
    Logging is never blocked or warned about. There is no fasting score or streak. */
-const FASTS = [
-  { id: '', name: 'No fasting' },
-  { id: '12:12', name: '12:12', start: 8, end: 20 },
-  { id: '14:10', name: '14:10', start: 9, end: 19 },
-  { id: '16:8', name: '16:8', start: 12, end: 20 },
-  { id: '18:6', name: '18:6', start: 12, end: 18 },
-  { id: 'custom', name: 'Custom' }
-];
-const FAST_PRESETS = FASTS.filter(x => x.id && x.id !== 'custom');
 const hourText = h => { const d = new Date(); d.setHours(Math.floor(h), Math.round((h % 1) * 60), 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: h % 1 ? '2-digit' : undefined }); };
 const toTime = h => `${pad(Math.floor(h))}:${pad(Math.round((h % 1) * 60))}`;
 const fromTime = s => { const [a, b] = String(s || '').split(':').map(Number); return Number.isFinite(a) ? a + (b || 0) / 60 : null; };
@@ -52,17 +43,32 @@ function openEarly(){
   let t = Math.ceil(now / MIN) * MIN; while (t < +mid && !(schedEating(t - MIN) && !schedEating(t))) t += MIN;
   saveFast({ fastDay: { day: dayKey(), open: Math.floor(now / MIN) * MIN, until: Math.min(t, +mid) } });
 }
-const durText = ms => { const m = Math.max(1, Math.round(ms / MIN)), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
 
-/* ---------- Home pill ---------- */
+/* ---------- Home clock: 24-hour dial, midnight at the top, clockwise ---------- */
+const FC_R = 24, FC_C = 30;   // radius and centre in a 60 x 60 viewBox
+const ang = h => (h / 24) * 2 * Math.PI;
+const pt = h => [FC_C + FC_R * Math.sin(ang(h)), FC_C - FC_R * Math.cos(ang(h))].map(v => v.toFixed(2));
+function arcPath(a, b){
+  const span = ((b - a) % 24 + 24) % 24 || 24;
+  if (span >= 23.99) return `M${FC_C} ${FC_C - FC_R}A${FC_R} ${FC_R} 0 1 1 ${FC_C - 0.01} ${FC_C - FC_R}`;
+  const [x1, y1] = pt(a), [x2, y2] = pt(a + span);
+  return `M${x1} ${y1}A${FC_R} ${FC_R} 0 ${span > 12 ? 1 : 0} 1 ${x2} ${y2}`;
+}
+const hrs = d => d.getHours() + d.getMinutes() / 60;
+const clockTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?/, '').trim();
 function renderFast(){
-  const pill = $('#fastPill'); if (!pill || !profile) return;
-  const s = fastState();
-  if (!s || s.paused){ pill.hidden = true; return; }
-  pill.hidden = false; pill.classList.toggle('eating', !s.fasting);
-  $('#fastText').textContent = s.fasting ? `Fasting, window opens in ${durText(s.end - Date.now())}` : `Eating window closes in ${durText(s.end - Date.now())}`;
-  $('#fastBar').style.width = (s.progress * 100).toFixed(1) + '%';
-  pill.setAttribute('aria-label', $('#fastText').textContent + '. Change fasting window.');
+  const box = $('#fastClock'); if (!box || !profile) return;
+  const w = fastCfg(), s = fastState();
+  if (!w || !s || s.paused){ box.hidden = true; return; }
+  const now = new Date(), [dx, dy] = pt(hrs(now)), o = fastOverride(+now);
+  const early = o && o.open ? `<path d="${arcPath(hrs(new Date(o.open)), hrs(new Date(o.until - 1)) + 1 / 60)}" class="fc-arc"/>` : '';
+  const label = `Fasting clock: ${s.fasting ? 'fasting' : 'eating'}, ${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  box.hidden = false; box.setAttribute('aria-label', label + '. Change fasting window.');
+  box.innerHTML = `<svg viewBox="0 0 60 60" role="img" aria-labelledby="fcT"><title id="fcT">${label}</title>`
+    + `<circle cx="${FC_C}" cy="${FC_C}" r="${FC_R}" class="fc-ring"/>`
+    + `<path d="${arcPath(w.start, w.end)}" class="fc-arc"/>${early}`
+    + `<circle cx="${dx}" cy="${dy}" r="3.6" class="fc-dot"/>`
+    + `<text x="${FC_C}" y="${FC_C}" class="fc-t">${clockTime(now)}</text></svg>`;
 }
 let noteTimer = null;
 function fastLoggedNote(){
@@ -71,47 +77,40 @@ function fastLoggedNote(){
   clearTimeout(noteTimer); noteTimer = setTimeout(() => { n.hidden = true; }, 6000);
 }
 
-/* ---------- Window sheet (Home pill and Settings) ---------- */
+/* ---------- Window sheet (Home clock and Settings) ---------- */
 function drawFastSheet(){
   const w = fastCfg(), on = !!w, o = fastOverride(Date.now()), s = fastState();
   $('#fOn').checked = on; $('#fBody').hidden = !on;
-  const id = w ? (w.id === 'custom' || !FAST_PRESETS.some(p => p.id === w.id) ? 'custom' : w.id) : '';
-  const box = $('#fPresets'); box.innerHTML = '';
-  FASTS.filter(x => x.id).forEach(x => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'schip' + (x.id === id ? ' on' : '');
-    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', x.id === id);
-    const t = document.createElement('span'); t.textContent = x.name; b.append(t);
-    if (x.start != null){ const sm = document.createElement('small'); sm.textContent = `${hourText(x.start)} to ${hourText(x.end)}`; b.append(sm); }
-    b.onclick = () => { const cur = fastCfg() || { start: 12, end: 20 }; saveFast({ fast: x.id === 'custom' ? { id: 'custom', start: cur.start, end: cur.end } : { id: x.id, start: x.start, end: x.end } }); drawFastSheet(); };
-    box.append(b);
-  });
-  $('#fCustom').hidden = id !== 'custom';
   if (w){ $('#fStart').value = toTime(w.start); $('#fEnd').value = toTime(w.end); }
-  $('#fNow').textContent = !s ? '' : s.paused ? 'Paused for today. The timer comes back tomorrow.' : s.fasting ? `Fasting until ${new Date(s.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : `Eating window open until ${new Date(s.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
+  const at = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('#fNow').textContent = !s ? '' : s.paused ? 'Paused for today. The clock comes back tomorrow.' : s.fasting ? `Fasting until ${at(s.end)}.` : `Eating window open until ${at(s.end)}.`;
   $('#fEarly').hidden = !s || s.paused || !s.fasting;
   $('#fPause').textContent = o && o.pause ? 'Resume today' : 'Pause for today';
   $('#fReset').hidden = !(o && o.open);
   fastSummary();
 }
-function fastSummary(){ const w = fastCfg(), el = $('#sFastSum'); if (el) el.textContent = w ? `${w.id === 'custom' ? 'Custom' : w.id}, eat ${hourText(w.start)} to ${hourText(w.end)}` : 'Off'; }
+function fastSummary(){ const w = fastCfg(), el = $('#sFastSum'); if (el) el.textContent = w ? `Eat ${hourText(w.start)} to ${hourText(w.end)}` : 'Off'; }
 function openFastSheet(){ drawFastSheet(); $('#fastDlg').showModal(); }
 (function(){
   if (!$('#fastDlg')) return;
-  $('#fastPill').onclick = openFastSheet;
+  $('#fastClock').onclick = openFastSheet;
+  $('#fastClock').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openFastSheet(); } };
   $('#sFastBtn').onclick = openFastSheet;
   $('#openSettings').addEventListener('click', fastSummary);
   $('#fastClose').onclick = () => $('#fastDlg').close();
-  $('#fOn').onchange = e => { saveFast(e.target.checked ? { fast: { id: '16:8', start: 12, end: 20 }, fastDay: null } : { fast: null, fastDay: null }); drawFastSheet(); };
+  $('#fOn').onchange = e => { saveFast(e.target.checked ? { fast: { start: 12, end: 20 }, fastDay: null } : { fast: null, fastDay: null }); drawFastSheet(); };
   const custom = () => {
     const a = fromTime($('#fStart').value), b = fromTime($('#fEnd').value);
     if (a == null || b == null) return;
     if (a === b){ $('#fErr').textContent = 'Start and end need to be different times.'; return; }
-    $('#fErr').textContent = ''; saveFast({ fast: { id: 'custom', start: a, end: b } }); drawFastSheet();
+    $('#fErr').textContent = ''; saveFast({ fast: { start: a, end: b } }); drawFastSheet();
   };
   $('#fStart').onchange = custom; $('#fEnd').onchange = custom;
   $('#fEarly').onclick = () => { openEarly(); drawFastSheet(); };
   $('#fReset').onclick = () => { saveFast({ fastDay: null }); drawFastSheet(); };
   $('#fPause').onclick = () => { const o = fastOverride(Date.now()); saveFast({ fastDay: o && o.pause ? null : { day: dayKey(), pause: true } }); drawFastSheet(); };
-  setInterval(() => { if (!document.hidden) renderFast(); }, 30000);
+  /* Move the dot and time once a minute, on the minute. */
+  const tick = () => { if (!document.hidden) renderFast(); setTimeout(tick, MIN - Date.now() % MIN + 50); };
+  setTimeout(tick, MIN - Date.now() % MIN + 50);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderFast(); });
 })();

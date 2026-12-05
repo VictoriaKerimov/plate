@@ -3,11 +3,13 @@
   const tabs = document.querySelectorAll('.tab'), btns = document.querySelectorAll('.tabbar [data-go]');
   function go(id){
     tabs.forEach(t => t.hidden = t.dataset.tab !== id);
+    document.body.dataset.tab = id;   // the fasting clock in the header shows on Home only
     btns.forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
     if (id === 'data' && typeof renderCal === 'function') renderCal();
   }
   window.goTab = go;
+  document.body.dataset.tab = 'home';
   btns.forEach(b => b.onclick = () => go(b.dataset.go));
 
   /* The corner + opens the logging sheet from any tab. */

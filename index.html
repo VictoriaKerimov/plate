@@ -18,19 +18,18 @@
 <main>
   <header>
     <div><div class="hirow"><h1 id="hi">Today</h1><button class="streak" id="streakBtn" aria-label="Open calendar"></button></div><p id="date"></p></div>
-    <div class="hbtns"><button class="icon" id="coachBtn" aria-label="Coach"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg><span class="dot" aria-hidden="true"></span><span class="bdg" aria-hidden="true">!</span></button>
+    <div class="hbtns"><div class="fastclock" id="fastClock" role="button" tabindex="0" hidden></div><button class="icon" id="coachBtn" aria-label="Coach"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg><span class="dot" aria-hidden="true"></span><span class="bdg" aria-hidden="true">!</span></button>
     <button class="icon" id="openSettings" aria-label="Settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button></div>
   </header>
 
   <section class="tab" id="tabHome" data-tab="home">
+    <p class="fastnote" id="fastNote" role="status" hidden></p>
     <section class="card petcard">
       <div class="bubwrap"><div class="bub" id="petBub" aria-live="polite"></div></div>
       <div class="pet" id="pet" role="button" tabindex="0"></div>
       <p class="petname" id="petName"></p>
-      <button type="button" class="fastpill" id="fastPill" hidden><span id="fastText"></span><i class="fastbar"><i id="fastBar"></i></i></button>
-      <p class="fastnote" id="fastNote" role="status" hidden></p>
     </section>
     <section class="card leftcard">
       <span id="leftBig">0</span><small id="leftLbl">calories left</small>
@@ -185,12 +184,11 @@
     <label class="sw"><input type="checkbox" id="fOn" aria-label="Intermittent fasting"><span></span></label>
   </div>
   <div id="fBody">
-    <div class="field"><span class="lbl">Eating window</span><div class="schips" id="fPresets" role="radiogroup" aria-label="Eating window"></div></div>
-    <div class="fcustom" id="fCustom" hidden>
+    <div class="fcustom" id="fCustom">
       <label class="ftime"><span>Eating starts</span><input type="time" id="fStart"></label>
       <label class="ftime"><span>Eating ends</span><input type="time" id="fEnd"></label>
     </div>
-    <p class="hint" id="fErr"></p>
+    <p class="hint" id="fErr">A window can run past midnight, for example 8 PM to 12 PM.</p>
     <h3 class="sect">Today</h3>
     <p class="hint" id="fNow"></p>
     <div class="factions">
