@@ -682,3 +682,53 @@ dialog.desc::backdrop{background:#fff}
 .est-mac{margin:4px 0 0;color:var(--muted);font-size:15px}
 .est-tip{margin:12px 0 6px}
 #estNote:empty{display:none}
+
+/* ---------- Dining hall pages ---------- */
+dialog.dh{background:var(--bg);padding-top:calc(10px + env(safe-area-inset-top))}
+.dh [hidden]{display:none!important}
+.dh-head{position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:2;display:flex;align-items:center;gap:10px;margin:-10px -16px 10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.dh-head h2{flex:1;min-width:0;font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-head .icon svg{width:22px;height:22px;stroke:var(--text);stroke-width:2.2}
+.dh-hstar svg{stroke:var(--text)}
+.dh-halls{display:grid;gap:12px}
+.dh-box{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;text-align:left;min-height:112px;padding:22px 20px;border:none;border-radius:var(--r);background:#fff;color:#1d1733;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.dh-box:active{transform:scale(.98)}
+.dh-box strong{font-size:26px;font-weight:800;grid-column:1}
+.dh-box small{grid-column:1;font-size:15px;color:#6f6890;min-height:20px}
+.dh-chev{grid-column:2;grid-row:1/3;width:40px;height:40px;border-radius:50%;background:#f0ecfb;display:grid;place-items:center}
+.dh-chev svg{width:20px;height:20px;fill:none;stroke:#5b3fd1;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dh-search{position:relative;margin-bottom:10px}
+.dh-search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.dh-search input{width:100%;min-height:48px;padding:10px 14px 10px 42px;border-radius:999px;border:1px solid var(--line);background:var(--s1);font-size:17px;-webkit-appearance:none;appearance:none}
+.dh-note{margin:0 0 10px}
+.dh-meal{margin-bottom:12px}
+.dh-meal summary{display:flex;align-items:baseline;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:10px 4px;font-size:20px;font-weight:800}
+.dh-meal summary::-webkit-details-marker{display:none}
+.dh-meal summary small{font-size:15px;font-weight:600;color:var(--muted)}
+.dh-meal summary::after{content:"";width:9px;height:9px;border-right:2.4px solid var(--muted);border-bottom:2.4px solid var(--muted);transform:rotate(45deg);margin:0 6px 3px 0;transition:transform .15s}
+.dh-meal[open] summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.dh-meal summary span{flex:1}
+.dh-card{background:#fff;color:#1d1733;border-radius:var(--r);padding:6px 14px}
+.dh-st{margin:12px 4px 2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6f6890}
+.dh-row{display:flex;align-items:center;gap:6px;min-height:60px;padding:8px 0;border-top:1px solid #eee9fa;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dh-st+.dh-row,.dh-card>.dh-row:first-child{border-top:none}
+.dh-row:active{background:#f7f4ff}
+.dh-info{flex:1;min-width:0}
+.dh-info strong{display:block;font-size:17px;font-weight:650;line-height:1.25}
+.dh-info small{display:block;font-size:14px;color:#6f6890}
+.dh-kc{font-size:17px;font-weight:700;white-space:nowrap}
+.dh-kc small{font-size:13px;font-weight:600;color:#6f6890}
+.dh-star{flex:0 0 auto;width:44px;height:44px;margin-left:-8px;border:none;background:none;display:grid;place-items:center;cursor:pointer}
+.dh-star svg,.dh-hstar svg{width:22px;height:22px;fill:none;stroke:#b3abd0;stroke-width:1.8;stroke-linejoin:round}
+.dh-star.on svg{fill:#ffc400;stroke:#e0a800}
+.dh-empty{color:var(--muted);text-align:center;padding:30px 10px}
+.dh-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);max-width:calc(100% - 32px);margin:0;padding:12px 18px;border-radius:999px;background:#1d1733;color:#fff;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
+.dh-toast.in{animation:sheetup .2s var(--ease)}
+#dhFavs .mealseg{margin-bottom:14px}
+.sv-step{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.sv-step .icon{font-size:26px;line-height:1;color:var(--text)}
+.sv-step .icon:disabled{opacity:.35}
+.sv-step div{text-align:center}
+.sv-step b{display:block;font-size:22px}
+.sv-step small{display:block;color:var(--muted);font-size:15px;min-height:20px}
+.sv-kcal{font-size:44px;font-weight:800;line-height:1.05}

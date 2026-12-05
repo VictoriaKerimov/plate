@@ -296,7 +296,7 @@ $('#kcLog').onclick = () => {
   const e = { id: Date.now(), name: ($('#kcName').value.trim() || 'Quick calories').slice(0, 60), kcal: k, p: num($('#kcP').value), c: num($('#kcC').value), f: num($('#kcF').value), fiber: 0, sugar: 0, sodium: 0, meal, hall: '', simple: true };
   $('#kcalDlg').close(); commitLog([e], 0, `Logged ${e.name}.`);
 };
-$('#calPlus').onclick = () => openLogSheet();
+$('#calPlus').onclick = () => openQuick();   // the old Log food sheet is retired; the + menu has every way to log
 $('#waterPlus').onclick = openWater;
 $('#weightPlus').onclick = openWeight;
 
@@ -323,6 +323,7 @@ $('#qmKcal').onclick = qm(openKcal);
 /* Describe must open inside the tap so the iPhone keyboard comes up (capture.js). */
 $('#qmDescribe').onclick = qm(() => openDescribe());
 $('#qmScan').onclick = qm(() => openCamera());
+$('#qmDining').onclick = qm(() => openDining());
 
 /* ---- Home card order and visibility (edited in Settings > Layout) ---- */
 let homeL = null;
