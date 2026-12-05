@@ -370,8 +370,8 @@ dialog{border-radius:var(--r);padding:20px}
 .btn.wide{display:block;width:100%;margin-top:14px}
 .icon{width:44px;height:44px;border-radius:50%}
 .icon.sm{width:44px;height:44px;border-radius:50%}
-textarea,input[type=text],input[type=number],input[type=password],input[type=datetime-local],select{border-radius:16px;min-height:48px}
-input[type=datetime-local]{width:100%;background:var(--s2);border:1px solid var(--line);padding:11px 12px}
+textarea,input[type=text],input[type=number],input[type=password],input[type=datetime-local],input[type=time],select{border-radius:16px;min-height:48px}
+input[type=datetime-local],input[type=time]{width:100%;background:var(--s2);border:1px solid var(--line);padding:11px 12px;font-size:16px;color:inherit}
 .seg span{border-radius:16px;min-height:44px;display:flex;align-items:center;justify-content:center}
 .schip{border-radius:18px;min-height:48px}
 .chip{min-height:44px;display:inline-flex;align-items:center}
@@ -554,6 +554,9 @@ body.scrubbing{touch-action:none}
 .stepper .icon{font-size:24px;line-height:1;color:var(--text);background:var(--s1);border-color:var(--line)}
 .as-btn{background:none;border:none;cursor:pointer;color:var(--text);flex:1}
 .stepper.sm .padval{font-size:22px;margin:0}
+.fs-night{margin:0;color:var(--muted);font-size:15px;font-weight:600}
+.twotime{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.twotime[hidden]{display:none}
 .fastnote{margin:10px 0 0;color:var(--muted);font-size:15px;font-weight:600}
 
 /* keypad sheets */

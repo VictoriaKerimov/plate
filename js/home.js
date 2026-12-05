@@ -175,6 +175,8 @@ function renderFastCard(){
     const g = pendingGoal || fastHours();
     $('#fastGoalTxt').textContent = `Goal: ${goalText(g)}`;
     body.innerHTML = `<div class="fs-idle"><div class="stepper sm"><button type="button" class="icon" id="fsMinus" aria-label="One hour less">−</button><button type="button" class="padval as-btn" id="fsGoal" aria-label="Goal length, ${goalText(g)}. Tap for a custom length."><span>${goalText(g)}</span></button><button type="button" class="icon" id="fsPlus" aria-label="One hour more">+</button></div><button type="button" class="btn primary" id="fsStart">Start fast</button></div><p class="fastnote" id="fastNote" hidden></p>`;
+    const nx = nextNightStart();
+    if (nx){ const p = document.createElement('p'); p.className = 'fs-night'; p.textContent = `Night fast starts ${dayKey(new Date(nx)) === dayKey() ? '' : 'tomorrow '}at ${clockText(nx)}`; body.querySelector('.fs-idle').prepend(p); }
     $('#fsMinus').onclick = () => { pendingGoal = Math.max(1, g - 1); renderFastCard(); };
     $('#fsPlus').onclick = () => { pendingGoal = Math.min(72, g + 1); renderFastCard(); };
     $('#fsGoal').onclick = () => openGoal(g, v => { pendingGoal = v; renderFastCard(); });
@@ -215,6 +217,20 @@ function openGoal(cur, done){
   $('#fgSave').onclick = () => { $('#fastGoalDlg').close(); done(v); };
   show(); $('#fastGoalDlg').showModal();
 }
+/* Edit daily window: a switch, a start time and an end time. No presets; crossing midnight is fine. */
+function openWindow(){
+  const d = fastSettings().daily || {};
+  $('#fwOn').checked = !!d.on; $('#fwFrom').value = d.start || '21:00'; $('#fwTo').value = d.end || '07:00'; $('#fwErr').textContent = '';
+  const sync = () => { $('#fwTimes').hidden = !$('#fwOn').checked; }; $('#fwOn').onchange = sync; sync();
+  $('#fwSave').onclick = () => {
+    const on = $('#fwOn').checked, a = $('#fwFrom').value, b = $('#fwTo').value;
+    if (on && (!a || !b)) return $('#fwErr').textContent = 'Pick a start and an end time.';
+    if (on && a === b) return $('#fwErr').textContent = 'The start and end times need to be different.';
+    $('#fastWinDlg').close();
+    saveFastSettings({ daily: dailyPatch(d, on, a, b) });
+  };
+  $('#fastWinDlg').showModal();
+}
 function openStartEdit(){
   const f = curFast(); if (!f) return;
   const d = new Date(f.start), loc = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
@@ -232,9 +248,13 @@ function openStartEdit(){
 const MENUS = {
   cal: () => [['See full details in Data', () => showDataSection('today')], ['Change daily goal', () => $('#openSettings').click()]],
   water: () => [['Undo last water', undoWater, !today().adds.length], ['Water settings', () => $('#openSettings').click()]],
-  fast: () => curFast()
-    ? [['Change goal length', () => openGoal(curFast().goal, v => setFastPatch({ goal: v }))], ['Delete this fast', deleteFast]]
-    : [['Change default length', () => openGoal(fastHours(), v => saveFastSettings({ on: true, hours: v }))], ['Turn fasting off', () => saveFastSettings({ on: false, hours: fastHours() })]],
+  fast: () => {
+    const night = dailyWin() ? [skippedTonight() ? ['Don’t skip tonight', () => skipTonight(true)] : ['Skip tonight', () => skipTonight()]] : [];
+    const win = [['Edit daily window', openWindow]];
+    return curFast()
+      ? [['Change goal length', () => openGoal(curFast().goal, v => setFastPatch({ goal: v }))], ['Delete this fast', deleteFast], ...night, ...win]
+      : [['Change default length', () => openGoal(fastHours(), v => saveFastSettings({ hours: v }))], ...night, ...win, ['Turn fasting off', () => saveFastSettings({ on: false })]];
+  },
   quality: () => [['See in Data', () => showDataSection('quality')]],
   weight: () => [['Log weight', () => openWeight()]]
 };
