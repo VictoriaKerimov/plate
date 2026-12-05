@@ -49,7 +49,7 @@ let lastMood = null;
 function drawStatus(){
   const st = $('#sceneStatus');
   if (typeof fastRunning === 'function' && fastRunning()){ st.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Fasting'; return; }
-  st.textContent = lastMood ? `${lastMood[0]} is feeling ${lastMood[1].toLowerCase()}` : '';
+  st.textContent = lastMood ? `${lastMood[0]} is ${lastMood[1].toLowerCase()}` : '';
 }
 $('#sceneSet').onclick = () => $('#openSettings').click();
 $('#sceneCoach').onclick = () => $('#coachBtn').click();
