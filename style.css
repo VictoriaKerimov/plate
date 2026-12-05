@@ -816,3 +816,8 @@ html{background:var(--bg)}
 .bfade{position:fixed;left:0;right:0;bottom:0;z-index:4;height:calc(124px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 0%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 42%,var(--bg) 70%);pointer-events:none}
 .tabbar{background:none}
 .tabbar::after{display:none}
+/* Victoria: bigger pet that fills the empty space under the halls. The area grows with the screen, never with its content. */
+.dh-pet{flex:1 1 auto;height:auto;min-height:200px;padding-top:20px}
+.dh-petart{flex:1 1 auto;width:100%;height:auto;min-height:140px;max-height:420px}
+.dh-petart svg{width:100%;height:100%}
+.dh-bub{flex:0 0 auto;font-size:18px;padding:10px 20px}
