@@ -1,6 +1,7 @@
 /* ---------- Guess the dining hall from the phone's location ----------
    Runs only if the user turned on "Guess dining hall from location" in settings.
-   Coordinates never leave the phone: they are compared with the hall list in config.js and thrown away. */
+   Coordinates never leave the phone: they are compared with the hall list in config.js, and only a rounded
+   position (about 10 km) is kept for sunrise and sunset times. */
 const GEO_RADIUS = 200;          // meters; farther than this from every hall = no guess
 let geoBusy = false, geoLast = 0;
 
@@ -33,6 +34,8 @@ function guessHall(force){
   geoBusy = true;
   navigator.geolocation.getCurrentPosition(pos => {
     geoBusy = false; geoLast = Date.now();
+    /* A rough position (about 10 km) for sunrise and sunset times. It stays on this phone. */
+    store.set('plate.sunLoc', { lat: Math.round(pos.coords.latitude * 10) / 10, lng: Math.round(pos.coords.longitude * 10) / 10 });
     if (sel.dataset.touched === '1') return;   // the person already picked one by hand
     const { best, bd } = nearestHall({ lat: pos.coords.latitude, lng: pos.coords.longitude });
     if (best && bd <= GEO_RADIUS){
