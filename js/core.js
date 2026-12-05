@@ -49,6 +49,9 @@ function render(){
   $('#left').textContent = `${Math.round(sum.kcal)}/${Math.round(goal)}`;
   $('#left').classList.toggle('over', left < 0);
   $('#left').setAttribute('aria-label', `${Math.round(sum.kcal)} of ${Math.round(goal)} calories eaten`);
+  $('#leftBig').textContent = Math.abs(Math.round(left)).toLocaleString();
+  $('#leftLbl').textContent = left < 0 ? 'calories over today' : 'calories left';
+  if (typeof renderPet === 'function') renderPet({ kcal: sum.kcal, goal, p: sum.p, tp: macroGoals(goal).p });
 
   const setRing = (id, r, frac) => { const el = $(id), C = 2 * Math.PI * r; el.style.strokeDasharray = C; el.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(frac, 1))); };
   setRing('#ring', 72, sum.kcal / goal);
@@ -77,7 +80,7 @@ function render(){
   });
 
   const box = $('#entries'); box.innerHTML = '';
-  if (!d.entries.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged yet. Describe a meal or add a photo.'; box.append(p); }
+  if (!d.entries.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged yet. Tap + to log a meal.'; box.append(p); }
   d.entries.forEach(e => {
     const row = document.createElement('div'); row.className = 'entry';
     const info = document.createElement('div');
