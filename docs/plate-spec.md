@@ -208,7 +208,7 @@ Rows and buttons for features that do not exist yet are hidden, not greyed out. 
 
 **Dining hall** is a database page, in two levels:
 
-1. **Hall picker:** three big boxes, **The Y**, **South Campus** and **251 North**. Top right of the header: a **star** button (opens Favorites) and an **Add food** button.
+1. **Hall picker:** three big boxes, **The Y**, **South Campus** and **251 North**. Top right of the header: a **star** button (opens Favorites) and an **Add food** button. In the empty space at the bottom of this page, above the bottom bar, show a **small decorative copy of the user's pet** (their chosen animal, happy mood) with a speech bubble that says "Hi!". It is only decoration: it does not need petting reactions, must not cover the hall boxes, and keeps the same fixed-size rule as the Home pet area so the page never jumps.
 2. **Hall page** (after tapping a hall): back arrow, the hall's name, and the same star and Add food buttons top-right. Under them a **search box** to find a specific food. Below the search box a "Build your own" section with that hall's stations (salad bar, yogurt bowl, and so on), then that day's menu grouped by Breakfast, Lunch and Dinner. Typing in the search box filters everything. Each food row shows its name and calories, a small star to favourite it, and tapping the row opens a serving and meal type sheet to log it. Tapping a station opens its ingredient checklist (below).
 
 **Favorites** (the star): a list of favourited foods, each showing its hall, that you can tap to log in one step, with the star to remove it. It also includes the app's existing favourites.
@@ -236,6 +236,8 @@ For the two AI ways, always show the numbers in editable fields so the person ch
 | The Y | Salad bar, yogurt bowl, stir fry, Mexican |
 | South Campus | Salad bar, yogurt bowl |
 | 251 North | Salad bar, yogurt bowl |
+
+**Ingredients stay inside their station.** Anything that belongs to a build-your-own station (salad bar toppings, yogurt bowl toppings, stir fry and Mexican ingredients, and so on) must **not** appear in the hall's general food list or in search results. It only appears inside its station's checklist. Remove those items from the general list by matching the feed's station or category and the app's own ingredient list for that hall. If an item cannot be classified, leave it in the general list. Do this for every hall.
 
 Use any station and ingredient names the menu feed provides. Users can add or edit stations and ingredients themselves (saved on the device). More stations (for example a Mongolian grill) can be added later.
 
