@@ -12,7 +12,7 @@ Paste this whole file into Claude Code (or any coding assistant) as the starting
 
 - Plate is an existing, working web app (see section 1). Extend it. Do not rewrite it from scratch, and do not remove an existing feature unless this brief says to.
 - Work in the six phases in section 12, in order. At the end of each phase, stop, summarize what changed, and list anything you were unsure about.
-- Keep it a static, phone-installable web app with no backend until phase 6. Store user data on the device (localStorage or IndexedDB). Wrap storage reads and writes in try/catch.
+- Keep it a static, phone-installable web app with no backend until phase 6. Store user data on the device (localStorage or IndexedDB). Wrap storage reads and writes in try/catch. The one exception is the anonymous active-user counter in section 15, which sends no personal or food data.
 - Mobile first. The app is used as a home-screen web app on a phone, mostly one-handed.
 - Prefer plain HTML, CSS and JavaScript. Do not add a heavy dependency without telling me why.
 - If a request here conflicts with how the current code works, say so and propose the smallest change that fits. Do not silently drop either one.
@@ -329,3 +329,30 @@ Personality variants (cheerful, chill, sassy) reword these lines. I will supply 
 - Home is exactly the middle slot of the bottom bar, and the "+" never sits under the iPhone home indicator.
 - Macros and rings appear only in the Data tab, and the user's section order there is saved.
 - Nothing in the app shames the user about food, weight or missed days.
+- The README, export/import, tests and usage counter from section 15 exist and still work.
+
+## 15. Code quality, backups and usage stats (do now, as part of finishing phase 1)
+
+These are not features for the user to see, except export/import and one settings switch. Do them before phase 2 starts, and keep them true in every later phase.
+
+**README.** Replace the one-line `README.md` with a real one: what Plate is (an AI calorie tracker built around UMD dining hall menus), 3 to 5 phone screenshots (put them in `docs/screenshots/`, leave placeholders and tell me which ones to take if you cannot make them), the main features, a short "How it works" section with a simple diagram (text or Mermaid) of the pieces: the static app on GitHub Pages, the daily GitHub Action that scrapes UMD nutrition labels into `menu/*.json`, the app matching logged foods to menu items and comparing them with the AI estimate, the user's own Gemini key called straight from the phone, and the usage counter. Then how to install it on a phone and how to get a free API key. Keep it short and readable.
+
+**Export and import (Settings > Data).**
+- **Export** saves everything Plate stores on the device (profile, days and food log, favourites, water containers, fasts, layout, pet, added dining hall foods, and anything later phases add) to one JSON file named like `plate-backup-2026-12-05.json`, through the phone's share/save sheet. The API key is **left out** of the file.
+- **Import** reads that file, shows what it contains (number of days, foods, favourites) and asks for confirmation before replacing the current data. Reject files that are not a Plate backup with a plain message. Include a `version` field in the file so older backups still import after the data format changes.
+- Show one quiet reminder in Settings > Data with the date of the last export. No popups or nagging.
+
+**Code cleanup.**
+- Move to ES modules (`<script type="module">`) with one clear job per file (storage, AI calls, menu matching, each tab, each sheet, pets, settings). No shared globals between files; import what you need.
+- Readable style: one statement per line, descriptive names (no single-letter names outside short loops), short functions, and a one-line comment at the top of each file saying what it does. No minified-looking lines.
+- Keep it plain HTML, CSS and JavaScript, with no build step, so it still runs straight from GitHub Pages.
+- Do this as part of phase 1 work, not as a separate rewrite, and make sure every existing feature still works afterwards.
+
+**Tests.** Add a small test setup that runs without installing anything heavy (Node's built-in `node --test` for JavaScript, Python's `unittest` for the scraper). Cover at least: `parseServing` and the menu-matching logic (servings, fractions, units), the macro and calorie totals, the export/import round trip, and the scraper's label parser and meal-name mapping using saved sample HTML in `scripts/tests/fixtures/`. Add a GitHub Action that runs the tests on every push. Tell me how to run them locally.
+
+**Active-user counter (for the owner only).** I want to know how many people actually use Plate, to decide when it is worth turning into a store app.
+- **What is sent:** when the app is opened, at most once per day per device, send `{ id, day, opened: true, logged }` to a tiny counter service, where `id` is a random install ID made on the device (not tied to the name, email or API key), `day` is the local date, and `logged` is true if the person logged any food or water that day (send a second ping later that day the first time something is logged, if the first one said false). Nothing else: no food, no goals, no body data, no location, no API key. If the request fails or the phone is offline, drop it silently and never slow down or break the app.
+- **Service:** a Cloudflare Worker with a D1 database (both free tier) in a `server/` folder, with a step-by-step setup guide in `server/README.md` written for someone who has never used Cloudflare. It stores one row per id per day. The app reads the counter URL from one constant in a config file; if it is empty, the app sends nothing.
+- **Owner stats page:** a URL on the Worker protected by a secret token (set as a Worker secret, never committed) that shows a simple page with: active users today, in the last 7 days and in the last 30 days (counting only devices with `logged` true), devices that opened the app in those same windows, total installs ever, a 30-day chart of daily active users, and week-1 retention (of devices first seen 7 to 14 days ago, how many logged something in their second week).
+- **Count me out:** a switch in Settings > Data labelled "Share anonymous usage count", on by default, with one line under it: "Only sends that this phone opened Plate today. No food or personal data." When off, nothing is sent. I will turn it off on my own phone so my use is not counted.
+- Mention the counter in the README and in the privacy note.
