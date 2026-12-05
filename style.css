@@ -892,7 +892,6 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
 .cups{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--cupgap,8px)}
 .cups .cup{flex:0 0 var(--cupw,40px);width:var(--cupw,40px);min-width:0;padding:0}
 .cups .cup svg{width:100%;max-width:none;height:auto}
-.sbtn .calpic{width:36px;height:36px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
 /* ---- Pinned card headers (spec: Home cards and Data sections) ----
    Each header is position:sticky. Its container is stretched past its visible bottom (an empty ::after block plus an
    equal negative margin; sticky stops at the content box, so padding would not do), so the strip stays pinned until the next card's top reaches the pin line; the next card is
@@ -912,3 +911,12 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
 /* Above the pin line the page colour shows, never card content (fades in with the Home scene fade). */
 .pinband{position:fixed;left:0;right:0;top:0;height:var(--pin);z-index:4;background:var(--bg);opacity:0;pointer-events:none}
 body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}
+/* Matching icon sizes (spec): one icon box per place. Scene bottom row = 40x40, shared by the calendar picture, 🔥 and 🛒.
+   The calendar image is trimmed to its drawing, and the emoji are tuned so each drawn shape is about 36px across. */
+.sbtn .sico{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;line-height:1;overflow:visible}
+.sbtn .sico.emo{font-size:33px}
+.sbtn .calpic{width:36px;height:36px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.sbtn b{line-height:40px}
+.sright{gap:12px}
+/* Cards: one 24px box for the +, swap and ... icons. */
+.cplus svg,.swapbtn svg,.cmenu svg{width:24px;height:24px}
