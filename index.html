@@ -185,6 +185,7 @@
   <p class="foot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
 </main>
 
+<div class="bfade" aria-hidden="true"></div>
 <nav class="tabbar" aria-label="Main">
   <span class="tb-ind" aria-hidden="true"></span>
   <div class="pgdots" role="group" aria-label="Pages"><span class="pgcur" aria-hidden="true"></span><button type="button" data-go="meals" aria-label="Meals page"><i></i></button><button type="button" data-go="work" aria-label="Workouts page"><i></i></button><button type="button" data-go="home" aria-label="Home page" class="on" aria-current="page"><i></i></button><button type="button" data-go="data" aria-label="Data page"><i></i></button></div>
@@ -269,7 +270,10 @@
     <button type="button" class="icon dh-hstar" id="dhStar" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
   </div>
   <h2 class="dh-title" id="dhTitle">Dining hall</h2>
-  <div class="dh-halls" id="dhHalls"></div>
+  <div class="dh-halls" id="dhHalls">
+    <div class="dh-boxes" id="dhHallBoxes"></div>
+    <div class="dh-pet" aria-hidden="false"><div class="dh-bub">Hi!</div><div class="dh-petart" id="dhPetArt"></div></div>
+  </div>
   <div id="dhHall" hidden>
     <div class="dh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="dhSearch" placeholder="Search this menu" aria-label="Search this menu" autocomplete="off" enterkeyhint="search"></div>
     <p class="hint dh-note" id="dhNote" hidden></p>

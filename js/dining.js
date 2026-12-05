@@ -30,13 +30,13 @@ function toggleFav(h, m){
 }
 
 /* ---- menu helpers ---- */
-function mealLists(data){
-  const out = {};
+function mealLists(data, h){
+  const out = {}, own = window.inStation ? inStation(h) : () => false;   // station ingredients live only in their station
   MEAL3.forEach(ml => {
     const seen = new Set();
     out[ml] = ((data && data.meals && data.meals[ml]) || []).filter(i => {
       const k = mkey(i);
-      if (seen.has(k) || /\bBAR\b/i.test(i.serving || '')) return false;   // same skip as AI menu matching
+      if (seen.has(k) || /\bBAR\b/i.test(i.serving || '') || own(i)) return false;   // BAR: same skip as AI menu matching
       seen.add(k); return true;
     });
   });
@@ -65,7 +65,8 @@ $('#dhStar').onclick = () => {
 };
 
 async function drawHalls(){
-  const box = $('#dhHalls'); box.innerHTML = '';
+  const box = $('#dhHallBoxes'); box.innerHTML = '';
+  drawPet();
   for (const [id, name] of DH){
     const b = el('button', 'dh-box'); b.type = 'button';
     const t = el('strong', '', name), s = el('small', '', ' ');
@@ -78,6 +79,11 @@ async function drawHalls(){
   }
 }
 
+/* A small decorative copy of the person's pet saying "Hi!" (no petting). Fixed size so the page never jumps. */
+function drawPet(){
+  const p = (profile && profile.pet) || {};
+  $('#dhPetArt').innerHTML = typeof petSVG === 'function' ? petSVG(p.species, 'happy', p.name ? `${p.name} says hi` : 'Your pet says hi') : '';
+}
 let menuData = null;
 async function drawHall(){
   const h = hall, list = $('#dhList'), note = $('#dhNote');
@@ -89,7 +95,7 @@ async function drawHall(){
   drawList();
 }
 function drawList(){
-  const list = $('#dhList'), q = $('#dhSearch').value.trim().toLowerCase(), lists = mealLists(menuData);
+  const list = $('#dhList'), q = $('#dhSearch').value.trim().toLowerCase(), lists = mealLists(menuData, hall);
   list.innerHTML = '';
   let any = false;
   /* Build your own stations (js/stations.js) */

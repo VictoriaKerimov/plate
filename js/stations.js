@@ -41,6 +41,15 @@ const saved = () => store.get('plate.stations', {});
 const stationsOf = h => saved()[h] || clone(DEF[h] || []);
 function saveStations(h, list){ const all = saved(); all[h] = list; store.set('plate.stations', all); }
 const r1 = x => Math.round(x * 10) / 10;
+/* "Chopped Romaine" and "romaine" are the same ingredient: drop prep words and plurals. */
+const PREP = /\b(chopped|diced|sliced|shredded|fresh|grated|plain|crumbled|steamed|roasted|cooked|raw)\b/g;
+const norm = n => String(n || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(PREP, ' ').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/(es|s)$/, '') : w).join(' ');
+/* Station ingredients stay inside their station: true for a menu item that belongs to one of this hall's
+   stations, by the feed's station name or by matching an ingredient name. Anything unclassified stays in the menu. */
+window.inStation = h => {
+  const st = stationsOf(h), feeds = new Set(st.flatMap(s => s.feed || [])), names = new Set(st.flatMap(s => s.ing.map(i => norm(i.name))));
+  return i => feeds.has(i.station) || names.has(norm(i.name));
+};
 
 /* ---- the "Build your own" section on a hall page ---- */
 window.stationsSection = (h, q) => {
@@ -78,10 +87,10 @@ async function openStation(h, id, edit, fresh){
   /* foods the menu feed lists under this station today */
   if ((st.feed || []).length){
     const m = await loadMenu(h); if (!m || !cur || cur.id !== id) return;
-    const have = new Set(cur.rows.map(r => r.name.toLowerCase())), seen = new Set();
+    const have = new Set(cur.rows.map(r => norm(r.name))), seen = new Set();
     Object.values(m.meals || {}).forEach(l => l.forEach(i => {
-      const k = i.name.toLowerCase();
-      if (!st.feed.includes(i.station) || have.has(k) || seen.has(k)) return; seen.add(k);
+      const k = norm(i.name);
+      if (!st.feed.includes(i.station) || have.has(k) || seen.has(k) || /\bBAR\b/i.test(i.serving || '')) return; seen.add(k);
       const b = parseServing(i.serving), q = b && !b.unit.startsWith('×') ? b.qty : 1, u = b && !b.unit.startsWith('×') ? b.unit : (i.serving || 'serving');
       cur.extras.push({ name: i.name, unit: u, qty: q, kcal: num(i.cal) / q, p: num(i.p) / q, c: num(i.c) / q, f: num(i.f) / q, on: false, amt: q, feed: true });
     }));
