@@ -42,7 +42,7 @@ Plate is an AI calorie, macro and hydration tracker that I host on GitHub and in
 - No guilt, no streak-shaming, no red warning styling for going over a calorie target. Missed days and over-target days get a gentle message (see the copy bank).
 - Weight-loss targets need a safe pace and a conservative calorie floor, and the app should refuse to set a plan below it and say why in a neutral way. Do not show plans that push an aggressive deficit.
 - Leaderboards (phase 6) must never rank calories, weight or macros.
-- AI estimates are estimates. Label food-water and food-safety estimates as rough.
+- AI estimates are estimates. Label food-safety estimates as rough.
 
 ## 2b. Look and feel (applies everywhere)
 
@@ -84,7 +84,7 @@ Home is a **scrolling stack of cards** under the pet scene.
 - **Week strip:** a sticky header that appears once the pet scrolls out of view. "Today" with a small arrow on the left, then a row of the seven days (M T W T F S S) with the date number under each letter. The selected day sits in a white pill, and a small dot under a date means something was logged that day. Swipe the strip left or right to change weeks, tap a day to show that day's cards below. Past days can be edited. Future days are view-only. Tapping "Today" opens a month picker.
 - **Cards, default order:**
   1. **Calories:** label "Calories eaten" with a small swap icon that flips it to "Calories left". Big number, round "+" top-right (opens logging), three thin mini bars for Carbs, Fats and Proteins under it, and "Goal: 2,004 kcal" with a "..." menu. Full macro detail, rings, fibre and sugar stay in the Data tab.
-  2. **Water:** label, big "0 oz", round "+" top-right, and a grid of cup icons that fill as water is logged (one cup is the user's default container). "Goal: 85 oz" with a "..." menu. Details in section 7.
+  2. **Water:** label "Water", big total ("0 oz"), round "+" top-right, and the **water scale** (see section 7): a row or grid of the user's main container, tap to fill or empty. A footer reads "Goal: 85 oz" and "Bottle: 32 oz" side by side on one line, with a "..." menu.
   3. **Fasting card** (only if fasting is on, spec below).
   4. **Food quality:** the daily score with a ring and "No score yet" until something is logged. Nothing else on this card: no award slots and no "Unlock awards" link (awards arrive in phase 3 and live in Data).
   5. **Weight:** optional, **off by default**. When the user turns it on it shows the latest weight with a "+" to log. Only neutral wording such as "At goal" or nothing, never "X to go" or a coloured warning.
@@ -181,10 +181,17 @@ Six animals: **fox, bunny, cat, dog, penguin, terrapin.** The user picks one and
 
 ## 7. Water (phase 1)
 
-- Setup and settings let the user add several **containers** with a name and size (for example 32 oz bottle, 12 oz cup, 16 oz mug).
-- Logging water is tap-a-container, with x1, x2 and half options. The Home water card shows a grid of cup icons (one cup is the default container) that fill as water is logged, and its "+" opens the "Water intake" sheet from section 8, where the user can also type an amount.
+Water is a **scale made of the user's main container**.
+
+- **Main container:** in setup (About you or the Goal page, optional) and in Settings the user picks one main container: a type (bottle, cup, mug or glass, each with its own icon), a name and a size in oz. If they skip it, default to a 16 oz bottle. This is what the Home water card is drawn with.
+- **The scale:** the card shows one icon per main container needed to reach the daily goal, which is the goal divided by the container size, rounded up. A 12 oz cup against a 72 oz goal shows 6 cups, an 8 oz cup shows 9, and a 32 oz bottle against a 64 oz goal shows only 2 bottles. All icons are the same size and the card wraps them into rows if there are many.
+- **Tap to fill or empty:** tapping an **empty** icon fills it (the liquid rises with a quick animation) and adds one container of water. Tapping a **non-empty** icon empties it and removes what was in it. Each icon keeps its own level, and the day's total is the sum of all levels, shown as the big number. Going over the goal never shows a warning or a colour change, and no extra icons are added.
+- **Partial amounts:** a typed amount or a secondary container (below) fills the first icon that is not yet full and spills into the next one, so an icon can be part full. A part-full icon counts as non-empty, so tapping it empties it.
+- **Secondary containers:** the user can add other containers with a name and a size (for example a 12 oz cup or a 20 oz mug). They appear **only** in the "Water intake" sheet opened by the card's "+" (section 8), as tappable chips, where all the containers used to be. Tapping a chip adds that amount. The sheet also keeps the typed amount field and keypad. The main container is not repeated there because it is the scale itself.
+- **No half, x1 or x2 buttons.** Remove them everywhere.
+- **Information layout:** container details are always shown horizontally on one line as "Name: size", for example "Cup: 12 oz", never stacked or split over two lines. This applies to the card footer ("Goal: 85 oz" and "Bottle: 32 oz" side by side), the container list in setup and Settings, and the chips in the sheet. Each row in the Settings list has the name and size on the left and edit and delete on the right.
 - The existing recommended daily amount stays, shown next to the goal.
-- **Hydration from food:** when the AI logs a meal it also estimates water content (soup, fruit and yogurt are high). Show it as a separate "from food" portion of the daily total. It counts toward the goal by default, with a toggle to count drinks only. Label it as a rough estimate.
+- **Remove hydration from food completely.** Delete the water-from-food estimate, the "from food" portion of the daily total, the "count drinks only" toggle, the AI's water-content estimate when it logs a meal, and any stored food-water values. The daily water total is drinks only. Make sure nothing else breaks when it is gone (search the code for leftovers).
 
 ## 8. Logging (phase 2)
 
@@ -193,7 +200,7 @@ Six animals: **fox, bunny, cat, dog, penguin, terrapin.** The user picks one and
 - A list of rows, each with a title, a small grey subtitle and a round icon button on the right: **Workout** ("401 kcal left", phase 4), **Weight** (latest weight), **Water** (today's amount), **Fasting** (goal time, with an accent **END** button while a fast is running or a **Start** button when not).
 - Under the rows, a row of three icon buttons labelled **Enter kcal**, **Describe** and **Dining hall**, then one large row, **Scan food** ("2,004 kcal left"), with a white camera button.
 
-Rows and buttons for features that do not exist yet are hidden, not greyed out. Water opens a small sheet titled "Water intake" with the container chips from section 7, a big "0 oz" field and a numeric keypad, and a "Log water" button. Weight opens a similar sheet.
+Rows and buttons for features that do not exist yet are hidden, not greyed out. Water opens a small sheet titled "Water intake" with the **secondary container chips** from section 7 (shown as "Name: size"), a big "0 oz" field and a numeric keypad, and a "Log water" button. Weight opens a similar sheet.
 
 **Enter kcal** is the plain manual entry: type calories (and optional protein, carbs and fat), pick the meal type, and log it. It needs no AI and no API key.
 
