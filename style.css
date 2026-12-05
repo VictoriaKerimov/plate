@@ -420,6 +420,8 @@ body[data-tab=home] main>header,body[data-tab=data] main>header,body:not([data-t
 .tb{min-height:64px;padding:0;-webkit-tap-highlight-color:transparent}
 .tb svg{width:28px;height:28px;overflow:visible;stroke-width:2;transition:color .2s}
 .tb.on{color:var(--on)}
+/* The Meals icon uses a 24-unit viewBox (the others 28), so a thinner stroke draws the same 2px line. */
+.tb[data-go=meals] svg{stroke-width:1.72}
 .tb-ind{position:absolute;left:0;top:16px;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:var(--accent);z-index:0;pointer-events:none}
 .tb-ind.ready{transition:transform .22s var(--ease)}
 .tab.in-r{animation:tabr .22s var(--ease)}.tab.in-l{animation:tabl .22s var(--ease)}
