@@ -219,6 +219,47 @@
   </section>
 </dialog>
 
+<dialog id="camDlg" class="cam" aria-label="Scan food" data-state="live">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <img id="camShot" alt="Your food photo" hidden>
+  <div class="cam-guide" id="camGuide" aria-hidden="true"><i></i></div>
+  <p class="cam-hint" id="camHint">Fit your plate in the circle</p>
+  <button type="button" class="cam-x" id="camClose" aria-label="Close camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="cam-msg" id="camMsg" role="status" hidden></div>
+  <div class="cam-busy" id="camBusy" role="status" hidden><span class="spin" aria-hidden="true"></span>Estimating…</div>
+  <div class="cam-bar" id="camBar">
+    <button type="button" class="cam-gal" id="camGallery" aria-label="Choose a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
+    <button type="button" class="cam-shutter" id="camShutter" aria-label="Take photo"><i></i></button>
+    <span class="cam-sp" aria-hidden="true"></span>
+  </div>
+  <div class="cam-bar cam-review" id="camReview" hidden>
+    <button type="button" class="btn" id="camRetake">Retake</button>
+    <button type="button" class="btn primary" id="camUse">Use photo</button>
+  </div>
+  <input type="file" id="camFile" accept="image/*" hidden>
+</dialog>
+
+<dialog id="descDlg" class="desc" aria-label="Describe your food">
+  <button type="button" class="desc-x" id="descClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <textarea id="descText" placeholder="What did you eat?" aria-label="Describe what you ate" autocomplete="off"></textarea>
+  <div class="desc-key" id="descKey" hidden></div>
+  <p class="desc-err" id="descErr" role="status"></p>
+  <button type="button" class="desc-send" id="descSend" aria-label="Estimate" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</dialog>
+
+<dialog id="estDlg" class="sheet est" aria-label="Your estimate">
+  <div class="edhead"><h2>Your estimate</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <img id="estImg" class="est-img" alt="Your food photo" hidden>
+  <div class="bignum" id="estKcal"></div>
+  <p class="est-mac" id="estMac"></p>
+  <p class="hint est-tip">Estimates. Tap a food to change it.</p>
+  <div id="estItems"></div>
+  <p class="hint" id="estNote"></p>
+  <p class="lbl mealq">Which meal?</p>
+  <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="estMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="estMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="estMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="estMeal" value="Snack"><span>Snack</span></label></div>
+  <div class="actions"><button class="btn" id="estNo" type="button">Cancel</button><button class="btn primary" id="estYes" type="button">Log it</button></div>
+</dialog>
+
 <dialog id="quickMenu" class="qmenu" aria-label="Quick add">
   <div class="qm-rows">
     <div class="qm-row"><div><strong>Weight</strong><small id="qmWeight"></small></div><button type="button" class="qm-ic" id="qmWeightBtn" aria-label="Log weight"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg></button></div>
@@ -465,6 +506,7 @@
 <script src="js/geo.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
+<script src="js/capture.js"></script>
 <script src="js/foodlog.js"></script>
 <script src="js/pets.js"></script>
 <script src="js/tabs.js"></script>

@@ -320,8 +320,9 @@ $('#qmWeightBtn').onclick = qm(openWeight);
 $('#qmWaterBtn').onclick = qm(openWater);
 $('#qmFastBtn').onclick = qm(() => curFast() ? endFast() : startFast(fastHours()));
 $('#qmKcal').onclick = qm(openKcal);
-$('#qmDescribe').onclick = qm(() => openLogSheet());
-$('#qmScan').onclick = qm(() => openLogSheet());
+/* Describe must open inside the tap so the iPhone keyboard comes up (capture.js). */
+$('#qmDescribe').onclick = qm(() => openDescribe());
+$('#qmScan').onclick = qm(() => openCamera());
 
 /* ---- Home card order and visibility (edited in Settings > Layout) ---- */
 let homeL = null;
