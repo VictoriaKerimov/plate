@@ -30,7 +30,7 @@ function ring(box, frac, text){
 
 /* ---- pet scene ---- */
 function drawScene(){
-  const h = new Date().getHours(), night = h < 6 || h >= 19;
+  const night = isNight();
   document.getElementById('scene').classList.toggle('night', night);
   const sky = night ? ['#1b1640', '#3a2f72'] : ['#cbbdff', '#efe9ff'];
   const stars = night ? [[40, 40], [90, 70], [150, 30], [250, 55], [330, 35], [370, 80], [200, 90], [60, 110]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.4 : 2}" fill="#fff" opacity=".8"/>`).join('') : '';
