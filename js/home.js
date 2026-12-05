@@ -62,8 +62,8 @@ $('#todayPill').onclick = () => $('#weekBar').scrollIntoView({ behavior: 'smooth
 const monday = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
 let weekStart = monday(new Date());
 function renderWeek(){
-  const box = $('#wkDays'); box.innerHTML = '';
   const sel = selKey(), tk = dayKey();
+  document.querySelectorAll('.wk-days').forEach(box => { box.innerHTML = '';
   for (let i = 0; i < 7; i++){
     const d = new Date(weekStart); d.setDate(d.getDate() + i);
     const k = dayKey(d), b = document.createElement('button');
@@ -74,7 +74,8 @@ function renderWeek(){
     b.onclick = () => selectDay(k);
     box.append(b);
   }
-  $('#wkTodayTxt').textContent = sel === tk ? 'Today' : shortDate(sel);
+  });
+  document.querySelectorAll('.wk-today-txt').forEach(t => t.textContent = sel === tk ? 'Today' : shortDate(sel));
   $('#todayPillTxt').textContent = sel === tk ? 'Today' : shortDate(sel);
 }
 function selectDay(k){
@@ -86,8 +87,8 @@ function selectDay(k){
   render(); renderWeek();
 }
 window.selectDay = selectDay;
-(function swipe(){
-  const el = $('#wkDays'); let x0 = null, y0 = 0;
+document.querySelectorAll('.wk-days').forEach(function swipe(el){
+  let x0 = null, y0 = 0;
   el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
   el.addEventListener('pointerup', e => {
     if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
@@ -100,7 +101,7 @@ window.selectDay = selectDay;
   el.addEventListener('pointercancel', () => { x0 = null; });
   /* A swipe must not also count as a tap on a day. */
   el.addEventListener('click', e => { if (Math.abs((e.clientX || 0) - (x0 || e.clientX || 0)) > 10) e.stopPropagation(); }, true);
-})();
+});
 
 /* ---- month picker ---- */
 let mCur = new Date();
@@ -119,7 +120,7 @@ function renderMonth(){
     g.append(b);
   }
 }
-$('#wkToday').onclick = () => { mCur = keyDate(selKey()); renderMonth(); $('#monthDlg').showModal(); };
+document.querySelectorAll('.wk-today').forEach(b => b.onclick = () => { mCur = keyDate(selKey()); renderMonth(); $('#monthDlg').showModal(); });
 $('#mPrev').onclick = () => { mCur = new Date(mCur.getFullYear(), mCur.getMonth() - 1, 1); renderMonth(); };
 $('#mNext').onclick = () => { mCur = new Date(mCur.getFullYear(), mCur.getMonth() + 1, 1); renderMonth(); };
 $('#mToday').onclick = () => { $('#monthDlg').close(); selectDay(dayKey()); };
@@ -153,9 +154,6 @@ function renderHome(x){
   $('#qNum').textContent = sc ? `${sc} ${sc < 35 ? 'Low' : sc < 65 ? 'Okay' : sc < 85 ? 'Good' : 'Great'}` : 'No score yet';
   $('#qSub').textContent = sc ? 'Today’s food quality' : 'Log something to see a score';
 
-  /* Fibre */
-  ring($('#fibRing'), T.fiber ? sum.fiber / T.fiber : 0, Math.round(sum.fiber) + 'g');
-  $('#fibSub').textContent = `${Math.round(sum.fiber)} of ${T.fiber} g`;
 
   /* Weight: neutral wording only */
   const w = lastWeight(), tgt = num(profile.goal && profile.goal.target);
@@ -241,8 +239,7 @@ const MENUS = {
     ? [['Change goal length', () => openGoal(curFast().goal, v => setFastPatch({ goal: v }))], ['Delete this fast', deleteFast]]
     : [['Change default length', () => openGoal(fastHours(), v => saveFastSettings({ on: true, hours: v }))], ['Turn fasting off', () => saveFastSettings({ on: false, hours: fastHours() })]],
   quality: () => [['See in Data', () => showDataSection('quality')]],
-  weight: () => [['Log weight', () => openWeight()]],
-  fibre: () => [['View your fibre intake', () => showDataSection('today')]]
+  weight: () => [['Log weight', () => openWeight()]]
 };
 document.querySelectorAll('.cmenu').forEach(b => b.onclick = () => {
   const k = b.dataset.menu, items = MENUS[k]().concat([['Hide this card', () => homeL.hide(k)]]);
@@ -254,8 +251,6 @@ document.querySelectorAll('.cmenu').forEach(b => b.onclick = () => {
   dl.style.left = Math.max(8, r.right - w) + 'px';
   dl.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
 });
-$('#unlockAwards').onclick = () => {};   // Awards arrive in phase 3
-$('#fibLink').onclick = () => showDataSection('today');
 
 /* ---- keypad sheets ---- */
 function keypad(pad, out, maxLen){
@@ -331,9 +326,12 @@ $('#qmKcal').onclick = qm(openKcal);
 $('#qmDescribe').onclick = qm(() => openLogSheet());
 $('#qmScan').onclick = qm(() => openLogSheet());
 
-/* ---- Change order for Home cards (pet scene and week strip stay fixed) ---- */
+/* ---- Home card order and visibility (edited in Settings > Layout) ---- */
 let homeL = null;
-homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', btn: $('#homeOrderBtn'), bar: $('#homeLayoutBar'), reset: $('#homeLayoutReset'), hiddenByDefault: ['weight'], labels: ['Change order', 'Done'] });
+homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#homeList'), reset: $('#homeLayoutReset'), hiddenByDefault: ['weight'],
+  names: { cal: 'Calories', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' }, notes: { fast: 'Only shows when fasting is on' } });
+/* Settings > Layout: Home cards and Data sections */
+$('#openLayout').onclick = () => { homeL.renderList(); dataLayout.renderList(); $('#layoutDlg').showModal(); };
 
 drawScene(); setInterval(drawScene, 300000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ drawScene(); if (activeDay === null) weekStart = monday(new Date()); } });

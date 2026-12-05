@@ -1,93 +1,96 @@
-/* ---------- Reorderable, hideable sections (Data tab sections and Home cards) ----------
-   opts: box (container of .dsec children), key (localStorage key), btn (Edit/Done button), bar (help + reset row),
-   reset (Reset button), hiddenByDefault (keys hidden until the user shows them), labels ([editText, doneText]) */
+/* ---------- Reorderable, hideable sections (Home cards and Data sections) ----------
+   The page sections live in `box` (.dsec children with data-sec). Their order and visibility are
+   edited in Settings > Layout, in the list `list`. opts: box, key (localStorage key), list, reset,
+   names ({key: label}), notes ({key: small note}), hiddenByDefault, onChange. */
 function makeLayout(o){
   const box = o.box, KEY = o.key, HID = o.hiddenByDefault || [];
   const DEFAULT = [...box.querySelectorAll(':scope > .dsec')].map(s => s.dataset.sec);
-  const secs = () => [...box.querySelectorAll(':scope > .dsec')];
   const sec = k => box.querySelector(`:scope > .dsec[data-sec="${k}"]`);
-  let editing = false;
-  const api = {};
+  const name = k => (o.names && o.names[k]) || (sec(k).querySelector('h2') || {}).textContent || k;
 
-  function load(){
+  function state(){
     const L = store.get(KEY, null) || {};
     const order = (Array.isArray(L.order) ? L.order : []).filter(k => DEFAULT.includes(k));
-    /* A section added in a later version goes right after the section it follows by default. */
+    /* An item added in a later version goes right after the item it follows by default. */
     DEFAULT.forEach((k, i) => { if (order.includes(k)) return; const prev = DEFAULT.slice(0, i).reverse().find(p => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); });
-    order.forEach(k => box.append(sec(k)));
-    const hidden = Array.isArray(L.hidden) ? L.hidden : HID.filter(k => !(L.shown || []).includes(k));
-    secs().forEach(s => { const off = hidden.includes(s.dataset.sec); s.classList.toggle('off', off); s.querySelector('.dsec-vis').checked = !off; });
+    const hidden = (Array.isArray(L.hidden) ? L.hidden : HID.filter(k => !(L.shown || []).includes(k))).filter(k => DEFAULT.includes(k));
+    return { order, hidden };
+  }
+  function apply(){
+    const st = state();
+    st.order.forEach(k => box.append(sec(k)));
+    DEFAULT.forEach(k => sec(k).classList.toggle('off', st.hidden.includes(k)));
+  }
+  function save(order, hidden){
+    store.set(KEY, { order, hidden });
+    apply(); if (o.onChange) o.onChange();
+  }
+  const rows = () => [...o.list.querySelectorAll('.lrowi')];
+  const fromList = () => save(rows().map(r => r.dataset.k), rows().filter(r => !r.querySelector('input').checked).map(r => r.dataset.k));
+
+  function renderList(){
+    const st = state(); o.list.innerHTML = '';
+    st.order.forEach(k => {
+      const r = document.createElement('div'); r.className = 'lrowi'; r.dataset.k = k;
+      const nm = name(k), note = o.notes && o.notes[k];
+      r.innerHTML = `<span class="lgrip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span><span class="lname"><b></b>${note ? '<small></small>' : ''}</span>`
+        + `<button type="button" class="icon sm" data-mv="-1">↑</button><button type="button" class="icon sm" data-mv="1">↓</button><label class="sw"><input type="checkbox"><span></span></label>`;
+      r.querySelector('b').textContent = nm;
+      if (note) r.querySelector('small').textContent = note;
+      r.querySelector('[data-mv="-1"]').setAttribute('aria-label', `Move ${nm} up`);
+      r.querySelector('[data-mv="1"]').setAttribute('aria-label', `Move ${nm} down`);
+      const cb = r.querySelector('input'); cb.checked = !st.hidden.includes(k); cb.setAttribute('aria-label', `Show ${nm}`);
+      cb.onchange = fromList;
+      r.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+        const all = rows(), i = all.indexOf(r), j = i + +b.dataset.mv;
+        if (j < 0 || j >= all.length) return;
+        j > i ? all[j].after(r) : all[j].before(r);
+        fromList(); syncArrows(); b.disabled ? r.querySelector('input').focus() : b.focus();
+      });
+      /* Drag with the handle. Pointer events cover touch, mouse and pen. */
+      r.querySelector('.lgrip').addEventListener('pointerdown', e => {
+        e.preventDefault(); r.classList.add('drag');
+        const move = ev => {
+          for (const x of rows()){
+            if (x === r) continue;
+            const b2 = x.getBoundingClientRect(), mid = b2.top + b2.height / 2;
+            const before = r.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING;
+            if (before && ev.clientY < mid){ x.before(r); break; }
+            if (!before && ev.clientY > mid) x.after(r);
+          }
+        };
+        const up = () => {
+          r.classList.remove('drag');
+          removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+          fromList(); syncArrows();
+        };
+        /* Listen on window: moving the row in the DOM drops pointer capture on the handle. */
+        addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      });
+      o.list.append(r);
+    });
     syncArrows();
   }
-  function save(){
-    store.set(KEY, { order: secs().map(s => s.dataset.sec), hidden: secs().filter(s => s.classList.contains('off')).map(s => s.dataset.sec) });
-    syncArrows(); if (o.onChange) o.onChange();
-  }
   function syncArrows(){
-    const all = secs().filter(s => !s.classList.contains('gated'));
-    secs().forEach(s => { const i = all.indexOf(s); s.querySelector('[data-mv="-1"]').disabled = i <= 0; s.querySelector('[data-mv="1"]').disabled = i < 0 || i === all.length - 1; });
+    const all = rows();
+    all.forEach((r, i) => { r.querySelector('[data-mv="-1"]').disabled = i === 0; r.querySelector('[data-mv="1"]').disabled = i === all.length - 1; });
   }
-  function setEdit(on){
-    editing = on; box.classList.toggle('editing', on); o.bar.hidden = !on;
-    const [a, b] = o.labels || ['Edit layout', 'Done'];
-    o.btn.textContent = on ? b : a; o.btn.setAttribute('aria-pressed', on);
-    secs().forEach(s => s.querySelectorAll('.dsec-ctl button, .dsec-ctl input').forEach(el => el.tabIndex = on ? 0 : -1));
-  }
-  o.btn.onclick = () => setEdit(!editing);
-  o.reset.onclick = () => { store.set(KEY, null); load(); if (o.onChange) o.onChange(); };
+  o.reset.onclick = () => { store.set(KEY, null); apply(); renderList(); if (o.onChange) o.onChange(); };
 
-  secs().forEach(s => {
-    s.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
-      const all = secs().filter(x => !x.classList.contains('gated')), i = all.indexOf(s), j = i + +b.dataset.mv;
-      if (j < 0 || j >= all.length) return;
-      j > i ? all[j].after(s) : all[j].before(s);
-      save(); b.focus();
-    });
-    s.querySelector('.dsec-vis').onchange = e => { s.classList.toggle('off', !e.target.checked); save(); };
-
-    /* Drag to reorder with the grip. Pointer events cover touch, mouse and pen. */
-    const grip = s.querySelector('.dsec-grip');
-    grip.addEventListener('pointerdown', e => {
-      if (!editing) return;
-      e.preventDefault();
-      s.classList.add('drag');
-      let lastY = e.clientY, raf = 0;
-      const move = ev => {
-        lastY = ev.clientY;
-        for (const x of secs()){
-          if (x === s || x.classList.contains('gated')) continue;
-          const r = x.getBoundingClientRect(), mid = r.top + r.height / 2;
-          const before = s.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING;
-          if (before && lastY < mid){ x.before(s); break; }
-          if (!before && lastY > mid){ x.after(s); }
-        }
-        /* Scroll the page when dragging near the top or bottom edge. */
-        cancelAnimationFrame(raf);
-        const edge = 70, h = innerHeight - 90;
-        if (lastY < edge || lastY > h) raf = requestAnimationFrame(function step(){ scrollBy(0, lastY < edge ? -8 : 8); raf = requestAnimationFrame(step); });
-      };
-      const up = () => {
-        cancelAnimationFrame(raf); s.classList.remove('drag');
-        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        save();
-      };
-      /* Listen on window: moving the section in the DOM drops pointer capture on the grip. */
-      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    });
-  });
-
-  api.sec = sec;
-  api.show = k => { const s = sec(k); if (s && s.classList.contains('off')){ s.classList.remove('off'); s.querySelector('.dsec-vis').checked = true; save(); } return s; };
-  api.hide = k => { const s = sec(k); if (s){ s.classList.add('off'); s.querySelector('.dsec-vis').checked = false; save(); } };
-  api.sync = syncArrows;
-  load(); setEdit(false);
+  const api = {
+    sec, renderList, sync(){},
+    show(k){ const st = state(), s = sec(k); if (s && st.hidden.includes(k)) save(st.order, st.hidden.filter(x => x !== k)); return s; },
+    hide(k){ const st = state(); if (!st.hidden.includes(k)) save(st.order, st.hidden.concat(k)); }
+  };
+  apply();
   return api;
 }
 
-/* Data tab */
+/* Data tab sections */
 (function(){
-  const L = makeLayout({ box: $('#dataSecs'), key: 'plate.dataLayout', btn: $('#layoutBtn'), bar: $('#layoutBar'), reset: $('#layoutReset') });
-  /* Open the Data tab at one section (streak, food quality, fibre links). Shows the section if it was hidden. */
+  const L = makeLayout({ box: $('#dataSecs'), key: 'plate.dataLayout', list: $('#dataList'), reset: $('#dataLayoutReset') });
+  window.dataLayout = L;
+  /* Open the Data tab at one section (streak and food quality links). Shows the section if it was hidden. */
   window.showDataSection = k => {
     const s = L.show(k); if (!s) return;
     goTab('data');
