@@ -41,7 +41,7 @@ function entryRow(e, k, isToday){
   const s = document.createElement('strong'); s.textContent = e.name;
   const m = document.createElement('small'); m.textContent = `${e.ing && e.ing.length > 1 ? e.ing.length + ' ingredients · ' : ''}P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`;
   info.append(s, m);
-  if (asks() || e.hall){ const l = document.createElement('small'); l.textContent = 'Location: ' + locText(e.hall); info.append(l); }
+  if (asks() || e.hall){ const l = document.createElement('small'); l.textContent = 'Location: ' + locText(e.hall) + (e.check === 'not checked' ? ' · not checked' : ''); info.append(l); }
   const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal);
   const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + e.name);
   del.onclick = ev => { ev.stopPropagation(); const d = days[k]; if (!d) return; d.entries = d.entries.filter(x => x.id !== e.id); saveDays(); render(); if (!isToday && typeof renderCal === 'function') renderCal(); };

@@ -39,6 +39,7 @@
       <div class="wk-days" role="listbox" aria-label="Days of the week"></div>
     </div>
     <p class="viewnote" id="viewNote" hidden></p>
+    <button type="button" class="checknote" id="dhCheckNote" hidden><span></span></button>
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
         <div class="card hcard" id="hc-cal">
@@ -263,9 +264,11 @@
 <dialog id="dhDlg" class="full dh" aria-label="Dining hall" data-view="halls">
   <div class="dh-head">
     <button type="button" class="icon" id="dhBack" aria-label="Close"></button>
-    <h2 id="dhTitle">Dining hall</h2>
+    <span class="dh-sp"></span>
+    <button type="button" class="dh-addbtn" id="dhAdd" aria-label="Add food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add food</button>
     <button type="button" class="icon dh-hstar" id="dhStar" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
   </div>
+  <h2 class="dh-title" id="dhTitle">Dining hall</h2>
   <div class="dh-halls" id="dhHalls"></div>
   <div id="dhHall" hidden>
     <div class="dh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="dhSearch" placeholder="Search this menu" aria-label="Search this menu" autocomplete="off" enterkeyhint="search"></div>
@@ -289,6 +292,56 @@
   <p class="lbl mealq">Which meal?</p>
   <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="svMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="svMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="svMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="svMeal" value="Snack"><span>Snack</span></label></div>
   <button type="button" class="btn primary wide" id="svLog">Log it</button>
+  <div class="sv-mine" id="svMine" hidden><button type="button" class="linkbtn" id="svEdit">Edit this food</button><button type="button" class="linkbtn" id="svDel">Delete it</button></div>
+</dialog>
+
+<dialog id="afDlg" class="sheet af" aria-labelledby="afTitle">
+  <div class="edhead"><h2 id="afTitle">Add food</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <p class="hint af-lead">Saved on this phone and shown in all three halls.</p>
+  <div class="seg af-modes" id="afModes" role="radiogroup" aria-label="How to add"><label><input type="radio" name="afMode" value="info" checked><span>Nutrition info</span></label><label><input type="radio" name="afMode" value="photo"><span>Photo</span></label><label><input type="radio" name="afMode" value="describe"><span>Describe</span></label></div>
+  <div id="afAI" hidden>
+    <div id="afPhotoBox"><button type="button" class="btn wide" id="afPick">Take or choose a photo</button><img id="afImg" class="est-img af-img" alt="Food photo" hidden><p class="hint">A photo of the food, or of its nutrition label.</p></div>
+    <div id="afDescBox"><textarea id="afDesc" placeholder="e.g. 4 chicken tenders with honey mustard" aria-label="Describe the food"></textarea></div>
+    <div class="desc-key af-key" id="afKey" hidden></div>
+    <button type="button" class="btn primary wide" id="afEst">Estimate</button>
+    <p class="hint" id="afAIStatus" role="status"></p>
+  </div>
+  <div id="afForm">
+    <p class="af-estnote" id="afEstNote" hidden>Estimated. Check and correct the numbers before saving.</p>
+    <div class="field"><label for="afName">Name</label><input type="text" id="afName" maxlength="60" autocomplete="off"></div>
+    <div class="field"><label for="afServ">Serving</label><input type="text" id="afServ" maxlength="30" placeholder="e.g. 4 oz or 1 each" autocomplete="off"></div>
+    <div class="field"><label for="afKcal">Calories</label><input type="number" id="afKcal" inputmode="numeric" min="0" max="5000"></div>
+    <div class="three field">
+      <div><label for="afP">Protein g</label><input type="number" id="afP" inputmode="decimal" min="0"></div>
+      <div><label for="afC">Carbs g</label><input type="number" id="afC" inputmode="decimal" min="0"></div>
+      <div><label for="afF">Fat g</label><input type="number" id="afF" inputmode="decimal" min="0"></div>
+    </div>
+    <div class="three field af-two">
+      <div><label for="afFi">Fibre g</label><input type="number" id="afFi" inputmode="decimal" min="0" placeholder="Optional"></div>
+      <div><label for="afSu">Sugar g</label><input type="number" id="afSu" inputmode="decimal" min="0" placeholder="Optional"></div>
+    </div>
+  </div>
+  <p class="hint err" id="afErr" role="status"></p>
+  <button type="button" class="btn primary wide" id="afSave">Save food</button>
+  <input type="file" id="afFile" accept="image/*" hidden>
+</dialog>
+
+<dialog id="stDlg" class="sheet st" aria-labelledby="stName">
+  <div class="edhead"><h2 id="stName"></h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="st-total"><div class="bignum" id="stKcal"></div><p class="est-mac" id="stMac"></p></div>
+  <div id="stList"></div>
+  <div id="stUse">
+    <p class="lbl mealq">Which meal?</p>
+    <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="stMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="stMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="stMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="stMeal" value="Snack"><span>Snack</span></label></div>
+    <button type="button" class="btn primary wide" id="stLog">Log it</button>
+    <button type="button" class="linkbtn st-edit" id="stEdit">Edit this station</button>
+  </div>
+  <div id="stEditBar" hidden>
+    <div class="field"><label for="stRename">Station name</label><input type="text" id="stRename" maxlength="40" autocomplete="off"></div>
+    <button type="button" class="btn wide" id="stAddIng">Add an ingredient</button>
+    <button type="button" class="btn primary wide" id="stSave">Done</button>
+    <div class="st-danger"><button type="button" class="linkbtn" id="stReset">Reset to default</button><button type="button" class="linkbtn" id="stDelete">Delete station</button></div>
+  </div>
 </dialog>
 
 <dialog id="quickMenu" class="qmenu" aria-label="Quick add">
@@ -540,6 +593,9 @@
 <script src="js/edit.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/dining.js"></script>
+<script src="js/addfood.js"></script>
+<script src="js/stations.js"></script>
+<script src="js/dhcheck.js"></script>
 <script src="js/foodlog.js"></script>
 <script src="js/pets.js"></script>
 <script src="js/tabs.js"></script>
