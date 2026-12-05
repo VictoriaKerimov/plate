@@ -230,7 +230,7 @@ function openStartEdit(){
 
 /* ---- "..." card menus ---- */
 const MENUS = {
-  cal: () => [['See full details in Data', () => showDataSection('today')], ['Change daily goal', () => $('#openSettings').click()]],
+  cal: () => [['Enter calories', () => openKcal()], ['See full details in Data', () => showDataSection('today')], ['Change daily goal', () => $('#openSettings').click()]],
   water: () => [['Undo last water', undoWater, !today().adds.length], ['Water settings', () => $('#openSettings').click()]],
   fast: () => curFast()
     ? [['Change goal length', () => openGoal(curFast().goal, v => setFastPatch({ goal: v }))], ['Delete this fast', deleteFast]]
@@ -303,15 +303,13 @@ $('#weightPlus').onclick = openWeight;
 /* ---- the corner + : quick menu ---- */
 function openQuick(){
   if (isFuture()) selectDay(dayKey());   // future days are view only, so log to today
-  const d = today(), w = lastWeight(), goal = profile.calGoal + (profile.addBurn ? (d.workouts || []).reduce((a, x) => a + num(x.kcal), 0) : 0);
-  const eaten = d.entries.reduce((a, e) => a + num(e.kcal), 0), left = goal - eaten;
+  const d = today(), w = lastWeight();
   $('#qmWeight').textContent = w ? `${w.lb} lb` : 'Not logged yet';
   $('#qmWater').textContent = `${ozText(waterTotals(d).total)} oz ${isViewingToday() ? 'today' : 'that day'}`;
   $('#qmFastRow').hidden = !fastOn();
   const f = curFast(), fb = $('#qmFastBtn');
   $('#qmFast').textContent = f ? `Goal ${whenText(f.start + f.goal * 36e5)}` : `${goalText(fastHours())} goal`;
   fb.textContent = f ? 'END' : 'Start'; fb.classList.toggle('end', !!f); fb.setAttribute('aria-label', f ? 'End fast' : 'Start fast');
-  $('#qmLeft').textContent = left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`;
   $('#quickMenu').showModal();
 }
 $('#plusBtn').onclick = openQuick;
@@ -319,7 +317,6 @@ const qm = fn => () => { $('#quickMenu').close(); fn(); };
 $('#qmWeightBtn').onclick = qm(openWeight);
 $('#qmWaterBtn').onclick = qm(openWater);
 $('#qmFastBtn').onclick = qm(() => curFast() ? endFast() : startFast(fastHours()));
-$('#qmKcal').onclick = qm(openKcal);
 $('#qmDescribe').onclick = qm(() => openLogSheet());
 $('#qmScan').onclick = qm(() => openLogSheet());
 
