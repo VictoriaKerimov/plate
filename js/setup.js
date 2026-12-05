@@ -487,7 +487,7 @@ function finishSetup(){
   });
   store.set('plate.profile', profile);
   $('#setupDlg').close();
-  menus = {}; fillWhere(); applyTheme(profile.theme, profile.light); render(); renderLimit();
+  menus = {}; fillWhere(); applyTheme(profile.theme, profile.light); render();
   if (typeof petRefresh === 'function') petRefresh();
 }
 function finishKeyOnly(){

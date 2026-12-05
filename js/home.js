@@ -52,10 +52,7 @@ function drawStatus(){
   st.textContent = lastMood ? `${lastMood[0]} is ${lastMood[1].toLowerCase()}` : '';
 }
 $('#sceneSet').onclick = () => $('#openSettings').click();
-$('#sceneCoach').onclick = () => $('#coachBtn').click();
 $('#sceneStreak').onclick = () => $('#streakBtn').click();
-/* Mirror the coach button's unread dot and limit badge onto the scene's copy. */
-new MutationObserver(() => { $('#sceneCoach').className = 'icon glass ' + [...$('#coachBtn').classList].filter(c => c !== 'icon').join(' '); }).observe($('#coachBtn'), { attributes: true, attributeFilter: ['class'] });
 $('#todayPill').onclick = () => $('#weekBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /* ---- week strip (Monday first) ---- */
