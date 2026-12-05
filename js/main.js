@@ -1,8 +1,7 @@
 /* ---------- Start ---------- */
 (function init(){
   fillWhere();
-  const h = new Date().getHours();
-  $('#meal').value = h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 21 ? 'Dinner' : 'Snack';
+  setMeal(mealFor(new Date()));
   if (!profile) openSetup();
   else { applyTheme(profile.theme, profile.light); render(); }
 })();

@@ -13,8 +13,7 @@
   /* The corner + opens the logging sheet from any tab. */
   const dlg = $('#logDlg');
   $('#plusBtn').onclick = () => {
-    const h = new Date().getHours();
-    if (!$('#food').value && !photo) $('#meal').value = h < 11 ? 'Breakfast' : h < 15 ? 'Lunch' : h < 21 ? 'Dinner' : 'Snack';
+      if (!$('#food').value && !photo) setMeal(mealFor(new Date()));
     if (!dlg.open) dlg.showModal();
   };
   $('#logClose').onclick = () => dlg.close();

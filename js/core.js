@@ -19,6 +19,19 @@ const aiKey = () => !profile ? '' : ((aiProv() === 'gemini' ? profile.keyG : pro
 const aiModel = () => !profile ? DEF_MODEL.gemini : ((aiProv() === 'gemini' ? profile.modelG : profile.modelA) || DEF_MODEL[aiProv()]);
 
 const pad = n => String(n).padStart(2, '0');
+/* Default meal for a time: before 10:30 breakfast, until 3 PM lunch, until 9 PM dinner, otherwise snack. Only a default. */
+function mealFor(d){ const m = d.getHours() * 60 + d.getMinutes(); return m < 630 ? 'Breakfast' : m < 900 ? 'Lunch' : m < 1260 ? 'Dinner' : 'Snack'; }
+/* Older foods without a meal type get one from the time they were logged (ids are timestamps).
+   Only fills a missing field; nothing else is changed. */
+(function backfillMeals(){
+  let changed = false;
+  for (const [k, d] of Object.entries(days)) (d && d.entries || []).forEach(e => {
+    if (e.meal) return;
+    const t = +e.id > 1e12 ? new Date(+e.id) : null;
+    e.meal = t ? mealFor(t) : 'Snack'; changed = true;
+  });
+  if (changed) store.set('plate.days', days);
+})();
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today = () => (days[dayKey()] ||= { entries: [], water: 0, adds: [] });
 const saveDays = () => store.set('plate.days', days);
@@ -79,23 +92,7 @@ function render(){
     row.append(info, kc, del); wl.append(row);
   });
 
-  const box = $('#entries'); box.innerHTML = '';
-  if (!d.entries.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged yet. Tap + to log a meal.'; box.append(p); }
-  d.entries.forEach(e => {
-    const row = document.createElement('div'); row.className = 'entry';
-    const info = document.createElement('div');
-    const s = document.createElement('strong'); s.textContent = e.name;
-    const m = document.createElement('small'); m.textContent = `${e.meal}${e.ing && e.ing.length > 1 ? ' · ' + e.ing.length + ' ingredients' : ''} · P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`;
-    info.append(s, m);
-    if (asks() || e.hall){ const l = document.createElement('small'); l.textContent = 'Location: ' + locText(e.hall); info.append(l); }
-    const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal);
-    const del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + e.name);
-    del.onclick = ev => { ev.stopPropagation(); d.entries = d.entries.filter(x => x.id !== e.id); saveDays(); render(); };
-    info.tabIndex = 0; info.setAttribute('role', 'button'); info.setAttribute('aria-label', 'Edit ' + e.name);
-    info.onkeydown = ev => { if (ev.key === 'Enter') openEdit(e.id); };
-    row.classList.add('tap'); row.onclick = () => openEdit(e.id);
-    row.append(info, kc, del); box.append(row);
-  });
+  if (typeof renderMealLog === 'function') renderMealLog($('#foodLog'), d.entries, dayKey());
 }
 
 /* Water logging lives in js/water.js */
