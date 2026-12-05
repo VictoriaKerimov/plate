@@ -888,8 +888,27 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
 .hcards>.dsec,.hcard{min-width:0}
 #waterGoal{flex:1}
 @media (max-width:360px){.cfoot{font-size:14px}}
-/* Water scale fills the card width (size worked out in layoutCups). */
-.cups{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.cups .cup{flex:0 0 var(--cupw,56px);width:var(--cupw,56px);padding:0}
+/* Water scale: always one row filling the card width (size worked out in layoutCups). */
+.cups{display:flex;flex-wrap:nowrap;justify-content:center;gap:var(--cupgap,8px)}
+.cups .cup{flex:0 0 var(--cupw,40px);width:var(--cupw,40px);min-width:0;padding:0}
 .cups .cup svg{width:100%;max-width:none;height:auto}
 .sbtn svg.calpic{width:34px;height:34px;stroke:none;font-family:var(--font);filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+/* ---- Pinned card headers (spec: Home cards and Data sections) ----
+   Each header is position:sticky. Its container is stretched past its visible bottom (an empty ::after block plus an
+   equal negative margin; sticky stops at the content box, so padding would not do), so the strip stays pinned until the next card's top reaches the pin line; the next card is
+   later in the DOM and slides over it. js/pin.js fades the old strip out over that last stretch. */
+:root{--pin:calc(env(safe-area-inset-top) + 12px);--strip:60px}
+.hcards>.dsec{position:relative;z-index:1}
+.hcards>.dsec>.hcard{--ext:calc(var(--strip) + 36px);background:none;isolation:isolate;margin-bottom:calc(-1 * var(--ext))}
+.hcards>.dsec>.hcard::before{content:"";position:absolute;inset:0 0 var(--ext);background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
+.hcards>.dsec>.hcard::after{content:"";display:block;height:var(--ext);pointer-events:none}
+.hcards .chead{position:sticky;top:var(--pin);z-index:2;min-height:var(--strip);margin:-20px -20px 4px;padding:12px 20px 0;align-items:flex-start;background:#fff;border-radius:var(--r);will-change:opacity}
+.hcards .chead .clbl{line-height:44px}
+.hcards .hcard>.cplus{position:absolute;top:12px;right:20px;z-index:3;will-change:opacity}
+#dataSecs>.dsec{position:relative;z-index:1;margin-bottom:calc(-1 * (var(--strip) + 18px))}
+#dataSecs>.dsec::after{content:"";display:block;height:calc(var(--strip) + 18px);pointer-events:none}
+#dataSecs .dsec-bar{position:sticky;top:var(--pin);z-index:2;min-height:var(--strip);margin:0 0 6px;padding:0 16px;border-radius:var(--r);will-change:opacity}
+#dataSecs .dsec-bar.pinned{background:var(--s1);box-shadow:0 1px 0 var(--line)}
+/* Above the pin line the page colour shows, never card content (fades in with the Home scene fade). */
+.pinband{position:fixed;left:0;right:0;top:0;height:var(--pin);z-index:4;background:var(--bg);opacity:0;pointer-events:none}
+body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}

@@ -6,7 +6,7 @@
 const CUP_TYPES = ['bottle', 'cup', 'mug', 'glass'];
 const CUP_NAMES = { bottle: 'Bottle', cup: 'Cup', mug: 'Mug', glass: 'Glass' };
 const DEF_MAIN = { type: 'bottle', name: 'Bottle', oz: 16 };
-const MAX_CONTAINERS = 6, MAX_ICONS = 60;
+const MAX_CONTAINERS = 6, MAX_ICONS = 16;   // the scale is one row, so at most 16 icons stay readable
 /* About half an ounce per pound of body weight, kept between 40 and 160 oz; 64 oz when weight is unknown. */
 const waterRecOz = lb => lb >= 60 ? Math.min(160, Math.max(40, Math.round(lb * 0.5))) : 64;
 const ozText = v => +(+v).toFixed(1);
@@ -185,19 +185,22 @@ function cupEditor(box, state){
 }
 const cupDraft = p => ({ main: Object.assign({}, mainCupOf(p)), extra: extraCupsOf(p).map(c => Object.assign({}, c)) });
 /* Cleans the editor's state; returns { err } when something is off. */
-function cleanCups(st){
+/* Smallest main container that keeps the goal within MAX_ICONS icons. */
+const minCupOz = goal => Math.ceil((goal || 64) / MAX_ICONS);
+function cleanCups(st, goal){
   const m = st.main, name = String(m.name || '').trim().slice(0, 20), oz = r1(num(m.oz));
   if (!name || !(oz >= 1 && oz <= 128)) return { err: 'Give your main water container a name and a size between 1 and 128 oz.' };
+  if (goal && Math.ceil(goal / oz) > MAX_ICONS) return { err: `Pick a container of at least ${minCupOz(goal)} oz.` };
   return { main: { type: CUP_BODY[m.type] ? m.type : 'bottle', name, oz }, extra: st.extra.filter(c => c.name && c.oz >= 1).slice(0, MAX_CONTAINERS) };
 }
 
-/* Icons fill the card's width: as many per row as fit at 56px or more, sized so a full row spans the card edge to
-   edge with an even gap; extra icons wrap into equal rows and a shorter last row is centred. */
-const CUP_MIN = 56, CUP_GAP = 8;
+/* The scale is always one row: every icon the same size, the row spanning the card edge to edge with an even small gap
+   (fewer icons are bigger, more are smaller). Icon height is capped at about 120px; a capped row is centred. */
+const CUP_H_MAX = 120, CUP_RATIO = 24 / 28;
 function layoutCups(){
   const box = $('#cups'), n = box.children.length, w = box.clientWidth;
   if (!n || !w) return;
-  const fit = Math.max(1, Math.floor((w + CUP_GAP) / (CUP_MIN + CUP_GAP))), cols = Math.min(n, fit);
-  box.style.setProperty('--cupw', ((w - (cols - 1) * CUP_GAP) / cols).toFixed(2) + 'px');
+  const gap = n > 10 ? 3 : n > 6 ? 5 : 8, cw = Math.min((w - (n - 1) * gap) / n, CUP_H_MAX * CUP_RATIO);
+  box.style.setProperty('--cupgap', gap + 'px'); box.style.setProperty('--cupw', cw.toFixed(2) + 'px');
 }
 if (window.ResizeObserver) new ResizeObserver(layoutCups).observe($('#cups'));
