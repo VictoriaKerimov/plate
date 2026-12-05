@@ -46,15 +46,32 @@ function drawScene(){
     + `<g transform="translate(262 170)"><rect x="0" y="22" width="46" height="34" rx="4" fill="${house}"/><path d="M-6 26L23 0L52 26z" fill="${roof}"/><rect x="9" y="32" width="10" height="10" rx="2" fill="${win}"/><rect x="27" y="36" width="10" height="20" rx="2" fill="${roof}"/></g>`
     + `<path d="M0 250C90 225 170 240 250 260S360 255 400 240V320H0z" fill="${hill2}"/>`;
 }
-window.onPetMood = (petName, moodName) => { lastMood = [petName, moodName]; drawStatus(); };
-let lastMood = null;
+/* Under the name: a moon and "Fasting" only while a fast is running, otherwise nothing (no mood text). */
 function drawStatus(){
   const st = $('#sceneStatus');
-  if (typeof fastRunning === 'function' && fastRunning()){ st.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Fasting'; return; }
-  st.textContent = lastMood ? `${lastMood[0]} is ${lastMood[1].toLowerCase()}` : '';
+  if (typeof fastRunning === 'function' && fastRunning()) st.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Fasting';
+  else st.textContent = '';
 }
 $('#sceneSet').onclick = () => $('#openSettings').click();
 $('#sceneStreak').onclick = () => $('#streakBtn').click();
+$('#sceneToday').onclick = () => showDataSection('log');
+function homeToast(t){
+  const n = $('#homeToast'); n.textContent = t; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
+  clearTimeout(homeToast.t); homeToast.t = setTimeout(() => { n.hidden = true; }, 2200);
+}
+$('#sceneShop').onclick = () => homeToast('Shop coming soon');
+
+/* ---- the scene stays put while the cards scroll up over it ---- */
+function sizeScene(){
+  const sc = $('#scene'); if (!sc || !sc.offsetHeight) return;
+  const sp = $('#sceneSpace'), top = sp.getBoundingClientRect().top + scrollY;   // first card overlaps the scene by 8px (12px grid gap after the spacer)
+  document.documentElement.style.setProperty('--scene-space', Math.max(0, sc.offsetHeight - 8 - 12 - top) + 'px');
+}
+/* The scene's colours fade into the page colour with the scroll position: none at 0, fully faded by 280px. */
+let fadeQ = false;
+function fadeScene(){ fadeQ = false; const f = $('#sceneFade'); if (f) f.style.opacity = Math.max(0, Math.min(1, scrollY / 280)).toFixed(3); }
+addEventListener('scroll', () => { if (!fadeQ){ fadeQ = true; requestAnimationFrame(fadeScene); } }, { passive: true });
+addEventListener('resize', () => { sizeScene(); fadeScene(); });
 
 /* Home always shows today: no week strip or month picker (spec). Past days are in Data > Streak calendar. */
 function selectDay(){ activeDay = null; render(); }
@@ -72,7 +89,8 @@ function renderHome(x){
   if (!profile) return;
   const { d, sum, goal, left, T } = x;
   $('#sceneName').textContent = profile.name ? `Hi, ${profile.name}` : 'Hi';
-  const n = streakCount(); $('#sceneStreak').innerHTML = `<span aria-hidden="true">🔥</span>${n}`; $('#sceneStreak').setAttribute('aria-label', `${n} day streak. Open calendar.`);
+  const n = streakCount(); $('#sceneStreakN').textContent = n; $('#sceneStreak').classList.toggle('zero', !n); $('#sceneStreak').setAttribute('aria-label', `${n} day streak. Open calendar.`);
+  sizeScene(); fadeScene();
   $('#tabHome').classList.toggle('viewonly', isFuture());
 
   /* Calories */
@@ -193,8 +211,21 @@ function keypad(pad, out, maxLen){
 const wd = keypad($('#wdPad'), $('#wdVal'), 5), wt = keypad($('#wtPad'), $('#wtVal'), 5);
 /* Water intake: chips for the secondary containers (only if there are any), the typed amount and the keypad.
    Each chip tap adds its size to the amount, so two taps of "Cup: 12 oz" make 24 oz. */
+function syncWdTools(){
+  $('#wdUndo').disabled = !canUndoWater();
+  const r = $('#wdReset'); r.classList.remove('confirm'); r.textContent = 'Reset today to 0'; clearTimeout(syncWdTools.t);
+}
+$('#wdUndo').onclick = () => { undoWater(); syncWdTools(); };
+/* Set total replaces today's total with the typed amount. */
+$('#wdSet').onclick = () => { const v = wd.get(); if (v >= 0 && v <= 400){ setWaterTotal(v); $('#waterDlg').close(); } };
+/* One confirming tap: the first tap asks, the second resets. */
+$('#wdReset').onclick = () => {
+  const r = $('#wdReset');
+  if (!r.classList.contains('confirm')){ r.classList.add('confirm'); r.textContent = 'Tap again to reset'; clearTimeout(syncWdTools.t); syncWdTools.t = setTimeout(syncWdTools, 4000); return; }
+  setWaterTotal(0); syncWdTools(); $('#waterDlg').close();
+};
 function openWater(){
-  wd.set(0);
+  wd.set(0); syncWdTools();
   const box = $('#wdChips'), extra = extraCupsOf(profile); box.innerHTML = ''; box.hidden = !extra.length;
   extra.forEach(c => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'schip'; b.textContent = cupLine(c);
@@ -260,5 +291,4 @@ homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#ho
 $('#openLayout').onclick = () => { homeL.renderList(); dataLayout.renderList(); $('#layoutDlg').showModal(); };
 
 drawScene(); setInterval(drawScene, 300000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden){ drawScene(); if (activeDay){ activeDay = null; render(); } } });
 })();

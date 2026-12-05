@@ -237,6 +237,7 @@ const PAGES = [
         if (t < min) return `Plate can’t set a target below ${min} lb, the low end of the healthy range for your height.`;
       }
       if (g.type === 'gain' && g.target !== '' && !(t > b.lb && t <= 700)) return 'For gaining weight, the target should be above your current weight.';
+      const cups = cleanCups(S.cups, waterRecOz(+b.lb)); if (cups.err) return cups.err;
     } },
 
   { id: 'activity', sec: 2, draw(el){

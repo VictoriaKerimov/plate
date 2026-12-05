@@ -6,7 +6,7 @@
 const CUP_TYPES = ['bottle', 'cup', 'mug', 'glass'];
 const CUP_NAMES = { bottle: 'Bottle', cup: 'Cup', mug: 'Mug', glass: 'Glass' };
 const DEF_MAIN = { type: 'bottle', name: 'Bottle', oz: 16 };
-const MAX_CONTAINERS = 6, MAX_ICONS = 60;
+const MAX_CONTAINERS = 6, MAX_ICONS = 15, CUPS_PER_ROW = 5;   // rows of up to 5, at most three rows
 /* About half an ounce per pound of body weight, kept between 40 and 160 oz; 64 oz when weight is unknown. */
 const waterRecOz = lb => lb >= 60 ? Math.min(160, Math.max(40, Math.round(lb * 0.5))) : 64;
 const ozText = v => +(+v).toFixed(1);
@@ -69,6 +69,14 @@ function tapCup(i){
   d.cups[i] = d.cups[i] > 0 ? 0 : d.cupOz;
   setWater(d);
 }
+/* Replace today's total with the true amount (0 resets the day). Poured in again from the first icon. */
+function setWaterTotal(oz){
+  const d = cupState(today()); snapWater(d);
+  d.water = Math.max(0, ozText(oz)); d.cups = null; cupState(d);
+  setWater(d);
+}
+/* The "+N oz extra" chip: clears what went past the last icon. */
+function clearWaterExtra(){ const d = cupState(today()); if (!(num(d.over) > 0)) return; snapWater(d); d.over = 0; setWater(d); }
 function undoWater(){
   const d = today(), list = undoable(d), a = list.pop(); d.adds = list;
   if (!a) return;
@@ -91,11 +99,10 @@ const cupIcon = (type, id) => `<svg viewBox="0 0 24 28" aria-hidden="true"><defs
 function renderWater(d){
   const t = waterTotals(d), g = profile.waterGoal || 64, c = mainCupOf(profile), type = cupKind(c);
   cupState(d);
-  const s = d.cupOz, n = d.cups.length, lb = num((profile.body || {}).lb);
+  const s = d.cupOz, n = d.cups.length;
   $('#waterBig').textContent = `${ozText(t.total)} oz`;
-  $('#waterGoal').innerHTML = '<span></span><span></span>';
-  const [gl, cl] = $('#waterGoal').children;
-  gl.textContent = `Goal: ${g} oz · Rec. ${waterRecOz(lb)} oz`; cl.textContent = cupLine(c);
+  /* The footer shows only the goal (the recommended amount sits next to the goal in Settings). */
+  $('#waterGoal').textContent = `Goal: ${g} oz`;
   const box = $('#cups'), sig = `${type}|${n}`;
   if (box.dataset.sig !== sig){
     box.innerHTML = ''; box.dataset.sig = sig;
@@ -106,6 +113,8 @@ function renderWater(d){
       box.append(b);
     }
   }
+  const ov = $('#wOver'); if (ov){ ov.hidden = !(num(d.over) > 0); ov.textContent = `+${ozText(d.over)} oz extra`; ov.setAttribute('aria-label', `${ozText(d.over)} oz past your goal. Tap to clear it.`); ov.onclick = clearWaterExtra; }
+  layoutCups();
   [...box.children].forEach((b, i) => {
     const lv = d.cups[i] || 0, fill = Math.max(0, Math.min(1, lv / s));
     b.querySelector('.cup-w').style.transform = `translateY(${(28 * (1 - fill)).toFixed(2)}px)`;
@@ -176,8 +185,24 @@ function cupEditor(box, state){
 }
 const cupDraft = p => ({ main: Object.assign({}, mainCupOf(p)), extra: extraCupsOf(p).map(c => Object.assign({}, c)) });
 /* Cleans the editor's state; returns { err } when something is off. */
-function cleanCups(st){
+/* Smallest main container that keeps the goal within MAX_ICONS icons. */
+const minCupOz = goal => Math.ceil((goal || 64) / MAX_ICONS);
+function cleanCups(st, goal){
   const m = st.main, name = String(m.name || '').trim().slice(0, 20), oz = r1(num(m.oz));
   if (!name || !(oz >= 1 && oz <= 128)) return { err: 'Give your main water container a name and a size between 1 and 128 oz.' };
+  if (goal && Math.ceil(goal / oz) > MAX_ICONS) return { err: `Pick a container of at least ${minCupOz(goal)} oz.` };
   return { main: { type: CUP_BODY[m.type] ? m.type : 'bottle', name, oz }, extra: st.extra.filter(c => c.name && c.oz >= 1).slice(0, MAX_CONTAINERS) };
 }
+
+/* Rows of up to 5 icons. With 5 or fewer the row fills the card edge to edge (fewer icons are bigger); with more, every
+   icon is the size of a full row of 5 and the extra rows start at the left edge. Icon height is capped at about 120px
+   (a capped single row is centred). */
+const CUP_H_MAX = 120, CUP_RATIO = 24 / 28, CUP_GAP = 8;
+function layoutCups(){
+  const box = $('#cups'), n = box.children.length, w = box.clientWidth;
+  if (!n || !w) return;
+  const cols = Math.min(n, CUPS_PER_ROW), cw = Math.min((w - (cols - 1) * CUP_GAP) / cols, CUP_H_MAX * CUP_RATIO);
+  box.style.setProperty('--cupgap', CUP_GAP + 'px'); box.style.setProperty('--cupw', cw.toFixed(2) + 'px');
+  box.style.justifyContent = n <= CUPS_PER_ROW ? 'center' : 'flex-start';
+}
+if (window.ResizeObserver) new ResizeObserver(layoutCups).observe($('#cups'));

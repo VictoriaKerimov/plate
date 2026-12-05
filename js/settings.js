@@ -111,7 +111,7 @@ $('#saveSet').onclick = () => {
   if (mode === 'est' && !est) return $('#setErr').textContent = 'Fill in age, sex, height and weight for an estimate, or choose “Put in your own”.';
   if (!(cal >= 800 && cal <= 6000)) return $('#setErr').textContent = 'Enter a daily calorie goal between 800 and 6,000.';
   if (!(water >= 16 && water <= 300)) return $('#setErr').textContent = 'Enter a water goal between 16 and 300 oz.';
-  const cons = cleanCups(consDraft); if (cons.err) return $('#setErr').textContent = cons.err;
+  const cons = cleanCups(consDraft, water); if (cons.err) return $('#setErr').textContent = cons.err;
   stashMac();
   const macros = {}, macroPct = {}, mrec = macroRec(cal);
   for (const k in MACN){

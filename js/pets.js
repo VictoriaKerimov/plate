@@ -164,7 +164,6 @@ function renderPet(s){
   var label=(info.name||A[info.sp].n)+', feeling '+moods[mood].n.toLowerCase()+'. Tap to pet.';
   box.innerHTML=petSVG(info.sp,mood,label);
   document.getElementById('petBub').textContent=moodLine(mood);
-  if(window.onPetMood)window.onPetMood(info.name||A[info.sp].n,moods[mood].n);
 }
 function petTap(){
   var box=document.getElementById('pet'),svg=box.querySelector('svg');if(!svg||!cur)return;
