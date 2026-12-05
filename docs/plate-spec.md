@@ -190,11 +190,13 @@ Six animals: **fox, bunny, cat, dog, penguin, terrapin.** The user picks one and
 **The "+" quick menu.** Tapping the "+" opens a dark rounded popup above the button (over a dimmed screen, tap outside to close). It has two parts:
 
 - A list of rows, each with a title, a small grey subtitle and a round icon button on the right: **Workout** ("401 kcal left", phase 4), **Weight** (latest weight), **Water** (today's amount), **Fasting** (goal time, with an accent **END** button while a fast is running or a **Start** button when not).
-- Under the rows, three equal large buttons in a row: **Scan**, **Describe** and **Dining hall**.
+- Under the rows, a row of three icon buttons labelled **Enter kcal**, **Describe** and **Dining hall**, then one large row, **Scan food** ("2,004 kcal left"), with a white camera button.
 
-Rows and buttons for features that do not exist yet are hidden, not greyed out. Water opens a small sheet titled "Water intake" with the container chips from section 7, a big "0 oz" field and a numeric keypad, and a "Log water" button. Weight opens a similar sheet. Manual calories entry (the old "Enter kcal") moves to the **Calories card's "..." menu** as "Enter calories", so no feature is lost.
+Rows and buttons for features that do not exist yet are hidden, not greyed out. Water opens a small sheet titled "Water intake" with the container chips from section 7, a big "0 oz" field and a numeric keypad, and a "Log water" button. Weight opens a similar sheet.
 
-**Scan** opens an **in-app camera view** (live camera with the rear camera, full screen, works as a home-screen web app) styled like the iPhone camera:
+**Enter kcal** is the plain manual entry: type calories (and optional protein, carbs and fat), pick the meal type, and log it. It needs no AI and no API key.
+
+**Scan food** opens an **in-app camera view** (live camera with the rear camera, full screen, works as a home-screen web app) styled like the iPhone camera:
 
 - A close button top-left. A **plate guide** sits over the live picture: the area outside a large centred circle is slightly dimmed and the circle has a thin white rim, with the hint "Fit your plate in the circle".
 - Bottom bar: a gallery button on the left (opens the photo picker) and a big white round shutter in the middle. There are no other modes and no swiping between modes.
