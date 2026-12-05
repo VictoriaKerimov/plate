@@ -58,7 +58,7 @@ function coachContext(){
   L.push(`Local time: ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`);
   L.push(`Calories today: ${Math.round(sum.kcal)} of ${Math.round(goal)}`);
   L.push(`Protein ${Math.round(sum.p)} of ${tp} g, carbs ${Math.round(sum.c)} of ${tc} g, fat ${Math.round(sum.f)} of ${tf} g, fiber ${Math.round(sum.fiber)} of ${T.fiber} g, sugar ${Math.round(sum.sugar)} of ${T.sugar} g`);
-  L.push(`Water: ${d.water} of ${profile.waterGoal} oz`);
+  { const wt = waterTotals(d); L.push(`Water: ${wt.total} of ${profile.waterGoal} oz${wt.food ? ` (about ${wt.food} oz from food, ${wt.counts ? 'counted' : 'not counted'})` : ''}`); }
   L.push(`Exercise today: ${w.length ? w.map(x => `${x.name} (${Math.round(x.kcal)} cal)`).join(', ') : 'none logged'}`);
   const sc = dayScore(d); L.push(`Food quality score today (1-100, AI estimate): ${sc || 'not rated yet'}`);
   const meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack'].map(m => { const it = d.entries.filter(e => e.meal === m); return it.length ? `${m}: ${it.map(e => `${e.name} (${Math.round(e.kcal)} cal)`).join(', ')}` : ''; }).filter(Boolean);
@@ -139,7 +139,7 @@ $('#coachIn').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctr
 
 /* reminders: shown while the app is open, no AI used */
 function pickNudge(h){
-  const d = today(), t = cc().strict <= 2 ? 0 : cc().strict === 3 ? 1 : 2, k = nudgeSt.k || {}, w = d.water, g = profile.waterGoal;
+  const d = today(), t = cc().strict <= 2 ? 0 : cc().strict === 3 ? 1 : 2, k = nudgeSt.k || {}, w = Math.round(waterTotals(d).total), g = profile.waterGoal;
   const expected = g * Math.min(1, Math.max(0, (h - 8) / 13)), has = m => d.entries.some(e => e.meal === m);
   const burn = (d.workouts || []).reduce((a, x) => a + num(x.kcal), 0), goal = profile.calGoal + (profile.addBurn ? burn : 0), tp = macroGoals(goal).p;
   let sp = 0; d.entries.forEach(e => { sp += num(e.p); });

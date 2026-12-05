@@ -1,7 +1,7 @@
 /* ---------- Log food with AI ---------- */
 const SYSTEM = `You are a careful nutrition estimator inside a calorie tracking app. The user describes food and/or sends a photo. Reply with ONLY a JSON object, no prose and no code fences, in exactly this shape:
-{"items":[{"name":"short food name","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"amount":"6 oz"}],"water_oz":0}
-List each distinct food as its own item. health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed meals; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items. Rate the food itself, not the portion size. amount is what the user ate, as a number plus a unit: use oz or cups for foods measured by weight or volume (for example "6 oz" or "1.5 cups"), or a count for countable foods (for example "2 slices"). Never use the word serving. Only when the user assembled a food from separate components (a salad bar salad, a build-your-own bowl or sandwich, or a homemade dish where they listed the ingredients), also add an "ingredients" array to that item, each with name, qty (a number), unit (like cup, tbsp, oz, g, slice or piece), calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg, and make the item's own numbers equal their sums. Never break down a single prepared dish such as pasta, pizza, a burger, a dining hall entree or a menu sandwich. Estimate realistic portions from the description or photo. Set water_oz only if the user mentions drinking water, otherwise 0. If the input has no food at all, return {"items":[],"water_oz":0}.`;
+{"items":[{"name":"short food name","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"amount":"6 oz","food_water_oz":0}],"water_oz":0}
+List each distinct food as its own item. health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed meals; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items. Rate the food itself, not the portion size. amount is what the user ate, as a number plus a unit: use oz or cups for foods measured by weight or volume (for example "6 oz" or "1.5 cups"), or a count for countable foods (for example "2 slices"). Never use the word serving. Only when the user assembled a food from separate components (a salad bar salad, a build-your-own bowl or sandwich, or a homemade dish where they listed the ingredients), also add an "ingredients" array to that item, each with name, qty (a number), unit (like cup, tbsp, oz, g, slice or piece), calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg, and make the item's own numbers equal their sums. Never break down a single prepared dish such as pasta, pizza, a burger, a dining hall entree or a menu sandwich. Estimate realistic portions from the description or photo. food_water_oz is a rough estimate of the water held in that food or drink, in fluid ounces: high for soup, broth, fruit, vegetables, yogurt, milk, coffee, tea and juice; low or 0 for dry foods like bread, crackers, nuts and chips. Set water_oz only if the user mentions drinking plain water, otherwise 0, and never also count that plain water as an item. If the input has no food at all, return {"items":[],"water_oz":0}.`;
 
 function setStatus(t, err){ const s = $('#status'); s.textContent = t; s.className = err ? 'err' : ''; }
 
@@ -26,6 +26,7 @@ function confirmLog(made, w, tags = new Map()){
         row.append(info, kc); box.append(row);
       });
       if (w > 0){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = `Also adds ${w} oz of water.`; box.append(p); }
+      const fw = Math.round(made.reduce((t, e) => t + num(e.water), 0)); if (fw > 0){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = `About ${fw} oz of water from food (rough estimate).`; box.append(p); }
     };
     draw();
     let done = false;
@@ -102,7 +103,7 @@ function resolveDiffs(made, diffs){
 $('#logBtn').onclick = async () => {
   const text = $('#food').value.trim(), meal = $('#meal').value, hall = asks() ? $('#where').value : '';
   if (!text && !photo) return setStatus('Describe what you ate or add a photo.', true);
-  if (!aiKey()){ setStatus('Add your API key in settings first.', true); return openSettings(); }
+  if (!aiKey()){ setStatus('Add your API key in settings first.', true); return openSetup('key'); }
   const btn = $('#logBtn'); btn.disabled = true; setStatus('Analyzing…');
   try {
     const atHall = !!hall && hall !== 'none';
@@ -127,7 +128,7 @@ $('#logBtn').onclick = async () => {
         return {
           id: t + i, meal, hall: hall || '', name: String(src.name || 'Food').slice(0, 80),
           kcal: Math.round(num(src.calories)), p: num(src.protein_g), c: num(src.carbs_g), f: num(src.fat_g),
-          fiber: num(src.fiber_g), sugar: num(src.sugar_g), sodium: num(src.sodium_mg), health: Math.max(0, Math.min(100, Math.round(num(src.health)))), ...mg,
+          fiber: num(src.fiber_g), sugar: num(src.sugar_g), sodium: num(src.sodium_mg), health: Math.max(0, Math.min(100, Math.round(num(src.health)))), water: Math.max(0, Math.min(64, Math.round(num(src.food_water_oz) * 10) / 10)), ...mg,
           ...(h ? { portion: src._menu, simple: true } : {}),
           ...(base ? { base, ...(h ? {} : { portion: 1, simple: true }) } : {})
         };
@@ -179,7 +180,7 @@ $('#wAdd').onclick = async () => {
     return pushWorkout({ id: Date.now(), name: (name || 'Workout').slice(0, 60), kcal: cal, src: 'Entered' });
   }
   if (!name) return wStatus('Describe the workout, or enter the calories.', true);
-  if (!aiKey()){ wStatus('Add your API key in settings to estimate, or enter the calories.', true); return openSettings(); }
+  if (!aiKey()){ wStatus('Add your API key in settings to estimate, or enter the calories.', true); return openSetup('key'); }
   const btn = $('#wAdd'); btn.disabled = true; wStatus('Estimating…');
   try {
     const b = profile.body || {};

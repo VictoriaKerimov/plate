@@ -59,9 +59,8 @@ function render(){
   $('#mlist').innerHTML = [['Protein','p',tp,'g','var(--rp)'],['Carbs','c',tc,'g','var(--rc)'],['Fat','f',tf,'g','var(--rf)'],['Fiber','fiber',tfi,'g','var(--neutral)'],['Sugar','sugar',tsu,'g','var(--neutral)']]
     .map(([n,k,t,u,c]) => `<div class="mi"><i style="background:${c}"></i><span>${n}</span><b>${Math.round(sum[k])}<small>/${t}${u}</small></b></div>`).join('');
 
-  $('#waterText').textContent = `${d.water} of ${profile.waterGoal} oz`;
-  $('#waterBar').style.width = Math.min(100, d.water / profile.waterGoal * 100) + '%';
-  $('#undoWater').disabled = !d.adds.length;
+  renderWater(d);
+  syncNoKey();
   $('#burnText').textContent = burn ? `${Math.round(burn).toLocaleString()} cal burned${extra ? ', added to goal' : ''}` : '';
   const wl = $('#wList'); wl.innerHTML = '';
   d.workouts.forEach(w => {
@@ -95,11 +94,7 @@ function render(){
   });
 }
 
-/* ---------- Water ---------- */
-document.querySelectorAll('[data-water]').forEach(b => b.onclick = () => {
-  const d = today(), oz = +b.dataset.water; d.water += oz; d.adds.push(oz); saveDays(); render();
-});
-$('#undoWater').onclick = () => { const d = today(), oz = d.adds.pop(); if (oz){ d.water = Math.max(0, d.water - oz); saveDays(); render(); } };
+/* Water logging lives in js/water.js */
 
 /* ---------- Photo ---------- */
 $('#photoBtn').onclick = () => $('#photoIn').click();
