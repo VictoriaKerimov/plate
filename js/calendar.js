@@ -75,18 +75,20 @@ function renderDetail(){
     box.append(wrap);
   });
 }
-$('#streakBtn').onclick = () => { calMonth = new Date(); calSel = dayKey(); renderCal(); $('#cal').showModal(); };
+/* The calendar lives in the Data tab; the streak button jumps there. */
+$('#streakBtn').onclick = () => { calMonth = new Date(); calSel = dayKey(); renderCal(); if (typeof showDataSection === 'function') showDataSection('streak'); };
 $('#calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCal(); };
 $('#calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCal(); };
-$('#calClose').onclick = () => $('#cal').close();
 
 const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.replace('#', '').slice(i - 1, i + 1), 16));
 const mixHex = (a, b, t) => { const A = hex2rgb(a), B = hex2rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
 function renderHealth(score, n){
   const cs = getComputedStyle(document.documentElement), c = (v, d) => cs.getPropertyValue(v).trim() || d, mark = $('#hMark');
-  if (!n){ mark.style.display = 'none'; $('#hScore').textContent = '—'; return; }
+  const qh = $('#qHomeScore');
+  if (!n){ mark.style.display = 'none'; $('#hScore').textContent = '—'; if (qh) qh.innerHTML = '<i></i>—'; return; }
   const s = Math.max(1, Math.min(100, score)), t = s < 50 ? s / 50 : (s - 50) / 50;
   mark.style.display = 'block'; mark.style.left = ((s - 1) / 99 * 100) + '%';
   mark.style.background = s < 50 ? mixHex(c('--hr', '#ff9aae'), c('--hy', '#ffd60a'), t) : mixHex(c('--hy', '#ffd60a'), c('--hg', '#8ce6b2'), t);
   $('#hScore').innerHTML = `${s}<small>${s < 35 ? 'Low' : s < 65 ? 'Okay' : s < 85 ? 'Good' : 'Great'}</small>`;
+  if (qh){ qh.innerHTML = `<i style="background:${mark.style.background}"></i>${s}<small>${s < 35 ? 'Low' : s < 65 ? 'Okay' : s < 85 ? 'Good' : 'Great'}</small>`; }
 }
