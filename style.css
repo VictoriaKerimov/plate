@@ -888,11 +888,11 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
 .hcards>.dsec,.hcard{min-width:0}
 #waterGoal{flex:1}
 @media (max-width:360px){.cfoot{font-size:14px}}
-/* Water scale: always one row filling the card width (size worked out in layoutCups). */
-.cups{display:flex;flex-wrap:nowrap;justify-content:center;gap:var(--cupgap,8px)}
+/* Water scale: rows of up to 5 filling the card width, extra rows from the left (size worked out in layoutCups). */
+.cups{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--cupgap,8px)}
 .cups .cup{flex:0 0 var(--cupw,40px);width:var(--cupw,40px);min-width:0;padding:0}
 .cups .cup svg{width:100%;max-width:none;height:auto}
-.sbtn svg.calpic{width:34px;height:34px;stroke:none;font-family:var(--font);filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.sbtn .calpic{width:36px;height:36px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
 /* ---- Pinned card headers (spec: Home cards and Data sections) ----
    Each header is position:sticky. Its container is stretched past its visible bottom (an empty ::after block plus an
    equal negative margin; sticky stops at the content box, so padding would not do), so the strip stays pinned until the next card's top reaches the pin line; the next card is
