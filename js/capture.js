@@ -31,7 +31,6 @@ function showEstimate(r, img){
       $('#estMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
       const notes = [];
       if (r.w > 0) notes.push(`Also adds ${r.w} oz of water.`);
-      const fw = Math.round(r.made.reduce((a, e) => a + num(e.water), 0)); if (fw > 0) notes.push(`About ${fw} oz of water from food (rough estimate).`);
       const h = r.made.length && r.made[0].hall; if (h && h !== 'none') notes.push(`Location: ${hallName(h)}`);
       $('#estNote').textContent = notes.join(' ');
       $('#estYes').disabled = !r.made.length && !(r.w > 0);
