@@ -535,26 +535,12 @@ body.scrubbing{touch-action:none}
 #homeOrderBtn{background:var(--s1);color:var(--text)}
 
 /* fasting card */
-.fs-run{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.fs-left{min-width:0}
-.hcard .fs-timer{font-size:clamp(34px,10.5vw,44px)}
-.fs-row{display:flex;align-items:center;gap:8px;font-size:15px;min-height:30px}
-.fs-row span{color:var(--muted);font-weight:600;min-width:54px}
-.fs-row b,.fs-row .linkbtn{white-space:nowrap}
-.fs-row b{font-weight:700}
-.fs-row .linkbtn{min-height:30px;color:var(--text)}
 .fs-reached{margin:6px 0 0;color:var(--accent2);font-size:15px;font-weight:700}
-.fs-endwrap{position:relative;width:116px;height:116px;flex:0 0 auto}
-.fs-end{position:absolute;inset:19px;border-radius:50%;border:none;background:#7a5cff;color:#fff;font:800 19px var(--font);letter-spacing:.04em;cursor:pointer;transition:transform .12s}
-.fs-end:active{transform:scale(.94)}
-.fs-idle{display:flex;flex-direction:column;gap:12px;margin-top:6px}
-.fs-idle .btn.primary{background:#7a5cff;color:#fff}
 .stepper{display:flex;align-items:center;justify-content:center;gap:16px}
 .stepper.sm{justify-content:space-between;background:var(--s2);border-radius:18px;padding:4px}
 .stepper .icon{font-size:24px;line-height:1;color:var(--text);background:var(--s1);border-color:var(--line)}
 .as-btn{background:none;border:none;cursor:pointer;color:var(--text);flex:1}
 .stepper.sm .padval{font-size:22px;margin:0}
-.fs-night{margin:0;color:var(--muted);font-size:15px;font-weight:600}
 .twotime{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .twotime[hidden]{display:none}
 .fastnote{margin:10px 0 0;color:var(--muted);font-size:15px;font-weight:600}
@@ -861,9 +847,9 @@ html{background:var(--bg)}
 #tabHome .scene-bg{top:calc(18px + env(safe-area-inset-top));height:calc(100% - 18px - env(safe-area-inset-top))}
 /* Scroll-linked fade of the scene into the page colour (opacity set from the scroll position). It covers the pet and
    the bottom row too, so nothing peeks out between the cards once the page is scrolled down. */
-.scene-fade{position:absolute;left:0;right:0;top:-100vh;bottom:0;z-index:3;background:var(--bg);opacity:0;pointer-events:none;will-change:opacity}
+.scene-fade{position:absolute;left:0;right:0;top:-100vh;bottom:0;z-index:3;background:var(--page);opacity:0;pointer-events:none;will-change:opacity}
 /* The bottom edge of the scene melts into the page colour so it never reads as a box. */
-#tabHome .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;z-index:-1;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+#tabHome .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;z-index:-1;background:var(--page);pointer-events:none}
 .scene-space{height:var(--scene-space,360px);pointer-events:none}
 #tabHome>:not(.scene):not(.scene-space){position:relative;z-index:1}
 /* Bottom row: no pills or backgrounds, just icons and text with a soft shadow. */
@@ -876,7 +862,7 @@ html{background:var(--bg)}
 .sright{display:flex;align-items:center;gap:14px}
 .homefoot{margin:18px 0 0}
 /* No white at the top or bottom: sky colour above, page colour below. */
-html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top,var(--bg)) 0 50%,var(--bg) 50% 100%)}
+html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top,var(--page)) 0 50%,var(--page) 50% 100%)}
 .home-toast{bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:6}
 /* Water: over-goal chip and the sheet's lowering controls */
 .wover{margin:10px 0 0;border:1px solid #ddd3f5;background:#f4f0ff;color:#4b3f8a;border-radius:999px;min-height:36px;padding:0 14px;font:700 14px var(--font);cursor:pointer}
@@ -909,7 +895,7 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
 #dataSecs .dsec-bar{position:sticky;top:var(--pin);z-index:2;min-height:var(--strip);margin:0 0 6px;padding:0 16px;border-radius:var(--r);will-change:opacity}
 #dataSecs .dsec-bar.pinned{background:var(--s1);box-shadow:0 1px 0 var(--line)}
 /* Above the pin line the page colour shows, never card content (fades in with the Home scene fade). */
-.pinband{position:fixed;left:0;right:0;top:0;height:var(--pin);z-index:4;background:var(--bg);opacity:0;pointer-events:none}
+.pinband{position:fixed;left:0;right:0;top:0;height:var(--pin);z-index:4;background:var(--page);opacity:0;pointer-events:none}
 body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}
 /* Matching icon sizes (spec): one icon box per place. Scene bottom row = 40x40, shared by the calendar picture, 🔥 and 🛒.
    The calendar image is trimmed to its drawing, and the emoji are tuned so each drawn shape is about 36px across. */
@@ -920,3 +906,48 @@ body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}
 .sright{gap:12px}
 /* Cards: one 24px box for the +, swap and ... icons. */
 .cplus svg,.swapbtn svg,.cmenu svg{width:24px;height:24px}
+/* ---- Fasting card look (spec) ---- */
+#hc-fast .fs-ctl{position:absolute;top:16px;right:20px;z-index:3;width:108px;height:108px}
+.fs-btn{position:relative;width:108px;height:108px;border-radius:50%;border:none;padding:0;background:none;display:grid;place-items:center;cursor:pointer;transition:transform .12s;-webkit-tap-highlight-color:transparent}
+.fs-btn:active{transform:scale(.95)}
+.fs-btn svg{position:absolute;inset:0;width:100%;height:100%}
+.fs-btn span{position:relative;font:800 24px var(--font);font-stretch:condensed;letter-spacing:-.01em;text-transform:uppercase}
+.fs-btn.end span{color:#7a5cff}
+.fs-btn.start{background:#efedf5}
+.fs-btn.start span{color:#1d1733}
+.fs-trk{fill:none;stroke:#ecebf2;stroke-width:11}
+.fs-arc{fill:none;stroke:#7a5cff;stroke-width:11;stroke-linecap:round;transform:rotate(-90deg);transform-origin:54px 54px;transition:stroke-dashoffset .25s var(--ease)}
+.fs-dot{fill:#7a5cff;stroke:#fff;stroke-width:2.5}
+.fs-top{min-height:76px;padding-right:124px;display:flex;align-items:center}
+#hc-fast .fs-timer{font-size:clamp(30px,calc((min(100vw,460px) - 196px) / 4.5),56px);font-weight:900;color:#15111f;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+#hc-fast .fs-ready{white-space:normal;color:#d9d6e3;font-size:clamp(28px,calc((min(100vw,460px) - 196px) / 6.2),44px)}
+.fs-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.fs-col span{display:block;color:var(--muted);font-size:15px;font-weight:600}
+.fs-col b{display:flex;align-items:center;font-size:18px;font-weight:800;white-space:nowrap}
+.fs-pen{width:36px;height:36px;margin:-6px 0 -6px 2px;border:none;background:none;display:grid;place-items:center;cursor:pointer;color:#c4c0d2}
+.fs-pen svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.fs-done{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:14px;border-top:1px solid #ecebf2}
+.fs-done span{display:block;color:var(--muted);font-size:15px;font-weight:600}
+.fs-done b{font-size:18px;font-weight:800}
+.fs-dring{width:48px;height:48px;flex:0 0 auto}
+.fs-dring svg{width:100%;height:100%;display:block}
+.fs-dtrk{fill:none;stroke:#ecebf2;stroke-width:6}
+.fs-darc{fill:none;stroke:#b9b4cc;stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:24px 24px}
+.fs-darc.ok{stroke:#34b36b}
+/* ---- Ground colour behind the cards on every tab (spec: gradual background change, same purple on every tab) ----
+   --ground is the front hill's colour, set by drawScene() for day or night. The page, the bottom blur, the fade
+   under the dots, the scene fade and the strip above pinned headers all use it, so nothing shows a different colour.
+   Text that sits straight on it (titles, the header) uses --ontext: dark on the light day purple, light at night. */
+:root{--page:var(--ground,var(--bg));--ontext:#1d1733;--onmuted:#3b3166}
+:root.night{--ontext:#f3f0ff;--onmuted:#cfc6f2}
+html,body{background:var(--page)}
+.tabbar{background:linear-gradient(to bottom,transparent,var(--page) 35%)}
+.tabbar::after{background:linear-gradient(to bottom,transparent,var(--page) 65%)}
+.bfade{background:linear-gradient(to bottom,color-mix(in srgb,var(--page) 0%,transparent),color-mix(in srgb,var(--page) 92%,transparent) 42%,var(--page) 70%)}
+main>header,main>header h1{color:var(--ontext)}
+main>header #date,.homefoot,.homefoot a{color:var(--onmuted)}
+#dataSecs .dsec-bar:not(.pinned) h2{color:var(--ontext)}
+.fs-cols[hidden],.fs-done[hidden]{display:none}
+.fs-cols{grid-template-columns:auto auto;justify-content:start;column-gap:clamp(16px,6vw,36px)}
+.fs-col b{font-size:clamp(15px,4.6vw,18px)}
+@media (max-width:360px){.fs-pen{width:30px;margin-left:0}}
