@@ -1,31 +1,16 @@
-/* ---------- Bottom tab bar, Home pager, + button ---------- */
+/* ---------- Bottom tab bar and + button ---------- */
 (function(){
   const tabs = document.querySelectorAll('.tab'), btns = document.querySelectorAll('.tabbar [data-go]');
   function go(id){
     tabs.forEach(t => t.hidden = t.dataset.tab !== id);
     btns.forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
+    if (id === 'data' && typeof renderCal === 'function') renderCal();
   }
+  window.goTab = go;
   btns.forEach(b => b.onclick = () => go(b.dataset.go));
 
-  /* Two-page swipe on Home: native scroll-snap, dots follow the scroll position. */
-  const pager = $('#pager'), dots = document.querySelectorAll('.dots button');
-  const page = () => Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
-  function syncDots(){
-    const i = page();
-    dots.forEach((d, j) => { d.classList.toggle('on', i === j); d.setAttribute('aria-selected', i === j); });
-    const pages = document.querySelectorAll('.page');
-    pages.forEach((p, j) => p.inert = i !== j);
-    /* Fit the pager to the page in view so a short page doesn't leave a blank scroll area. */
-    if (pages[i]) pager.style.height = pages[i].offsetHeight + 'px';
-  }
-  pager.addEventListener('scroll', () => requestAnimationFrame(syncDots), { passive: true });
-  dots.forEach(d => d.onclick = () => pager.scrollTo({ left: +d.dataset.page * pager.clientWidth, behavior: 'smooth' }));
-  window.addEventListener('resize', () => pager.scrollLeft = page() * pager.clientWidth);
-  if (window.ResizeObserver){ const ro = new ResizeObserver(syncDots); ro.observe($('#page1')); ro.observe($('#page2')); }
-  syncDots();
-
-  /* Centre + opens the logging sheet from any tab. */
+  /* The corner + opens the logging sheet from any tab. */
   const dlg = $('#logDlg');
   $('#plusBtn').onclick = () => {
     const h = new Date().getHours();
