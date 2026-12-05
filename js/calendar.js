@@ -42,7 +42,7 @@ function renderCal(){
 function renderDetail(){
   const box = $('#calDetail'); box.innerHTML = '';
   const [y, m, d] = calSel.split('-').map(Number), day = days[calSel] || {};
-  const es = day.entries || [], ws = day.workouts || [], water = day.water || 0;
+  const es = day.entries || [], ws = day.workouts || [], water = Math.round(waterTotals(day).total);
   const sc = dayScore(day), head = document.createElement('div'); head.className = 'dhead';
   const h = document.createElement('h3'); h.textContent = longDate(y, m - 1, d); head.append(h);
   if (sc){

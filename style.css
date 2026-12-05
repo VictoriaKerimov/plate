@@ -250,6 +250,99 @@ dialog.full{width:100%;max-width:460px;height:100%;max-height:100%;border-radius
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* ---------- Water containers ---------- */
+.wtrack{display:flex}
+.wtrack i{border-radius:0}
+.wtrack i:first-child{border-radius:99px 0 0 99px}
+#waterFoodBar{background:var(--water);opacity:.45;border-radius:0 99px 99px 0}
+#waterSub:empty{display:none}
+.wmult{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.wmult .seg{flex:1;gap:6px}
+.wmult .seg span{padding:8px 4px;font-size:14px}
+.wmult .undo{flex:0 0 auto;color:var(--muted);padding:8px 12px}
+.wcons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.wcon{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--s2);border-radius:16px;padding:12px 6px 10px;cursor:pointer;min-height:84px}
+.wcon:active{transform:scale(.97)}
+.wcon svg{width:26px;height:26px;fill:none;stroke:var(--water);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wcon b{font-weight:600;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcon small{color:var(--muted);font-size:13px}
+.conrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.conrow input[type=text]{flex:2;min-width:0}
+.conrow input[type=number]{flex:1;min-width:0}
+.conrow span{color:var(--muted);font-size:14px}
+.nokey{border:1px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px;display:flex;gap:10px;align-items:center}
+.nokey p{margin:0;flex:1;font-size:14px;color:var(--muted)}
+
+/* ---------- Setup flow ---------- */
+dialog.setup{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:none;border-radius:0;padding:0;background:var(--bg)}
+dialog.setup[open]{display:flex;flex-direction:column}
+.shead,.sbody,.sfoot{width:100%;max-width:460px;margin:0 auto}
+.shead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 8px}
+.shead .icon{font-size:22px;color:var(--accent2);line-height:1;flex:0 0 auto}
+.shead .icon[hidden],.shead .rec[hidden]{display:none}
+.sprog{flex:1;min-width:0}
+.sprog[hidden]{visibility:hidden;display:block}
+.sprog small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.strack{position:relative;height:8px;border-radius:99px;background:var(--s2)}
+#suFill{display:block;height:100%;border-radius:99px;background:var(--accent);width:0;transition:width 1.2s cubic-bezier(.3,.7,.2,1)}
+#suTicks i{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:2px;background:var(--muted);opacity:.6}
+.sbody{flex:1;overflow:auto;padding:8px 16px 16px;-webkit-overflow-scrolling:touch}
+.sfoot{padding:8px 16px calc(env(safe-area-inset-bottom) + 14px)}
+.sfoot .btn{width:100%;padding:14px;font-size:17px}
+.sfoot .hint:empty{display:none}
+.err,.hint.err{color:var(--m3)}
+.stitle{font-size:26px;margin:6px 0 4px}
+.sbody .lead{margin:0 0 6px;color:var(--muted);font-size:15px}
+.sbody .lbl{display:block;font-size:14px;margin-bottom:6px;color:var(--accent2)}
+.sbody .field>label{display:block;font-size:14px;margin-bottom:6px;color:var(--accent2)}
+.sbody .res{margin:12px 0 0;color:var(--accent2)}
+.schips{display:flex;flex-wrap:wrap;gap:8px}
+.schips.col{flex-direction:column}
+.schip{border:1px solid var(--line);background:var(--s1);color:var(--text);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;font-weight:500}
+.schip small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.schip.on{background:var(--accent);color:var(--on);border-color:transparent}
+.schip.on small{color:var(--on);opacity:.8}
+.schip:disabled{opacity:.4;cursor:default}
+.spet{display:flex;flex-direction:column;align-items:center;margin:8px 0 4px}
+.spet .art{width:150px}
+.art svg{width:100%;height:auto;display:block}
+.sbub{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:8px 14px;margin-bottom:10px;font-weight:500;text-align:center;max-width:280px}
+.sbub::after{content:'';position:absolute;left:50%;bottom:-7px;width:12px;height:12px;margin-left:-6px;background:var(--s1);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.wave .art{animation:wave 1.4s ease-in-out 2;transform-origin:50% 90%}
+@keyframes wave{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.petgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.petpick{border:2px solid var(--line);background:var(--s1);border-radius:18px;padding:8px 6px;cursor:pointer;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500}
+.petpick .art{width:78px}
+.petpick.on{border-color:var(--accent);background:var(--s2)}
+.keycard{margin-top:14px;border:1px solid var(--line);background:var(--s1);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.keypet .art{width:84px}
+.keybody{flex:1;min-width:0}
+.keybody h3{margin:2px 0 6px;font:700 18px 'Bricolage Grotesque',system-ui,sans-serif}
+.keybody p{margin:0 0 10px;font-size:15px}
+.kstep{color:var(--muted);font-size:12px}
+.klink{display:inline-block;text-decoration:none;margin-top:2px}
+.kdots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.kdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.kdots i.on{background:var(--accent)}
+.knav{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
+.knav .rec:only-child{margin-left:auto}
+.keysafe{margin:16px 0 0;font-size:14px;color:var(--accent2);background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted);width:100%;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
+.slv{display:block;color:var(--accent2);font-size:14px;margin-top:6px}
+.plan{margin-top:12px;border:1px solid var(--line);border-radius:20px;background:var(--s1)}
+.prow{padding:12px 14px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:none}
+.prow span{display:block;color:var(--muted);font-size:13px}
+.prow b{display:block;font:700 18px 'Bricolage Grotesque',system-ui,sans-serif}
+.prow small{display:block;color:var(--muted);font-size:13px}
+.smart{margin:12px 0 0;font-size:14px;color:var(--accent2)}
+.spop{position:absolute;inset:calc(env(safe-area-inset-top) + 64px) 0 0 0;background:var(--bg);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;cursor:pointer}
+.spop[hidden]{display:none}
+.spop.in{opacity:1}
+.spop .spet{transform:translateY(40px);transition:transform .4s cubic-bezier(.2,1.4,.4,1)}
+.spop.in .spet{transform:none}
+.spop .art{width:170px}
+
 /* iOS Safari zooms the page when a focused field is under 16px.
    Keep this LAST so any new field defaults to 16px. */
 input,select,textarea{font-size:16px}

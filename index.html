@@ -42,13 +42,13 @@
         </section>
         <section class="card water">
           <div class="wtop"><h2>Water</h2><span id="waterText"></span></div>
-          <div class="track"><i id="waterBar" style="background:var(--water);width:0"></i></div>
-          <div class="wbtns">
-            <button class="btn" data-water="8">+8 oz</button>
-            <button class="btn" data-water="16">+16 oz</button>
-            <button class="btn" data-water="24">+24 oz</button>
+          <div class="track wtrack"><i id="waterBar" style="background:var(--water);width:0"></i><i id="waterFoodBar" style="width:0"></i></div>
+          <p class="hint" id="waterSub"></p>
+          <div class="wmult">
+            <div class="seg" role="radiogroup" aria-label="How much of the container"><label><input type="radio" name="wMult" value="0.5"><span>Half</span></label><label><input type="radio" name="wMult" value="1" checked><span>×1</span></label><label><input type="radio" name="wMult" value="2"><span>×2</span></label></div>
             <button class="btn undo" id="undoWater" aria-label="Undo last water">Undo</button>
           </div>
+          <div class="wcons" id="wCons"></div>
         </section>
       </div>
       <div class="page" id="page2" aria-label="Details">
@@ -248,6 +248,11 @@
   </div>
 
   <div class="field"><div class="lrow2"><label for="sWater">Water goal (oz)</label><button type="button" class="rec" id="waterRec"></button></div><input type="number" id="sWater" inputmode="numeric" min="16" max="300"><p class="hint" id="waterHint"></p></div>
+  <div class="field"><span class="lbl">Water containers</span><p class="hint" style="margin:0 0 6px">Tap one on the main screen to log it.</p><div id="sCons"></div></div>
+  <div class="switchrow" style="border-top:none;padding-top:0">
+    <div><strong>Count water from food</strong><small>Soup, fruit and yogurt hold water. The AI makes a rough estimate when you log food. Turn off to count drinks only.</small></div>
+    <label class="sw"><input type="checkbox" id="sFoodWater" aria-label="Count water from food"><span></span></label>
+  </div>
 
   <div class="field"><label for="sSchool">Campus dining</label>
     <select id="sSchool"><option value="">None</option><option value="umd">UMD</option></select>
@@ -282,6 +287,8 @@
   <div class="field"><label for="sKey" id="keyLbl">Gemini API key</label><input type="text" id="sKey" class="secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="AIza…">
     <p class="hint" id="keyHint"></p></div>
   <div class="field"><label for="sModel">Model</label><input type="text" id="sModel" autocomplete="off"></div>
+  <button type="button" class="rec" id="sKeyGuide" style="display:block;margin-top:10px">Get a free key, step by step</button>
+  <button type="button" class="rec" id="sRerun" style="display:block;margin-top:12px">Run setup again</button>
 
   <p id="setErr" class="hint" style="color:var(--m3)"></p>
   <div class="actions">
@@ -294,7 +301,9 @@
 <script src="js/core.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/log.js"></script>
+<script src="js/water.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/setup.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>

@@ -23,7 +23,7 @@ function fillWhere(){
   $('#whereBox').hidden = !asks(); resetWhere();
 }
 
-let provCur = 'gemini', provVals = {};
+let provCur = 'gemini', provVals = {}, consDraft = [];
 function showProv(){
   const g = provCur === 'gemini', v = provVals[provCur] || {};
   $('#sKey').value = v.key || ''; $('#sModel').value = v.model || ''; $('#sModel').placeholder = DEF_MODEL[provCur];
@@ -50,6 +50,8 @@ function openSettings(){
   if (!ps.options.length && window.PET_KEYS) PET_KEYS.forEach(k => ps.add(new Option(PET_NAMES[k], k)));
   ps.value = pet.species || 'fox'; $('#sPetName').value = pet.name || ''; $('#sPetPers').value = pet.personality || 'cheerful';
   $('#sMode').value = p.calMode || 'own'; $('#sAddBurn').checked = !!p.addBurn; $('#sConfirm').checked = p.confirmLog !== false;
+  consDraft = JSON.parse(JSON.stringify(containersOf(p))); consEditor($('#sCons'), consDraft); $('#sFoodWater').checked = !p.drinksOnly;
+  $('#sRerun').hidden = !profile;
   estimate(); syncDef(); syncTune(); loadMac(p);
   if (!dlg.open) dlg.showModal();
 }
@@ -70,15 +72,15 @@ function estimate(){
   if (!(b.age >= 14 && b.age <= 100 && b.ft >= 3 && b.ft <= 8 && b.lb >= 60 && b.lb <= 700 && b.sex)){
     base.textContent = 'Fill in age, sex, height and weight to see your estimate.'; res.textContent = ''; recMac(); return;
   }
-  const kg = b.lb * 0.45359237, cm = (b.ft * 12 + b.inch) * 2.54;
-  const bmr = 10 * kg + 6.25 * cm - 5 * b.age + (b.sex === 'm' ? 5 : -161), maint = bmr * 1.2;
-  base.textContent = `Your body burns about ${fmt(bmr)} cal/day at rest. With normal daily movement, about ${fmt(maint)} maintains your weight.`;
-  est = Math.round(maint / 10) * 10; res.textContent = `Daily goal: ${fmt(est)} cal.`; recMac();
+  const act = profile && profile.activity, g = (profile && profile.goal) || {}, pl = planCalories(b, act, g);
+  base.textContent = `Your body burns about ${fmt(pl.bmr)} cal/day at rest. ${act ? `Being ${ACTIVITY[act.level].name.toLowerCase()}` : 'With normal daily movement'}, about ${fmt(pl.maint)} maintains your weight.`;
+  const why = g.type === 'lose' ? ` to lose about ${g.pace} lb a week` : g.type === 'gain' ? ` to gain about ${g.pace} lb a week` : '';
+  est = pl.target; res.textContent = `Daily goal: ${fmt(est)} cal${why}.${pl.clamped ? ` Plate doesn’t go below ${fmt(pl.floor)} cal a day for you.` : ''}`; recMac();
 }
 ['#bAge','#bFt','#bIn','#bLb','#sMode'].forEach(s => { $(s).addEventListener('input', estimate); $(s).addEventListener('change', estimate); });
 document.querySelectorAll('input[name=sex]').forEach(r => r.addEventListener('change', estimate));
 function updateWaterRec(){
-  const lb = +$('#bLb').value, known = lb >= 60, oz = known ? Math.min(160, Math.max(40, Math.round(lb * 0.5))) : 64;
+  const lb = +$('#bLb').value, known = lb >= 60, oz = waterRecOz(lb);
   const b = $('#waterRec'); b.textContent = `Recommended: ${oz} oz`; b.dataset.oz = oz;
   $('#waterHint').textContent = known ? 'About half an ounce per pound of body weight. Tap the recommendation to use it.' : 'A general starting point. Add your weight under “Get an estimate” for a personal number.';
 }
@@ -96,6 +98,7 @@ $('#saveSet').onclick = () => {
   if (mode === 'est' && !est) return $('#setErr').textContent = 'Fill in age, sex, height and weight for an estimate, or choose “Put in your own”.';
   if (!(cal >= 800 && cal <= 6000)) return $('#setErr').textContent = 'Enter a daily calorie goal between 800 and 6,000.';
   if (!(water >= 16 && water <= 300)) return $('#setErr').textContent = 'Enter a water goal between 16 and 300 oz.';
+  const cons = cleanCons(consDraft); if (cons.err) return $('#setErr').textContent = cons.err;
   stashMac();
   const macros = {}, macroPct = {}, mrec = macroRec(cal);
   for (const k in MACN){
@@ -104,11 +107,12 @@ $('#saveSet').onclick = () => {
     else if (v > 0 && v <= 2000 && v !== mrec[k]) macros[k] = v;
   }
   provVals[provCur] = { key: $('#sKey').value.trim(), model: $('#sModel').value.trim() };
-  profile = {
+  profile = Object.assign({}, profile || {}, {
     name: $('#sName').value.trim().slice(0, 30), calGoal: cal, macros, macroPct, waterGoal: water,
     school: $('#sSchool').value, defWhere: $('#sSchool').value ? $('#sDefWhere').value : '', geo: $('#sGeo').checked && !!$('#sSchool').value, theme: $('#sTheme').value, light: $('#sLight').checked,
-    provider: provCur, keyG: (provVals.gemini || {}).key || '', modelG: (provVals.gemini || {}).model || '', keyA: (provVals.anthropic || {}).key || '', modelA: (provVals.anthropic || {}).model || '', body: readBody(), calMode: mode, addBurn: $('#sAddBurn').checked, confirmLog: $('#sConfirm').checked, coachName: profile && profile.coachName, pet: Object.assign({}, profile && profile.pet, { species: $('#sPet').value || 'fox', name: $('#sPetName').value.trim().slice(0, 24), personality: $('#sPetPers').value }), coach: { strict: +$('#cStrict').value, detail: +$('#cDetail').value, nudges: +$('#cNudge').value, limit: Math.round(+$('#cLimit').value) >= 10 ? Math.round(+$('#cLimit').value) : CC.limit }
-  };
+    provider: provCur, keyG: (provVals.gemini || {}).key || '', modelG: (provVals.gemini || {}).model || '', keyA: (provVals.anthropic || {}).key || '', modelA: (provVals.anthropic || {}).model || '', body: readBody(), calMode: mode, addBurn: $('#sAddBurn').checked, confirmLog: $('#sConfirm').checked, coachName: profile && profile.coachName, pet: Object.assign({}, profile && profile.pet, { species: $('#sPet').value || 'fox', name: $('#sPetName').value.trim().slice(0, 24), personality: $('#sPetPers').value }), coach: { strict: +$('#cStrict').value, detail: +$('#cDetail').value, nudges: +$('#cNudge').value, limit: Math.round(+$('#cLimit').value) >= 10 ? Math.round(+$('#cLimit').value) : CC.limit },
+    containers: cons.list, drinksOnly: !$('#sFoodWater').checked
+  });
   store.set('plate.profile', profile); menus = {}; fillWhere();
   applyTheme(profile.theme, profile.light); dlg.close(); render(); renderLimit();
 };
