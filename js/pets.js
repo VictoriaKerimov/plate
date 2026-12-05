@@ -94,7 +94,7 @@ var zz='<text x="190" y="52" font-size="20" style="fill:var(--muted);font-family
 var moods={
  happy:{n:'Happy',e:'lid',m:'smile',b:1,x:function(){return ''},l:['Hi! Ready to log something tasty?']},
  excited:{n:'Excited',e:'tallbig',m:'open',b:1,x:function(){return star(22,70,9)+star(218,62,7)+star(28,108,5)},l:['Goal hit! Let\'s go!']},
- sleepy:{n:'Sleepy',e:'closed',m:'tiny',b:0,x:function(){return zz},l:['So sleepy... zzz. See you in the morning.']},
+ sleepy:{n:'Sleepy',e:'closed',m:'tiny',b:0,x:function(){return zz},l:['Fasting... zzz. See you in the morning.']},
  hungry:{n:'Hungry',e:'tall',m:'o',b:0,x:function(){return ''},l:['My tummy is making noises. Meal time?']},
  proud:{n:'Proud',e:'happy',m:'smile',b:1,x:function(){return star(120,30,9)+star(40,80,6)+star(200,80,6)},l:['Nice!','Good job!']},
  gentle:{n:'Gentle',e:'lidlow',m:'flat',b:0,x:function(){return '<path d="M80 118Q75 126 80 129Q85 126 80 118Z" fill="#6FB4E8" stroke="#3B2418" stroke-width="1"/>'},l:['Don\'t worry, tomorrow is a new day.']}
@@ -127,8 +127,8 @@ var MILESTONES=[3,7,14,21,30,50,75,100,150,200,250,300,365];
 function petMood(s){
   var now=new Date(),h=now.getHours(),d=today(),es=d.entries||[];
   var fasting=typeof inFastingWindow==='function'?inFastingWindow(now):null,night=h>=21||h<6;
-  /* Sleepy: night time while a fast is running. People who don't use fasting: late at night. */
-  if((fasting===true&&night)||(fasting===null&&(h>=22||h<5)))return 'sleepy';
+  /* Sleepy only at night while a fast is running (spec section 6). With fasting off or no fast running, never sleepy. */
+  if(fasting===true&&night)return 'sleepy';
   if(s.goal>0&&s.kcal>s.goal)return 'gentle';
   var hit=(s.goal>0&&s.kcal>=s.goal*.9)||(profile.waterGoal&&d.water>=profile.waterGoal)||(s.tp>0&&s.p>=s.tp);
   if(hit)return 'excited';
