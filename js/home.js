@@ -89,6 +89,7 @@ function renderHome(x){
   if (!profile) return;
   const { d, sum, goal, left, T } = x;
   $('#sceneName').textContent = profile.name ? `Hi, ${profile.name}` : 'Hi';
+  const now = new Date(); $('#calMon').textContent = now.toLocaleDateString('en-US', { month: 'short' }); $('#calDay').textContent = now.getDate();
   const n = streakCount(); $('#sceneStreakN').textContent = n; $('#sceneStreak').classList.toggle('zero', !n); $('#sceneStreak').setAttribute('aria-label', `${n} day streak. Open calendar.`);
   sizeScene(); fadeScene();
   $('#tabHome').classList.toggle('viewonly', isFuture());
