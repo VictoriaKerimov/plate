@@ -19,9 +19,9 @@
   $('#logClose').onclick = () => dlg.close();
   /* Close the sheet once food is actually logged, and show Home so the result is visible. */
   const commit = commitLog;
-  commitLog = function(){ const r = commit.apply(this, arguments); if (dlg.open) dlg.close(); go('home'); return r; };
+  commitLog = function(){ const r = commit.apply(this, arguments); if (dlg.open) dlg.close(); go('home'); if (typeof fastLoggedNote === 'function') fastLoggedNote(); return r; };
   const qa = quickAdd;
-  quickAdd = function(){ const r = qa.apply(this, arguments); if (dlg.open) dlg.close(); go('home'); return r; };
+  quickAdd = function(){ const r = qa.apply(this, arguments); if (dlg.open) dlg.close(); go('home'); if (typeof fastLoggedNote === 'function') fastLoggedNote(); return r; };
 
   /* Re-check the pet's mood now and then (hungry depends on the clock). */
   setInterval(() => { if (profile && !document.hidden) render(); }, 300000);

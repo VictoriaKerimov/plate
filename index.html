@@ -29,6 +29,8 @@
       <div class="bubwrap"><div class="bub" id="petBub" aria-live="polite"></div></div>
       <div class="pet" id="pet" role="button" tabindex="0"></div>
       <p class="petname" id="petName"></p>
+      <button type="button" class="fastpill" id="fastPill" hidden><span id="fastText"></span><i class="fastbar"><i id="fastBar"></i></i></button>
+      <p class="fastnote" id="fastNote" role="status" hidden></p>
     </section>
     <section class="card leftcard">
       <span id="leftBig">0</span><small id="leftLbl">calories left</small>
@@ -176,6 +178,29 @@
   </section>
 </dialog>
 
+<dialog id="fastDlg">
+  <div class="edhead"><h2>Fasting window</h2><button type="button" class="icon" id="fastClose" aria-label="Close">×</button></div>
+  <div class="switchrow" style="border-top:none;padding-top:0;margin-top:8px">
+    <div><strong>Intermittent fasting</strong><small>Logging food is always allowed, any time.</small></div>
+    <label class="sw"><input type="checkbox" id="fOn" aria-label="Intermittent fasting"><span></span></label>
+  </div>
+  <div id="fBody">
+    <div class="field"><span class="lbl">Eating window</span><div class="schips" id="fPresets" role="radiogroup" aria-label="Eating window"></div></div>
+    <div class="fcustom" id="fCustom" hidden>
+      <label class="ftime"><span>Eating starts</span><input type="time" id="fStart"></label>
+      <label class="ftime"><span>Eating ends</span><input type="time" id="fEnd"></label>
+    </div>
+    <p class="hint" id="fErr"></p>
+    <h3 class="sect">Today</h3>
+    <p class="hint" id="fNow"></p>
+    <div class="factions">
+      <button type="button" class="btn" id="fEarly">End fast early</button>
+      <button type="button" class="btn" id="fReset" hidden>Back to my usual window</button>
+      <button type="button" class="btn" id="fPause">Pause for today</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="coachDlg">
   <div class="edhead"><input type="text" id="coachName" maxlength="24" placeholder="Coach" aria-label="Coach name" autocomplete="off"><button type="button" class="icon" id="coachClose" aria-label="Close">×</button></div>
   <p class="meter" id="meter"></p>
@@ -316,6 +341,12 @@
     <label class="sw"><input type="checkbox" id="sLight" aria-label="Light mode"><span></span></label>
   </div>
 
+  <h3 class="sect">Intermittent fasting</h3>
+  <div class="switchrow" style="border-top:none;padding-top:0">
+    <div><strong>Fasting window</strong><small id="sFastSum"></small></div>
+    <button type="button" class="btn" id="sFastBtn">Change</button>
+  </div>
+
   <h3 class="sect">AI coach</h3>
   <div class="tune">
     <div class="field"><label for="cStrict"><span>Strictness</span><span id="cStrictV"></span></label><input type="range" id="cStrict" min="1" max="5" step="1"><div class="rng"><span>Gentle</span><span>Strict</span></div></div>
@@ -345,6 +376,7 @@
 <script src="js/ai.js"></script>
 <script src="js/log.js"></script>
 <script src="js/water.js"></script>
+<script src="js/fasting.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/geo.js"></script>

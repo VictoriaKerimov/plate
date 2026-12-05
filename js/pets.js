@@ -126,8 +126,9 @@ function petSVG(species,mood,label){
 var MILESTONES=[3,7,14,21,30,50,75,100,150,200,250,300,365];
 function petMood(s){
   var now=new Date(),h=now.getHours(),d=today(),es=d.entries||[];
-  var fasting=typeof inFastingWindow==='function'?inFastingWindow(now):null;
-  if(fasting===true||(fasting===null&&(h>=22||h<5)))return 'sleepy';
+  var fasting=typeof inFastingWindow==='function'?inFastingWindow(now):null,night=h>=21||h<6;
+  /* Fasting users: sleepy while fasting at night. Everyone else: sleepy late at night. */
+  if((fasting===true&&night)||(fasting===null&&(h>=22||h<5)))return 'sleepy';
   if(s.goal>0&&s.kcal>s.goal)return 'gentle';
   var hit=(s.goal>0&&s.kcal>=s.goal*.9)||(profile.waterGoal&&d.water>=profile.waterGoal)||(s.tp>0&&s.p>=s.tp);
   if(hit)return 'excited';
@@ -135,6 +136,11 @@ function petMood(s){
   if(es.length&&MILESTONES.indexOf(n)>=0)return 'proud';
   var y=new Date();y.setDate(y.getDate()-1);
   if(!es.length&&!hasFood(dayKey(y))&&Object.keys(days).some(function(k){return k<dayKey(y)&&hasFood(k);}))return 'gentle';
+  if(fasting===true){
+    /* While fasting the pet is only hungry in the last 30 minutes before the window opens; no meal-overdue nudges. */
+    var st=typeof fastState==='function'?fastState(+now):null;
+    return st&&st.fasting&&st.end-now<=30*6e4?'hungry':'happy';
+  }
   if(h>=7&&h<21){
     var last=es.reduce(function(m,e){var t=+e.id;return t>1e12&&t>m?t:m;},0);
     var ever=es.length||Object.keys(days).some(hasFood);

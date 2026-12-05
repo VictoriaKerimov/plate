@@ -36,21 +36,7 @@ function paceOk(b, activity, pace){
   if (pace > Math.min(1, b.lb * 0.01) + 1e-9) return false;
   return !planCalories(b, activity, { type: 'lose', pace }).clamped;
 }
-function inFastingWindow(date = new Date()){
-  const w = profile && profile.food && profile.food.fast;
-  if (!w || w.start == null || w.end == null) return null;
-  const h = date.getHours() + date.getMinutes() / 60;
-  const eating = w.start <= w.end ? (h >= w.start && h < w.end) : (h >= w.start || h < w.end);
-  return !eating;
-}
-const FASTS = [
-  { id: '', name: 'No fasting' },
-  { id: '12:12', name: '12:12', start: 8, end: 20 },
-  { id: '14:10', name: '14:10', start: 9, end: 19 },
-  { id: '16:8', name: '16:8', start: 12, end: 20 },
-  { id: '18:6', name: '18:6', start: 12, end: 18 }
-];
-const hourText = h => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric' }); };
+/* FASTS, hourText and inFastingWindow live in js/fasting.js so Home, Settings and setup share them. */
 const GAINS = [['strength', 'Strength'], ['muscle', 'Muscle'], ['endurance', 'Endurance'], ['general', 'General fitness'], ['fatloss', 'Fat loss']];
 const EQUIP = [['gym', 'Full gym'], ['dumbbells', 'Dumbbells'], ['bodyweight', 'Bodyweight only']];
 const LEVELS = [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']];
@@ -86,9 +72,15 @@ function draftFrom(p){
     goal: Object.assign({ type: '', target: '', pace: 0.5 }, p.goal || {}),
     activity: Object.assign({ level: '', perWeek: null }, p.activity || {}),
     training: Object.assign({ type: '', length: null, days: [], equipment: '', level: '', autoRest: false, adjustMissed: false }, p.training || {}),
-    food: Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastId: '', meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 3 }, p.food || {}),
+    food: fastDraft(Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastId: '', fastStart: 12, fastEnd: 20, meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 3 }, p.food || {})),
     containers: JSON.parse(JSON.stringify(containersOf(p)))
   };
+}
+/* Re-running setup starts from the saved fasting window. */
+function fastDraft(food){
+  const w = food.fast;
+  if (w && w.start != null){ food.fastId = FAST_PRESETS.some(x => x.id === w.id) ? w.id : 'custom'; food.fastStart = w.start; food.fastEnd = w.end; }
+  return food;
 }
 /* Blank answers -> middle case */
 function withDefaults(s){
@@ -99,7 +91,7 @@ function withDefaults(s){
     activity: { level: a.level || 'moderate', perWeek },
     training: { type: t.type || 'general', length: t.length || 45, days: t.days.slice(), equipment: t.equipment || 'dumbbells', level: t.level || 'beginner', autoRest: !!t.autoRest, adjustMissed: !!t.adjustMissed },
     food: { school: f.school, hall: f.school ? f.hall : '', visits: f.school ? f.visits : null, diet: f.diet, allergies: f.allergies.slice(), allergyOther: f.allergyOther.trim().slice(0, 80),
-      fast: (() => { const x = FASTS.find(o => o.id === f.fastId); return x && x.id ? { id: x.id, start: x.start, end: x.end } : null; })(),
+      fast: (() => { if (f.fastId === 'custom') return f.fastStart !== f.fastEnd ? { id: 'custom', start: f.fastStart, end: f.fastEnd } : null; const x = FAST_PRESETS.find(o => o.id === f.fastId); return x ? { id: x.id, start: x.start, end: x.end } : null; })(),
       meals: f.meals || 3, snacks: f.snacks || 'sometimes', dessert: f.dessert || 'sometimes', complexity: +f.complexity || 3, simplicity: +f.simplicity || 3 }
   };
 }
@@ -306,8 +298,11 @@ const PAGES = [
 
   { id: 'food3', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
+      const tIn = (label, get, set) => { const i = h('input', { type: 'time', 'aria-label': label }); i.value = toTime(get()); i.onchange = () => { const v = fromTime(i.value); if (v != null) set(v); }; return h('label', { class: 'ftime' }, h('span', { text: label }), i); };
+      const cust = h('div', { class: 'fcustom' }, tIn('Eating starts', () => f.fastStart, v => { f.fastStart = v; }), tIn('Eating ends', () => f.fastEnd, v => { f.fastEnd = v; }));
+      cust.hidden = f.fastId !== 'custom';
       add(el, h('h2', { class: 'stitle', text: 'Eating rhythm' }),
-        field('Intermittent fasting', chips(FASTS.map(x => [x.id, x.name, x.id ? `eat ${hourText(x.start)} to ${hourText(x.end)}` : '']), () => f.fastId, v => { f.fastId = v; }, { label: 'Intermittent fasting' })),
+        field('Intermittent fasting', chips(FASTS.map(x => [x.id, x.name, x.start != null ? `eat ${hourText(x.start)} to ${hourText(x.end)}` : x.id === 'custom' ? 'pick your times' : '']), () => f.fastId, v => { f.fastId = v; cust.hidden = v !== 'custom'; }, { label: 'Intermittent fasting' }), cust),
         field('Meals per day', chips([[2, '2'], [3, '3'], [4, '4'], [5, '5']], () => f.meals, v => { f.meals = v || null; }, { label: 'Meals per day' })),
         field('Snacks', chips(OFTEN, () => f.snacks, v => { f.snacks = v; }, { label: 'Snacks' })),
         field('Dessert', chips(OFTEN, () => f.dessert, v => { f.dessert = v; }, { label: 'Dessert' })));

@@ -65,6 +65,7 @@ function render(){
   $('#leftBig').textContent = Math.abs(Math.round(left)).toLocaleString();
   $('#leftLbl').textContent = left < 0 ? 'calories over today' : 'calories left';
   $('#leftSub').textContent = left < 0 ? `${Math.abs(Math.round(left)).toLocaleString()} over today` : `${Math.round(left).toLocaleString()} left`;
+  if (typeof renderFast === 'function') renderFast();
   if (typeof renderPet === 'function') renderPet({ kcal: sum.kcal, goal, p: sum.p, tp: macroGoals(goal).p });
 
   const setRing = (id, r, frac) => { const el = $(id), C = 2 * Math.PI * r; el.style.strokeDasharray = C; el.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(frac, 1))); };
