@@ -405,7 +405,7 @@ body[data-tab=home] main>header,body[data-tab=data] main>header,body:not([data-t
 .tb-ind.ready{transition:transform .22s var(--ease)}
 .tab.in-r{animation:tabr .22s var(--ease)}.tab.in-l{animation:tabl .22s var(--ease)}
 @keyframes tabr{from{transform:translateX(48px);opacity:.3}}@keyframes tabl{from{transform:translateX(-48px);opacity:.3}}
-main{overflow-x:clip}
+main{overflow-x:clip;position:relative}
 .plus{border-top-left-radius:100%;width:var(--side);height:var(--side)}
 @media (min-width:461px){.tabbar{border:none;border-radius:0}}
 main{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
@@ -414,7 +414,14 @@ main{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 .pgdots{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pgdots button{touch-action:none;width:14px;height:24px;padding:0;border:none;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pgdots i{display:block;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 55%,transparent);transition:background .2s,transform .2s}
-.pgdots .on i{background:var(--accent);transform:scale(1.15)}
+/* The accent dot is one element that slides between the grey dots (and follows the finger while scrubbing). */
+.pgdots{position:absolute}
+.pgcur{position:absolute;left:0;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--accent);pointer-events:none;transition:transform .2s var(--ease)}
+.pgcur.live{transition:none}
+.tab.peek{position:absolute;left:var(--mainpad,16px);right:var(--mainpad,16px);pointer-events:none}
+.scrubbing main{position:relative}
+.scrubbing .tab{animation:none!important}
+.scrubbing .tb-ind{transition:none}
 body:has(dialog[open]) .pgdots{opacity:0;pointer-events:none}
 /* Scrub mode: dots grow a little and get a soft highlight; the page can't scroll. */
 .pgdots{transition:opacity .15s,transform .15s,box-shadow .15s}
