@@ -9,7 +9,8 @@
   function load(){
     const L = store.get(KEY, null) || {};
     const order = (Array.isArray(L.order) ? L.order : []).filter(k => DEFAULT.includes(k));
-    DEFAULT.forEach(k => { if (!order.includes(k)) order.push(k); });   // sections added later go at the end
+    /* A section added in a later version goes right after the section it follows by default. */
+    DEFAULT.forEach((k, i) => { if (order.includes(k)) return; const prev = DEFAULT.slice(0, i).reverse().find(p => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); });
     order.forEach(k => box.append(sec(k)));
     const hidden = Array.isArray(L.hidden) ? L.hidden : [];
     secs().forEach(s => { const off = hidden.includes(s.dataset.sec); s.classList.toggle('off', off); s.querySelector('.dsec-vis').checked = !off; });

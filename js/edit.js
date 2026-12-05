@@ -63,13 +63,16 @@ function setStar(){
   b.setAttribute('aria-label', ed.fav ? 'Remove from favorites' : 'Add to favorites');
 }
 /* pending = a not-yet-logged entry (from the confirm popup); after() runs when its edit is saved */
-function openEdit(id, pending, after){
-  const e = pending || today().entries.find(x => x.id === id); if (!e) return;
+/* k: day key of the food (defaults to today), so calendar days can be edited too. */
+const dayEntries = k => ((k ? days[k] : today()) || { entries: [] }).entries;
+function openEdit(id, pending, after, k){
+  const e = pending || dayEntries(k).find(x => x.id === id); if (!e) return;
   const isFav = !!(e.favId && favs.some(f => f.id === e.favId));
   const portion = e.portion > 0 ? e.portion : 1, base = e.base || null;
   const one = () => ({ name: e.name, qty: base ? +(portion * base.qty).toFixed(2) : portion, unit: base ? base.unit : 'serving', ...Object.fromEntries(KEYS.map(k => [k, num(e[k])])) });
-  ed = { id, pending: pending || null, after: after || null, base, mode: base ? base.unit : 'portion', ing: e.simple ? null : (e.ing && e.ing.length ? e.ing.map(i => ({ ...i })) : [one()]), portion, fav: isFav, wasFav: isFav };
+  ed = { id, day: k || null, pending: pending || null, after: after || null, base, mode: base ? base.unit : 'portion', ing: e.simple ? null : (e.ing && e.ing.length ? e.ing.map(i => ({ ...i })) : [one()]), portion, fav: isFav, wasFav: isFav };
   $('#edName').value = e.name; whereOpts($('#edWhere'), '(no data)', schoolOf(profile)); if (e.hall && e.hall !== 'none' && ![...$('#edWhere').options].some(o => o.value === e.hall)) $('#edWhere').add(new Option(hallName(e.hall), e.hall)); $('#edWhere').value = e.hall || ''; $('#edWhereField').hidden = !(asks() || e.hall); fillSimple(e); portionUI(); setUnit(e, ed.portion);
+  document.querySelectorAll('#edMealSeg input').forEach(r => r.checked = r.value === (typeof mealOf === 'function' ? mealOf(e) : e.meal));
   $('#edStatus').textContent = ''; setStar(); drawEdit(); $('#edit').showModal();
 }
 function drawEdit(){
@@ -191,9 +194,10 @@ $('#edAdd').onclick = async () => {
 };
 $('#edCancel').onclick = () => $('#edit').close();
 $('#edSave').onclick = () => {
-  const e = ed.pending || today().entries.find(x => x.id === ed.id); if (!e) return $('#edit').close();
+  const e = ed.pending || dayEntries(ed.day).find(x => x.id === ed.id); if (!e) return $('#edit').close();
   if (ed.ing && !ed.ing.length){ $('#edStatus').textContent = 'Keep at least one ingredient, or choose “Use one total instead”.'; return; }
   e.name = $('#edName').value.trim().slice(0, 80) || e.name; e.hall = $('#edWhere').value;
+  const mr = document.querySelector('#edMealSeg input:checked'); if (mr) e.meal = mr.value;
   const k0 = num(e.kcal);
   if (ed.ing && ed.ing.length > 1){
     e.ing = ed.ing.map(i => ({ name: String(i.name || 'Ingredient').slice(0, 60), qty: num(i.qty), unit: String(i.unit || '').slice(0, 20), kcal: num(i.kcal), p: num(i.p), c: num(i.c), f: num(i.f), fiber: num(i.fiber), sugar: num(i.sugar), sodium: num(i.sodium) }));
@@ -211,5 +215,5 @@ $('#edSave').onclick = () => {
   if (ed.fav && !ed.wasFav){ const f = favFrom(e); e.favId = f.id; favs.push(f); saveFavs(); }
   else if (!ed.fav && ed.wasFav){ favs = favs.filter(x => x.id !== e.favId); delete e.favId; saveFavs(); }
   if (ed.pending){ $('#edit').close(); if (ed.after) ed.after(); return; }
-  saveDays(); $('#edit').close(); render();
+  saveDays(); $('#edit').close(); render(); if (ed.day && ed.day !== dayKey() && typeof renderCal === 'function') renderCal();
 };

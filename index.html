@@ -46,10 +46,6 @@
       </div>
       <div class="wcons" id="wCons"></div>
     </section>
-    <section class="card list">
-      <h2>Today’s food</h2>
-      <div id="entries"></div>
-    </section>
   </section>
 
   <section class="tab" id="tabData" data-tab="data" hidden>
@@ -74,6 +70,12 @@
             </svg>
           </div>
         </section>
+        </div>
+      </section>
+      <section class="dsec" data-sec="log">
+        <div class="dsec-bar"><span class="dsec-grip" aria-hidden="true">⋮⋮</span><h2>Food log</h2><span class="dsec-ctl"><button type="button" class="icon sm" data-mv="-1" aria-label="Move Food log up">↑</button><button type="button" class="icon sm" data-mv="1" aria-label="Move Food log down">↓</button><label class="sw"><input type="checkbox" class="dsec-vis" checked aria-label="Show Food log"><span></span></label></span></div>
+        <div class="dsec-body">
+          <div class="card mlog" id="foodLog"></div>
         </div>
       </section>
       <section class="dsec" data-sec="quality">
@@ -162,8 +164,10 @@
     <button type="button" class="btn" id="favOpen" style="width:100%;margin-top:12px">★ Favorites</button>
     <textarea id="food" placeholder="e.g. two slices of pepperoni pizza and a side salad"></textarea>
     <div id="preview"><img id="previewImg" alt="Food photo preview"><button id="clearPhoto" aria-label="Remove photo">×</button></div>
+    <p class="lbl mealq">Which meal?</p>
+    <div class="seg mealseg" id="mealSeg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="logMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="logMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="logMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="logMeal" value="Snack"><span>Snack</span></label></div>
     <div class="lrow">
-      <select id="meal" aria-label="Meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select>
+      <input type="hidden" id="meal" value="Lunch">
       <button class="btn" id="photoBtn">Add photo</button>
       <button class="btn primary" id="logBtn">Log it</button>
     </div>
@@ -223,6 +227,7 @@
     <button class="rec" id="edToTotal" type="button" style="display:block;margin-top:14px">Use one total instead</button>
   </div>
 
+  <div class="field"><span class="lbl">Meal</span><div class="seg mealseg" id="edMealSeg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="edMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="edMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="edMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="edMeal" value="Snack"><span>Snack</span></label></div></div>
   <div class="field" id="edWhereField"><label for="edWhere">Where did you eat?</label><select id="edWhere"></select></div>
   <p id="edStatus" class="hint" role="status"></p>
   <div class="actions"><button class="btn" id="edCancel" type="button">Cancel</button><button class="btn primary" id="edSave" type="button">Save</button></div>
@@ -345,6 +350,7 @@
 <script src="js/geo.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
+<script src="js/foodlog.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/pets.js"></script>
 <script src="js/tabs.js"></script>

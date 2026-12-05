@@ -52,28 +52,15 @@ function renderDetail(){
   }
   box.append(head);
   if (!es.length && !ws.length && !water){
-    const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged this day.'; box.append(p); return;
+    const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged this day.'; box.append(p);
   }
   const t = { kcal:0, p:0, c:0, f:0 }; es.forEach(e => { t.kcal += num(e.kcal); t.p += num(e.p); t.c += num(e.c); t.f += num(e.f); });
   const burn = ws.reduce((a, w) => a + num(w.kcal), 0);
   const sum = document.createElement('p'); sum.className = 'dsum';
   sum.textContent = [`${Math.round(t.kcal).toLocaleString()} cal eaten`, `P ${Math.round(t.p)}g · C ${Math.round(t.c)}g · F ${Math.round(t.f)}g`, water ? `${water} oz water` : '', burn ? `${Math.round(burn).toLocaleString()} cal burned` : ''].filter(Boolean).join(' · ');
-  box.append(sum);
-  ['Breakfast','Lunch','Dinner','Snack'].forEach(meal => {
-    const items = es.filter(e => e.meal === meal); if (!items.length) return;
-    const mh = document.createElement('p'); mh.className = 'mealh'; mh.textContent = meal; box.append(mh);
-    const wrap = document.createElement('div');
-    items.forEach(e => {
-      const row = document.createElement('div'); row.className = 'entry';
-      const info = document.createElement('div'), s = document.createElement('strong'), sm = document.createElement('small');
-      s.textContent = e.name; sm.textContent = `P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`;
-      info.append(s, sm);
-      if (asks() || e.hall){ const lc = document.createElement('small'); lc.textContent = 'Location: ' + locText(e.hall); info.append(lc); }
-      const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal);
-      row.append(info, kc); wrap.append(row);
-    });
-    box.append(wrap);
-  });
+  if (es.length || ws.length || water) box.append(sum);
+  const ml = document.createElement('div'); ml.className = 'mlog'; box.append(ml);
+  renderMealLog(ml, es, calSel);
 }
 /* The calendar lives in the Data tab; the streak button jumps there. */
 $('#streakBtn').onclick = () => { calMonth = new Date(); calSel = dayKey(); renderCal(); if (typeof showDataSection === 'function') showDataSection('streak'); };
