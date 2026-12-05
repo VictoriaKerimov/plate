@@ -12,49 +12,38 @@ function waterTotals(d){
   return { drinks, food, counts, total: drinks + (counts ? food : 0) };
 }
 
-let waterMult = 1;
 const ozText = v => +(+v).toFixed(1);
+const defCup = () => containersOf(profile)[0];
+/* Home water card: big total, a grid of cups (one cup = the default container) that fill as water is logged. */
 function renderWater(d){
-  const t = waterTotals(d), g = profile.waterGoal || 64;
-  $('#waterText').textContent = `${ozText(t.total)} of ${g} oz`;
-  const dw = Math.min(100, t.drinks / g * 100);
-  $('#waterBar').style.width = dw + '%';
-  const fb = $('#waterFoodBar'); if (fb) fb.style.width = (t.counts ? Math.min(100 - dw, t.food / g * 100) : 0) + '%';
+  const t = waterTotals(d), g = profile.waterGoal || 64, c = defCup(), size = Math.max(1, num(c.oz));
+  $('#waterBig').textContent = `${ozText(t.total)} oz`;
   const sub = [], lb = num((profile.body || {}).lb);
   if (t.food > 0) sub.push(t.counts ? `Includes about ${t.food} oz from food (rough estimate)` : `About ${t.food} oz from food, not counted`);
-  sub.push(`Recommended for you: ${waterRecOz(lb)} oz`);
-  const s = $('#waterSub'); if (s) s.textContent = sub.join(' · ');
-  drawContainers();
-  $('#undoWater').disabled = !d.adds.length;
+  $('#waterSub').textContent = sub.join(' · '); $('#waterSub').hidden = !sub.length;
+  $('#waterGoal').textContent = `Goal: ${g} oz · Recommended ${waterRecOz(lb)} oz`;
+  const n = Math.min(16, Math.max(1, Math.ceil(g / size))), box = $('#cups'); box.innerHTML = '';
+  for (let i = 0; i < n; i++){
+    const fill = Math.max(0, Math.min(1, t.total / size - i));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cup' + (fill >= 1 ? ' full' : '');
+    b.setAttribute('aria-label', `Add ${ozText(size)} oz, one ${c.name || 'cup'}`);
+    b.innerHTML = `<svg viewBox="0 0 24 28" aria-hidden="true"><defs><clipPath id="cupc${i}"><path d="M4 4h16l-2 21H6z"/></clipPath></defs><rect x="0" y="${(28 - 24 * fill).toFixed(1)}" width="24" height="28" clip-path="url(#cupc${i})" class="cup-w"/><path d="M4 4h16l-2 21H6z" class="cup-o"/></svg>`;
+    b.onclick = () => addWater(size);
+    box.append(b);
+  }
 }
-
+function addWater(oz){
+  oz = ozText(oz); if (!(oz > 0)) return;
+  const d = today(); d.water = ozText(num(d.water) + oz); d.adds.push(oz);
+  saveDays(); render();
+}
+function undoWater(){ const d = today(), oz = d.adds.pop(); if (oz){ d.water = Math.max(0, ozText(d.water - oz)); saveDays(); render(); } }
 const CUP_SVG = {
   cup: '<path d="M6 5h12l-1.5 15h-9z"/><path d="M6.6 10h10.8"/>',
   mug: '<path d="M5 6h11v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M16 9h2a2 2 0 0 1 0 6h-2"/>',
   bottle: '<path d="M10 2h4v3l2 3v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l2-3z"/><path d="M8 12h8"/>'
 };
 const cupKind = c => /mug|coffee|tea/i.test(c.name) ? 'mug' : (/bottle|flask|jug|nalgene|stanley|tumbler/i.test(c.name) || c.oz >= 20) ? 'bottle' : 'cup';
-function drawContainers(){
-  const box = $('#wCons'); if (!box) return;
-  box.innerHTML = '';
-  containersOf(profile).forEach(c => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'wcon';
-    const oz = ozText(c.oz * waterMult);
-    b.setAttribute('aria-label', `Add ${oz} oz, ${waterMult === 1 ? '' : (waterMult === 2 ? 'two ' : 'half a ')}${c.name}`);
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${CUP_SVG[cupKind(c)]}</svg><b></b><small></small>`;
-    b.querySelector('b').textContent = c.name; b.querySelector('small').textContent = `+${oz} oz`;
-    b.onclick = () => addWater(c.oz * waterMult);
-    box.append(b);
-  });
-}
-function addWater(oz){
-  oz = ozText(oz); if (!(oz > 0)) return;
-  const d = today(); d.water = ozText(num(d.water) + oz); d.adds.push(oz);
-  waterMult = 1; syncMult(); saveDays(); render();
-}
-function syncMult(){ document.querySelectorAll('input[name=wMult]').forEach(r => { r.checked = +r.value === waterMult; }); }
-document.querySelectorAll('input[name=wMult]').forEach(r => r.addEventListener('change', () => { waterMult = +r.value; drawContainers(); }));
-$('#undoWater').onclick = () => { const d = today(), oz = d.adds.pop(); if (oz){ d.water = Math.max(0, ozText(d.water - oz)); saveDays(); render(); } };
 
 /* Container editor, shared by settings and the setup flow. Edits `list` in place. */
 function consEditor(box, list){

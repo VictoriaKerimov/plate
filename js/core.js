@@ -33,7 +33,10 @@ function mealFor(d){ const m = d.getHours() * 60 + d.getMinutes(); return m < 63
   if (changed) store.set('plate.days', days);
 })();
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const today = () => (days[dayKey()] ||= { entries: [], water: 0, adds: [] });
+/* activeDay: the day picked in Home's week strip (null = today). Everything that reads or logs "today" follows it. */
+let activeDay = null;
+const isViewingToday = () => !activeDay || activeDay === dayKey();
+const today = () => (days[activeDay || dayKey()] ||= { entries: [], water: 0, adds: [] });
 const saveDays = () => store.set('plate.days', days);
 const num = v => Number.isFinite(+v) ? +v : 0;
 
@@ -62,10 +65,8 @@ function render(){
   $('#left').textContent = `${Math.round(sum.kcal)}/${Math.round(goal)}`;
   $('#left').classList.toggle('over', left < 0);
   $('#left').setAttribute('aria-label', `${Math.round(sum.kcal)} of ${Math.round(goal)} calories eaten`);
-  $('#leftBig').textContent = Math.abs(Math.round(left)).toLocaleString();
-  $('#leftLbl').textContent = left < 0 ? 'calories over today' : 'calories left';
   $('#leftSub').textContent = left < 0 ? `${Math.abs(Math.round(left)).toLocaleString()} over today` : `${Math.round(left).toLocaleString()} left`;
-  if (typeof renderPet === 'function') renderPet({ kcal: sum.kcal, goal, p: sum.p, tp: macroGoals(goal).p });
+  if (typeof renderPet === 'function' && isViewingToday()) renderPet({ kcal: sum.kcal, goal, p: sum.p, tp: macroGoals(goal).p });
 
   const setRing = (id, r, frac) => { const el = $(id), C = 2 * Math.PI * r; el.style.strokeDasharray = C; el.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(frac, 1))); };
   setRing('#ring', 72, sum.kcal / goal);
@@ -77,6 +78,7 @@ function render(){
     .map(([n,k,t,u,c]) => `<div class="mi"><i style="background:${c}"></i><span>${n}</span><b>${Math.round(sum[k])}<small>/${t}${u}</small></b></div>`).join('');
 
   renderWater(d);
+  if (typeof renderHome === 'function') renderHome({ d, sum, goal, left, T: macroGoals(goal) });
   syncNoKey();
   $('#burnText').textContent = burn ? `${Math.round(burn).toLocaleString()} cal burned${extra ? ', added to goal' : ''}` : '';
   const wl = $('#wList'); wl.innerHTML = '';
