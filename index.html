@@ -24,41 +24,91 @@
     </button></div>
   </header>
 
-
-  <section class="card health">
-    <div class="htop"><h2>Food quality</h2><span id="hScore">—</span></div>
-    <div class="hwrap"><div class="hline"></div><i id="hMark"></i></div>
-    <div class="hscale"><span>1</span><span>50</span><span>100</span></div>
+  <section class="tab" id="tabHome" data-tab="home">
+    <div class="pager" id="pager">
+      <div class="page" id="page1" aria-label="Summary">
+        <section class="card petcard">
+          <div class="bubwrap"><div class="bub" id="petBub" aria-live="polite"></div></div>
+          <div class="pet" id="pet" role="button" tabindex="0"></div>
+          <p class="petname" id="petName"></p>
+        </section>
+        <section class="card leftcard">
+          <span id="leftBig">0</span><small id="leftLbl">calories left</small>
+        </section>
+        <section class="card health">
+          <div class="htop"><h2>Food quality</h2><span id="hScore">—</span></div>
+          <div class="hwrap"><div class="hline"></div><i id="hMark"></i></div>
+          <div class="hscale"><span>1</span><span>50</span><span>100</span></div>
+        </section>
+        <section class="card water">
+          <div class="wtop"><h2>Water</h2><span id="waterText"></span></div>
+          <div class="track wtrack"><i id="waterBar" style="background:var(--water);width:0"></i><i id="waterFoodBar" style="width:0"></i></div>
+          <p class="hint" id="waterSub"></p>
+          <div class="wmult">
+            <div class="seg" role="radiogroup" aria-label="How much of the container"><label><input type="radio" name="wMult" value="0.5"><span>Half</span></label><label><input type="radio" name="wMult" value="1" checked><span>×1</span></label><label><input type="radio" name="wMult" value="2"><span>×2</span></label></div>
+            <button class="btn undo" id="undoWater" aria-label="Undo last water">Undo</button>
+          </div>
+          <div class="wcons" id="wCons"></div>
+        </section>
+      </div>
+      <div class="page" id="page2" aria-label="Details">
+        <section class="card hero">
+          <div class="hero-r">
+            <span id="left">0</span>
+            <div class="mlist" id="mlist"></div>
+          </div>
+          <div class="ringwrap">
+            <svg viewBox="0 0 160 160" role="img" aria-label="Calorie and macro progress rings">
+              <circle class="track-c" cx="80" cy="80" r="72"/><circle class="arc" id="ring" cx="80" cy="80" r="72"/>
+              <circle class="track-c" cx="80" cy="80" r="59"/><circle class="arc" id="ringP" cx="80" cy="80" r="59"/>
+              <circle class="track-c" cx="80" cy="80" r="46"/><circle class="arc" id="ringC" cx="80" cy="80" r="46"/>
+              <circle class="track-c" cx="80" cy="80" r="33"/><circle class="arc" id="ringF" cx="80" cy="80" r="33"/>
+            </svg>
+          </div>
+        </section>
+        <section class="card list">
+          <h2>Today’s food</h2>
+          <div id="entries"></div>
+        </section>
+      </div>
+    </div>
+    <div class="dots" role="tablist" aria-label="Home pages"><button class="on" data-page="0" role="tab" aria-selected="true" aria-label="Summary"></button><button data-page="1" role="tab" aria-selected="false" aria-label="Details"></button></div>
   </section>
 
-  <section class="card hero">
-    <div class="hero-r">
-      <span id="left">0</span>
-      <div class="mlist" id="mlist"></div>
-    </div>
-    <div class="ringwrap">
-      <svg viewBox="0 0 160 160" role="img" aria-label="Calorie and macro progress rings">
-        <circle class="track-c" cx="80" cy="80" r="72"/><circle class="arc" id="ring" cx="80" cy="80" r="72"/>
-        <circle class="track-c" cx="80" cy="80" r="59"/><circle class="arc" id="ringP" cx="80" cy="80" r="59"/>
-        <circle class="track-c" cx="80" cy="80" r="46"/><circle class="arc" id="ringC" cx="80" cy="80" r="46"/>
-        <circle class="track-c" cx="80" cy="80" r="33"/><circle class="arc" id="ringF" cx="80" cy="80" r="33"/>
-      </svg>
-    </div>
+  <section class="tab" id="tabWork" data-tab="work" hidden>
+    <section class="card work">
+      <div class="wtop"><h2>Workouts</h2><span id="burnText"></span></div>
+      <input type="text" id="wName" placeholder="e.g. 30 min easy run" aria-label="Workout">
+      <div class="lrow" style="margin-top:10px">
+        <input type="number" id="wCal" inputmode="numeric" placeholder="Calories (optional)" aria-label="Calories burned, optional">
+        <button class="btn primary" id="wAdd">Add</button>
+      </div>
+      <button class="btn" id="wPaste" style="width:100%;margin-top:8px">Paste from Apple Health</button>
+      <p id="wStatus" class="hint" role="status"></p>
+      <div id="wList"></div>
+    </section>
   </section>
 
-  <section class="card water">
-    <div class="wtop"><h2>Water</h2><span id="waterText"></span></div>
-    <div class="track wtrack"><i id="waterBar" style="background:var(--water);width:0"></i><i id="waterFoodBar" style="width:0"></i></div>
-    <p class="hint" id="waterSub"></p>
-    <div class="wmult">
-      <div class="seg" role="radiogroup" aria-label="How much of the container"><label><input type="radio" name="wMult" value="0.5"><span>Half</span></label><label><input type="radio" name="wMult" value="1" checked><span>×1</span></label><label><input type="radio" name="wMult" value="2"><span>×2</span></label></div>
-      <button class="btn undo" id="undoWater" aria-label="Undo last water">Undo</button>
-    </div>
-    <div class="wcons" id="wCons"></div>
+  <section class="tab" id="tabMeals" data-tab="meals" hidden>
+    <section class="card soon">
+      <h2>Meals</h2>
+      <p class="hint">Meal planning, your pantry and dining hall suggestions will live here. Coming soon.</p>
+    </section>
   </section>
 
-  <section class="card log">
-    <h2>Log food</h2>
+  <p class="foot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <button class="tb on" data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+  <button class="tb" data-go="work"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg><span>Workouts</span></button>
+  <button class="plus" id="plusBtn" aria-label="Log food"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tb" data-go="meals"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2"/><path d="M9 3h6"/></svg><span>Meals</span></button>
+</nav>
+
+<dialog id="logDlg" class="full">
+  <div class="edhead"><h2>Log food</h2><button type="button" class="icon" id="logClose" aria-label="Close">×</button></div>
+  <section class="log">
     <div id="whereBox" style="margin-top:10px"><select id="where" aria-label="Where did you eat?"></select><p class="hint" id="whereNote"></p></div>
     <button type="button" class="btn" id="favOpen" style="width:100%;margin-top:12px">★ Favorites</button>
     <textarea id="food" placeholder="e.g. two slices of pepperoni pizza and a side salad"></textarea>
@@ -71,25 +121,7 @@
     <input type="file" id="photoIn" accept="image/*" hidden>
     <p id="status" role="status"></p>
   </section>
-
-  <section class="card work">
-    <div class="wtop"><h2>Workouts</h2><span id="burnText"></span></div>
-    <input type="text" id="wName" placeholder="e.g. 30 min easy run" aria-label="Workout">
-    <div class="lrow" style="margin-top:10px">
-      <input type="number" id="wCal" inputmode="numeric" placeholder="Calories (optional)" aria-label="Calories burned, optional">
-      <button class="btn primary" id="wAdd">Add</button>
-    </div>
-    <button class="btn" id="wPaste" style="width:100%;margin-top:8px">Paste from Apple Health</button>
-    <p id="wStatus" class="hint" role="status"></p>
-    <div id="wList"></div>
-  </section>
-
-  <section class="card list">
-    <h2>Today’s food</h2>
-    <div id="entries"></div>
-  </section>
-  <p class="foot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
-</main>
+</dialog>
 
 <dialog id="coachDlg">
   <div class="edhead"><input type="text" id="coachName" maxlength="24" placeholder="Coach" aria-label="Coach name" autocomplete="off"><button type="button" class="icon" id="coachClose" aria-label="Close">×</button></div>
@@ -178,6 +210,10 @@
   <p class="lead" id="setLead">Everything is saved on this phone only.</p>
 
   <div class="field"><label for="sName">Your name</label><input type="text" id="sName" autocomplete="given-name"></div>
+  <h3 class="sect">Your pet</h3>
+  <div class="field"><label for="sPet">Animal</label><select id="sPet"></select></div>
+  <div class="field"><label for="sPetName">Pet name</label><input type="text" id="sPetName" maxlength="24" autocomplete="off"></div>
+  <div class="field"><label for="sPetPers">Personality</label><select id="sPetPers"><option value="cheerful">Cheerful</option><option value="chill">Chill</option><option value="sassy">Sassy</option></select></div>
   <div class="field"><label for="sMode">Daily calories</label>
     <select id="sMode"><option value="own">Put in your own</option><option value="est">Get an estimate</option></select></div>
   <div class="field" id="ownBox"><input type="number" id="sCal" inputmode="numeric" min="800" max="6000" aria-label="Daily calories"></div>
@@ -219,7 +255,7 @@
   </div>
 
   <div class="field"><label for="sSchool">Campus dining</label>
-    <select id="sSchool"><option value="">None</option><option value="umd">UMD</option><option value="uconn">UConn</option></select>
+    <select id="sSchool"><option value="">None</option><option value="umd">UMD</option></select>
     <p class="hint">Asks where you ate each time you log food, and uses that dining hall’s menu when one is available. Choose None to turn it off.</p></div>
   <div class="field" id="defWhereField"><label for="sDefWhere">Default location</label><select id="sDefWhere"></select></div>
 
@@ -272,6 +308,8 @@
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/coach.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/tabs.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

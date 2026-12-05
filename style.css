@@ -204,6 +204,50 @@ label.sw{display:block;position:relative;flex:0 0 auto;width:50px;height:30px;ma
 .cmp .seg span{font-size:13px;padding:8px 6px}
 .seg.col{flex-direction:column}
 .cmp .hint{margin:4px 0}
+/* ---------- Tab bar ---------- */
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tab{display:grid;gap:14px;min-width:0}
+.tab[hidden]{display:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 84px 2fr;align-items:end;max-width:460px;margin:0 auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--s1) 92%,transparent);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media (min-width:461px){.tabbar{border:1px solid var(--line);border-bottom:none;border-radius:20px 20px 0 0}}
+.tb{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--muted);font-size:12px;font-weight:500;padding:6px 0;cursor:pointer}
+.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb.on{color:var(--accent2)}
+.plus{justify-self:center;width:64px;height:64px;margin-top:-28px;border-radius:50%;border:4px solid var(--bg);background:var(--accent);color:var(--on);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.plus svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+dialog.full{width:100%;max-width:460px;height:100%;max-height:100%;border-radius:0;border:none;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:461px){dialog.full{height:calc(100% - 24px);max-height:calc(100% - 24px);margin:auto;border-radius:24px;border:1px solid var(--line)}}
+.soon h2{font-size:17px}
+
+/* ---------- Home pager ---------- */
+.pager{display:flex;overflow-x:auto;overflow-y:hidden;transition:height .25s;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;align-items:flex-start;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;gap:14px;padding:0 16px}
+.dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--s1) 88%,transparent);border:1px solid var(--line)}
+
+.dots button{width:8px;height:8px;padding:0;border-radius:50%;border:none;background:var(--line);cursor:pointer}
+.dots button.on{background:var(--accent2);width:20px;border-radius:99px;transition:width .2s}
+.leftcard{display:flex;align-items:baseline;justify-content:center;gap:8px}
+#leftBig{font:700 40px/1 'Bricolage Grotesque',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#leftLbl{color:var(--muted);font-size:15px}
+
+/* ---------- Pet ---------- */
+.petcard{text-align:center;padding:14px 16px 10px;background:linear-gradient(180deg,var(--s2),var(--s1))}
+.bubwrap{min-height:52px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:8px}
+.bub{position:relative;display:inline-block;max-width:300px;padding:9px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);font-size:14px;line-height:1.4}
+.bub:after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--s2);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.pet{width:min(200px,55vw);margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:16px}
+.pet svg{display:block;width:100%;height:auto;overflow:visible}
+.petname{margin:2px 0 0;font:600 15px 'Figtree',system-ui,sans-serif;color:var(--accent2)}
+@keyframes pa-tilt{0%{transform:rotate(0)}25%,75%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
+@keyframes pa-jump{0%,100%{transform:translateY(0)}20%{transform:translateY(-16px)}40%{transform:translateY(0)}60%{transform:translateY(-11px)}80%{transform:translateY(0)}}
+@keyframes pa-flip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes pa-huss{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-7px) rotate(-3deg)}30%{transform:translateX(7px) rotate(3deg)}45%{transform:translateX(-7px) rotate(-3deg)}60%{transform:translateX(7px) rotate(3deg)}75%{transform:translateX(-3px) rotate(-1deg)}}
+@keyframes pa-fl{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:1}}
+.pet [id^="fx"]{transform-origin:120px 235px;transform-box:view-box}
+.pa-tilt{animation:pa-tilt 1.6s ease-in-out}.pa-jump{animation:pa-jump 1.2s ease-out}.pa-flip{animation:pa-flip .9s ease-in-out}.pa-huss{animation:pa-huss 1.1s ease-in-out}
+.pet .fl{animation:pa-fl 1.4s ease-out forwards}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- Water containers ---------- */
@@ -262,7 +306,6 @@ dialog.setup[open]{display:flex;flex-direction:column}
 .spet{display:flex;flex-direction:column;align-items:center;margin:8px 0 4px}
 .spet .art{width:150px}
 .art svg{width:100%;height:auto;display:block}
-.petemoji{display:grid;place-items:center;font-size:64px;line-height:1;aspect-ratio:1;width:100%;background:var(--s2);border-radius:50%}
 .bub{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:8px 14px;margin-bottom:10px;font-weight:500;text-align:center;max-width:280px}
 .bub::after{content:'';position:absolute;left:50%;bottom:-7px;width:12px;height:12px;margin-left:-6px;background:var(--s1);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 .wave .art{animation:wave 1.4s ease-in-out 2;transform-origin:50% 90%}
@@ -270,7 +313,6 @@ dialog.setup[open]{display:flex;flex-direction:column}
 .petgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .petpick{border:2px solid var(--line);background:var(--s1);border-radius:18px;padding:8px 6px;cursor:pointer;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500}
 .petpick .art{width:78px}
-.petpick .petemoji{font-size:40px}
 .petpick.on{border-color:var(--accent);background:var(--s2)}
 .keycard{margin-top:14px;border:1px solid var(--line);background:var(--s1);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start}
 .keypet .art{width:84px}

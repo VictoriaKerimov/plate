@@ -20,18 +20,8 @@ const SCHOOLS = {
     { id:'251-north',    name:'251 North',            lat:38.992753, lng:-76.949620 },
     { id:'south-campus', name:'South Campus',         lat:38.983056, lng:-76.943679 },
     { id:'the-y',        name:'Yahentamitsi (The Y)', lat:38.991006, lng:-76.944687 }
-  ] },
-  uconn: { name: 'UConn', halls: [
-    { id:'uconn-connecticut-hall', name:'Connecticut Hall',     lat:null, lng:null },
-    { id:'uconn-gelfenbien',       name:'Gelfenbien (Towers)',  lat:null, lng:null },
-    { id:'uconn-mcmahon',          name:'McMahon',              lat:null, lng:null },
-    { id:'uconn-north',            name:'North',                lat:null, lng:null },
-    { id:'uconn-northwest',        name:'Northwest',            lat:null, lng:null },
-    { id:'uconn-putnam',           name:'Putnam',               lat:null, lng:null },
-    { id:'uconn-south',            name:'South',                lat:null, lng:null },
-    { id:'uconn-whitney',          name:'Whitney',              lat:null, lng:null }
   ] }
 };
 const HALLS = Object.entries(SCHOOLS).flatMap(([k, s]) => s.halls.map(h => ({ ...h, school: k })));
-const schoolOf = p => !p ? 'umd' : (p.school !== undefined ? p.school : (p.askUMD === false ? '' : 'umd'));
+const schoolOf = p => { const s = !p ? 'umd' : (p.school !== undefined ? p.school : (p.askUMD === false ? '' : 'umd')); return SCHOOLS[s] ? s : ''; };
 const schoolName = id => { const h = HALLS.find(x => x.id === id); return h ? SCHOOLS[h.school].name : 'campus'; };

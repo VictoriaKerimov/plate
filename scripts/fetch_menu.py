@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch today's UMD and UConn dining hall menus (with nutrition labels) into menu/<hall>.json for the Plate app.
+"""Fetch today's UMD dining hall menus (with nutrition labels) into menu/<hall>.json for the Plate app.
 Runs once a day in GitHub Actions. Uses only the Python standard library."""
 import html as htmllib
 import json
@@ -9,7 +9,7 @@ import sys
 import time
 from datetime import datetime, timedelta
 from html.parser import HTMLParser
-from urllib.parse import quote, quote_plus, unquote_plus, urljoin
+from urllib.parse import quote, unquote_plus
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -27,21 +27,6 @@ UMD_HALLS = {
     'south-campus': {'names': ['south campus'], 'default': 16},
 }
 DEFAULT_PANES = {1: 'Breakfast', 2: 'Lunch', 3: 'Dinner'}
-
-# ---------------------------------------------------------------- UConn
-UC_BASE = 'https://nutritionanalysis.dds.uconn.edu/'
-# (locationNum, locationName) taken from real menu links.
-UC_HALLS = {
-    'uconn-connecticut-hall': ('03', 'Connecticut Dining Hall'),
-    'uconn-gelfenbien':       ('42', 'Gelfenbien Commons, Halal & Kosher'),
-    'uconn-mcmahon':          ('05', 'McMahon Dining Hall'),
-    'uconn-north':            ('07', 'North Campus Dining Hall'),
-    'uconn-northwest':        ('15', 'Northwest Marketplace'),
-    'uconn-south':            ('16', 'South Campus Marketplace'),
-    'uconn-putnam':           ('06', 'Putnam Dining Hall'),
-    'uconn-whitney':          ('01', 'Whitney Dining Hall'),
-}
-
 
 def clean(parts):
     return re.sub(r'\s+', ' ', ''.join(parts).replace('\xa0', ' ')).strip()
@@ -148,74 +133,6 @@ def menu_from_html(page):
         for m in names:
             meals.setdefault(m, []).extend(items)
     return meals, p.locs
-
-
-# ---------------------------------------------------------------- UConn menu pages
-def uc_short_url(num, name, date_q):
-    return (f'{UC_BASE}shortmenu.aspx?sName=UCONN+Dining+Services&locationNum={num}&locationName={quote_plus(name)}'
-            f'&naFlag=1&WeeksMenus=This+Week%27s+Menus&myaction=read&dtdate={quote(date_q, safe="")}')
-
-
-def uc_meal_links(page):
-    """The short menu links each meal to a longer page. Returns {mealName: url}."""
-    links = {}
-    for href in re.findall(r'href\s*=\s*["\']([^"\']*longmenu\.aspx[^"\']*)["\']', page, re.I):
-        href = htmllib.unescape(href)
-        m = re.search(r'mealName=([^&#]+)', href)
-        if m:
-            links[unquote_plus(m.group(1)).strip()] = urljoin(UC_BASE, href)
-    return links
-
-
-class UMeal(HTMLParser):
-    """Reads one UConn meal page: '-- STATION --' rows and item links to nutrition labels."""
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.station = ''
-        self.items = []   # (station, key, name, label_url)
-        self._cap = False
-        self._buf = []
-        self._href = ''
-
-    def handle_starttag(self, tag, attrs):
-        if tag == 'a':
-            href = dict(attrs).get('href') or ''
-            if 'label.aspx' in href and 'RecNumAndPort=' in href:
-                self._cap, self._href, self._buf = True, href, []
-
-    def handle_data(self, data):
-        if self._cap:
-            self._buf.append(data)
-        else:
-            m = re.fullmatch(r'--\s*(.+?)\s*--', clean([data]))
-            if m:
-                self.station = m.group(1)
-
-    def handle_endtag(self, tag):
-        if tag == 'a' and self._cap:
-            text = clean(self._buf)
-            m = re.search(r'RecNumAndPort=([^&#]+)', self._href)
-            if m and text:
-                self.items.append((self.station, unquote_plus(m.group(1)).strip(), text, urljoin(UC_BASE, self._href)))
-            self._cap = False
-
-
-def uc_menu(num, name, date_q):
-    """UConn: returns ({meal: [(station, key, name)]}, {key: label url}, meal links found)."""
-    links = uc_meal_links(get(uc_short_url(num, name, date_q)))
-    meals, urls = {}, {}
-    for meal_name, url in links.items():
-        names = meal_names(meal_name)
-        if not names:
-            continue
-        p = UMeal()
-        p.feed(get(url))
-        for station, key, item, href in p.items:
-            urls.setdefault(key, href)
-            for m in names:
-                meals.setdefault(m, []).append((station, key, item))
-    return meals, urls, sorted(links)
 
 
 # ---------------------------------------------------------------- labels
@@ -384,38 +301,16 @@ def run_umd(now, cache, started):
     return wrote
 
 
-def run_uconn(now, cache, started):
-    date_q, wrote = now.strftime('%m/%d/%Y'), 0
-    print('\n=== UConn ===')
-    for hall, (num, name) in UC_HALLS.items():
-        print(f'\n{hall} (locationNum={num}, {name})')
-        try:
-            meals, urls, links = uc_menu(num, name, date_q)
-        except Exception as e:  # noqa: BLE001
-            print(f'  could not load the menu: {e}')
-            continue
-        print('  meal pages found:', links, '| meals:', {m: len(i) for m, i in meals.items()}, '| unique items:', len(urls))
-        if not links:
-            print('  no meal links on the page (hall closed today, or the page layout changed)')
-            continue
-        fetched, missing = fetch_labels(urls, cache, now, started)
-        print(f'  labels fetched: {fetched} | without nutrition data: {missing}')
-        wrote += write_hall(hall, meals, cache, now)
-    return wrote
-
-
 def main():
     now = datetime.now(ZoneInfo('America/New_York'))
     os.makedirs(OUT, exist_ok=True)
-    umd_path, uc_path = os.path.join(OUT, 'labels-cache.json'), os.path.join(OUT, 'labels-cache-uconn.json')
-    umd_cache, uc_cache = load_json(umd_path, {}), load_json(uc_path, {})
+    umd_path = os.path.join(OUT, 'labels-cache.json')
+    umd_cache = load_json(umd_path, {})
     print(f'Menus for {now.strftime("%Y-%m-%d")}')
     started = time.time()
     wrote = run_umd(now, umd_cache, started)
     n1 = save_cache(umd_path, umd_cache, now)
-    wrote += run_uconn(now, uc_cache, started)
-    n2 = save_cache(uc_path, uc_cache, now)
-    print(f'\nDone. Wrote {wrote} menu file(s). Label caches: UMD {n1}, UConn {n2}.')
+    print(f'\nDone. Wrote {wrote} menu file(s). Label cache: {n1} items.')
     if not wrote:
         sys.exit(1)
 

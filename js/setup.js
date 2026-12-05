@@ -2,15 +2,10 @@
    Only "About you" is required. Every other section can be skipped, and anything left blank
    falls back to the middle case. Everything here can be changed later in settings. */
 
-const PETS_FALLBACK = ['fox', 'bunny', 'cat', 'dog', 'penguin', 'terrapin'];
-const PET_EMOJI = { fox: '🦊', bunny: '🐰', cat: '🐱', dog: '🐶', penguin: '🐧', terrapin: '🐢' };
-const petKeys = () => (typeof PET_KEYS !== 'undefined' && PET_KEYS.length ? PET_KEYS : PETS_FALLBACK);
-const petName = k => (typeof PET_NAMES !== 'undefined' && PET_NAMES[k]) || k.charAt(0).toUpperCase() + k.slice(1);
+const petKeys = () => PET_KEYS;
+const petName = k => PET_NAMES[k] || k;
 const randPet = (not = []) => { const l = petKeys().filter(k => !not.includes(k)); return l[Math.floor(Math.random() * l.length)] || 'fox'; };
-function petArt(species, mood = 'happy'){
-  try { if (typeof petSVG === 'function') return petSVG(species, mood); } catch {}
-  return `<span class="petemoji" role="img" aria-label="${petName(species)}">${PET_EMOJI[species] || '🐾'}</span>`;
-}
+const petArt = (species, mood = 'happy') => petSVG(species, mood);
 
 /* ---------- Plan math ---------- */
 const ACTIVITY = {
