@@ -848,3 +848,17 @@ html{background:var(--bg)}
 .conrow.edit .btn{flex:0 0 auto;min-height:44px;padding:0 14px}
 .conrow.edit .icon{flex:0 0 auto;width:40px;height:40px}
 .cupedit .rec{margin-top:10px}
+
+/* Home: no week strip; the streak sits alone bottom-right of the scene */
+.scene-bot{justify-content:flex-end}
+.fastnow{display:grid;gap:8px;margin-top:10px}
+.fastnow[hidden],.fastnow .btn[hidden]{display:none}
+/* Full-screen scene background: the drawing keeps its size and place; the sky carries on up and to the sides,
+   and the ground colour carries on down behind the cards. */
+#tabHome{position:relative;isolation:isolate}
+#tabHome::before{content:"";position:absolute;z-index:-2;left:-16px;right:-16px;top:calc(-18px - env(safe-area-inset-top));bottom:calc(-132px - env(safe-area-inset-bottom));background:var(--ground,var(--bg))}
+#tabHome .scene{margin:calc(-18px - env(safe-area-inset-top)) -16px 0;border-radius:0;padding:calc(34px + env(safe-area-inset-top)) 28px 70px;background:var(--sky-top,transparent)}
+#tabHome .scene-bg{top:calc(18px + env(safe-area-inset-top));height:calc(100% - 18px - env(safe-area-inset-top))}
+#tabHome .scene-bot{left:26px;right:26px}
+html:has(body[data-tab=home]){background:var(--ground,var(--bg))}
+body[data-tab=home] .bfade{background:linear-gradient(to bottom,color-mix(in srgb,var(--ground,var(--bg)) 0%,transparent),color-mix(in srgb,var(--ground,var(--bg)) 92%,transparent) 42%,var(--ground,var(--bg)) 70%)}

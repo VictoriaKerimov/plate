@@ -30,15 +30,9 @@
       <div class="bubwrap"><div class="bub" aria-live="polite"><span id="petBub"></span></div></div>
       <div class="pet" id="pet" role="button" tabindex="0"></div>
       <div class="scene-bot">
-        <button type="button" class="glass pillbtn" id="todayPill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="todayPillTxt">Today</span></button>
         <button type="button" class="glass pillbtn" id="sceneStreak" aria-label="Streak. Open calendar."></button>
       </div>
     </div>
-    <div class="weekbar" id="weekBar">
-      <button type="button" class="wk-today" aria-label="Pick a date"><span class="wk-today-txt">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <div class="wk-days" role="listbox" aria-label="Days of the week"></div>
-    </div>
-    <p class="viewnote" id="viewNote" hidden></p>
     <button type="button" class="checknote" id="dhCheckNote" hidden><span></span></button>
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
@@ -46,7 +40,7 @@
           <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></span><button type="button" class="cplus" id="calPlus" aria-label="Add to Calories eaten"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="calBig">0</div>
           <div class="minibars" id="calBars"></div>
-          <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="water">
@@ -54,21 +48,21 @@
           <div class="chead"><span class="clbl">Water</span><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="waterBig">0 oz</div>
           <div class="cups" id="cups"></div>
-          <div class="cfoot"><span id="waterGoal">Goal</span><button type="button" class="cmenu" data-menu="water" aria-label="Water options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span id="waterGoal">Goal</span><button type="button" class="cmenu" data-menu="water" aria-label="Water settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="fast">
         <div class="card hcard" id="hc-fast">
           <div class="chead"><span class="clbl">Fasting</span></div>
           <div id="fastBody"></div>
-          <div class="cfoot"><span id="fastGoalTxt">Goal</span><button type="button" class="cmenu" data-menu="fast" aria-label="Fasting options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span id="fastGoalTxt">Goal</span><button type="button" class="cmenu" data-menu="fast" aria-label="Fasting settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="quality">
         <div class="card hcard" id="hc-quality">
           <div class="chead"><span class="clbl">Food quality</span></div>
           <div class="qrow"><div class="ringbox" id="qRing"></div><div><div class="qnum" id="qNum">No score yet</div><p class="csub" id="qSub"></p></div></div>
-          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="weight">
@@ -76,17 +70,13 @@
           <div class="chead"><span class="clbl">Weight</span><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="bignum" id="weightBig">No weight yet</div>
           <p class="csub" id="weightSub"></p>
-          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
         </div>
       </section>
     </div>
   </section>
 
   <section class="tab" id="tabData" data-tab="data" hidden>
-    <div class="weekbar">
-      <button type="button" class="wk-today" aria-label="Pick a date"><span class="wk-today-txt">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <div class="wk-days" role="listbox" aria-label="Days of the week"></div>
-    </div>
     <div class="dsecs" id="dataSecs">
       <section class="dsec" data-sec="today">
         <div class="dsec-bar"><h2>Today</h2></div>
@@ -390,31 +380,11 @@
   <button type="button" class="btn primary wide" id="kcLog">Log it</button>
 </dialog>
 
-<dialog id="cardMenu" class="popmenu" aria-label="Card options"><div id="cardMenuItems"></div></dialog>
-
-<dialog id="monthDlg" class="sheet">
-  <div class="calnav"><button class="icon" id="mPrev" aria-label="Previous month">‹</button><h2 id="mTitle"></h2><button class="icon" id="mNext" aria-label="Next month">›</button></div>
-  <div class="dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-  <div class="cgrid" id="mGrid"></div>
-  <div class="actions"><button class="btn" data-close>Close</button><button class="btn primary" id="mToday">Today</button></div>
-</dialog>
-
 <dialog id="fastGoalDlg" class="sheet">
   <div class="edhead"><h2 id="fgTitle">Goal length</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
   <div class="stepper"><button type="button" class="icon" id="fgMinus" aria-label="One hour less">−</button><div class="padval"><span id="fgVal">12</span> <small>hours</small></div><button type="button" class="icon" id="fgPlus" aria-label="One hour more">+</button></div>
   <div class="field"><label for="fgCustom">Custom hours</label><input type="number" id="fgCustom" inputmode="decimal" min="1" max="72" step="0.5"></div>
   <button type="button" class="btn primary wide" id="fgSave">Save</button>
-</dialog>
-
-<dialog id="fastWinDlg" class="sheet">
-  <div class="edhead"><h2>Daily window</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
-  <div class="switchrow" style="border-top:none;padding-top:0">
-    <div><strong>Night fast every day</strong><small>Starts and ends on its own. You can still start your own fasts.</small></div>
-    <label class="sw"><input type="checkbox" id="fwOn" aria-label="Daily night window"><span></span></label>
-  </div>
-  <div class="twotime" id="fwTimes"><div class="field"><label for="fwFrom">Starts at</label><input type="time" id="fwFrom"></div><div class="field"><label for="fwTo">Ends at</label><input type="time" id="fwTo"></div></div>
-  <p class="hint" id="fwErr"></p>
-  <button type="button" class="btn primary wide" id="fwSave">Save</button>
 </dialog>
 
 <dialog id="fastStartDlg" class="sheet">
@@ -562,7 +532,7 @@
     <label class="sw"><input type="checkbox" id="sLight" aria-label="Light mode"><span></span></label>
   </div>
 
-  <h3 class="sect">Intermittent fasting</h3>
+  <h3 class="sect" id="setFast">Intermittent fasting</h3>
   <div class="switchrow" style="border-top:none;padding-top:0">
     <div><strong>Fasting card on Home</strong><small>Start and end your own fasts. Logging food is always allowed.</small></div>
     <label class="sw"><input type="checkbox" id="sFastOn" aria-label="Intermittent fasting"><span></span></label>
@@ -574,6 +544,8 @@
     </div>
     <div class="twotime" id="sFastTimes"><div class="field"><label for="sFastFrom">Starts at</label><input type="time" id="sFastFrom"></div><div class="field"><label for="sFastTo">Ends at</label><input type="time" id="sFastTo"></div></div>
   </div>
+
+  <div class="fastnow" id="sFastNow"><button type="button" class="btn wide" id="sSkipNight">Skip tonight</button><button type="button" class="btn wide" id="sDelFast">Delete current fast</button></div>
 
   <h3 class="sect">Layout</h3>
   <button type="button" class="btn wide" id="openLayout">Home cards and Data sections</button>

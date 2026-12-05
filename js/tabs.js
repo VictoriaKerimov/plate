@@ -19,7 +19,7 @@
     const from = ORDER.indexOf(cur), to = ORDER.indexOf(id);
     tabs.forEach(t => t.hidden = t.dataset.tab !== id);
     document.body.dataset.tab = id;
-    /* A day picked in the week strip applies on Home and Data only. */
+    /* Home always shows today. */
     if ((id === 'meals' || id === 'work') && activeDay){ activeDay = null; if (profile) render(); }
     dots.forEach(d => { const on = d.dataset.go === id; d.classList.toggle('on', on); on ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current'); });
     btns.forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
@@ -42,7 +42,7 @@
 
   /* Swipe sideways on the page to move between tabs, in bar order, with no wrap-around.
      Skipped when the swipe starts on something that already uses sideways gestures. */
-  const SKIP = '.pgdots, .wk-days, .lgrip, input, select, textarea, .tabbar, dialog, .pet';
+  const SKIP = '.pgdots, .lgrip, input, select, textarea, .tabbar, dialog, .pet';
   const scrollsX = el => { for (; el && el !== document.body; el = el.parentElement){ const ox = getComputedStyle(el).overflowX; if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth) return true; } return false; };
   let sx = null, sy = 0, st = 0;
   const main = document.querySelector('main');

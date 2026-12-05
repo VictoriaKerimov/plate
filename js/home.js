@@ -37,6 +37,8 @@ function drawScene(){
   const orb = night ? '<circle cx="330" cy="70" r="20" fill="#f3efff"/><circle cx="340" cy="63" r="18" fill="#3a2f72"/>' : '<circle cx="330" cy="72" r="22" fill="#fff6d6"/>';
   const clouds = night ? '' : '<g fill="#fff" opacity=".85"><ellipse cx="80" cy="70" rx="30" ry="10"/><ellipse cx="100" cy="62" rx="20" ry="10"/><ellipse cx="230" cy="48" rx="24" ry="8"/></g>';
   const hill1 = night ? '#4b3f8a' : '#b6a4f5', hill2 = night ? '#3a3070' : '#9d88ee', house = night ? '#5b4f9c' : '#f4f0ff', roof = night ? '#2a2358' : '#7f6ad9', win = night ? '#ffe9a6' : '#cbbdff';
+  /* The full-screen background continues the sky's top colour upward and the front hill's colour downward. */
+  document.documentElement.style.setProperty('--sky-top', sky[0]); document.documentElement.style.setProperty('--ground', hill2);
   document.getElementById('sceneBg').innerHTML =
     `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>`
     + `<rect width="400" height="320" fill="url(#skyg)"/>${stars}${orb}${clouds}`
@@ -53,74 +55,10 @@ function drawStatus(){
 }
 $('#sceneSet').onclick = () => $('#openSettings').click();
 $('#sceneStreak').onclick = () => $('#streakBtn').click();
-$('#todayPill').onclick = () => $('#weekBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-/* ---- week strip (Monday first) ---- */
-const monday = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
-let weekStart = monday(new Date());
-function renderWeek(){
-  const sel = selKey(), tk = dayKey();
-  document.querySelectorAll('.wk-days').forEach(box => { box.innerHTML = '';
-  for (let i = 0; i < 7; i++){
-    const d = new Date(weekStart); d.setDate(d.getDate() + i);
-    const k = dayKey(d), b = document.createElement('button');
-    b.type = 'button'; b.className = 'wk-d' + (k === sel ? ' sel' : '') + (k === tk ? ' today' : '') + (k > tk ? ' future' : '');
-    b.setAttribute('role', 'option'); b.setAttribute('aria-selected', k === sel);
-    b.setAttribute('aria-label', d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + (hasFood(k) ? ', food logged' : ''));
-    b.innerHTML = `<small>${'MTWTFSS'[i]}</small><b>${d.getDate()}</b><i${hasFood(k) ? '' : ' class="no"'}></i>`;
-    b.onclick = () => selectDay(k);
-    box.append(b);
-  }
-  });
-  document.querySelectorAll('.wk-today-txt').forEach(t => t.textContent = sel === tk ? 'Today' : shortDate(sel));
-  $('#todayPillTxt').textContent = sel === tk ? 'Today' : shortDate(sel);
-}
-function selectDay(k){
-  activeDay = k === dayKey() ? null : k;
-  weekStart = monday(keyDate(k));
-  const n = $('#viewNote');
-  n.hidden = !activeDay;
-  n.textContent = !activeDay ? '' : k > dayKey() ? `${shortDate(k)} hasn't happened yet, so it's view only.` : `Showing ${shortDate(k)}. Anything you add goes to that day.`;
-  render(); renderWeek();
-}
+/* Home always shows today: no week strip or month picker (spec). Past days are in Data > Streak calendar. */
+function selectDay(){ activeDay = null; render(); }
 window.selectDay = selectDay;
-document.querySelectorAll('.wk-days').forEach(function swipe(el){
-  let x0 = null, y0 = 0;
-  el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
-  el.addEventListener('pointerup', e => {
-    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){
-      weekStart.setDate(weekStart.getDate() + (dx < 0 ? 7 : -7));
-      el.classList.remove('slide-l', 'slide-r'); void el.offsetWidth; el.classList.add(dx < 0 ? 'slide-l' : 'slide-r');
-      renderWeek();
-    }
-  });
-  el.addEventListener('pointercancel', () => { x0 = null; });
-  /* A swipe must not also count as a tap on a day. */
-  el.addEventListener('click', e => { if (Math.abs((e.clientX || 0) - (x0 || e.clientX || 0)) > 10) e.stopPropagation(); }, true);
-});
-
-/* ---- month picker ---- */
-let mCur = new Date();
-function renderMonth(){
-  const y = mCur.getFullYear(), m = mCur.getMonth(), tk = dayKey(), sel = selKey();
-  $('#mTitle').textContent = new Date(y, m, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
-  const g = $('#mGrid'); g.innerHTML = '';
-  for (let i = 0; i < (new Date(y, m, 1).getDay() + 6) % 7; i++) g.append(document.createElement('div'));
-  for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++){
-    const k = dayKey(new Date(y, m, d)), b = document.createElement('button');
-    b.type = 'button'; b.textContent = d;
-    if (hasFood(k)) b.classList.add('logged');
-    if (k === tk) b.classList.add('today');
-    if (k === sel) b.classList.add('sel');
-    b.onclick = () => { $('#monthDlg').close(); selectDay(k); };
-    g.append(b);
-  }
-}
-document.querySelectorAll('.wk-today').forEach(b => b.onclick = () => { mCur = keyDate(selKey()); renderMonth(); $('#monthDlg').showModal(); });
-$('#mPrev').onclick = () => { mCur = new Date(mCur.getFullYear(), mCur.getMonth() - 1, 1); renderMonth(); };
-$('#mNext').onclick = () => { mCur = new Date(mCur.getFullYear(), mCur.getMonth() + 1, 1); renderMonth(); };
-$('#mToday').onclick = () => { $('#monthDlg').close(); selectDay(dayKey()); };
 
 /* ---- weight log (on the device) ---- */
 const weights = () => store.get('plate.weights', []);
@@ -160,7 +98,6 @@ function renderHome(x){
 
   renderFastCard();
   drawStatus();
-  renderWeek();
 }
 window.renderHome = renderHome;
 
@@ -217,20 +154,6 @@ function openGoal(cur, done){
   $('#fgSave').onclick = () => { $('#fastGoalDlg').close(); done(v); };
   show(); $('#fastGoalDlg').showModal();
 }
-/* Edit daily window: a switch, a start time and an end time. No presets; crossing midnight is fine. */
-function openWindow(){
-  const d = fastSettings().daily || {};
-  $('#fwOn').checked = !!d.on; $('#fwFrom').value = d.start || '21:00'; $('#fwTo').value = d.end || '07:00'; $('#fwErr').textContent = '';
-  const sync = () => { $('#fwTimes').hidden = !$('#fwOn').checked; }; $('#fwOn').onchange = sync; sync();
-  $('#fwSave').onclick = () => {
-    const on = $('#fwOn').checked, a = $('#fwFrom').value, b = $('#fwTo').value;
-    if (on && (!a || !b)) return $('#fwErr').textContent = 'Pick a start and an end time.';
-    if (on && a === b) return $('#fwErr').textContent = 'The start and end times need to be different.';
-    $('#fastWinDlg').close();
-    saveFastSettings({ daily: dailyPatch(d, on, a, b) });
-  };
-  $('#fastWinDlg').showModal();
-}
 function openStartEdit(){
   const f = curFast(); if (!f) return;
   const d = new Date(f.start), loc = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
@@ -244,30 +167,15 @@ function openStartEdit(){
   $('#fastStartDlg').showModal();
 }
 
-/* ---- "..." card menus ---- */
-const MENUS = {
-  cal: () => [['See full details in Data', () => showDataSection('today')], ['Change daily goal', () => $('#openSettings').click()]],
-  water: () => [['Undo last water', undoWater, !canUndoWater()], ['Water settings', () => $('#openSettings').click()]],
-  fast: () => {
-    const night = dailyWin() ? [skippedTonight() ? ['Don’t skip tonight', () => skipTonight(true)] : ['Skip tonight', () => skipTonight()]] : [];
-    const win = [['Edit daily window', openWindow]];
-    return curFast()
-      ? [['Change goal length', () => openGoal(curFast().goal, v => setFastPatch({ goal: v }))], ['Delete this fast', deleteFast], ...night, ...win]
-      : [['Change default length', () => openGoal(fastHours(), v => saveFastSettings({ hours: v }))], ...night, ...win, ['Turn fasting off', () => saveFastSettings({ on: false })]];
-  },
-  quality: () => [['See in Data', () => showDataSection('quality')]],
-  weight: () => [['Log weight', () => openWeight()]]
-};
-document.querySelectorAll('.cmenu').forEach(b => b.onclick = () => {
-  const k = b.dataset.menu, items = MENUS[k]().concat([['Hide this card', () => homeL.hide(k)]]);
-  const box = $('#cardMenuItems'); box.innerHTML = '';
-  items.forEach(([t, fn, dis]) => { const i = document.createElement('button'); i.type = 'button'; i.textContent = t; i.disabled = !!dis; i.onclick = () => { $('#cardMenu').close(); fn(); }; box.append(i); });
-  const dl = $('#cardMenu'), r = b.getBoundingClientRect();
-  dl.showModal();
-  const h = dl.offsetHeight, w = dl.offsetWidth;
-  dl.style.left = Math.max(8, r.right - w) + 'px';
-  dl.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
-});
+/* ---- "..." on a card opens Settings at that card's part, with no popup menu (spec 2b and 11b) ---- */
+const CARD_SET = { cal: '#sMode', water: '#sWater', fast: '#setFast', quality: '#sConfirm', weight: '#sName' };
+function openSettingsAt(sel){
+  $('#openSettings').click();
+  const t = document.querySelector(sel), box = $('#settings');
+  if (!t || !box) return;
+  requestAnimationFrame(() => { const f = t.closest('.field, .switchrow, h3') || t; box.scrollTop += f.getBoundingClientRect().top - box.getBoundingClientRect().top - 12; });
+}
+document.querySelectorAll('.cmenu').forEach(b => b.onclick = () => openSettingsAt(CARD_SET[b.dataset.menu]));
 
 /* ---- keypad sheets ---- */
 function keypad(pad, out, maxLen){
@@ -352,5 +260,5 @@ homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#ho
 $('#openLayout').onclick = () => { homeL.renderList(); dataLayout.renderList(); $('#layoutDlg').showModal(); };
 
 drawScene(); setInterval(drawScene, 300000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden){ drawScene(); if (activeDay === null) weekStart = monday(new Date()); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ drawScene(); if (activeDay){ activeDay = null; render(); } } });
 })();

@@ -37,6 +37,15 @@ function syncProv(){
 $('#sProv').addEventListener('change', syncProv);
 $('#sFastOn').addEventListener('change', e => { $('#sFastHoursBox').hidden = !e.target.checked; });
 $('#sFastDaily').addEventListener('change', e => { $('#sFastTimes').hidden = !e.target.checked; });
+/* Skip tonight and Delete current fast act right away (they are about tonight, not saved settings). */
+function syncFastNow(){
+  const on = fastOn(), w = on && dailyWin(), f = on && curFast();
+  $('#sSkipNight').hidden = !w; $('#sSkipNight').textContent = w && skippedTonight() ? 'Don’t skip tonight' : 'Skip tonight';
+  $('#sDelFast').hidden = !f;
+  $('#sFastNow').hidden = !w && !f;
+}
+$('#sSkipNight').onclick = () => { skipTonight(skippedTonight()); syncFastNow(); };
+$('#sDelFast').onclick = () => { deleteFast(); syncFastNow(); };
 
 function openSettings(){
   const p = profile || { name:'', calGoal:2000, waterGoal:64, school:'umd', theme:'lavender', provider:'gemini', keyG:'', modelG:'', keyA:'', modelA:'' };
@@ -52,7 +61,7 @@ function openSettings(){
   if (!ps.options.length && window.PET_KEYS) PET_KEYS.forEach(k => ps.add(new Option(PET_NAMES[k], k)));
   ps.value = pet.species || 'fox'; $('#sPetName').value = pet.name || ''; $('#sPetPers').value = pet.personality || 'cheerful';
   if (typeof fastSettings === 'function'){ const fs = fastSettings(); $('#sFastOn').checked = !!fs.on; $('#sFastHours').value = fs.hours || 12; $('#sFastHoursBox').hidden = !fs.on;
-    const dw = fs.daily || {}; $('#sFastDaily').checked = !!dw.on; $('#sFastFrom').value = dw.start || '21:00'; $('#sFastTo').value = dw.end || '07:00'; $('#sFastTimes').hidden = !dw.on; }
+    const dw = fs.daily || {}; $('#sFastDaily').checked = !!dw.on; $('#sFastFrom').value = dw.start || '21:00'; $('#sFastTo').value = dw.end || '07:00'; $('#sFastTimes').hidden = !dw.on; syncFastNow(); }
   $('#sMode').value = p.calMode || 'own'; $('#sAddBurn').checked = !!p.addBurn; $('#sConfirm').checked = p.confirmLog !== false;
   consDraft = cupDraft(p); cupEditor($('#sCons'), consDraft);
   $('#sRerun').hidden = !profile;
