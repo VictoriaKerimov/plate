@@ -99,11 +99,10 @@ const cupIcon = (type, id) => `<svg viewBox="0 0 24 28" aria-hidden="true"><defs
 function renderWater(d){
   const t = waterTotals(d), g = profile.waterGoal || 64, c = mainCupOf(profile), type = cupKind(c);
   cupState(d);
-  const s = d.cupOz, n = d.cups.length, lb = num((profile.body || {}).lb);
+  const s = d.cupOz, n = d.cups.length;
   $('#waterBig').textContent = `${ozText(t.total)} oz`;
-  $('#waterGoal').innerHTML = '<span></span><span></span>';
-  const [gl, cl] = $('#waterGoal').children;
-  gl.textContent = `Goal: ${g} oz · Rec. ${waterRecOz(lb)} oz`; cl.textContent = cupLine(c);
+  /* The footer shows only the goal (the recommended amount sits next to the goal in Settings). */
+  $('#waterGoal').textContent = `Goal: ${g} oz`;
   const box = $('#cups'), sig = `${type}|${n}`;
   if (box.dataset.sig !== sig){
     box.innerHTML = ''; box.dataset.sig = sig;
@@ -115,6 +114,7 @@ function renderWater(d){
     }
   }
   const ov = $('#wOver'); if (ov){ ov.hidden = !(num(d.over) > 0); ov.textContent = `+${ozText(d.over)} oz extra`; ov.setAttribute('aria-label', `${ozText(d.over)} oz past your goal. Tap to clear it.`); ov.onclick = clearWaterExtra; }
+  layoutCups();
   [...box.children].forEach((b, i) => {
     const lv = d.cups[i] || 0, fill = Math.max(0, Math.min(1, lv / s));
     b.querySelector('.cup-w').style.transform = `translateY(${(28 * (1 - fill)).toFixed(2)}px)`;
@@ -190,3 +190,14 @@ function cleanCups(st){
   if (!name || !(oz >= 1 && oz <= 128)) return { err: 'Give your main water container a name and a size between 1 and 128 oz.' };
   return { main: { type: CUP_BODY[m.type] ? m.type : 'bottle', name, oz }, extra: st.extra.filter(c => c.name && c.oz >= 1).slice(0, MAX_CONTAINERS) };
 }
+
+/* Icons fill the card's width: as many per row as fit at 56px or more, sized so a full row spans the card edge to
+   edge with an even gap; extra icons wrap into equal rows and a shorter last row is centred. */
+const CUP_MIN = 56, CUP_GAP = 8;
+function layoutCups(){
+  const box = $('#cups'), n = box.children.length, w = box.clientWidth;
+  if (!n || !w) return;
+  const fit = Math.max(1, Math.floor((w + CUP_GAP) / (CUP_MIN + CUP_GAP))), cols = Math.min(n, fit);
+  box.style.setProperty('--cupw', ((w - (cols - 1) * CUP_GAP) / cols).toFixed(2) + 'px');
+}
+if (window.ResizeObserver) new ResizeObserver(layoutCups).observe($('#cups'));

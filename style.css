@@ -888,3 +888,7 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
 .hcards>.dsec,.hcard{min-width:0}
 #waterGoal{flex:1}
 @media (max-width:360px){.cfoot{font-size:14px}}
+/* Water scale fills the card width (size worked out in layoutCups). */
+.cups{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cups .cup{flex:0 0 var(--cupw,56px);width:var(--cupw,56px);padding:0}
+.cups .cup svg{width:100%;max-width:none;height:auto}
