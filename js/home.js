@@ -39,6 +39,7 @@ function drawScene(){
   const hill1 = night ? '#4b3f8a' : '#b6a4f5', hill2 = night ? '#3a3070' : '#9d88ee', house = night ? '#5b4f9c' : '#f4f0ff', roof = night ? '#2a2358' : '#7f6ad9', win = night ? '#ffe9a6' : '#cbbdff';
   /* The full-screen background continues the sky's top colour upward and the front hill's colour downward. */
   document.documentElement.style.setProperty('--sky-top', sky[0]); document.documentElement.style.setProperty('--ground', hill2);
+  document.documentElement.classList.toggle('night', night);   // text that sits straight on the ground colour (see --ontext)
   document.getElementById('sceneBg').innerHTML =
     `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>`
     + `<rect width="400" height="320" fill="url(#skyg)"/>${stars}${orb}${clouds}`
@@ -84,7 +85,6 @@ const lastWeight = () => { const w = weights(); return w.length ? w[w.length - 1
 /* ---- cards ---- */
 let calMode = store.get('plate.calMode', 'eaten');
 $('#calSwap').onclick = () => { calMode = calMode === 'eaten' ? 'left' : 'eaten'; store.set('plate.calMode', calMode); render(); };
-let pendingGoal = null;
 function renderHome(x){
   if (!profile) return;
   const { d, sum, goal, left, T } = x;
@@ -119,42 +119,72 @@ function renderHome(x){
 }
 window.renderHome = renderHome;
 
-/* ---- Fasting card ---- */
+/* ---- Fasting card (spec: Fasting card look) ----
+   Running: label, huge HH:MM:SS timer, a 108px END ring at the top-right (light track, accent progress with a dot at
+   the current point, starting at 12 o'clock), then Started (with a pencil) and Goal columns. Not running: "Ready to
+   start?" in very light grey and a light START circle, plus "Should start in" when the night window is on. Under the
+   footer, the most recent finished fast with a small ring (green when it reached its goal, otherwise muted grey).
+   The goal length is changed in Settings > Fasting, not on the card. */
+const FS_R = 46, FS_C = 2 * Math.PI * FS_R;
+const durText = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.floor(m / 60)}h ${m % 60}m`; };
+function endRing(){
+  return `<button type="button" class="fs-btn end" id="fsEnd" aria-label="End fast"><svg viewBox="0 0 108 108" aria-hidden="true"><circle cx="54" cy="54" r="${FS_R}" class="fs-trk"/><circle cx="54" cy="54" r="${FS_R}" class="fs-arc" id="fsArc" stroke-dasharray="${FS_C.toFixed(2)}" stroke-dashoffset="${FS_C.toFixed(2)}"/><circle r="6.5" class="fs-dot" id="fsDot" cx="54" cy="${54 - FS_R}"/></svg><span>END</span></button>`;
+}
 function renderFastCard(){
   const sec = homeL ? homeL.sec('fast') : document.querySelector('[data-sec=fast]');
   const on = fastOn(); sec.classList.toggle('gated', !on);
   if (homeL) homeL.sync();
   if (!on) return;
-  const f = curFast(), body = $('#fastBody');
+  const f = curFast(), body = $('#fastBody'), ctl = $('#fsCtl');
+  $('#hc-fast').classList.toggle('idle', !f);
+  renderFastDone();
   if (!f){
-    const g = pendingGoal || fastHours();
-    $('#fastGoalTxt').textContent = `Goal: ${goalText(g)}`;
-    body.innerHTML = `<div class="fs-idle"><div class="stepper sm"><button type="button" class="icon" id="fsMinus" aria-label="One hour less">−</button><button type="button" class="padval as-btn" id="fsGoal" aria-label="Goal length, ${goalText(g)}. Tap for a custom length."><span>${goalText(g)}</span></button><button type="button" class="icon" id="fsPlus" aria-label="One hour more">+</button></div><button type="button" class="btn primary" id="fsStart">Start fast</button></div><p class="fastnote" id="fastNote" hidden></p>`;
-    const nx = nextNightStart();
-    if (nx){ const p = document.createElement('p'); p.className = 'fs-night'; p.textContent = `Night fast starts ${dayKey(new Date(nx)) === dayKey() ? '' : 'tomorrow '}at ${clockText(nx)}`; body.querySelector('.fs-idle').prepend(p); }
-    $('#fsMinus').onclick = () => { pendingGoal = Math.max(1, g - 1); renderFastCard(); };
-    $('#fsPlus').onclick = () => { pendingGoal = Math.min(72, g + 1); renderFastCard(); };
-    $('#fsGoal').onclick = () => openGoal(g, v => { pendingGoal = v; renderFastCard(); });
-    $('#fsStart').onclick = () => { startFast(g); pendingGoal = null; };
+    $('#fastGoalTxt').textContent = `Goal: ${goalText(fastHours())}`;
+    ctl.innerHTML = '<button type="button" class="fs-btn start" id="fsStart" aria-label="Start fast"><span>START</span></button>';
+    body.innerHTML = `<div class="fs-top"><div class="bignum fs-timer fs-ready">Ready to start?</div></div>
+      <div class="fs-cols" id="fsSoon" hidden><div class="fs-col"><span>Should start in</span><b id="fsSoonTxt"></b></div></div>
+      <p class="fastnote" id="fastNote" hidden></p>`;
+    $('#fsStart').onclick = () => startFast(fastHours());
+    tickFast();
     return;
   }
   $('#fastGoalTxt').textContent = `Goal: ${goalText(f.goal)}`;
   const goalAt = f.start + f.goal * 36e5;
-  body.innerHTML = `<div class="fs-run"><div class="fs-left"><div class="bignum fs-timer" id="fsTimer">00:00:00</div>
-      <div class="fs-row"><span>Started</span><button type="button" class="linkbtn" id="fsEdit" aria-label="Edit start time">${whenText(f.start)} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
-      <div class="fs-row"><span>Goal</span><b>${whenText(goalAt)}</b></div>
-      <p class="fs-reached" id="fsReached" hidden>Goal reached</p></div>
-    <div class="fs-endwrap"><div class="ringbox lg" id="fsRing"></div><button type="button" class="fs-end" id="fsEnd">END</button></div></div>
+  ctl.innerHTML = endRing();
+  body.innerHTML = `<div class="fs-top"><div class="bignum fs-timer" id="fsTimer">00:00:00</div></div>
+    <div class="fs-cols">
+      <div class="fs-col"><span>Started</span><b class="fs-started">${whenText(f.start)}<button type="button" class="fs-pen" id="fsEdit" aria-label="Edit start time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></b></div>
+      <div class="fs-col"><span>Goal</span><b>${whenText(goalAt)}</b></div>
+    </div>
+    <p class="fs-reached" id="fsReached" hidden>Goal reached</p>
     <p class="fastnote" id="fastNote" hidden></p>`;
   $('#fsEnd').onclick = () => endFast();
   $('#fsEdit').onclick = openStartEdit;
   tickFast();
 }
+/* Most recent finished fast; the row stays hidden until one exists. */
+function renderFastDone(){
+  const all = store.get('plate.fasts', []), x = all[all.length - 1], row = $('#fsDone');
+  if (!x || !(x.end > x.start)){ row.hidden = true; return; }
+  row.hidden = false;
+  const len = x.end - x.start, frac = x.goal > 0 ? len / (x.goal * 36e5) : 1, done = frac >= 1;
+  $('#fsDoneLen').textContent = durText(len);
+  const r = 19, C = 2 * Math.PI * r;
+  $('#fsDoneRing').innerHTML = `<svg viewBox="0 0 48 48" role="img" aria-label="${done ? 'Reached its goal' : Math.round(frac * 100) + '% of its goal'}"><circle cx="24" cy="24" r="${r}" class="fs-dtrk"/><circle cx="24" cy="24" r="${r}" class="fs-darc${done ? ' ok' : ''}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.min(1, frac))).toFixed(2)}"/></svg>`;
+}
 function tickFast(){
-  const f = curFast(), t = $('#fsTimer'); if (!f || !t) return;
-  const el = Date.now() - f.start, goal = f.goal * 36e5;
+  const f = curFast();
+  if (!f){
+    const box = $('#fsSoon'); if (!box) return;
+    const nx = typeof nextNightStart === 'function' ? nextNightStart() : null;
+    box.hidden = !nx; if (nx) $('#fsSoonTxt').textContent = durText(nx - Date.now() + 59e3);
+    return;
+  }
+  const t = $('#fsTimer'); if (!t) return;
+  const el = Date.now() - f.start, goal = f.goal * 36e5, p = Math.max(0, Math.min(1, el / goal));
   t.textContent = hms(el);
-  ring($('#fsRing'), el / goal);
+  const arc = $('#fsArc'), dot = $('#fsDot');
+  if (arc){ arc.setAttribute('stroke-dashoffset', (FS_C * (1 - p)).toFixed(2)); const a = p * 2 * Math.PI; dot.setAttribute('cx', (54 + FS_R * Math.sin(a)).toFixed(2)); dot.setAttribute('cy', (54 - FS_R * Math.cos(a)).toFixed(2)); }
   $('#fsReached').hidden = el < goal;
 }
 setInterval(() => { if (!document.hidden && document.body.dataset.tab === 'home') tickFast(); }, 1000);
@@ -164,14 +194,6 @@ window.afterLog = () => {
   n.hidden = false; n.textContent = 'Logged during your fast';
   clearTimeout(afterLog.t); afterLog.t = setTimeout(() => { n.hidden = true; }, 6000);
 };
-function openGoal(cur, done){
-  let v = cur; const show = () => { $('#fgVal').textContent = goalText(v); $('#fgCustom').value = v; };
-  $('#fgMinus').onclick = () => { v = Math.max(1, v - 1); show(); };
-  $('#fgPlus').onclick = () => { v = Math.min(72, v + 1); show(); };
-  $('#fgCustom').oninput = () => { const x = +$('#fgCustom').value; if (x >= 1 && x <= 72){ v = Math.round(x * 2) / 2; $('#fgVal').textContent = goalText(v); } };
-  $('#fgSave').onclick = () => { $('#fastGoalDlg').close(); done(v); };
-  show(); $('#fastGoalDlg').showModal();
-}
 function openStartEdit(){
   const f = curFast(); if (!f) return;
   const d = new Date(f.start), loc = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);

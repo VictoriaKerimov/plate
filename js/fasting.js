@@ -109,5 +109,6 @@ function fastToGoal(now = Date.now()){ const f = curFast(); return f ? f.start +
 
 const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((v, i) => i ? pad(v) : String(v).padStart(2, '0')).join(':'); };
 const clockText = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-const whenText = t => { const d = new Date(t), same = dayKey(d) === dayKey(); return (same ? 'Today' : d.toLocaleDateString([], { weekday: 'short' })) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+/* "Sat, 2:31 PM" (spec example): always the short weekday, so Started and Goal read the same way. */
+const whenText = t => { const d = new Date(t); return d.toLocaleDateString([], { weekday: 'short' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 const goalText = h => (Math.round(h * 10) / 10) + 'h';

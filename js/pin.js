@@ -20,8 +20,7 @@
       const pinned = top < pin - 0.5;
       head.style.opacity = pinned ? Math.max(0, Math.min(1, (nTop - pin) / strip)).toFixed(3) : '';
       if (tab === 'data') head.classList.toggle('pinned', top <= pin + 0.5);
-      const plus = tab === 'home' && s.querySelector('.hcard>.cplus');
-      if (plus) plus.style.opacity = pinned ? Math.max(0, 1 - (pin - top) / 28).toFixed(3) : '';
+      tab === 'home' && s.querySelectorAll('.hcard>.cplus, .hcard>.fs-ctl').forEach(plus => plus.style.opacity = pinned ? Math.max(0, 1 - (pin - top) / 28).toFixed(3) : '');
     });
   }
   const queue = () => { if (!queued){ queued = true; requestAnimationFrame(run); } };
