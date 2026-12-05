@@ -54,7 +54,7 @@ function applyMenu(o, items){
 
 const WSYS = `You estimate calories burned for a workout inside a calorie tracking app. The user describes a workout and may give body details. Reply with ONLY a JSON object, no prose and no code fences: {"name":"short workout name","calories":0}. calories is the extra energy the workout itself burned, above resting. Give a realistic estimate; if duration or intensity is missing, assume a typical moderate 30 minute session. If the input is not a workout, return {"name":"","calories":0}.`;
 function aiError(status, msg){
-  if (status === 429){ markHit(); return aiProv() === 'gemini' ? `The free AI limit was hit. Per-minute limits clear in a minute. If it’s the daily limit, it resets around ${resetTime()}.` : 'Too many requests. Wait a minute and try again.'; }
+  if (status === 429){ return aiProv() === 'gemini' ? 'The free AI limit was hit. Try again in a minute, or later today if it’s the daily limit.' : 'Too many requests. Wait a minute and try again.'; }
   if (status === 401 || status === 403) return 'That API key was rejected. Check it in settings.';
   if (/credit/i.test(msg || '')) return 'Your Anthropic credit is out. Add credit at console.anthropic.com.';
   if (status === 400 && /api key/i.test(msg || '')) return 'That API key was not accepted. Check it in settings.';
@@ -65,7 +65,6 @@ async function post(url, headers, body){
   catch { throw new Error('Couldn’t reach the AI service. Check your connection and try again.'); }
 }
 async function callAI(system, content, maxTokens){
-  trackUse();
   const key = aiKey(), model = aiModel();
   if (aiProv() === 'gemini'){
     const parts = content.map(b => b.type === 'text' ? { text: b.text } : { inlineData: { mimeType: b.source.media_type, data: b.source.data } });
