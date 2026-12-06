@@ -228,8 +228,9 @@
   <div class="cam-bar" id="camBar">
     <button type="button" class="cam-gal" id="camGallery" aria-label="Choose a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
     <button type="button" class="cam-shutter" id="camShutter" aria-label="Take photo"><i></i></button>
-    <span class="cam-sp" aria-hidden="true"></span>
+    <button type="button" class="cam-gal cam-bc" id="camBarcode" aria-label="Scan a barcode"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-barcode"/></svg></button>
   </div>
+  <p class="dh-toast cam-toast" id="camToast" role="status" hidden></p>
   <div class="cam-bar cam-review" id="camReview" hidden>
     <button type="button" class="btn" id="camRetake">Retake</button>
     <button type="button" class="btn primary" id="camUse">Use photo</button>
@@ -265,8 +266,9 @@
 
 <dialog id="miDlg" class="sheet mitem" aria-label="Food">
   <div class="ms-grab" data-grab aria-hidden="true"></div>
-  <div class="mi-top"><button type="button" class="mi-rb" id="miStar" aria-label="Favorite"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button><div class="mi-pic mi-big"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg></div><button type="button" class="mi-rb mi-del" id="miDel" aria-label="Remove from meal"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-trash"/></svg></button></div>
+  <div class="mi-top"><button type="button" class="mi-rb" id="miStar" aria-label="Favorite"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button><div class="mi-pic mi-big" id="miPic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg></div><button type="button" class="mi-rb mi-del" id="miDel" aria-label="Remove from meal"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-trash"/></svg></button></div>
   <h2 class="mi-name" id="miName"></h2>
+  <p class="mi-tag"><span id="miTag"></span></p>
   <div class="mi-nums" id="miNums"></div>
   <div class="mi-units seg" id="miUnits" role="radiogroup" aria-label="Unit"></div>
   <div class="mi-amt">
@@ -618,6 +620,8 @@
   <div class="field"><label for="sModel">Model</label><input type="text" id="sModel" autocomplete="off"></div>
   <button type="button" class="rec" id="sKeyGuide" style="display:block;margin-top:10px">Get a free key, step by step</button>
   <button type="button" class="rec" id="sRerun" style="display:block;margin-top:12px">Run setup again</button>
+  <h3 class="set-about">About</h3>
+  <p class="hint">Nutrition data: USDA FoodData Central</p>
 
   <p id="setErr" class="hint err"></p>
   <div class="actions">
@@ -638,6 +642,7 @@
 <script src="js/sun.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
+<script src="js/fooddb.js"></script>
 <script src="js/meal.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/dining.js"></script>

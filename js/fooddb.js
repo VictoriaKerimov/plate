@@ -58,9 +58,9 @@ function score(fd, q){
     s += hit; if (hit === 3) whole++;
   }
   if (fd.nt[0] === q[0]) s += 1.5;                 // name starts with the first word
-  s += fd.common ? .8 : 0;                         // common foods ahead of rare ones
+  s += fd.common * .5;                             // common foods (what people eat) ahead of rare ones
   s -= Math.min(2, fd.len / 40);                   // shorter names first
-  s -= Math.max(0, fd.nt.length - q.length) * .15;
+  for (const w of fd.nt) if (!q.includes(w)) s -= STATE.has(w) ? .1 : .5;   // words the query did not ask for
   return s + whole * .01;
 }
 function search(q, limit = 20){

@@ -81,6 +81,7 @@ UNIT_WORDS = {'cups': 'cup', 'tablespoons': 'tbsp', 'tablespoon': 'tbsp', 'tbsp'
               'links': 'link', 'leaves': 'leaf', 'cloves': 'clove', 'stalks': 'stalk', 'servings': 'serving', 'packages': 'package',
               'containers': 'container', 'bottles': 'bottle', 'cans': 'can', 'sandwiches': 'sandwich', 'tortillas': 'tortilla',
               'muffins': 'muffin', 'cookies': 'cookie', 'bars': 'bar', 'fillets': 'fillet', 'steaks': 'steak', 'chops': 'chop'}
+BAD_UNITS = {'unit', 'units', 'shredded', 'chopped', 'diced', 'sliced', 'grated', 'cubed', 'mashed', 'pieces', 'nfs', 'raw', 'cooked'}
 SKIP_PORTION = re.compile(r'quantity not specified|guideline amount', re.I)
 
 
@@ -176,8 +177,9 @@ def friendly(desc, full=False):
     if full:
         for r in rest:
             name += ', ' + r.lower()
-    elif rest and len(rest[0]) <= 24 and len(name) < 28:
-        name += ', ' + rest[0].lower()
+    elif rest and len(name) < 28:
+        r0 = re.sub(r'\s*\(.*', '', rest[0]).strip()
+        name += ', ' + (r0 if len(r0) <= 24 else ' '.join(r0.split()[:2])).lower()
     if state:
         name += ', ' + state
     name = re.sub(r'\s+', ' ', name).strip(' ,')
@@ -214,7 +216,7 @@ def portion_of(row, units):
     word = UNIT_WORDS.get(word, word)
     if word.endswith('s') and not word.endswith('ss') and len(word) > 3 and word not in ('oz', 'fl oz'):
         word = word[:-1]
-    if amount <= 0 or len(word) > 20:
+    if amount <= 0 or len(word) > 20 or not re.search(r'[a-z]', word) or word in BAD_UNITS:
         return None
     return [round(amount, 3), word, round(g, 1)]
 
@@ -299,7 +301,7 @@ def finish(foods):
         if name.lower() in short:   # another food already uses this short name: use the longer one
             name = full
         short.add(name.lower())
-        common = 1 if f['type'] == 'survey_fndds_food' or f['por'] else 0
+        common = 2 if survey else 1 if f['type'] == 'foundation_food' else 0   # what people actually eat (FNDDS) first
         alias = desc if desc.lower() != name.lower() else ''
         kinds[f['type']] = kinds.get(f['type'], 0) + 1
         out.append([f['id'], name, alias, CATS.index(cat), round(kcal), round(c, 1), round(fat, 1), round(p, 1),
