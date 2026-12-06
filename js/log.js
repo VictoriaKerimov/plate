@@ -37,6 +37,9 @@ function confirmLog(made, w, tags = new Map()){
   });
 }
 function commitLog(made, w, msg){
+  /* After logging from the Log food page, finish on Home; Dining hall keeps its own stay-on-page flow. */
+  const lfp = document.getElementById('lfDlg'), dh = document.getElementById('dhDlg');
+  if (lfp && lfp.open && !(dh && dh.open)) lfp.close();
   const d = today();
   made.forEach(e => d.entries.push(e));
   saveDays();

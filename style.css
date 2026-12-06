@@ -882,7 +882,7 @@ html:has(body[data-tab=home]){background:linear-gradient(to bottom,var(--sky-top
    Each header is position:sticky. Its container is stretched past its visible bottom (an empty ::after block plus an
    equal negative margin; sticky stops at the content box, so padding would not do), so the strip stays pinned until the next card's top reaches the pin line; the next card is
    later in the DOM and slides over it. js/pin.js fades the old strip out over that last stretch. */
-:root{--pin:calc(env(safe-area-inset-top) + 12px);--strip:60px}
+:root{--pin:calc(env(safe-area-inset-top) + 12px);--strip:56px}
 .hcards>.dsec{position:relative;z-index:1}
 .hcards>.dsec>.hcard{--ext:calc(var(--strip) + 36px);background:none;isolation:isolate;margin-bottom:calc(-1 * var(--ext))}
 .hcards>.dsec>.hcard::before{content:"";position:absolute;inset:0 0 var(--ext);background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
@@ -984,12 +984,10 @@ dialog.lf[open]{display:flex;flex-direction:column;gap:14px}
 .lf-opt{display:flex;align-items:center;gap:16px;min-height:76px;padding:16px 20px;border:none;border-radius:var(--r);background:#fff;color:#1d1733;font:800 20px var(--font);text-align:left;cursor:pointer;transition:transform .12s}
 .lf-opt:active{transform:scale(.98)}
 .lf-opt svg.ic{width:40px;height:40px}
-.lf-kcal{align-self:center;min-height:44px;padding:0 12px;color:var(--ontext);font-size:17px;text-decoration:underline;text-underline-offset:3px}
 /* ---- Pinned headers keep rounded corners (spec): the strip is drawn by ::after (white, rounded); while pinned,
    ::before paints the page colour behind its top corners so the card body sliding under it never squares them. ---- */
 .hcards .chead,#dataSecs .dsec-bar{background:none!important;box-shadow:none!important}
 .hcards .chead::after,#dataSecs .dsec-bar::after{content:"";position:absolute;inset:0;background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
-.hcards .chead.pinned::before,#dataSecs .dsec-bar.pinned::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--r);background:var(--page);z-index:-1;pointer-events:none}
 /* ---- White cards on Data, Workouts and Meals (spec: one card component, cards stay white on the purple) ---- */
 #dataSecs>.dsec,#tabWork .card,#tabMeals .card{--text:#1d1733;--muted:#6f6890;--s1:#fff;--s2:#f0ecfb;--line:#e4def8;--accent2:#5b3fd1;--on:#1a1033;color:var(--text)}
 #tabWork .card,#tabMeals .card{background:#fff;border:none}
@@ -1055,3 +1053,12 @@ dialog.pk .dh-search{margin:6px 0 12px}
 .fs-dt input[type=date],.fs-dt input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;padding:11px 10px;border-radius:16px;background:var(--s2);border:1px solid var(--line);color:inherit;font-size:16px;text-align:center}
 .fs-dt input::-webkit-date-and-time-value{text-align:center}
 #fastStartDlg{overflow-x:hidden}
+/* Log food page bubble: reserved space above the pet so the buttons never move; it fades in and out. */
+.lf-bubwrap{height:64px;display:flex;align-items:flex-end;justify-content:center;flex:0 0 auto}
+.lf-bub{opacity:0;transition:opacity .25s ease;max-width:86%}
+.lf-bub.on{opacity:1}
+.lf-pet{pointer-events:none}
+.lf-bub{background:#fff;color:#1d1733;border:none;font-weight:600}
+/* Seamless handover: the old card fades as one element and is clipped at the pin line (js/pin.js); cards are opaque white with no halo. */
+.hcards>.dsec>.hcard,#dataSecs>.dsec{will-change:opacity,clip-path;box-shadow:none}
+.hcards .chead,#dataSecs .dsec-bar{will-change:auto}

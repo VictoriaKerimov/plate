@@ -325,15 +325,16 @@ $('#kcLog').onclick = () => {
    buttons that open the same screens as the quick menu, and "Enter calories" keeps manual entry reachable. */
 function openLogPage(){
   if (isFuture()) selectDay(dayKey());
-  const p = (profile && profile.pet) || {};
-  $('#lfPet').innerHTML = typeof petSVG === 'function' ? petSVG(p.species || 'fox', 'happy', p.name || 'Your pet') : '';
   $('#lfDlg').showModal();
+  /* The pet is happy here even during a night fast, and gets petted once each time the page opens (spec). */
+  if (typeof petOnce === 'function') petOnce($('#lfPet'), $('#lfBubBox'), $('#lfBub'));
 }
-const lf = fn => () => { $('#lfDlg').close(); fn(); };
-$('#lfScan').onclick = lf(() => openCamera());
-$('#lfDescribe').onclick = lf(() => openDescribe());   // inside the tap, so the iPhone keyboard comes up
-$('#lfDining').onclick = lf(() => openDining());
-$('#lfKcal').onclick = lf(openKcal);
+/* The options open on top of this page, so their close button comes back here (no replay of the petting).
+   Logging food from Scan food, Describe or Enter calories finishes on Home (js/log.js commitLog). */
+$('#lfScan').onclick = () => openCamera();
+$('#lfDescribe').onclick = () => openDescribe();   // inside the tap, so the iPhone keyboard comes up
+$('#lfDining').onclick = () => openDining();
+$('#lfKcal').onclick = () => openKcal();
 $('#calPlus').onclick = openLogPage;
 $('#waterPlus').onclick = openWater;
 $('#weightPlus').onclick = openWeight;

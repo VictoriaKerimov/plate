@@ -14,12 +14,20 @@
     const secs = sections(box);
     secs.forEach((s, i) => {
       const head = s.querySelector(tab === 'home' ? '.chead' : '.dsec-bar'); if (!head) return;
-      const body = tab === 'home' ? s.querySelector('.hcard') : s, top = body.getBoundingClientRect().top;
+      /* One layer per card: the whole card (strip and body together) gets one opacity and one clip. */
+      const card = tab === 'home' ? s.querySelector('.hcard') : s, top = card.getBoundingClientRect().top;
       const strip = head.offsetHeight, next = secs[i + 1];
       const nTop = next ? (tab === 'home' ? next.querySelector('.hcard') : next).getBoundingClientRect().top : Infinity;
       const pinned = top < pin - 0.5;
-      head.style.opacity = pinned ? Math.max(0, Math.min(1, (nTop - pin) / strip)).toFixed(3) : '';
-      head.classList.toggle('pinned', pinned);   // page colour behind the strip's rounded top corners
+      /* Nothing above the pin line: clip the card there, keeping 28px rounded corners on the strip. */
+      /* ...and below the next card's top, so its rounded corners only ever show page background beside them. */
+      const r = card.getBoundingClientRect(), below = next ? Math.max(0, r.bottom - nTop) : 0;
+      card.style.clipPath = pinned ? `inset(${(pin - top).toFixed(1)}px 0 ${below.toFixed(1)}px 0 round 28px 28px 0 0)` : '';
+      /* The body tucks under the strip at full opacity first; the strip fades only while the next card's top
+         travels from just below the strip up to the pin line, so the faded card never shows anything but the strip. */
+      card.style.opacity = pinned ? Math.max(0, Math.min(1, (nTop - pin) / strip)).toFixed(3) : '';
+      head.style.opacity = '';
+      head.classList.toggle('pinned', pinned);
       tab === 'home' && s.querySelectorAll('.hcard>.cplus, .hcard>.fs-ctl').forEach(plus => plus.style.opacity = pinned ? Math.max(0, 1 - (pin - top) / 28).toFixed(3) : '');
     });
   }
