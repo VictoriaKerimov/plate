@@ -1,69 +1,10 @@
-/* ---------- Phase 2 logging: in-app camera, the white Describe page, and the estimate card ----------
-   Both flows end on the estimate card (#estDlg), which has the meal type picker. */
+/* ---------- Phase 2 logging: in-app camera, the white Describe page, and the meal summary ----------
+   Both flows end on the meal summary (js/meal.js), which holds the meal type in its time sheet. */
 (function(){
 const isFutureDay = () => !!activeDay && activeDay > dayKey();
 const hallNow = () => asks() ? ($('#where').value || '') : '';   // the default location / location guess
 
-/* ---- estimate card: editable items, totals, meal type. Resolves true when logged. ---- */
-function showEstimate(r, img){
-  return new Promise(res => {
-    const dlg = $('#estDlg'), box = $('#estItems');
-    $('#estImg').hidden = !img; if (img) $('#estImg').src = img;
-    const draw = () => {
-      box.innerHTML = '';
-      r.made.forEach((e, i) => {
-        const row = document.createElement('div'); row.className = 'entry tap';
-        row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', 'Edit ' + e.name);
-        const open = () => openEdit(e.id, e, draw);
-        row.onclick = open; row.onkeydown = ev => { if (ev.key === 'Enter') open(); };
-        const info = document.createElement('div'), s = document.createElement('strong'), m = document.createElement('small');
-        s.textContent = e.name;
-        m.textContent = [amtText(e) || (e.ing && e.ing.length > 1 ? e.ing.length + ' ingredients' : ''), `P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`].filter(Boolean).join(' · ');
-        info.append(s, m);
-        if (r.tags.has(e.id)){ const tg = document.createElement('small'); tg.textContent = r.tags.get(e.id); info.append(tg); }
-        const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal) + ' cal';
-        const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', 'Remove ' + e.name);
-        del.onclick = ev => { ev.stopPropagation(); r.made.splice(i, 1); draw(); };
-        row.append(info, kc, del); box.append(row);
-      });
-      const t = r.made.reduce((a, e) => ({ kcal: a.kcal + num(e.kcal), p: a.p + num(e.p), c: a.c + num(e.c), f: a.f + num(e.f) }), { kcal: 0, p: 0, c: 0, f: 0 });
-      $('#estKcal').innerHTML = `${Math.round(t.kcal).toLocaleString()}<small> kcal</small>`;
-      $('#estMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
-      const notes = [];
-      if (r.w > 0) notes.push(`Also adds ${r.w} oz of water.`);
-      const h = r.made.length && r.made[0].hall; if (h && h !== 'none') notes.push(`Location: ${hallName(h)}`);
-      $('#estNote').textContent = notes.join(' ');
-      $('#estYes').disabled = !r.made.length && !(r.w > 0);
-    };
-    const m = mealFor(new Date());
-    document.querySelectorAll('input[name=estMeal]').forEach(x => x.checked = x.value === m);
-    draw();
-    let done = false;
-    const fin = ok => {
-      if (done) return; done = true;
-      if (ok){
-        const meal = (document.querySelector('input[name=estMeal]:checked') || {}).value || m;
-        r.made.forEach(e => { e.meal = meal; });
-      }
-      if (dlg.open) dlg.close();
-      res(ok);
-    };
-    $('#estYes').onclick = () => fin(true);
-    $('#estNo').onclick = () => fin(false);
-    dlg.onclose = () => fin(false);
-    dlg.showModal();
-  });
-}
-
-/* Shared: estimate, then show the card, then log. Returns true if logged, false if not; throws on errors. */
-async function runEstimate(text, img){
-  const r = await estimateFood({ text, photo: img, meal: mealFor(new Date()), hall: hallNow() });
-  if (r.cancelled) return false;
-  if (!(await showEstimate(r, img))) return false;
-  commitLog(r.made, r.w, r.msg);
-  return true;
-}
-
+/* Both flows go to the meal summary (js/meal.js). The Describe page or the camera stays open behind it. */
 /* ---- the "Add an API key" message, shared by the camera and Describe ---- */
 function keyMsg(box){
   box.innerHTML = '';
@@ -136,17 +77,12 @@ $('#camFile').onchange = async e => {
   try { review(await shrink(f)); } catch (err) { camMsg(err.message, 'Back to camera', startCam); }
 };
 $('#camRetake').onclick = startCam;
-$('#camUse').onclick = async () => {
+$('#camUse').onclick = () => {
   if (!shot) return;
-  camState('busy');
-  try {
-    const img = shot;
-    if (await runEstimate('', img)) closeAll();
-    else camState('review');
-  } catch (err) { camMsg(err.message, 'Try again', () => camState('review')); $('#camShot').hidden = false; }
+  openMeal({ src: 'cam', img: shot, hall: hallNow(), done: closeAll });
 };
 $('#camClose').onclick = () => cam.close();
-cam.addEventListener('close', () => { stopCam(); shot = null; });
+cam.addEventListener('close', () => { stopCam(); shot = null; const st = window.mealState && mealState(); if (st && st.src === 'cam') mealDrop(); });
 cam.addEventListener('cancel', e => { if (cam.dataset.state === 'busy') e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stopCam(); else if (!document.hidden && cam.open && cam.dataset.state === 'live') startCam(); });
 
@@ -179,22 +115,27 @@ function fitSend(){
 if (window.visualViewport){ visualViewport.addEventListener('resize', fitSend); visualViewport.addEventListener('scroll', fitSend); }
 const syncSend = () => { $('#descSend').disabled = !ta.value.trim(); };
 ta.addEventListener('input', () => { syncSend(); $('#descErr').textContent = ''; });
-$('#descSend').onclick = async () => {
+$('#descSend').onclick = () => {
   const text = ta.value.trim(); if (!text) return;
-  const b = $('#descSend'); b.disabled = true; b.classList.add('busy'); $('#descErr').textContent = 'Estimating…';
+  $('#descErr').textContent = '';
   ta.blur();
-  try {
-    const ok = await runEstimate(text, null);
-    if (ok){ ta.value = ''; closeAll(); }
-    $('#descErr').textContent = '';
-  } catch (err) { $('#descErr').textContent = err.message; }
-  finally { b.classList.remove('busy'); syncSend(); }
+  const st = window.mealState && mealState(), adding = !!(st && st.adding);
+  openMeal({ src: adding ? st.src : 'desc', text, hall: hallNow(), done: () => { ta.value = ''; syncSend(); closeAll(); } });
+  if (adding){ ta.value = ''; syncSend(); }
+};
+/* "+" on My meal: back to an empty Describe text area with the keyboard up (must run inside the tap). */
+window.describeMore = () => {
+  if (!desc.open){ $('#descKey').hidden = true; ta.hidden = false; $('#descSend').hidden = false; document.documentElement.classList.add('desc-open'); desc.showModal(); }
+  ta.value = ''; syncSend(); ta.focus({ preventScroll: true }); fitSend();
 };
 $('#descClose').onclick = () => desc.close();
-desc.addEventListener('close', () => { $('#descErr').textContent = ''; document.documentElement.classList.remove('desc-open'); desc.style.height = desc.style.top = ''; });
+desc.addEventListener('close', () => {
+  const st = window.mealState && mealState();   // closed while adding a food to a scanned meal: back to that meal
+  if (st && st.adding){ if (st.src === 'cam' && cam.open) mealReopen(); else mealDrop(); }
+  else if (st && st.src === 'desc') mealDrop(); $('#descErr').textContent = ''; document.documentElement.classList.remove('desc-open'); desc.style.height = desc.style.top = ''; });
 
 window.openCamera = openCamera;
 window.openDescribe = openDescribe;
-window.showEstimate = showEstimate;
+window.closeCapture = closeAll;
 syncSend();
 })();

@@ -245,17 +245,43 @@
   <button type="button" class="desc-send" id="descSend" aria-label="Estimate" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </dialog>
 
-<dialog id="estDlg" class="sheet est" aria-label="Your estimate">
-  <div class="edhead"><h2>Your estimate</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <img id="estImg" class="est-img" alt="Your food photo" hidden>
-  <div class="bignum" id="estKcal"></div>
-  <p class="est-mac" id="estMac"></p>
-  <p class="hint est-tip">Estimates. Tap a food to change it.</p>
-  <div id="estItems"></div>
-  <p class="hint" id="estNote"></p>
-  <p class="lbl mealq">Which meal?</p>
-  <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="estMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="estMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="estMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="estMeal" value="Snack"><span>Snack</span></label></div>
-  <div class="actions"><button class="btn" id="estNo" type="button">Cancel</button><button class="btn primary" id="estYes" type="button">Log it</button></div>
+<!-- Meal summary (spec: the AI result screens for Describe and Scan food), js/meal.js -->
+<dialog id="msDlg" class="sheet ms" aria-label="My meal">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <div class="ms-top"><h2 class="ms-title">My meal</h2><button type="button" class="ms-mult" id="msMult" aria-label="Meal amount">x1</button><span class="ms-sp"></span><button type="button" class="ms-trash" id="msTrash" aria-label="Delete meal"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-trash"/></svg><span>Tap again to delete</span></button></div>
+  <button type="button" class="ms-when" id="msWhen"><span id="msWhenTxt">Today</span><svg class="ic ms-chev" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-back"/></svg></button>
+  <div class="ms-list" id="msList"></div>
+  <div class="ms-msg" id="msMsg" hidden></div>
+  <div class="ms-foot" id="msFoot"><button type="button" class="ms-add" id="msAdd" aria-label="Add another food"><svg class="cpl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26"/></svg></button><button type="button" class="btn primary ms-log" id="msLog">Log 0 kcal</button></div>
+</dialog>
+
+<dialog id="msTimeDlg" class="sheet" aria-label="When did you eat?">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <h2 class="fs-q">When did you eat?</h2>
+  <div class="fs-dt"><div class="field"><label for="msDate">Date</label><input type="date" id="msDate"></div><div class="field"><label for="msTime">Time</label><input type="time" id="msTime"></div></div>
+  <div class="seg mealseg ms-meals" role="radiogroup" aria-label="Meal"><label><input type="radio" name="msMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="msMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="msMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="msMeal" value="Snack"><span>Snack</span></label></div>
+  <button type="button" class="btn primary wide" data-close>Done</button>
+</dialog>
+
+<dialog id="miDlg" class="sheet mitem" aria-label="Food">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <div class="mi-top"><button type="button" class="mi-rb" id="miStar" aria-label="Favorite"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button><div class="mi-pic mi-big"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg></div><button type="button" class="mi-rb mi-del" id="miDel" aria-label="Remove from meal"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-trash"/></svg></button></div>
+  <h2 class="mi-name" id="miName"></h2>
+  <div class="mi-nums" id="miNums"></div>
+  <div class="mi-units seg" id="miUnits" role="radiogroup" aria-label="Unit"></div>
+  <div class="mi-amt">
+    <div class="mi-amtrow"><button type="button" class="mi-pm" id="miMinus" aria-label="Less">−</button><div class="mi-val"><b id="miVal">1</b> <span id="miUnit">serving</span></div><button type="button" class="mi-pm" id="miPlus" aria-label="More">+</button></div>
+    <div class="mi-rw" aria-hidden="true"><div class="mi-ruler" id="miRuler"><div class="mi-ticks" id="miTicks"></div></div><i class="mi-mark"></i></div>
+    <p class="mi-eq" id="miEq"></p>
+  </div>
+  <button type="button" class="btn wide mi-ai" id="miAdjust"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pencil"/></svg> Adjust with AI</button>
+  <button type="button" class="btn primary wide mi-done" id="miDone"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-check"/></svg> Done</button>
+</dialog>
+
+<dialog id="maDlg" class="full ma" aria-label="Adjust item">
+  <div class="ma-head"><button type="button" class="icon" id="maBack" aria-label="Back"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-back"/></svg></button><div class="ma-t"><h2>Adjust item</h2><small id="maSub"></small></div><span class="ma-sp"></span></div>
+  <div class="ma-search"><input type="search" id="maQ" autocomplete="off" aria-label="Search foods"><button type="button" class="ma-clr" id="maClr" aria-label="Clear">×</button></div>
+  <div class="ma-list" id="maList"></div>
 </dialog>
 
 <dialog id="dhDlg" class="full dh" aria-label="Dining hall" data-view="halls">
@@ -612,6 +638,7 @@
 <script src="js/sun.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
+<script src="js/meal.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/dining.js"></script>
 <script src="js/addfood.js"></script>
