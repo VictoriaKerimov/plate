@@ -1103,3 +1103,25 @@ dialog.desc .desc-send,dialog.desc .desc-err{position:absolute}
   body[data-tab=data] .pinband{opacity:1}
 }
 #svDlg [hidden],#stDlg [hidden],#afDlg [hidden]{display:none!important}
+/* ---- Fast-scroll fix (spec item 9): nothing about the strip's look is set from a scroll handler ----
+   The strip is the card's own sticky header with its own opaque white background and 28px corners on all four sides,
+   painted by the browser in the same frame as the scroll, above the card body. One fixed top mask (#pinBand, page colour)
+   hides whatever has scrolled past the pin line; its two inverse-corner pieces sit just under it, at the card column's
+   edges, so the strip's top corners stay round over the body sliding under it (they are smaller than any card's own
+   corner, so they never bite into a card that has not reached the pin line). Each card fades as one element with a CSS
+   scroll-driven animation whose range js/pin.js measures once per layout change. */
+.hcards>.dsec>.hcard,#dataSecs>.dsec{will-change:auto;clip-path:none}
+.hcards .chead,#dataSecs .dsec-bar{z-index:2;background:#fff!important;border-radius:var(--r)}
+.hcards .chead::after,#dataSecs .dsec-bar::after{display:none}
+.hcards .hcard>.cplus,#hc-fast .fs-ctl{z-index:3;will-change:auto}
+@keyframes pinfade{from{opacity:1}to{opacity:0}}
+.pinfade{animation:pinfade linear both;animation-timeline:scroll(root);animation-range:var(--fade0,0px) var(--fade1,1px)}
+.pinband::before,.pinband::after{content:"";position:absolute;top:100%;width:var(--r);height:var(--r);pointer-events:none}
+.pinband::before{left:calc(50% - min(50vw,230px) + 16px);background:radial-gradient(circle at 100% 100%,transparent calc(var(--r) - .5px),var(--page) var(--r))}
+.pinband::after{right:calc(50% - min(50vw,230px) + 16px);background:radial-gradient(circle at 0 100%,transparent calc(var(--r) - .5px),var(--page) var(--r))}
+@supports (animation-timeline: scroll()){
+  body[data-tab=home] .pinband{animation:sfadeIn linear both;animation-timeline:scroll(root);animation-range:0 var(--mask1,280px)}
+}
+/* Fallback (no scroll-driven animations): pinning is off. Cards scroll normally with their own rounded corners. */
+.nopin .hcards .chead,.nopin #dataSecs .dsec-bar{position:static}
+.nopin .pinband{display:none}
