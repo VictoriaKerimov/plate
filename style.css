@@ -1062,3 +1062,44 @@ dialog.pk .dh-search{margin:6px 0 12px}
 /* Seamless handover: the old card fades as one element and is clipped at the pin line (js/pin.js); cards are opaque white with no halo. */
 .hcards>.dsec>.hcard,#dataSecs>.dsec{will-change:opacity,clip-path;box-shadow:none}
 .hcards .chead,#dataSecs .dsec-bar{will-change:auto}
+/* Card +: 64px light lavender circle with a bold plus in the ground purple (spec 2b). */
+.hcard .cplus,.hcards .hcard>.cplus{width:64px;height:64px;background:#ebe6fb;top:8px;right:14px}
+.cplus svg.cpl{width:30px;height:30px;fill:none;stroke:var(--ground,#3a3070);stroke-width:4;stroke-linecap:round}
+/* Scene top row sits just under the status bar; gear 36px in a 48px target. */
+#tabHome .scene-top{position:relative;top:-28px}
+#sceneSet{width:48px;height:48px}
+#sceneSet svg.ic{width:36px;height:36px}
+/* Change order: at the very bottom of Home, above Request a change. */
+.chgorder{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px auto 0;background:#fff;color:#1d1733;border:none}
+.chgorder svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* END/START control: 86px (80% of 108px). */
+#hc-fast .fs-ctl,.fs-btn{width:86px;height:86px}
+.fs-btn span{font-size:19px}
+.fs-top{padding-right:100px}
+#hc-fast .fs-timer{font-size:clamp(30px,calc((min(100vw,460px) - 174px) / 4.5),56px)}
+#hc-fast .fs-ready{font-size:clamp(28px,calc((min(100vw,460px) - 174px) / 6.2),44px)}
+/* Log food page pet: the reaction animates the pet's own group, pivoting on the pet, with room so a flip or jump is never cut off. */
+.lf-pet{padding:20px 24px 0;overflow:visible}
+.lf-pet svg{overflow:visible}
+.lf-pet [id^="fx"]{transform-origin:120px 235px;transform-box:view-box}
+dialog.lf{overflow-x:hidden}
+/* Describe never scrolls: fixed to the visual viewport (js fitSend), nothing scrolls behind it. */
+html.desc-open,html.desc-open body{overflow:hidden}
+dialog.desc{position:fixed;inset:0 auto auto 0;overflow:hidden;overscroll-behavior:none}
+dialog.desc .desc-send,dialog.desc .desc-err{position:absolute}
+.desc textarea{font-size:24px}
+/* My recipes */
+.st-rec{background:#efeafe}
+.sv-torec{display:block;margin:12px auto 0;min-height:44px}
+#svRDel.confirm{color:#5b3fd1}
+#svBuild .switchrow{padding-top:0}
+/* ---- Smooth scrolling (spec 8): composited fixed layers, CSS scroll-driven fades where supported ---- */
+#tabHome .scene{transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+.scene-fade{will-change:opacity}
+@keyframes sfadeIn{from{opacity:0}to{opacity:1}}
+@supports (animation-timeline: scroll()){
+  #sceneFade{animation:sfadeIn linear both;animation-timeline:scroll(root);animation-range:0 280px}
+  body[data-tab=home] .pinband{animation:sfadeIn linear both;animation-timeline:scroll(root);animation-range:0 280px}
+  body[data-tab=data] .pinband{opacity:1}
+}
+#svDlg [hidden],#stDlg [hidden],#afDlg [hidden]{display:none!important}

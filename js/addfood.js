@@ -1,9 +1,10 @@
 /* ---------- Phase 2: "Add food" to the local dining hall database ----------
    Three ways: Nutrition info, Photo (AI), Describe (AI). Saved on this device only (plate.myFoods),
-   shown in all three halls tagged "Added by you", kept until the person edits or deletes it. */
+   shown in all three halls under its meal and station, tagged "Added by you". Every day foods stay until edited or deleted; Just today foods drop off at midnight. */
 (function(){
 const AFSYS = `You read nutrition for one food inside a calorie tracking app. The user sends a photo of a food or of its nutrition label, or describes a food. Reply with ONLY a JSON object, no prose and no code fences: {"name":"short food name","serving":"1 each","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0}. serving is the amount the numbers are for, as a number plus a unit (for example "4 oz", "1 cup" or "4 pieces"). If a nutrition label is visible, copy its serving size and per-serving numbers exactly. Otherwise estimate realistic numbers for the amount described or shown, and use that amount as the serving. If there is no food, return {"name":"","serving":"","calories":0}.`;
-const all = () => store.get('plate.myFoods', []);
+/* "Just today" foods drop off the menu lists at midnight (logged meals and favourites keep their own copies). */
+const all = () => { const l = store.get('plate.myFoods', []), k = dayKey(), keep = l.filter(f => f.often !== 'today' || f.day === k); if (keep.length !== l.length) store.set('plate.myFoods', keep); return keep; };
 window.myFoods = () => all().map(f => ({ ...f, mine: true }));
 window.deleteMyFood = id => {
   store.set('plate.myFoods', all().filter(f => f.id !== id));
@@ -62,11 +63,13 @@ $('#afSave').onclick = () => {
   const list = all(), old = editId && list.find(f => f.id === editId);
   const food = { id: old ? old.id : 'm' + Date.now(), name, serving: $('#afServ').value.trim().slice(0, 30) || '1 serving', cal,
     p: num($('#afP').value), c: num($('#afC').value), f: num($('#afF').value), fiber: num($('#afFi').value), sugar: num($('#afSu').value), sodium: 0,
-    est: old ? !!(old.est || est) : est, station: 'Added by you' };
+    est: old ? !!(old.est || est) : est,
+    meal: (document.querySelector('input[name=afMeal]:checked') || {}).value || 'Lunch', station: $('#afStation').value || 'Other',
+    often: (document.querySelector('input[name=afOften]:checked') || {}).value === 'today' ? 'today' : 'daily', day: dayKey() };
   if (old) list[list.indexOf(old)] = food; else list.push(food);
   store.set('plate.myFoods', list);
   dlg.close();
-  if (window.dhApi){ dhApi.toast(old ? `Saved ${name}` : `Added ${name} to all three halls`); dhApi.redraw(); }
+  if (window.dhApi){ dhApi.toast(old ? `Saved ${name}` : food.often === 'today' ? `Added ${name} for today` : `Added ${name} to all three halls`); dhApi.redraw(); }
 };
 window.openAddFood = id => {
   const f = id ? all().find(x => x.id === id) : null;
@@ -74,6 +77,14 @@ window.openAddFood = id => {
   $('#afTitle').textContent = f ? 'Edit food' : 'Add food';
   document.querySelectorAll('input[name=afMode]').forEach(r => r.checked = r.value === 'info');
   $('#afModes').hidden = !!f;
+  /* Where it goes: meal, the hall's stations plus Other, and how often. */
+  const ml = f && f.meal || (m => m === 'Snack' ? 'Dinner' : m)(mealFor(new Date()));
+  document.querySelectorAll('input[name=afMeal]').forEach(r => r.checked = r.value === ml);
+  document.querySelectorAll('input[name=afOften]').forEach(r => r.checked = r.value === (f && f.often === 'today' ? 'today' : 'daily'));
+  const sts = [...new Set([...(window.dhApi && dhApi.stations ? dhApi.stations() : []), ...(f && f.station && f.station !== 'Added by you' ? [f.station] : [])])].filter(x => x && x !== 'Other').sort((a, b) => a.localeCompare(b));
+  const sel = $('#afStation'); sel.innerHTML = '';
+  [...sts, 'Other'].forEach(x => sel.add(new Option(x, x)));
+  sel.value = f && f.station && sts.includes(f.station) ? f.station : 'Other';
   fill(f || {}); $('#afDesc').value = ''; $('#afImg').hidden = true; $('#afAIStatus').textContent = '';
   sync(); dlg.showModal();
 };

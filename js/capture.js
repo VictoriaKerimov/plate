@@ -158,16 +158,23 @@ function openDescribe(){
   const none = !aiKey();
   ta.hidden = none; $('#descSend').hidden = none; $('#descErr').textContent = '';
   if (none) keyMsg($('#descKey')); else $('#descKey').hidden = true;
+  document.documentElement.classList.add('desc-open');   // page and body never scroll while Describe is open
   desc.showModal();
-  if (!none){ ta.focus(); fitSend(); }
+  if (!none){ ta.focus({ preventScroll: true }); }
+  fitSend();
 }
 /* Keep the send button just above the keyboard. */
+/* The page is fixed to the visual viewport (its height and offset), so when the keyboard opens nothing scrolls out of
+   view: the hint and text stay at the top and only the send button rides above the keyboard. */
 function fitSend(){
+  if (!desc.open) return;
   const vv = window.visualViewport;
   const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+  if (vv){ desc.style.height = vv.height + 'px'; desc.style.top = vv.offsetTop + 'px'; }
+  if (window.scrollY && document.documentElement.classList.contains('desc-open')) desc.scrollTop = 0;
   const safe = kb ? '0px' : 'env(safe-area-inset-bottom)';
-  $('#descSend').style.bottom = `calc(${kb + 14}px + ${safe})`;
-  $('#descErr').style.bottom = `calc(${kb + 28}px + ${safe})`;
+  $('#descSend').style.bottom = `calc(14px + ${safe})`;
+  $('#descErr').style.bottom = `calc(28px + ${safe})`;
 }
 if (window.visualViewport){ visualViewport.addEventListener('resize', fitSend); visualViewport.addEventListener('scroll', fitSend); }
 const syncSend = () => { $('#descSend').disabled = !ta.value.trim(); };
@@ -184,7 +191,7 @@ $('#descSend').onclick = async () => {
   finally { b.classList.remove('busy'); syncSend(); }
 };
 $('#descClose').onclick = () => desc.close();
-desc.addEventListener('close', () => { $('#descErr').textContent = ''; });
+desc.addEventListener('close', () => { $('#descErr').textContent = ''; document.documentElement.classList.remove('desc-open'); desc.style.height = desc.style.top = ''; });
 
 window.openCamera = openCamera;
 window.openDescribe = openDescribe;
