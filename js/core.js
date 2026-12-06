@@ -38,6 +38,8 @@ let activeDay = null;
 const isViewingToday = () => !activeDay || activeDay === dayKey();
 const today = () => (days[activeDay || dayKey()] ||= { entries: [], water: 0, adds: [] });
 const saveDays = () => store.set('plate.days', days);
+/* Cartoon icon set (spec 2c): every UI icon comes from img/icons/sprite.svg. */
+const ico = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-${n}"/></svg>`;
 const num = v => Number.isFinite(+v) ? +v : 0;
 
 function applyTheme(id, light){

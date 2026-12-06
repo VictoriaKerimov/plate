@@ -36,6 +36,13 @@ function syncProv(){
 }
 $('#sProv').addEventListener('change', syncProv);
 $('#sFastOn').addEventListener('change', e => { $('#sFastHoursBox').hidden = !e.target.checked; });
+/* Fast length chips: 12h, 16h, 18h, or Custom with a number of hours. */
+function setFastLen(mode){
+  document.querySelectorAll('#sFastLen .schip').forEach(b => { const on = b.dataset.h === String(mode); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  $('#sFastCustom').hidden = mode !== 'custom';
+  if (mode !== 'custom') $('#sFastHours').value = mode;
+}
+document.querySelectorAll('#sFastLen .schip').forEach(b => b.onclick = () => { const m = b.dataset.h === 'custom' ? 'custom' : +b.dataset.h; setFastLen(m); if (m === 'custom') $('#sFastHours').focus(); });
 $('#sFastDaily').addEventListener('change', e => { $('#sFastTimes').hidden = !e.target.checked; });
 /* Skip tonight and Delete current fast act right away (they are about tonight, not saved settings). */
 function syncFastNow(){
@@ -60,7 +67,7 @@ function openSettings(){
   const pet = p.pet || {}, ps = $('#sPet');
   if (!ps.options.length && window.PET_KEYS) PET_KEYS.forEach(k => ps.add(new Option(PET_NAMES[k], k)));
   ps.value = pet.species || 'fox'; $('#sPetName').value = pet.name || ''; $('#sPetPers').value = pet.personality || 'cheerful';
-  if (typeof fastSettings === 'function'){ const fs = fastSettings(); $('#sFastOn').checked = !!fs.on; $('#sFastHours').value = fs.hours || 12; $('#sFastHoursBox').hidden = !fs.on;
+  if (typeof fastSettings === 'function'){ const fs = fastSettings(); $('#sFastOn').checked = !!fs.on; $('#sFastHours').value = fs.hours || 12; setFastLen(FAST_CHIPS.includes(+$('#sFastHours').value) ? +$('#sFastHours').value : 'custom'); $('#sFastHoursBox').hidden = !fs.on;
     const dw = fs.daily || {}; $('#sFastDaily').checked = !!dw.on; $('#sFastFrom').value = dw.start || '21:00'; $('#sFastTo').value = dw.end || '07:00'; $('#sFastTimes').hidden = !dw.on; syncFastNow(); }
   $('#sMode').value = p.calMode || 'own'; $('#sAddBurn').checked = !!p.addBurn; $('#sConfirm').checked = p.confirmLog !== false;
   consDraft = cupDraft(p); cupEditor($('#sCons'), consDraft);

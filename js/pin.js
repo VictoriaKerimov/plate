@@ -19,7 +19,7 @@
       const nTop = next ? (tab === 'home' ? next.querySelector('.hcard') : next).getBoundingClientRect().top : Infinity;
       const pinned = top < pin - 0.5;
       head.style.opacity = pinned ? Math.max(0, Math.min(1, (nTop - pin) / strip)).toFixed(3) : '';
-      if (tab === 'data') head.classList.toggle('pinned', top <= pin + 0.5);
+      head.classList.toggle('pinned', pinned);   // page colour behind the strip's rounded top corners
       tab === 'home' && s.querySelectorAll('.hcard>.cplus, .hcard>.fs-ctl').forEach(plus => plus.style.opacity = pinned ? Math.max(0, 1 - (pin - top) / 28).toFixed(3) : '');
     });
   }

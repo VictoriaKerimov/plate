@@ -21,8 +21,9 @@ function startFast(goal, start){ store.set(FAST_KEY, { start: start || Date.now(
 function saveDoneFast(x){ const all = store.get(FASTS_KEY, []); all.push(x); store.set(FASTS_KEY, all.slice(-500)); }
 function endFast(){
   const f = curFast(); if (!f) return;
-  saveDoneFast(Object.assign({ start: f.start, end: Date.now(), goal: f.goal }, f.daily ? { daily: true } : {}));
-  store.set(FAST_KEY, null); render();
+  const x = Object.assign({ start: f.start, end: Date.now(), goal: f.goal }, f.daily ? { daily: true } : {});
+  saveDoneFast(x); store.set(FAST_KEY, null); render();
+  if (typeof onFastEnded === 'function') onFastEnded(x);   // full-page animation, no confirmation step
 }
 function deleteFast(){ store.set(FAST_KEY, null); render(); }
 /* A nightly fast keeps its end time: editing the start changes its goal, changing the goal moves its end. */
@@ -111,4 +112,7 @@ const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.f
 const clockText = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 /* "Sat, 2:31 PM" (spec example): always the short weekday, so Started and Goal read the same way. */
 const whenText = t => { const d = new Date(t); return d.toLocaleDateString([], { weekday: 'short' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
-const goalText = h => (Math.round(h * 10) / 10) + 'h';
+/* "16h", or "15h 44m" when a fast's end time was edited to a part hour. */
+const goalText = h => { const m = Math.round(h * 60); return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`; };
+/* Fast length chips (spec: 12h, 16h, 18h and Custom). Custom takes a number of hours; blank means 12h. */
+const FAST_CHIPS = [12, 16, 18];
