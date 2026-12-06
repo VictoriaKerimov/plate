@@ -2,7 +2,8 @@
    Both flows end on the meal summary (js/meal.js), which holds the meal type in its time sheet. */
 (function(){
 const isFutureDay = () => !!activeDay && activeDay > dayKey();
-const hallNow = () => asks() ? ($('#where').value || '') : '';   // the default location / location guess
+/* where the person is eating: the location pill (js/where.js); waits up to 2 s while it is still finding */
+const hallNow = () => window.whereApi ? whereApi.hall() : Promise.resolve(asks() ? ($('#where').value || '') : '');
 
 /* Both flows go to the meal summary (js/meal.js). The Describe page or the camera stays open behind it. */
 /* ---- the "Add an API key" message, shared by the camera and Describe ---- */
@@ -57,9 +58,10 @@ async function startCam(){
     else camMsg('The camera can’t open right now. Use the photo button to pick or take a photo.');
   }
 }
-function openCamera(){
+function openCamera(keep){
   if (isFutureDay()) selectDay(dayKey());
   cam.showModal();
+  if (!keep && window.whereApi && !$('#descDlg').open) whereApi.start();   // a new logging session: detect again
   if (!aiKey()){ camState('msg'); $('#camBar').hidden = true; return keyMsg($('#camMsg')); }
   startCam();
 }
@@ -82,9 +84,12 @@ $('#camFile').onchange = async e => {
   try { review(await shrink(f)); } catch (err) { camMsg(err.message, 'Back to camera', startCam); }
 };
 $('#camRetake').onclick = startCam;
-$('#camUse').onclick = () => {
-  if (!shot) return;
-  openMeal({ src: 'cam', img: shot, hall: hallNow(), done: closeAll });
+let camSending = false;
+$('#camUse').onclick = async () => {
+  if (!shot || camSending) return;
+  camSending = true; $('#camUse').disabled = true;
+  try { await openMeal({ src: 'cam', img: shot, hall: await hallNow(), done: closeAll }); }
+  finally { camSending = false; $('#camUse').disabled = false; }
 };
 $('#camClose').onclick = () => cam.close();
 cam.addEventListener('close', () => { stopCam(); shot = null; const st = window.mealState && mealState(); if (st && st.src === 'cam') mealDrop(); });
@@ -94,8 +99,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && str
 /* =================== Describe =================== */
 const desc = $('#descDlg'), ta = $('#descText');
 /* Must run inside the tap so iPhone brings the keyboard up. */
-function openDescribe(){
+function openDescribe(keep){
   if (isFutureDay()) selectDay(dayKey());
+  if (!keep && window.whereApi && !cam.open) whereApi.start();
   const none = !aiKey();
   ta.hidden = none; $('#descSend').hidden = none; $('#descErr').textContent = '';
   if (none) keyMsg($('#descKey')); else $('#descKey').hidden = true;
@@ -118,15 +124,21 @@ function fitSend(){
   $('#descErr').style.bottom = `calc(28px + ${safe})`;
 }
 if (window.visualViewport){ visualViewport.addEventListener('resize', fitSend); visualViewport.addEventListener('scroll', fitSend); }
-const syncSend = () => { $('#descSend').disabled = !ta.value.trim(); };
+const syncSend = () => { $('#descSend').disabled = sending || !ta.value.trim(); };
 ta.addEventListener('input', () => { syncSend(); $('#descErr').textContent = ''; });
-$('#descSend').onclick = () => {
-  const text = ta.value.trim(); if (!text) return;
+/* Send is disabled from the tap until the sheet has filled in, so a double tap can never add the meal twice. */
+let sending = false;
+$('#descSend').onclick = async () => {
+  const text = ta.value.trim(); if (!text || sending) return;
+  sending = true; $('#descSend').disabled = true;
   $('#descErr').textContent = '';
   ta.blur();
   const st = window.mealState && mealState(), adding = !!(st && st.adding);
-  openMeal({ src: adding ? st.src : 'desc', text, hall: hallNow(), done: () => { ta.value = ''; syncSend(); closeAll(); } });
-  if (adding){ ta.value = ''; syncSend(); }
+  try {
+    const run = openMeal({ src: adding ? st.src : 'desc', text, hall: await hallNow(), done: () => { ta.value = ''; syncSend(); closeAll(); } });
+    if (adding){ ta.value = ''; }
+    await run;
+  } finally { sending = false; syncSend(); }
 };
 /* "+" on My meal: back to an empty Describe text area with the keyboard up (must run inside the tap). */
 window.describeMore = () => {

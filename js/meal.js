@@ -6,7 +6,7 @@
 (function(){
 const OZ_G = 28.35, KS = ['kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'];
 const msD = $('#msDlg'), tD = $('#msTimeDlg'), miD = $('#miDlg'), maD = $('#maDlg');
-let ms = null;      // { items, mult, when, meal, w, msg, src, text, loading, err, adding, dismissed, done }
+let ms = null, reqSeq = 0;      // { items, mult, when, meal, w, msg, src, text, loading, err, adding, dismissed, done }
 let cur = null;     // the item sheet's draft { it, d, mode, edit }
 const wtU = () => (profile && profile.units === 'metric') ? 'g' : 'oz';
 const fmt = v => String(+(+v).toFixed(2));
@@ -19,7 +19,13 @@ const pic = (big, it) => {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const weightOf = (g, q) => g > 0 ? (wtU() === 'g' ? `${Math.round(q * g)} g` : `${fmt(Math.round(q * g / OZ_G * 10) / 10)} oz`) : '';
-const amtLine = (unit, g, q, kcal) => `${fmt(q)} ${plural(unit, q)}${g > 0 ? ` (${weightOf(g, q)})` : ''} · ${Math.round(kcal)} kcal`;
+/* "1 breast (4.9 oz) · 211 kcal"; the bracket only when it says something new ("4 oz · 146 kcal", never "4 oz (4 oz)") */
+const amtLine = (unit, g, q, kcal) => {
+  const a = `${fmt(q)} ${plural(unit, q)}`, w = g > 0 && !/^(oz|ounces?|g|grams?|lb|lbs)$/i.test(unit) ? weightOf(g, q) : '';
+  return `${a}${w && w !== a ? ` (${w})` : ''} · ${Math.round(kcal)} kcal`;
+};
+const srcTag = it => it.src === 'hall' && it.e && it.e.hall ? ' · ' + shortHall(it.e.hall) : it.src === 'ai' ? ' · est.' : '';
+const shortHall = h => { const n = hallName(h) || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 
 function itemOf(e){
   const a = e.ai || { unit: 'serving', qty: 1, g: 0, alts: [] }, q = a.qty > 0 ? a.qty : 1, per = {};
@@ -45,7 +51,7 @@ function draw(){
   const list = $('#msList'); list.innerHTML = '';
   ms.items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'ms-row'; row.tabIndex = 0; row.setAttribute('role', 'button');
-    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult))}</small></div>`;
+    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult) + srcTag(it))}</small></div>`;
     const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'ms-pen'; pen.setAttribute('aria-label', 'Adjust ' + it.name); pen.innerHTML = ico('pencil');
     pen.onclick = ev => { ev.stopPropagation(); openAdjust(draftOf(it), 'row'); };
     row.onclick = () => openItem(it);
@@ -71,7 +77,9 @@ async function openMeal({ src, text = '', img = null, hall = '', done }){
   if (ms && ms.dismissed && !ms.adding && src === ms.src && text && text === ms.text && ms.items.length){   // same text again: show the same meal
     ms.dismissed = false; ms.done = done; msD.showModal(); draw(); return;
   }
+  if (ms && ms.loading && !ms.adding && text && text === ms.text) return;   // the same text is already being estimated: add nothing
   if (!(ms && ms.adding)) ms = { items: [], mult: 1, when: new Date(), meal: null, w: 0, msg: '', src };
+  const req = ms.req = ++reqSeq, mine = () => ms && ms.req === req;   // only the latest call may add rows
   Object.assign(ms, { adding: false, dismissed: false, loading: true, err: null, done, text, src: ms.src || src });
   if (!msD.open) msD.showModal();
   draw();
@@ -79,10 +87,10 @@ async function openMeal({ src, text = '', img = null, hall = '', done }){
   try {
     if (!aiKey()){ const er = new Error('Add an API key to use this'); er.needsKey = true; throw er; }
     const r = await estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall });
-    if (!ms) return;
+    if (!mine()) return;
     if (!r.cancelled){ r.made.forEach(e => ms.items.push(itemOf(e))); ms.w += r.w; ms.msg = r.msg; }
-  } catch (err) { if (ms) ms.err = err; }
-  if (!ms) return;
+  } catch (err) { if (mine()) ms.err = err; }
+  if (!mine()) return;
   ms.loading = false; draw();
 }
 

@@ -1248,3 +1248,35 @@ dialog.ma[open]{display:flex;flex-direction:column;animation:maIn .25s var(--eas
 .ma-ai{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;border:none;border-radius:16px;background:#f1eff6;color:var(--text);font:700 15px var(--font);text-align:left;cursor:pointer}
 .ma-ai svg.ic{width:28px;height:28px;flex:0 0 auto}
 .set-about{margin:22px 0 4px;font-size:15px}
+/* ---- Location pill (spec: Location button on Describe and Scan food): hugs its text, right end of the top row ---- */
+.where-pill{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 10px);display:inline-flex;flex:0 0 auto;width:fit-content;align-items:center;gap:8px;height:48px;padding:0 16px 0 12px;max-width:calc(100% - 72px);border:none;border-radius:24px;background:#f1eff7;color:#1c1830;font:700 15px var(--font);cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+.where-pill[hidden]{display:none}
+.where-pill svg.ic{width:24px;height:24px;flex:0 0 auto}
+.where-pill .wp-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where-pill.finding .wp-t{color:#6f6890}
+.where-pill.wp-cam{background:rgba(0,0,0,.45);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.where-pill.wp-cam.finding .wp-t{color:rgba(255,255,255,.8)}
+/* "Where are you?" sheet */
+#whereDlg,#locGuideDlg{--text:#1d1733;--muted:#6f6890;--s2:#f0ecfb;--line:#e4def8;--accent:#6a4ff0;background:#fff;color:var(--text);border:none}
+.where-h{font-size:24px;font-weight:900;margin:0 0 8px}
+.where-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 4px;border:none;border-top:1px solid #f0edf7;background:none;font:700 17px var(--font);color:var(--text);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.where-row:first-child{border-top:none}
+.where-row span{flex:1}
+.where-row svg.ic{width:26px;height:26px}
+.where-chk{width:28px;height:28px;border-radius:50%;border:2px solid #d9d4e8;display:grid;place-items:center}
+.where-chk svg{width:16px;height:16px;fill:none;stroke:transparent;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.where-row.on .where-chk{background:var(--accent);border-color:var(--accent)}
+.where-row.on .where-chk svg{stroke:#fff}
+.where-row:active{background:#f6f4fb}
+.where-note{margin:10px 0 0;padding:12px 14px;border-radius:16px;background:#f6f4fb;color:var(--muted);font-size:14px;line-height:1.4}
+.loc-guide{padding-left:22px;line-height:1.5}
+.loc-guide li{margin-bottom:8px}
+.loc-banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:20;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border:none;border-radius:24px;background:#1d1733;color:#fff;font:700 15px var(--font);box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.loc-banner[hidden]{display:none}
+.loc-banner svg.ic{width:22px;height:22px}
+/* ---- Meal sheets: no stuck focus rings (a ring only for keyboard focus), plain straight dividers ---- */
+#msDlg :focus,#miDlg :focus,#maDlg :focus,#msTimeDlg :focus,#whereDlg :focus,#descDlg button:focus,#camDlg button:focus{outline:none}
+#msDlg :focus-visible,#miDlg :focus-visible,#maDlg :focus-visible,#msTimeDlg :focus-visible,#whereDlg :focus-visible{outline:2px solid #6a4ff0;outline-offset:2px}
+.ms-mult:focus,.ms-mult:active{outline:none!important;box-shadow:none!important}
+.ms-row,.ma-row{border-radius:0!important;margin:0!important;padding-left:0!important;padding-right:0!important;border-top:none!important;position:relative}
+.ms-row+.ms-row::before,.ma-row+.ma-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:#f0edf7}
