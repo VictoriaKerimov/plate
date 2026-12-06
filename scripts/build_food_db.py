@@ -34,6 +34,8 @@ KEEP_TYPES = {'foundation_food', 'sr_legacy_food', 'survey_fndds_food'}
 # nutrient ids: energy kcal (1008, or Atwater 2047/2048 in Foundation), protein, fat, carbs, fibre
 N_KCAL, N_ATW_GEN, N_ATW_SPEC, N_PROT, N_FAT, N_CARB, N_FIB = 1008, 2047, 2048, 1003, 1004, 1005, 1079
 MAX_BYTES = 4 * 1024 * 1024
+NBR = {208: N_KCAL, 203: N_PROT, 204: N_FAT, 205: N_CARB, 291: N_FIB}   # older nutrient numbers (FNDDS)
+WANT = (N_KCAL, N_ATW_GEN, N_ATW_SPEC, N_PROT, N_FAT, N_CARB, N_FIB)
 
 CATS = ['poultry', 'meat', 'fish and seafood', 'eggs', 'dairy', 'fruit', 'vegetables', 'beans and legumes', 'nuts and seeds',
         'rice and grains', 'pasta', 'bread', 'cereal', 'sweets', 'snacks', 'drinks', 'fats and oils', 'sauces and condiments',
@@ -233,6 +235,12 @@ def build(zips):
             cats.update({r.get('wweia_food_category') or r.get('id', ''): r.get('wweia_food_category_description', '')
                          for r in read_csv(z, 'wweia_food_category.csv')})
             units = {r['id']: r.get('name', '') for r in read_csv(z, 'measure_unit.csv')}
+            nbr = {}
+            for r in read_csv(z, 'nutrient.csv'):
+                try:
+                    nbr[int(float(r['id']))] = int(float(r.get('nutrient_nbr') or 0))
+                except (ValueError, KeyError):
+                    pass
             batch = {}
             for r in read_csv(z, 'food.csv'):
                 if r.get('data_type') not in KEEP_TYPES:
@@ -247,7 +255,9 @@ def build(zips):
                     nid, amt = int(float(r['nutrient_id'])), float(r['amount'] or 0)
                 except (ValueError, KeyError):
                     continue
-                if nid in (N_KCAL, N_ATW_GEN, N_ATW_SPEC, N_PROT, N_FAT, N_CARB, N_FIB):
+                if nid not in WANT:
+                    nid = NBR.get(nid) or NBR.get(nbr.get(nid, 0))
+                if nid in WANT and nid not in f['n']:
                     f['n'][nid] = amt
             for r in read_csv(z, 'food_portion.csv'):
                 f = batch.get(r['fdc_id'])
@@ -261,29 +271,30 @@ def build(zips):
 def finish(foods):
     rank = {'survey_fndds_food': 0, 'foundation_food': 1, 'sr_legacy_food': 2}
     out, seen, short = [], {}, set()
-    kinds = {}
+    kinds, why = {}, {}
+    skip = lambda k: why.__setitem__(k, why.get(k, 0) + 1)
     for f in sorted(foods.values(), key=lambda f: (rank[f['type']], -len(f['por']), f['id'])):
         desc = f['desc']
         if re.search(r'baby ?food|infant formula|toddler|\bbabies\b', desc, re.I):
-            continue
+            skip('baby'); continue
         survey = f['type'] == 'survey_fndds_food'
         name = desc if survey else friendly(desc)
         cat = category_of(f['cat'], desc)
         if cat is None:
-            continue
+            skip('baby cat'); continue
         if cat in RAW_DROP and re.search(r'\braw\b', desc, re.I):
-            continue
+            skip('raw meat'); continue
         n = f['n']
         kcal = n.get(N_KCAL) or n.get(N_ATW_GEN) or n.get(N_ATW_SPEC)
         p, fat, c = n.get(N_PROT, 0), n.get(N_FAT, 0), n.get(N_CARB, 0)
         if kcal is None:
             if not (p or fat or c):
-                continue
+                skip('no nutrients ' + f['type']); continue
             kcal = 4 * p + 9 * fat + 4 * c
         full = desc if survey else friendly(desc, True)
         key = re.sub(r'[^a-z0-9]+', ' ', full.lower()).strip()
         if key in seen:   # near-duplicate (same food apart from noise words): keep the first (survey > foundation > SR, more portions first)
-            continue
+            skip('duplicate ' + f['type']); continue
         seen[key] = True
         if name.lower() in short:   # another food already uses this short name: use the longer one
             name = full
@@ -293,7 +304,7 @@ def finish(foods):
         kinds[f['type']] = kinds.get(f['type'], 0) + 1
         out.append([f['id'], name, alias, CATS.index(cat), round(kcal), round(c, 1), round(fat, 1), round(p, 1),
                     round(n.get(N_FIB, 0), 1), common, f['por'][:6]])
-    log('kept per type:', kinds, 'read:', len(foods))
+    log('kept per type:', kinds, 'read:', len(foods), 'skipped:', why)
     out.sort(key=lambda r: r[1].lower())
     return out
 
