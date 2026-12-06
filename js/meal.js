@@ -1,0 +1,326 @@
+/* ---------- Meal summary: the AI result screens shared by Describe and Scan food (spec, Log food > Meal summary) ----------
+   1. My meal sheet (#msDlg): x multiplier, time sheet (#msTimeDlg), one row per food, add more, Log.
+   2. Item sheet (#miDlg): star, trash, calories and macros (editable), unit switch, amount with +/- and a ruler.
+   3. Adjust item page (#maDlg): other foods this could be (from the same AI answer), search with AI after a pause.
+   The Describe page (or the camera) stays open, dimmed, behind the sheets. */
+(function(){
+const OZ_G = 28.35, KS = ['kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'];
+const msD = $('#msDlg'), tD = $('#msTimeDlg'), miD = $('#miDlg'), maD = $('#maDlg');
+let ms = null;      // { items, mult, when, meal, w, msg, src, text, loading, err, adding, dismissed, done }
+let cur = null;     // the item sheet's draft { it, d, mode, edit }
+const wtU = () => (profile && profile.units === 'metric') ? 'g' : 'oz';
+const fmt = v => String(+(+v).toFixed(2));
+const plural = (u, n) => (n === 1 || /s$|^(oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pic = big => `<div class="mi-pic${big ? ' mi-big' : ''}">${ico('dining')}</div>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const weightOf = (g, q) => g > 0 ? (wtU() === 'g' ? `${Math.round(q * g)} g` : `${fmt(Math.round(q * g / OZ_G * 10) / 10)} oz`) : '';
+const amtLine = (unit, g, q, kcal) => `${fmt(q)} ${plural(unit, q)}${g > 0 ? ` (${weightOf(g, q)})` : ''} · ${Math.round(kcal)} kcal`;
+
+function itemOf(e){
+  const a = e.ai || { unit: 'serving', qty: 1, g: 0, alts: [] }, q = a.qty > 0 ? a.qty : 1, per = {};
+  KS.forEach(k => { per[k] = num(e[k]) / q; });
+  return { e, name: e.name, unit: a.unit || 'serving', g: a.g || 0, qty: q, q0: q, per, alts: a.alts || [], own: false, swapped: false };
+}
+const val = (it, k) => it.per[k] * it.qty;
+const total = k => ms.items.reduce((a, it) => a + val(it, k), 0) * ms.mult;
+
+/* ===== 1. My meal ===== */
+function whenText(d){
+  const k = dayKey(d), t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const day = k === dayKey() ? 'Today' : k === dayKey(y) ? 'Yesterday' : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return `${day} at ${t}`;
+}
+function draw(){
+  if (!ms) return;
+  $('#msMult').textContent = 'x' + fmt(ms.mult);
+  $('#msWhenTxt').textContent = whenText(ms.when);
+  const list = $('#msList'); list.innerHTML = '';
+  ms.items.forEach((it, i) => {
+    const row = document.createElement('div'); row.className = 'ms-row'; row.tabIndex = 0; row.setAttribute('role', 'button');
+    row.innerHTML = `${pic()}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult))}</small></div>`;
+    const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'ms-pen'; pen.setAttribute('aria-label', 'Adjust ' + it.name); pen.innerHTML = ico('pencil');
+    pen.onclick = ev => { ev.stopPropagation(); openAdjust(draftOf(it), 'row'); };
+    row.onclick = () => openItem(it);
+    row.onkeydown = ev => { if (ev.key === 'Enter') openItem(it); };
+    row.append(pen); list.append(row);
+  });
+  if (ms.loading) for (let n = 0; n < 2; n++){ const s = document.createElement('div'); s.className = 'ms-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; list.append(s); }
+  const box = $('#msMsg'); box.innerHTML = '';
+  if (ms.err){
+    const p = document.createElement('p'); p.textContent = ms.err.message; box.append(p);
+    if (ms.err.needsKey){ const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'How to get a free key'; b.onclick = () => { closeAll(true); openSetup('key'); }; box.append(b); }
+    if (!ms.items.length){ const c = document.createElement('button'); c.type = 'button'; c.className = 'btn wide'; c.textContent = 'Close'; c.onclick = () => msD.close(); box.append(c); }
+  }
+  box.hidden = !ms.err;
+  $('#msFoot').hidden = !ms.items.length && !ms.loading;
+  $('#msLog').textContent = `Log ${Math.round(total('kcal')).toLocaleString()} kcal`;
+  $('#msLog').disabled = ms.loading || !ms.items.length;
+  const tr = $('#msTrash'); tr.classList.remove('confirm');
+}
+
+/* Opens the sheet at once with shimmering rows, then fills it in. */
+async function openMeal({ src, text = '', img = null, hall = '', done }){
+  if (ms && ms.dismissed && !ms.adding && src === ms.src && text && text === ms.text && ms.items.length){   // same text again: show the same meal
+    ms.dismissed = false; ms.done = done; msD.showModal(); draw(); return;
+  }
+  if (!(ms && ms.adding)) ms = { items: [], mult: 1, when: new Date(), meal: null, w: 0, msg: '', src };
+  Object.assign(ms, { adding: false, dismissed: false, loading: true, err: null, done, text, src: ms.src || src });
+  if (!msD.open) msD.showModal();
+  draw();
+  try {
+    if (!aiKey()){ const er = new Error('Add an API key to use this'); er.needsKey = true; throw er; }
+    const r = await estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall });
+    if (!ms) return;
+    if (!r.cancelled){ r.made.forEach(e => ms.items.push(itemOf(e))); ms.w += r.w; ms.msg = r.msg; }
+  } catch (err) { if (ms) ms.err = err; }
+  if (!ms) return;
+  ms.loading = false; draw();
+}
+
+$('#msMult').onclick = () => { if (!ms) return; ms.mult = ms.mult >= 10 ? .5 : ms.mult + .5; draw(); };
+$('#msTrash').onclick = () => {
+  const b = $('#msTrash');
+  if (!b.classList.contains('confirm')){ b.classList.add('confirm'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('confirm'), 3000); return; }
+  ms = null; msD.close();
+};
+$('#msAdd').onclick = () => {   // back to the Describe text area, empty, keyboard up; what is sent next joins this meal
+  if (!ms || ms.loading) return;
+  ms.adding = true; msD.close();
+  if (window.describeMore) describeMore();
+};
+$('#msLog').onclick = () => { if (ms && !ms.loading && ms.items.length) logMeal(); };
+msD.addEventListener('close', () => { $('#msTrash').classList.remove('confirm'); if (ms) ms.dismissed = true; });
+
+function logMeal(){
+  const meal = ms.meal || mealFor(ms.when), k = dayKey(ms.when), t = Date.now();
+  const made = ms.items.map((it, i) => {
+    const e = { ...it.e }; delete e.ai;
+    const amt = it.qty * ms.mult, f = amt / (it.q0 || 1);
+    e.id = t + i; e.meal = meal; e.at = ms.when.getTime(); e.name = it.name;
+    KS.forEach(x => { e[x] = x === 'kcal' ? Math.round(it.per[x] * amt) : Math.round(it.per[x] * amt * 10) / 10; });
+    if (it.swapped || it.own){ delete e.ing; delete e.portion; delete e.base; e.simple = true; e.est = !it.own || e.est; }
+    else if (e.ing && Math.abs(f - 1) > 1e-6) e.ing = e.ing.map(g => { const n = { ...g }; ['qty', 'kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'].forEach(x => { if (x in n) n[x] = Math.round(num(n[x]) * f * 100) / 100; }); return n; });
+    if (!e.ing){ e.base = { qty: 1, unit: it.unit }; e.portion = +amt.toFixed(2); e.simple = true; }
+    if (it.own) e.own = true;
+    if (it.favId) e.favId = it.favId;
+    return e;
+  });
+  const done = ms.done, w = ms.w, msg = ms.msg || 'Logged.';
+  if (k !== dayKey()){ (days[k] ||= { entries: [], water: 0, adds: [] }).entries.push(...made); saveDays(); commitLog([], 0, msg); }
+  else commitLog(made, w, msg);
+  ms = null;
+  [maD, miD, tD, msD].forEach(d => { if (d.open) d.close(); });
+  if (done) done();
+}
+function closeAll(){ ms = null; [maD, miD, tD, msD].forEach(d => { if (d.open) d.close(); }); if (window.closeCapture) closeCapture(); }
+
+/* time sheet: Date and Time boxes, meal chips following the time until one is picked */
+function setMealChips(){ const m = ms.meal || mealFor(ms.when); document.querySelectorAll('input[name=msMeal]').forEach(r => r.checked = r.value === m); }
+$('#msWhen').onclick = () => {
+  if (!ms) return;
+  const d = ms.when, loc = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString();
+  $('#msDate').value = loc.slice(0, 10); $('#msTime').value = loc.slice(11, 16); setMealChips(); tD.showModal();
+};
+const readWhen = () => {
+  const dv = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('#msDate').value), tv = /^(\d{1,2}):(\d{2})/.exec($('#msTime').value);
+  if (!dv || !tv || !ms) return;
+  const n = new Date(+dv[1], +dv[2] - 1, +dv[3], +tv[1], +tv[2]); if (isNaN(n)) return;
+  ms.when = n > new Date() ? new Date() : n; setMealChips(); draw();
+};
+$('#msDate').addEventListener('change', readWhen); $('#msTime').addEventListener('change', readWhen);
+$('#msDate').addEventListener('input', readWhen); $('#msTime').addEventListener('input', readWhen);
+document.querySelectorAll('input[name=msMeal]').forEach(r => r.onchange = () => { if (r.checked && ms){ ms.meal = r.value; } });
+
+/* ===== 2. Item sheet ===== */
+const draftOf = it => ({ ...it, per: { ...it.per }, alts: it.alts.map(a => ({ ...a })), src: it });
+function openItem(it, d){
+  cur = { d: d || draftOf(it), mode: 'nat', edit: false };
+  drawItem(); if (!miD.open) miD.showModal();
+  requestAnimationFrame(() => setRuler(true));
+}
+const stepOf = () => cur.mode === 'nat' ? .25 : wtU() === 'g' ? 5 : .5;
+const shown = () => cur.mode === 'nat' ? cur.d.qty : cur.d.qty * cur.d.g / (wtU() === 'g' ? 1 : OZ_G);
+const fromShown = v => cur.mode === 'nat' ? v : v * (wtU() === 'g' ? 1 : OZ_G) / cur.d.g;
+const isFavD = () => !!(cur.d.favId && typeof favs !== 'undefined' && favs.some(f => f.id === cur.d.favId));
+function drawNums(){
+  const d = cur.d, box = $('#miNums'); box.innerHTML = '';
+  const fld = (k, label, cls) => {
+    const v = val(d, k), w = document.createElement(cur.edit ? 'label' : 'button');
+    w.className = 'mi-n ' + cls;
+    if (cur.edit){
+      const inp = document.createElement('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.step = k === 'kcal' ? '1' : '0.1';
+      inp.value = k === 'kcal' ? Math.round(v) : Math.round(v * 10) / 10; inp.setAttribute('aria-label', label);
+      inp.oninput = () => { d.per[k] = num(inp.value) / (d.qty || 1); d.own = true; };
+      w.innerHTML = cls === 'kc' ? '' : `<i></i>${label.charAt(0)} `; w.append(inp); w.insertAdjacentText('beforeend', k === 'kcal' ? ' kcal' : ' g');
+    } else {
+      w.type = 'button'; w.innerHTML = cls === 'kc' ? `${ico('pencil')}<b>${Math.round(v)}</b> kcal` : `<i></i>${label.charAt(0)} ${fmt(Math.round(v * 10) / 10)} g`;
+      w.onclick = () => { cur.edit = true; drawNums(); const f = box.querySelector('input'); if (f) f.focus(); };
+    }
+    return w;
+  };
+  const row = document.createElement('div'); row.className = 'mi-mac';
+  row.append(fld('c', 'Carbs', 'mc'), fld('f', 'Fat', 'mf'), fld('p', 'Protein', 'mp'));
+  box.append(fld('kcal', 'Calories', 'kc'), row);
+}
+function drawItem(){
+  const d = cur.d;
+  $('#miName').textContent = d.name;
+  $('#miStar').classList.toggle('on', isFavD());
+  const seg = $('#miUnits'); seg.innerHTML = '';
+  const opts = [['nat', cap(plural(d.unit, 2))]]; if (d.g > 0) opts.push(['wt', wtU() === 'g' ? 'Grams' : 'Ounces']);
+  if (!opts.some(o => o[0] === cur.mode)) cur.mode = 'nat';
+  opts.forEach(([v, t]) => {
+    const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
+    r.type = 'radio'; r.name = 'miUnit'; r.value = v; r.checked = v === cur.mode; s.textContent = t;
+    r.onchange = () => { if (r.checked){ cur.mode = v; drawAmt(); setRuler(true); } };
+    l.append(r, s); seg.append(l);
+  });
+  seg.hidden = opts.length < 2;
+  drawNums(); drawAmt();
+}
+function drawAmt(){
+  const d = cur.d, v = shown();
+  const r = cur.mode === 'nat' ? 100 : wtU() === 'g' ? 1 : 10;
+  $('#miVal').textContent = fmt(Math.round(v * r) / r);
+  $('#miUnit').textContent = cur.mode === 'nat' ? plural(d.unit, +fmt(v)) : wtU();
+  $('#miEq').textContent = d.g > 0 ? '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${fmt(Math.round(d.qty * 100) / 100)} ${plural(d.unit, d.qty)}`) : '';
+  if (!cur.edit) drawNums(); else syncEdit();
+}
+function syncEdit(){   // amount changed while the fields are open: show the new totals
+  $('#miNums').querySelectorAll('input').forEach(inp => {
+    const k = { Calories: 'kcal', Carbs: 'c', Fat: 'f', Protein: 'p' }[inp.getAttribute('aria-label')]; if (!k || document.activeElement === inp) return;
+    const v = val(cur.d, k); inp.value = k === 'kcal' ? Math.round(v) : Math.round(v * 10) / 10;
+  });
+}
+function setAmt(v){
+  const st = stepOf(); v = Math.max(st, Math.round(v / st) * st);
+  cur.d.qty = fromShown(v); drawAmt();
+}
+$('#miMinus').onclick = () => { setAmt(shown() - stepOf()); setRuler(true); };
+$('#miPlus').onclick = () => { setAmt(shown() + stepOf()); setRuler(true); };
+
+/* the ruler: a native sideways scroller (momentum and easing come for free), one tick per step, the centre tick is the value */
+const TICK = 12, ruler = $('#miRuler');
+let rMax = 0, quiet = false, rq = false;
+function setRuler(rebuild){
+  if (!cur) return;
+  const st = stepOf(), v = shown(), need = Math.max(cur.mode === 'nat' ? 10 : wtU() === 'g' ? 500 : 32, Math.ceil(v * 2.5 / st) * st);
+  if (rebuild || v > rMax - st * 4){
+    rMax = need; const n = Math.round(rMax / st), major = cur.mode === 'nat' ? 1 : wtU() === 'g' ? 50 : 1;
+    let h = ''; for (let i = 1; i <= n; i++){ const x = i * st; h += `<i class="${Math.abs(x / major - Math.round(x / major)) < 1e-6 ? 'lg' : ''}"></i>`; }
+    $('#miTicks').innerHTML = h;
+  }
+  quiet = true; ruler.scrollLeft = (Math.round(v / st) - 1) * TICK;
+  requestAnimationFrame(() => { quiet = false; });
+}
+ruler.addEventListener('scroll', () => {
+  if (quiet || !cur || rq) return; rq = true;
+  requestAnimationFrame(() => { rq = false; const st = stepOf(); setAmt((Math.round(ruler.scrollLeft / TICK) + 1) * st); });
+}, { passive: true });
+
+$('#miStar').onclick = () => {
+  if (typeof favs === 'undefined') return;
+  const d = cur.d;
+  if (isFavD()){ favs = favs.filter(f => f.id !== d.favId); delete d.favId; }
+  else { const e = { name: d.name, hall: d.e.hall || '', health: d.e.health, base: { qty: 1, unit: d.unit }, portion: +d.qty.toFixed(2), simple: true }; KS.forEach(k => { e[k] = val(d, k); }); const f = favFrom(e); d.favId = f.id; favs.push(f); }
+  saveFavs(); if (typeof renderFavs === 'function') renderFavs();
+  $('#miStar').classList.toggle('on', isFavD());
+};
+$('#miDel').onclick = () => {
+  if (!ms) return;
+  ms.items = ms.items.filter(x => x !== cur.d.src);
+  if (!ms.items.length){ closeAll(); return; }
+  miD.close(); draw();
+};
+$('#miAdjust').onclick = () => openAdjust(cur.d, 'item');
+$('#miDone').onclick = () => {
+  const d = cur.d, it = d.src; if (!ms || !it) return miD.close();
+  ['name', 'unit', 'g', 'qty', 'q0', 'per', 'alts', 'own', 'swapped', 'e', 'favId'].forEach(k => { it[k] = d[k]; });
+  if (!d.favId) delete it.favId;
+  miD.close(); draw();
+};
+miD.addEventListener('close', () => { cur = null; });
+
+/* ===== 3. Adjust item ===== */
+let ad = null, aTimer = 0, aSeq = 0;
+const SSYS = `You find foods for a calorie tracking app. The user types a food name. Reply with ONLY a JSON object, no prose and no code fences: {"items":[{"name":"","unit":"piece","qty":1,"unit_g":0,"calories":0,"protein_g":0,"carbs_g":0,"fat_g":0}]}. Give up to 8 plausible matches, best first. unit is the food's natural unit in the singular (breast, cup, slice, piece, tbsp), unit_g what one unit weighs in grams, and the numbers are for one default serving of qty units. Round calories to whole numbers and macros to one decimal.`;
+function openAdjust(d, from){
+  ad = { d, from, list: d.alts.slice() };
+  $('#maSub').textContent = d.name; $('#maQ').value = d.name;
+  drawAdjust(); if (!maD.open) maD.showModal();
+}
+function altRow(a, chosen, onPick){
+  const row = document.createElement('div'); row.className = 'ma-row' + (chosen ? ' on' : ''); row.tabIndex = 0; row.setAttribute('role', 'button');
+  row.innerHTML = `${pic()}<div class="ms-info"><b>${esc(a.name)}</b><small>${esc(amtLine(a.unit, a.g, a.qty, a.kcal))}</small></div><span class="ma-chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>`;
+  row.onclick = onPick; row.onkeydown = ev => { if (ev.key === 'Enter') onPick(); };
+  return row;
+}
+function drawAdjust(loading){
+  const box = $('#maList'), d = ad.d; box.innerHTML = '';
+  box.append(altRow({ name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: val(d, 'kcal') }, true, () => backAdjust()));
+  if (loading) for (let n = 0; n < 4; n++){ const s = document.createElement('div'); s.className = 'ma-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; box.append(s); }
+  else ad.list.forEach(a => box.append(altRow(a, false, () => pick(a))));
+  if (!loading && !ad.list.length){ const p = document.createElement('p'); p.className = 'hint ma-none'; p.textContent = 'No other matches. Try a different name.'; box.append(p); }
+}
+function pick(a){
+  const d = ad.d, old = { name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: Math.round(val(d, 'kcal')), p: +val(d, 'p').toFixed(1), c: +val(d, 'c').toFixed(1), f: +val(d, 'f').toFixed(1) };
+  const q = a.qty > 0 ? a.qty : 1;
+  d.qty = a.unit === d.unit || (a.g > 0 && d.g > 0 && a.unit === d.unit) ? d.qty : q;
+  d.per = { kcal: a.kcal / q, p: a.p / q, c: a.c / q, f: a.f / q, fiber: 0, sugar: 0, sodium: 0 };
+  d.name = a.name; d.unit = a.unit; d.g = a.g; d.q0 = d.qty; d.swapped = true; d.own = false;
+  d.e = { ...d.e, est: true, health: d.e.health };
+  d.alts = [old, ...ad.list.filter(x => x !== a)].slice(0, 8);
+  maD.close();
+  if (ad.from === 'item' && cur && miD.open){ cur.d = d; drawItem(); setRuler(true); }
+  else openItem(d.src, d);
+}
+function backAdjust(){ maD.close(); }
+$('#maBack').onclick = backAdjust;
+$('#maClr').onclick = () => { $('#maQ').value = ''; $('#maQ').focus(); };
+$('#maQ').addEventListener('input', () => {
+  clearTimeout(aTimer); const q = $('#maQ').value.trim(); if (!q || !ad) return;
+  aTimer = setTimeout(() => search(q), 600);
+});
+async function search(q){
+  const seq = ++aSeq;
+  if (!aiKey()){ ad.list = localFoods(q); drawAdjust(); return; }
+  drawAdjust(true);
+  try {
+    const raw = await callAI(SSYS, [{ type: 'text', text: q }], 1200);
+    const out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+    if (seq !== aSeq || !ad) return;
+    ad.list = natOf({ alts: out.items || [] }).alts;
+  } catch { if (seq !== aSeq || !ad) return; ad.list = localFoods(q); }
+  drawAdjust();
+}
+/* With no API key: the dining hall foods already loaded, the foods the user added and the favourites. */
+function localFoods(q){
+  q = q.toLowerCase(); const out = [], seen = new Set();
+  const add = (name, serving, kcal, p, c, f) => {
+    const k = String(name).toLowerCase(); if (!k.includes(q) || seen.has(k)) return; seen.add(k);
+    const b = typeof parseServing === 'function' ? parseServing(serving || '') : null;
+    out.push({ name, unit: b ? b.unit : 'serving', qty: b ? b.qty : 1, g: 0, kcal: Math.round(num(kcal)), p: +num(p).toFixed(1), c: +num(c).toFixed(1), f: +num(f).toFixed(1) });
+  };
+  Object.values(typeof menus === 'object' ? menus : {}).forEach(m => m && m.data && Object.values(m.data.meals || {}).flat().forEach(i => add(i.name, i.serving, i.cal, i.p, i.c, i.f)));
+  (window.myFoods ? myFoods() : []).forEach(i => add(i.name, i.serving, i.cal, i.p, i.c, i.f));
+  (typeof favs !== 'undefined' ? favs : []).forEach(i => add(i.name, '', i.kcal, i.p, i.c, i.f));
+  return out.slice(0, 8);
+}
+maD.addEventListener('close', () => { clearTimeout(aTimer); aSeq++; ad = null; });
+
+/* ===== drag a sheet down by its handle to close it ===== */
+document.querySelectorAll('[data-grab]').forEach(h => {
+  const dl = h.closest('dialog'); let y0 = null, dy = 0;
+  h.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; h.setPointerCapture(e.pointerId); dl.style.transition = 'none'; });
+  h.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); dl.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 == null) return; y0 = null; dl.style.transition = ''; dl.style.transform = ''; if (dy > 90) dl.close(); };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+});
+
+window.openMeal = openMeal;
+window.mealState = () => ms;
+window.mealReopen = () => { if (ms && ms.items.length && !msD.open){ ms.adding = false; ms.dismissed = false; msD.showModal(); draw(); } };
+window.mealDrop = () => { ms = null; };
+})();

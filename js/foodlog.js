@@ -39,7 +39,7 @@ function entryRow(e, k, isToday){
   const row = document.createElement('div'); row.className = 'entry tap';
   const info = document.createElement('div');
   const s = document.createElement('strong'); s.textContent = e.name;
-  const m = document.createElement('small'); m.textContent = `${e.ing && e.ing.length > 1 ? e.ing.length + ' ingredients · ' : ''}P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`;
+  const m = document.createElement('small'); m.textContent = `${e.ing && e.ing.length > 1 ? e.ing.length + ' ingredients · ' : ''}P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g${e.est ? ' · estimated' : ''}`;
   info.append(s, m);
   if (asks() || e.hall){ const l = document.createElement('small'); l.textContent = 'Location: ' + locText(e.hall) + (e.check === 'not checked' ? ' · not checked' : ''); info.append(l); }
   const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal);

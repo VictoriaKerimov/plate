@@ -1,7 +1,8 @@
 /* ---------- Log food with AI ---------- */
 const SYSTEM = `You are a careful nutrition estimator inside a calorie tracking app. The user describes food and/or sends a photo. Reply with ONLY a JSON object, no prose and no code fences, in exactly this shape:
 {"items":[{"name":"short food name","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"amount":"6 oz"}],"water_oz":0}
-List each distinct food as its own item. health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed meals; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items. Rate the food itself, not the portion size. amount is what the user ate, as a number plus a unit: use oz or cups for foods measured by weight or volume (for example "6 oz" or "1.5 cups"), or a count for countable foods (for example "2 slices"). Never use the word serving. Only when the user assembled a food from separate components (a salad bar salad, a build-your-own bowl or sandwich, or a homemade dish where they listed the ingredients), also add an "ingredients" array to that item, each with name, qty (a number), unit (like cup, tbsp, oz, g, slice or piece), calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg, and make the item's own numbers equal their sums. Never break down a single prepared dish such as pasta, pizza, a burger, a dining hall entree or a menu sandwich. Estimate realistic portions from the description or photo. Set water_oz only if the user mentions drinking plain water, otherwise 0, and never also count that plain water as an item. If the input has no food at all, return {"items":[],"water_oz":0}.`;
+List each distinct food as its own item. health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed meals; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items. Rate the food itself, not the portion size. amount is what the user ate, as a number plus a unit: use oz or cups for foods measured by weight or volume (for example "6 oz" or "1.5 cups"), or a count for countable foods (for example "2 slices"). Never use the word serving. Only when the user assembled a food from separate components (a salad bar salad, a build-your-own bowl or sandwich, or a homemade dish where they listed the ingredients), also add an "ingredients" array to that item, each with name, qty (a number), unit (like cup, tbsp, oz, g, slice or piece), calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg, and make the item's own numbers equal their sums. Never break down a single prepared dish such as pasta, pizza, a burger, a dining hall entree or a menu sandwich. Estimate realistic portions from the description or photo. Set water_oz only if the user mentions drinking plain water, otherwise 0, and never also count that plain water as an item. If the input has no food at all, return {"items":[],"water_oz":0}.
+Every item also has: "unit", the food's natural unit in the singular (breast, cup, slice, piece, tbsp, bowl, sandwich and so on); "qty", how many of that unit the user ate (a number, may be fractional); "unit_g", what one unit weighs in grams; and "alts", up to 8 other plausible foods this could be (different preparations, brands or close matches), each {"name","unit","qty","unit_g","calories","protein_g","carbs_g","fat_g"} with the numbers for one default serving of qty units (usually qty 1). Round calories to whole numbers and macros to one decimal.`;
 
 function setStatus(t, err){ const s = $('#status'); s.textContent = t; s.className = err ? 'err' : ''; }
 
@@ -46,6 +47,15 @@ function commitLog(made, w, msg){
   if (w > 0) addWater(w);   // drinks named in a meal go into the water scale
   $('#food').value = ''; resetWhere(); $('#clearPhoto').click(); setStatus(msg); render();
 }
+
+/* The meal summary's natural unit and alternatives for one AI item (spec: meal summary, Adjust item). */
+function natOf(it){
+  const alt = a => ({ name: String(a.name || 'Food').slice(0, 80), unit: String(a.unit || 'serving').slice(0, 24), qty: num(a.qty) > 0 ? num(a.qty) : 1, g: num(a.unit_g),
+    kcal: Math.round(num(a.calories)), p: +num(a.protein_g).toFixed(1), c: +num(a.carbs_g).toFixed(1), f: +num(a.fat_g).toFixed(1) });
+  return { unit: String(it.unit || 'serving').slice(0, 24), qty: num(it.qty) > 0 ? num(it.qty) : 1, g: num(it.unit_g),
+    alts: (Array.isArray(it.alts) ? it.alts : []).slice(0, 8).map(alt).filter(a => a.name) };
+}
+window.natOf = natOf;
 
 /* ---------- Menu vs AI estimate ---------- */
 const CMP = { kcalAbs: 150, kcalPct: .4, macAbs: 15, macPct: .5 };  // how far apart counts as "considerable"
@@ -113,7 +123,7 @@ async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
   if (img) content.push({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: img.split(',')[1] } });
   content.push({ type:'text', text: `Meal: ${meal}\nWhat I ate: ${text || '(see photo)'}${atHall ? `\nI ate at the ${hallName(hall)} dining hall at ${schoolName(hall)}.` : ''}${menuContext(mi, hall, meal)}` });
   let out;
-  try { const raw = await callAI(SYSTEM, content, 1000); out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); }
+  try { const raw = await callAI(SYSTEM, content, 3000); out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); }
   catch (err) { throw err instanceof SyntaxError ? new Error('Got a confusing reply. Try again.') : err; }
   const t = Date.now();
   let matched = 0;
@@ -132,7 +142,8 @@ async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
         kcal: Math.round(num(src.calories)), p: num(src.protein_g), c: num(src.carbs_g), f: num(src.fat_g),
         fiber: num(src.fiber_g), sugar: num(src.sugar_g), sodium: num(src.sodium_mg), health: Math.max(0, Math.min(100, Math.round(num(src.health)))), ...mg,
         ...(h ? { portion: src._menu, simple: true } : {}),
-        ...(base ? { base, ...(h ? {} : { portion: 1, simple: true }) } : {})
+        ...(base ? { base, ...(h ? {} : { portion: 1, simple: true }) } : {}),
+        ...(h ? {} : { est: true }), ai: natOf(orig)
       };
     };
     const e = build(it, hit);
@@ -144,7 +155,7 @@ async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
     return e;
   });
   const w = Math.round(num(out.water_oz));
-  if (!made.length && w <= 0) throw new Error('I couldn’t find any food in that. Try describing it differently.');
+  if (!made.length && w <= 0){ const er = new Error('I couldn’t find a food in that. Try describing it a different way.'); er.noFood = true; throw er; }
   const msg = !atHall ? 'Logged.' : !mi.length ? 'Logged. No menu for today, so I estimated.' : matched ? `Logged. ${matched} matched to the menu.` : 'Logged. Nothing matched the menu, so I estimated.';
   if (diffs.length && !(await resolveDiffs(made, diffs))) return { cancelled: true };
   const tags = new Map();
