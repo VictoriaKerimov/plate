@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<defs>
+<symbol id="i-meals" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M8 5v11a6 6 0 0 0 12 0V5"/><path d="M14 5v17"/><path d="M14 22v21"/><path d="M36 43V24" /><path d="M36 24h-7c0-10 2-17 7-19z" fill="#fff"/></g></symbol>
+<symbol id="i-workout" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="15" y="21" width="18" height="6" rx="3" fill="#cfd3df"/>
+<rect x="8" y="12" width="8" height="24" rx="3.500" fill="#7b6cf0"/><rect x="3" y="18" width="5" height="12" rx="2.500" fill="#9a8ff5"/>
+<rect x="32" y="12" width="8" height="24" rx="3.500" fill="#7b6cf0"/><rect x="40" y="18" width="5" height="12" rx="2.500" fill="#9a8ff5"/></g></symbol>
+<symbol id="i-home" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="9" y="22" width="30" height="21" rx="3.500" fill="#fff3dc"/>
+<path d="M4 25L24 6l20 19z" fill="#ff7b6b"/>
+<rect x="20" y="30" width="8" height="13" rx="2.500" fill="#7b6cf0"/></g></symbol>
+<symbol id="i-data" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="5" y="26" width="10" height="17" rx="3" fill="#5db7f2"/><rect x="19" y="10" width="10" height="33" rx="3" fill="#7b6cf0"/><rect x="33" y="19" width="10" height="24" rx="3" fill="#ffc94d"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 48 48"><path d="M19 7h10v12h12v10H29v12H19V29H7V19h12z" fill="#fff" stroke="#2b2240" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M20.4 9.4 L20.8 3.8 L27.2 3.8 L27.6 9.4 L31.7 11.1 L36.0 7.4 L40.6 12.0 L36.9 16.3 L38.6 20.4 L44.2 20.8 L44.2 27.2 L38.6 27.6 L36.9 31.7 L40.6 36.0 L36.0 40.6 L31.7 36.9 L27.6 38.6 L27.2 44.2 L20.8 44.2 L20.4 38.6 L16.3 36.9 L12.0 40.6 L7.4 36.0 L11.1 31.7 L9.4 27.6 L3.8 27.2 L3.8 20.8 L9.4 20.4 L11.1 16.3 L7.4 12.0 L12.0 7.4 L16.3 11.1Z" fill="#cfd3df"/><circle cx="24" cy="24" r="6.500" fill="#fff"/></g></symbol>
+<symbol id="i-calendar" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="6" y="10" width="36" height="33" rx="7" fill="#fff"/><path d="M6 24V17a7 7 0 0 1 7-7h22a7 7 0 0 1 7 7v7z" fill="#ff7b6b"/>
+<rect x="14" y="4" width="5" height="11" rx="2.500" fill="#f3f1fa"/><rect x="29" y="4" width="5" height="11" rx="2.500" fill="#f3f1fa"/></g>
+<g fill="#d9d6e6"><rect x="12" y="29" width="6" height="5" rx="1.500"/><rect x="21" y="29" width="6" height="5" rx="1.500"/><rect x="30" y="29" width="6" height="5" rx="1.500"/><rect x="12" y="36" width="6" height="4" rx="1.500"/><rect x="21" y="36" width="6" height="4" rx="1.500"/></g></symbol>
+<symbol id="i-fire" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 4C26 11 36 16 36 28C36 36.500 30.500 43 24 43C17.500 43 12 36.500 12 28C12 22.500 15 19 18 16C18.500 20 20.500 22 22.500 22C23 16 21 10 24 4Z" fill="#ff8a3d"/><path d="M24 25C25.500 29 30 31 30 36C30 39.500 27.500 41.500 24 41.500C20.500 41.500 18 39.500 18 36C18 31 22 29 24 25Z" fill="#ffd24d"/></g></symbol>
+<symbol id="i-shop" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h7l5 25h22" fill="none"/><path d="M11 13h32l-4 18H15z" fill="#ff7b6b"/><circle cx="18" cy="39" r="4" fill="#cfd3df"/><circle cx="34" cy="39" r="4" fill="#cfd3df"/></g></symbol>
+<symbol id="i-weight" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="36" height="36" rx="8" fill="#e9edf7"/><path d="M15 25a9 9 0 0 1 18 0z" fill="#fff"/><path d="M24 25l3.500-6" fill="none" stroke="#ff7b6b"/></g></symbol>
+<symbol id="i-water" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M24 4c6 8 13 14 13 23a13 13 0 0 1-26 0c0-9 7-15 13-23z" fill="#5db7f2"/></g>
+<path d="M16.500 29a8 8 0 0 0 5 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-fasting" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="20" y="4" width="8" height="6" rx="3" fill="#cfd3df"/><circle cx="24" cy="27" r="16.500" fill="#fff3dc"/><path d="M24 27V17M24 27l6 4" fill="none"/></g></symbol>
+<symbol id="i-camera" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="16" y="7" width="16" height="9" rx="3" fill="#cfd3df"/><rect x="4" y="13" width="40" height="29" rx="8" fill="#cfd3df"/>
+<circle cx="24" cy="27" r="10" fill="#7b6cf0"/><circle cx="24" cy="27" r="4" fill="#fff"/></g></symbol>
+<symbol id="i-describe" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M14 8h20a9 9 0 0 1 9 9v7a9 9 0 0 1-9 9H24l-9 9v-9h-1a9 9 0 0 1-9-9v-7a9 9 0 0 1 9-9z" fill="#fff"/>
+<path d="M14 18h20M14 25h12" fill="none" stroke="#7b6cf0"/></g></symbol>
+<symbol id="i-dining" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="3.500" y="35" width="41" height="7" rx="3.500" fill="#cfd3df"/><path d="M7 35a17 17 0 0 1 34 0z" fill="#e9edf7"/><circle cx="24" cy="14" r="3.500" fill="#cfd3df"/></g><path d="M13 30a11 11 0 0 1 6-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-kcal" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="9" y="4" width="30" height="40" rx="7" fill="#cfd3df"/><rect x="14" y="9" width="20" height="10" rx="3" fill="#fff"/></g>
+<g fill="#2b2240"><circle cx="17" cy="27" r="2.500"/><circle cx="24" cy="27" r="2.500"/><circle cx="31" cy="27" r="2.500"/><circle cx="17" cy="35" r="2.500"/><circle cx="24" cy="35" r="2.500"/><circle cx="31" cy="35" r="2.500" fill="#ff7b6b"/></g></symbol>
+<symbol id="i-star" viewBox="0 0 48 48"><path d="M24 4.500l5.600 12.600 13.700 1.400-10.300 9.200 3 13.500L24 34.300l-12 6.900 3-13.500L4.700 18.500l13.700-1.400z" fill="#ffd24d" stroke="#2b2240" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" transform="rotate(45 24 24)">
+<rect x="18.500" y="3" width="11" height="9" rx="3" fill="#ff7b6b"/><rect x="18.500" y="10" width="11" height="24" fill="#ffd24d"/><path d="M18.500 34L24 45l5.500-11z" fill="#fde3c4"/></g></symbol>
+<symbol id="i-swap" viewBox="0 0 48 48"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#2b2240" stroke-width="9"><path d="M15 40V9M15 9l-7 8M15 9l7 8"/><path d="M33 8v31M33 39l-7-8M33 39l7-8"/></g>
+<g stroke="#7b6cf0" stroke-width="3.500"><path d="M15 40V9M15 9l-7 8M15 9l7 8"/><path d="M33 8v31M33 39l-7-8M33 39l7-8"/></g></g></symbol>
+<symbol id="i-more" viewBox="0 0 48 48"><g stroke="#2b2240" stroke-width="3" fill="#cfd3df"><circle cx="8" cy="24" r="5"/><circle cx="24" cy="24" r="5"/><circle cx="40" cy="24" r="5"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#5cc08a" stroke="#2b2240" stroke-width="3"/><path d="M14 25l7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 48 48"><g fill="none" stroke-linecap="round"><path d="M11 11l26 26M37 11L11 37" stroke="#2b2240" stroke-width="10"/><path d="M11 11l26 26M37 11L11 37" stroke="#ff7b6b" stroke-width="4.500"/></g></symbol>
+<symbol id="i-back" viewBox="0 0 48 48"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8L14 24l16 16" stroke="#2b2240" stroke-width="10"/><path d="M30 8L14 24l16 16" stroke="#7b6cf0" stroke-width="4.500"/></g></symbol>
+</defs></svg>

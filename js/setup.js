@@ -296,8 +296,17 @@ const PAGES = [
 
   { id: 'food3', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
-      const hrsIn = numInput('suFastH', f.fastHours, { min: 1, max: 72, step: 0.5, placeholder: '12' }, v => { f.fastHours = v; });
-      const hrs = h('div', { class: 'field' }, h('label', { for: 'suFastH', text: 'Default fast length in hours (blank means 12)' }), hrsIn);
+      let lenMode = FAST_CHIPS.includes(+f.fastHours) ? +f.fastHours : f.fastHours === '' || f.fastHours == null ? 12 : 'custom';
+      if (f.fastHours === '' || f.fastHours == null) f.fastHours = 12;
+      const hrsIn = numInput('suFastH', lenMode === 'custom' ? f.fastHours : '', { min: 1, max: 72, step: 0.5, placeholder: '12' }, v => { f.fastHours = v; });
+      const custom = h('div', { class: 'field' }, h('label', { for: 'suFastH', text: 'Hours (blank means 12)' }), hrsIn);
+      custom.hidden = lenMode !== 'custom';
+      const lenChips = chips([...FAST_CHIPS.map(n => [n, n + 'h']), ['custom', 'Custom']], () => lenMode, v => {
+        lenMode = v === '' ? lenMode : v;
+        custom.hidden = lenMode !== 'custom';
+        if (lenMode === 'custom'){ f.fastHours = hrsIn.value === '' ? '' : +hrsIn.value; hrsIn.focus(); } else f.fastHours = lenMode;
+      }, { label: 'Default fast length' });
+      const hrs = h('div', {}, field('Default fast length', lenChips), custom);
       const tIn = (id, get, set) => { const i = h('input', { type: 'time', id }); i.value = get(); i.oninput = () => set(i.value); return i; };
       const times = h('div', { class: 'twotime' },
         h('div', { class: 'field' }, h('label', { for: 'suFastFrom', text: 'Starts at' }), tIn('suFastFrom', () => f.fastFrom, v => { f.fastFrom = v; })),
@@ -528,7 +537,7 @@ document.body.append(h('dialog', { id: 'setupDlg', class: 'setup', 'aria-label':
     h('div', { class: 'sprog', id: 'suProg', role: 'progressbar', 'aria-label': 'Setup progress', 'aria-valuemin': 0, 'aria-valuemax': 100 },
       h('small', { id: 'suSec' }), h('div', { class: 'strack' }, h('i', { id: 'suFill' }), h('div', { id: 'suTicks' }))),
     h('button', { type: 'button', class: 'rec', id: 'suSkip', text: 'Skip' }),
-    h('button', { type: 'button', class: 'icon', id: 'suClose', 'aria-label': 'Close setup', text: '×' })),
+    h('button', { type: 'button', class: 'icon', id: 'suClose', 'aria-label': 'Close setup', html: ico('close') })),
   h('div', { class: 'sbody', id: 'suBody' }),
   h('div', { class: 'sfoot' }, h('p', { class: 'hint err', id: 'suErr', role: 'alert' }), h('button', { type: 'button', class: 'btn primary', id: 'suNext', text: 'Continue' })),
   h('div', { class: 'spop', id: 'suPop', hidden: true })));

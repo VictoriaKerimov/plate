@@ -6,7 +6,7 @@ function streakCount(){
 }
 function renderStreak(){
   const n = streakCount(), b = $('#streakBtn');
-  b.innerHTML = `<span class="fl">🔥</span>${n}`; b.className = 'streak' + (n ? '' : ' zero');
+  b.innerHTML = `<span class="fl">${ico('fire')}</span>${n}`; b.className = 'streak' + (n ? '' : ' zero');
   b.setAttribute('aria-label', `${n} day streak. Open calendar.`);
 }
 function dayScore(day){

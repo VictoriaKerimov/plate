@@ -24,9 +24,9 @@ function favFrom(e){
 }
 const locText = h => h === 'none' ? 'Not at a dining hall' : (h ? hallName(h) : '(no data)');
 function renderFavs(){
-  $('#favOpen').textContent = favs.length ? `★ Favorites (${favs.length})` : '★ Favorites';
+  $('#favOpen').innerHTML = ico('star') + (favs.length ? ` Favorites (${favs.length})` : ' Favorites');
   const box = $('#favItems'); box.innerHTML = '';
-  if (!favs.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No favorites yet. Open a food and tap the ☆ to save it here.'; box.append(p); return; }
+  if (!favs.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No favorites yet. Open a food and tap the star to save it here.'; box.append(p); return; }
   favs.forEach(f => {
     const row = document.createElement('div'); row.className = 'entry tap';
     const info = document.createElement('div'), s = document.createElement('strong'), m = document.createElement('small');
@@ -59,7 +59,7 @@ function updTotals(){
   $('#bigM').textContent = `P ${shown('p', t.p)}g · C ${shown('c', t.c)}g · F ${shown('f', t.f)}g`;
 }
 function setStar(){
-  const b = $('#edFav'); b.textContent = ed.fav ? '★' : '☆'; b.setAttribute('aria-pressed', String(ed.fav));
+  const b = $('#edFav'); b.innerHTML = ico('star'); b.classList.toggle('faved', !!ed.fav); b.setAttribute('aria-pressed', String(ed.fav));
   b.setAttribute('aria-label', ed.fav ? 'Remove from favorites' : 'Add to favorites');
 }
 /* pending = a not-yet-logged entry (from the confirm popup); after() runs when its edit is saved */

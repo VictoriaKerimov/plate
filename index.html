@@ -15,8 +15,7 @@
 <main>
   <header>
     <div><div class="hirow"><h1 id="hi">Today</h1><button class="streak" id="streakBtn" aria-label="Open calendar"></button></div><p id="date"></p></div>
-    <div class="hbtns"><button class="icon" id="openSettings" aria-label="Settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    <div class="hbtns"><button class="icon" id="openSettings" aria-label="Settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-gear"/></svg>
     </button></div>
   </header>
 
@@ -26,15 +25,15 @@
       <div class="scene-fade" id="sceneFade" aria-hidden="true"></div>
       <div class="scene-top">
         <div class="scene-who"><h1 id="sceneName">Hi</h1><p class="scene-status" id="sceneStatus"></p></div>
-        <div class="hbtns"><button class="icon glass" id="sceneSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+        <div class="hbtns"><button class="icon glass" id="sceneSet" aria-label="Settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-gear"/></svg></button></div>
       </div>
       <div class="bubwrap"><div class="bub" aria-live="polite"><span id="petBub"></span></div></div>
       <div class="pet" id="pet" role="button" tabindex="0"></div>
       <div class="scene-bot">
-        <button type="button" class="sbtn" id="sceneToday" aria-label="Today. Show today's food log."><span class="sico"><img class="calpic" src="img/calendar.png" alt="" width="36" height="36"></span><span>Today</span></button>
+        <button type="button" class="sbtn" id="sceneToday" aria-label="Today. Show today's food log."><span class="sico"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-calendar"/></svg></span><span>Today</span></button>
         <div class="sright">
-          <button type="button" class="sbtn" id="sceneStreak" aria-label="Streak. Open calendar."><span class="sico emo" aria-hidden="true">🔥</span><b id="sceneStreakN">0</b></button>
-          <button type="button" class="sbtn" id="sceneShop" aria-label="Shop"><span class="sico emo" aria-hidden="true">🛒</span></button>
+          <button type="button" class="sbtn" id="sceneStreak" aria-label="Streak. Open calendar."><span class="sico"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-fire"/></svg></span><b id="sceneStreakN">0</b></button>
+          <button type="button" class="sbtn" id="sceneShop" aria-label="Shop"><span class="sico"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-shop"/></svg></span></button>
         </div>
       </div>
     </div>
@@ -43,19 +42,19 @@
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
         <div class="card hcard" id="hc-cal">
-          <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></span></div><button type="button" class="cplus" id="calPlus" aria-label="Add to Calories eaten"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-swap"/></svg></button></span></div><button type="button" class="cplus" id="calPlus" aria-label="Log food"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
           <div class="bignum" id="calBig">0</div>
           <div class="minibars" id="calBars"></div>
-          <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="water">
         <div class="card hcard" id="hc-water">
-          <div class="chead"><span class="clbl">Water</span></div><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="chead"><span class="clbl">Water</span></div><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
           <div class="bignum" id="waterBig">0 oz</div>
           <div class="cups" id="cups"></div>
           <button type="button" class="wover" id="wOver" hidden></button>
-          <div class="cfoot"><span id="waterGoal">Goal</span><button type="button" class="cmenu" data-menu="water" aria-label="Water settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span id="waterGoal">Goal</span><button type="button" class="cmenu" data-menu="water" aria-label="Water settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="fast">
@@ -63,7 +62,7 @@
           <div class="chead"><span class="clbl">Fasting</span></div>
           <div class="fs-ctl" id="fsCtl"></div>
           <div id="fastBody"></div>
-          <div class="cfoot"><span id="fastGoalTxt">Goal</span><button type="button" class="cmenu" data-menu="fast" aria-label="Fasting settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span id="fastGoalTxt">Goal</span><button type="button" class="cmenu" data-menu="fast" aria-label="Fasting settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
           <div class="fs-done" id="fsDone" hidden><div><span>Completed fasting</span><b id="fsDoneLen"></b></div><div class="fs-dring" id="fsDoneRing"></div></div>
         </div>
       </section>
@@ -71,15 +70,16 @@
         <div class="card hcard" id="hc-quality">
           <div class="chead"><span class="clbl">Food quality</span></div>
           <div class="qrow"><div class="ringbox" id="qRing"></div><div><div class="qnum" id="qNum">No score yet</div><p class="csub" id="qSub"></p></div></div>
-          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <button type="button" class="qlist" id="qList" hidden aria-label="What is lowering the score. Open Food quality in Data."></button>
+          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="quality" aria-label="Food quality settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
         </div>
       </section>
       <section class="dsec" data-sec="weight">
         <div class="card hcard" id="hc-weight">
-          <div class="chead"><span class="clbl">Weight</span></div><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="chead"><span class="clbl">Weight</span></div><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
           <div class="bignum" id="weightBig">No weight yet</div>
           <p class="csub" id="weightSub"></p>
-          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+          <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
         </div>
       </section>
     </div>
@@ -189,24 +189,19 @@
 <nav class="tabbar" aria-label="Main">
   <span class="tb-ind" aria-hidden="true"></span>
   <div class="pgdots" role="group" aria-label="Pages"><span class="pgcur" aria-hidden="true"></span><button type="button" data-go="meals" aria-label="Meals page"><i></i></button><button type="button" data-go="work" aria-label="Workouts page"><i></i></button><button type="button" data-go="home" aria-label="Home page" class="on" aria-current="page"><i></i></button><button type="button" data-go="data" aria-label="Data page"><i></i></button></div>
-  <button class="tb" data-go="meals" aria-label="Meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M5 3v5a3 3 0 0 0 6 0V3"/>
-    <path d="M8 3v18"/>
-    <path d="M20 3C17 4.5 15.5 7.5 15.5 11v1.5c0 .8.7 1.5 1.5 1.5h3Z"/>
-    <path d="M20 14v7"/>
-  </svg></button>
-  <button class="tb" data-go="work" aria-label="Workouts"><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></button>
-  <button class="tb on" data-go="home" aria-label="Home" aria-current="page"><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
-  <button class="tb" data-go="data" aria-label="Data"><svg viewBox="-2 -2 28 28" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+  <button class="tb" data-go="meals" aria-label="Meals"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-meals"/></svg></button>
+  <button class="tb" data-go="work" aria-label="Workouts"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-workout"/></svg></button>
+  <button class="tb on" data-go="home" aria-label="Home" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-home"/></svg></button>
+  <button class="tb" data-go="data" aria-label="Data"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-data"/></svg></button>
   <span class="tb-slot" aria-hidden="true"></span>
-  <button class="plus" id="plusBtn" aria-label="Log food"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="plus" id="plusBtn" aria-label="Quick add"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
 </nav>
 
 <dialog id="logDlg" class="full">
-  <div class="edhead"><h2>Log food</h2><button type="button" class="icon" id="logClose" aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Log food</h2><button type="button" class="icon" id="logClose" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <section class="log">
     <div id="whereBox" style="margin-top:10px"><select id="where" aria-label="Where did you eat?"></select><p class="hint" id="whereNote"></p></div>
-    <button type="button" class="btn" id="favOpen" style="width:100%;margin-top:12px">★ Favorites</button>
+    <button type="button" class="btn" id="favOpen" style="width:100%;margin-top:12px">Favorites</button>
     <textarea id="food" placeholder="e.g. two slices of pepperoni pizza and a side salad"></textarea>
     <div id="preview"><img id="previewImg" alt="Food photo preview"><button id="clearPhoto" aria-label="Remove photo">×</button></div>
     <p class="lbl mealq">Which meal?</p>
@@ -226,7 +221,7 @@
   <img id="camShot" alt="Your food photo" hidden>
   <div class="cam-guide" id="camGuide" aria-hidden="true"><i></i></div>
   <p class="cam-hint" id="camHint">Fit your plate in the circle</p>
-  <button type="button" class="cam-x" id="camClose" aria-label="Close camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="cam-x" id="camClose" aria-label="Close camera"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button>
   <div class="cam-msg" id="camMsg" role="status" hidden></div>
   <div class="cam-busy" id="camBusy" role="status" hidden><span class="spin" aria-hidden="true"></span>Estimating…</div>
   <div class="cam-bar" id="camBar">
@@ -242,7 +237,7 @@
 </dialog>
 
 <dialog id="descDlg" class="desc" aria-label="Describe your food">
-  <button type="button" class="desc-x" id="descClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="desc-x" id="descClose" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button>
   <textarea id="descText" placeholder="What did you eat?" aria-label="Describe what you ate" autocomplete="off"></textarea>
   <div class="desc-key" id="descKey" hidden></div>
   <p class="desc-err" id="descErr" role="status"></p>
@@ -250,7 +245,7 @@
 </dialog>
 
 <dialog id="estDlg" class="sheet est" aria-label="Your estimate">
-  <div class="edhead"><h2>Your estimate</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Your estimate</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <img id="estImg" class="est-img" alt="Your food photo" hidden>
   <div class="bignum" id="estKcal"></div>
   <p class="est-mac" id="estMac"></p>
@@ -267,7 +262,7 @@
     <button type="button" class="icon" id="dhBack" aria-label="Close"></button>
     <span class="dh-sp"></span>
     <button type="button" class="dh-addbtn" id="dhAdd" aria-label="Add food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add food</button>
-    <button type="button" class="icon dh-hstar" id="dhStar" aria-label="Favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+    <button type="button" class="icon dh-hstar" id="dhStar" aria-label="Favorites"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button>
   </div>
   <h2 class="dh-title" id="dhTitle">Dining hall</h2>
   <div class="dh-halls" id="dhHalls">
@@ -288,19 +283,29 @@
 </dialog>
 
 <dialog id="svDlg" class="sheet" aria-labelledby="svName">
-  <div class="edhead"><h2 id="svName"></h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2 id="svName"></h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="hint" id="svPer"></p>
   <div class="sv-step"><button type="button" class="icon" id="svMinus" aria-label="Less">−</button><div><b id="svQty"></b><small id="svAmt"></small></div><button type="button" class="icon" id="svPlus" aria-label="More">+</button></div>
   <div class="bignum sv-kcal" id="svKcal"></div>
   <p class="est-mac" id="svMac"></p>
+  <div class="sv-parts dh-card" id="svParts"></div>
+  <button type="button" class="btn wide" id="svAddIng">Add ingredient</button>
+  <div class="switchrow sv-save" id="svSaveRow" hidden><div><strong>Save my version</strong></div><label class="sw"><input type="checkbox" id="svSave" aria-label="Save my version"><span></span></label></div>
   <p class="lbl mealq">Which meal?</p>
   <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="svMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="svMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="svMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="svMeal" value="Snack"><span>Snack</span></label></div>
   <button type="button" class="btn primary wide" id="svLog">Log it</button>
   <div class="sv-mine" id="svMine" hidden><button type="button" class="linkbtn" id="svEdit">Edit this food</button><button type="button" class="linkbtn" id="svDel">Delete it</button></div>
 </dialog>
 
+<dialog id="pkDlg" class="sheet pk" aria-labelledby="pkTitle">
+  <div class="edhead"><h2 id="pkTitle">Add ingredient</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <div class="dh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pkSearch" placeholder="Search this hall" aria-label="Search this hall" autocomplete="off" enterkeyhint="search"></div>
+  <div class="dh-card" id="pkList"></div>
+  <button type="button" class="linkbtn pk-add" id="pkNew">Not here? Add food</button>
+</dialog>
+
 <dialog id="afDlg" class="sheet af" aria-labelledby="afTitle">
-  <div class="edhead"><h2 id="afTitle">Add food</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2 id="afTitle">Add food</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="hint af-lead">Saved on this phone and shown in all three halls.</p>
   <div class="seg af-modes" id="afModes" role="radiogroup" aria-label="How to add"><label><input type="radio" name="afMode" value="info" checked><span>Nutrition info</span></label><label><input type="radio" name="afMode" value="photo"><span>Photo</span></label><label><input type="radio" name="afMode" value="describe"><span>Describe</span></label></div>
   <div id="afAI" hidden>
@@ -331,7 +336,7 @@
 </dialog>
 
 <dialog id="stDlg" class="sheet st" aria-labelledby="stName">
-  <div class="edhead"><h2 id="stName"></h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2 id="stName"></h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <div class="st-total"><div class="bignum" id="stKcal"></div><p class="est-mac" id="stMac"></p></div>
   <div id="stList"></div>
   <div id="stUse">
@@ -348,22 +353,33 @@
   </div>
 </dialog>
 
+<dialog id="lfDlg" class="full lf" aria-label="Log food">
+  <div class="lf-head"><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <div class="lf-pet" id="lfPet" aria-hidden="true"></div>
+  <div class="lf-opts">
+    <button type="button" class="lf-opt" id="lfScan"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-camera"/></svg><span>Scan food</span></button>
+    <button type="button" class="lf-opt" id="lfDescribe"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg><span>Describe</span></button>
+    <button type="button" class="lf-opt" id="lfDining"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg><span>Dining hall</span></button>
+  </div>
+  <button type="button" class="linkbtn lf-kcal" id="lfKcal">Enter calories</button>
+</dialog>
+
 <dialog id="quickMenu" class="qmenu" aria-label="Quick add">
   <div class="qm-rows">
-    <div class="qm-row"><div><strong>Weight</strong><small id="qmWeight"></small></div><button type="button" class="qm-ic" id="qmWeightBtn" aria-label="Log weight"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 9a5 5 0 0 1 8 0l-3 3"/></svg></button></div>
-    <div class="qm-row"><div><strong>Water</strong><small id="qmWater"></small></div><button type="button" class="qm-ic" id="qmWaterBtn" aria-label="Log water"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></button></div>
+    <div class="qm-row"><div><strong>Weight</strong><small id="qmWeight"></small></div><button type="button" class="qm-ic" id="qmWeightBtn" aria-label="Log weight"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-weight"/></svg></button></div>
+    <div class="qm-row"><div><strong>Water</strong><small id="qmWater"></small></div><button type="button" class="qm-ic" id="qmWaterBtn" aria-label="Log water"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-water"/></svg></button></div>
     <div class="qm-row" id="qmFastRow"><div><strong>Fasting</strong><small id="qmFast"></small></div><button type="button" class="qm-ic qm-word" id="qmFastBtn">Start</button></div>
   </div>
   <div class="qm-btns">
-    <button type="button" id="qmKcal"><span class="qm-ic"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg></span>Enter kcal</button>
-    <button type="button" id="qmDescribe"><span class="qm-ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>Describe</button>
-    <button type="button" id="qmDining"><span class="qm-ic"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></span>Dining hall</button>
+    <button type="button" id="qmKcal"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-kcal"/></svg></span>Enter kcal</button>
+    <button type="button" id="qmDescribe"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg></span>Describe</button>
+    <button type="button" id="qmDining"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg></span>Dining hall</button>
   </div>
-  <button type="button" class="qm-scan" id="qmScan"><span><strong>Scan food</strong><small id="qmLeft"></small></span><span class="qm-cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span></button>
+  <button type="button" class="qm-scan" id="qmScan"><span><strong>Scan food</strong><small id="qmLeft"></small></span><span class="qm-cam"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-camera"/></svg></span></button>
 </dialog>
 
 <dialog id="waterDlg" class="sheet">
-  <div class="edhead"><h2>Water intake</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Water intake</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <div class="schips" id="wdChips" role="group" aria-label="Containers"></div>
   <div class="padval"><span id="wdVal">0</span> <small>oz</small></div>
   <div class="keypad" id="wdPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
@@ -372,14 +388,14 @@
 </dialog>
 
 <dialog id="weightDlg" class="sheet">
-  <div class="edhead"><h2>Weight</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Weight</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <div class="padval"><span id="wtVal">0</span> <small>lb</small></div>
   <div class="keypad" id="wtPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
   <button type="button" class="btn primary wide" id="wtLog">Log weight</button>
 </dialog>
 
 <dialog id="kcalDlg" class="sheet">
-  <div class="edhead"><h2>Enter kcal</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Enter kcal</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <div class="field"><label for="kcName">Name (optional)</label><input type="text" id="kcName" maxlength="60" placeholder="Quick calories"></div>
   <div class="field"><label for="kcKcal">Calories</label><input type="number" id="kcKcal" inputmode="numeric" min="0" max="5000"></div>
   <div class="three field">
@@ -393,21 +409,21 @@
 </dialog>
 
 <dialog id="fastStartDlg" class="sheet">
-  <div class="edhead"><h2>Started</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
-  <div class="field"><label for="fsWhen">When did this fast start?</label><input type="datetime-local" id="fsWhen"></div>
+  <div class="edhead"><h2 id="fsDlgTitle">Started</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <div class="field"><label for="fsWhen" id="fsWhenLbl">When did this fast start?</label><input type="datetime-local" id="fsWhen"></div>
   <p class="hint" id="fsErr"></p>
   <button type="button" class="btn primary wide" id="fsSave">Save</button>
 </dialog>
 
 <dialog id="favDlg">
-  <div class="edhead"><h2>Favorites</h2><button type="button" class="icon" id="favClose" aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Favorites</h2><button type="button" class="icon" id="favClose" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="lead">Tap a favorite to add it to today.</p>
   <div class="field"><label for="favMeal">Add as</label><select id="favMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
   <div id="favItems"></div>
 </dialog>
 
 <dialog id="edit">
-  <div class="edhead"><h2>Edit food</h2><button type="button" class="icon" id="edFav" aria-pressed="false" aria-label="Add to favorites">☆</button></div>
+  <div class="edhead"><h2>Edit food</h2><button type="button" class="icon" id="edFav" aria-pressed="false" aria-label="Add to favorites"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button></div>
   <div class="field"><label for="edName">Name</label><input type="text" id="edName" maxlength="80"></div>
   <div class="big"><div class="bignum"><span id="bigK">0</span><small>cal</small></div><div class="bigm" id="bigM"></div></div>
 
@@ -464,7 +480,7 @@
 
 
 <dialog id="layoutDlg" class="full">
-  <div class="edhead"><h2>Layout</h2><button type="button" class="icon" data-close aria-label="Close">×</button></div>
+  <div class="edhead"><h2>Layout</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="lead">Drag the handle or use the arrows to reorder. Turn an item off to hide it. Changes save right away.</p>
   <div class="lhead"><h3>Home cards</h3><button type="button" class="rec" id="homeLayoutReset">Reset to default</button></div>
   <div class="llist" id="homeList"></div>
@@ -542,7 +558,8 @@
     <div><strong>Fasting card on Home</strong><small>Start and end your own fasts. Logging food is always allowed.</small></div>
     <label class="sw"><input type="checkbox" id="sFastOn" aria-label="Intermittent fasting"><span></span></label>
   </div>
-  <div id="sFastHoursBox"><div class="field"><label for="sFastHours">Default fast length (hours)</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
+  <div id="sFastHoursBox"><div class="field"><span class="lbl">Fast length</span><div class="schips" id="sFastLen" role="radiogroup" aria-label="Fast length"><button type="button" class="schip" role="radio" data-h="12"><span>12h</span></button><button type="button" class="schip" role="radio" data-h="16"><span>16h</span></button><button type="button" class="schip" role="radio" data-h="18"><span>18h</span></button><button type="button" class="schip" role="radio" data-h="custom"><span>Custom</span></button></div></div>
+    <div class="field" id="sFastCustom"><label for="sFastHours">Hours</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
     <div class="switchrow" style="border-top:none;padding-top:0">
       <div><strong>Daily night window</strong><small>A fast starts and ends on its own every night.</small></div>
       <label class="sw"><input type="checkbox" id="sFastDaily" aria-label="Daily night window"><span></span></label>
@@ -590,6 +607,7 @@
 <script src="js/dhcheck.js"></script>
 <script src="js/foodlog.js"></script>
 <script src="js/pets.js"></script>
+<script src="js/celebrate.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/home.js"></script>

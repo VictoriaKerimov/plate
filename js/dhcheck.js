@@ -22,7 +22,7 @@ window.dhCheck = {
     const items = list.map(x => ({ ...x, e: find(x.day, x.id) })).filter(x => x.e);
     if (!items.length) return;
     try {
-      const text = items.map((x, n) => `${n + 1}. ${x.e.name}, ${amtText(x.e) || '1 serving'}${x.e.hall ? ` (${hallName(x.e.hall)} dining hall)` : ''}`).join('\n');
+      const text = items.map((x, n) => `${n + 1}. ${x.e.name}, ${x.e.composed && x.e.ing ? 'made of ' + x.e.ing.map(g => `${g.qty} ${g.unit} ${g.name}`).join(', ') : amtText(x.e) || '1 serving'}${x.e.hall ? ` (${hallName(x.e.hall)} dining hall)` : ''}`).join('\n');
       const raw = await callAI(CSYS, [{ type: 'text', text }], 600);
       const out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
       const diffs = [];

@@ -106,6 +106,10 @@ function renderHome(x){
   ring($('#qRing'), sc / 100, sc ? String(sc) : '');
   $('#qNum').textContent = sc ? `${sc} ${sc < 35 ? 'Low' : sc < 65 ? 'Okay' : sc < 85 ? 'Good' : 'Great'}` : 'No score yet';
   $('#qSub').textContent = sc ? 'Today’s food quality' : 'Log something to see a score';
+  const low = scoreLowerers(d), ql = $('#qList');
+  ql.hidden = !sc || !low.length;
+  ql.innerHTML = low.map(x => '<span class="ql"><b></b><span></span></span>').join('');
+  [...ql.children].forEach((r, i) => { r.querySelector('b').textContent = low[i].what; r.querySelector('span').textContent = low[i].fix; });
 
 
   /* Weight: neutral wording only */
@@ -116,8 +120,34 @@ function renderHome(x){
 
   renderFastCard();
   drawStatus();
+  if (typeof streakCheck === 'function') streakCheck();
 }
 window.renderHome = renderHome;
+
+/* ---- Food quality: the 3 things lowering today's score most ----
+   The score is each rated food's health (1 to 100) weighted by its calories (dayScore). A food costs the points it
+   keeps the score below 85 ("Great"): weight share x (85 - health). Ranked by cost, only those costing a point or
+   more. Each gets one gentle fix that respects the person's allergies, diet style and food simplicity. */
+const QF = [
+  { k: /\b(soda|cola|coke|pepsi|sprite|lemonade|sweet tea|energy drink|juice|slushie|frappuccino|milkshake)\b/i, fix: () => 'water or sparkling water would help' },
+  { k: /\b(fried|fries|tenders?|nuggets?|chips|tots|onion rings|wings|corn dog|mozzarella sticks)\b/i, fix: (c) => c.plain ? 'something plain and baked would help' : 'a grilled or baked version would help' },
+  { k: /\b(cookies?|cake|cupcake|brownie|candy|ice cream|donut|doughnut|chocolate|pastry|pie|muffin|cinnamon roll|dessert|sundae|fudge)\b/i, fix: (c) => c.plain ? 'a piece of fruit would help' : 'fruit with your sweet would help' },
+  { k: /\b(bacon|sausage|hot dog|pepperoni|salami|ham|bologna|jerky)\b/i, fix: (c) => c.vegan ? 'beans or tofu would help' : c.noEgg ? 'grilled chicken would help' : 'eggs or grilled chicken would help' },
+  { k: /\b(pizza|white bread|bagel|pasta|mac and cheese|ramen|croissant|pancakes?|waffles?|white rice|noodles)\b/i, fix: (c) => c.noGluten ? 'brown rice would help' : c.plain ? 'plain brown rice would help' : 'a whole grain version would help' }
+];
+function scoreLowerers(d){
+  const rated = ((d && d.entries) || []).filter(e => num(e.health) > 0); if (!rated.length) return [];
+  const W = rated.reduce((a, e) => a + Math.max(num(e.kcal), 25), 0);
+  const f = (profile && profile.food) || {}, al = (f.allergies || []).map(a => a.toLowerCase());
+  const ctx = { plain: num(f.simplicity) > 0 && num(f.simplicity) <= 2, vegan: f.diet === 'vegan', noEgg: f.diet === 'vegan' || al.includes('eggs'), noGluten: al.includes('gluten') };
+  const byName = {};
+  rated.forEach(e => { const n = (e.name || 'A food').trim(), c = Math.max(num(e.kcal), 25) / W * Math.max(0, 85 - num(e.health)); (byName[n.toLowerCase()] ||= { name: n, cost: 0 }).cost += c; });
+  return Object.values(byName).filter(x => x.cost >= 1).sort((a, b) => b.cost - a.cost).slice(0, 3).map(x => {
+    const q = QF.find(q => q.k.test(x.name));
+    return { what: `${x.name.length > 28 ? x.name.slice(0, 27) + '…' : x.name}: `, fix: q ? q.fix(ctx) : (ctx.plain ? 'a plain fruit or vegetable on the side would help' : 'adding a fruit or vegetable would help') };
+  });
+}
+$('#qList').onclick = () => showDataSection('quality');
 
 /* ---- Fasting card (spec: Fasting card look) ----
    Running: label, huge HH:MM:SS timer, a 108px END ring at the top-right (light track, accent progress with a dot at
@@ -153,24 +183,25 @@ function renderFastCard(){
   ctl.innerHTML = endRing();
   body.innerHTML = `<div class="fs-top"><div class="bignum fs-timer" id="fsTimer">00:00:00</div></div>
     <div class="fs-cols">
-      <div class="fs-col"><span>Started</span><b class="fs-started">${whenText(f.start)}<button type="button" class="fs-pen" id="fsEdit" aria-label="Edit start time"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></b></div>
-      <div class="fs-col"><span>Goal</span><b>${whenText(goalAt)}</b></div>
+      <div class="fs-col"><span>Started</span><b class="fs-started">${whenText(f.start)}<button type="button" class="fs-pen" id="fsEdit" aria-label="Edit start time">${ico('pencil')}</button></b></div>
+      <div class="fs-col"><span>Goal</span><b>${whenText(goalAt)}<button type="button" class="fs-pen" id="fsEditEnd" aria-label="Edit end time">${ico('pencil')}</button></b></div>
     </div>
     <p class="fs-reached" id="fsReached" hidden>Goal reached</p>
     <p class="fastnote" id="fastNote" hidden></p>`;
   $('#fsEnd').onclick = () => endFast();
-  $('#fsEdit').onclick = openStartEdit;
+  $('#fsEdit').onclick = () => openFastTime('start');
+  $('#fsEditEnd').onclick = () => openFastTime('end');
   tickFast();
 }
-/* Most recent finished fast; the row stays hidden until one exists. */
+/* Most recent finished fast; the row stays hidden until one exists. On the right only a green check when it reached
+   its goal, and nothing at all otherwise (no ring, no message). */
 function renderFastDone(){
   const all = store.get('plate.fasts', []), x = all[all.length - 1], row = $('#fsDone');
   if (!x || !(x.end > x.start)){ row.hidden = true; return; }
   row.hidden = false;
-  const len = x.end - x.start, frac = x.goal > 0 ? len / (x.goal * 36e5) : 1, done = frac >= 1;
+  const len = x.end - x.start, done = !(x.goal > 0) || len >= x.goal * 36e5 - 3e4;
   $('#fsDoneLen').textContent = durText(len);
-  const r = 19, C = 2 * Math.PI * r;
-  $('#fsDoneRing').innerHTML = `<svg viewBox="0 0 48 48" role="img" aria-label="${done ? 'Reached its goal' : Math.round(frac * 100) + '% of its goal'}"><circle cx="24" cy="24" r="${r}" class="fs-dtrk"/><circle cx="24" cy="24" r="${r}" class="fs-darc${done ? ' ok' : ''}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - Math.min(1, frac))).toFixed(2)}"/></svg>`;
+  $('#fsDoneRing').innerHTML = done ? ico('check').replace('aria-hidden="true"', 'role="img" aria-label="Reached its goal"') : '';
 }
 function tickFast(){
   const f = curFast();
@@ -194,15 +225,27 @@ window.afterLog = () => {
   n.hidden = false; n.textContent = 'Logged during your fast';
   clearTimeout(afterLog.t); afterLog.t = setTimeout(() => { n.hidden = true; }, 6000);
 };
-function openStartEdit(){
+/* Pencils on the card: Started edits the start, Goal edits the end time of this fast only (its goal length follows;
+   the default length in Settings stays as it is). */
+function openFastTime(which){
   const f = curFast(); if (!f) return;
-  const d = new Date(f.start), loc = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  const end = which === 'end', t0 = end ? f.start + f.goal * 36e5 : f.start;
+  const d = new Date(t0), loc = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  $('#fsDlgTitle').textContent = end ? 'Goal' : 'Started';
+  $('#fsWhenLbl').textContent = end ? 'When should this fast end?' : 'When did this fast start?';
   $('#fsWhen').value = loc; $('#fsErr').textContent = '';
   $('#fsSave').onclick = () => {
-    const t = new Date($('#fsWhen').value).getTime();
+    const t = new Date($('#fsWhen').value).getTime(), g = curFast();
     if (!(t > 0)) return $('#fsErr').textContent = 'Pick a date and time.';
-    if (t > Date.now()) return $('#fsErr').textContent = 'The start time can’t be in the future.';
-    setFastPatch({ start: t }); $('#fastStartDlg').close();
+    if (!g) return $('#fastStartDlg').close();
+    if (end){
+      if (t <= g.start + 6e4) return $('#fsErr').textContent = 'The end time has to be after the start time.';
+      setFastPatch({ goal: Math.round((t - g.start) / 36e5 * 100) / 100 });
+    } else {
+      if (t > Date.now()) return $('#fsErr').textContent = 'The start time can’t be in the future.';
+      setFastPatch({ start: t });
+    }
+    $('#fastStartDlg').close();
   };
   $('#fastStartDlg').showModal();
 }
@@ -276,7 +319,20 @@ $('#kcLog').onclick = () => {
   const e = { id: Date.now(), name: ($('#kcName').value.trim() || 'Quick calories').slice(0, 60), kcal: k, p: num($('#kcP').value), c: num($('#kcC').value), f: num($('#kcF').value), fiber: 0, sugar: 0, sodium: 0, meal, hall: '', simple: true };
   $('#kcalDlg').close(); commitLog([e], 0, `Logged ${e.name}.`);
 };
-$('#calPlus').onclick = () => openQuick();   // the old Log food sheet is retired; the + menu has every way to log
+/* Calories card "+": its own Log food page (spec section 8), not the quick menu. The pet sits above three big
+   buttons that open the same screens as the quick menu, and "Enter calories" keeps manual entry reachable. */
+function openLogPage(){
+  if (isFuture()) selectDay(dayKey());
+  const p = (profile && profile.pet) || {};
+  $('#lfPet').innerHTML = typeof petSVG === 'function' ? petSVG(p.species || 'fox', 'happy', p.name || 'Your pet') : '';
+  $('#lfDlg').showModal();
+}
+const lf = fn => () => { $('#lfDlg').close(); fn(); };
+$('#lfScan').onclick = lf(() => openCamera());
+$('#lfDescribe').onclick = lf(() => openDescribe());   // inside the tap, so the iPhone keyboard comes up
+$('#lfDining').onclick = lf(() => openDining());
+$('#lfKcal').onclick = lf(openKcal);
+$('#calPlus').onclick = openLogPage;
 $('#waterPlus').onclick = openWater;
 $('#weightPlus').onclick = openWeight;
 

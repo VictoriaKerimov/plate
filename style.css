@@ -951,3 +951,99 @@ main>header #date,.homefoot,.homefoot a{color:var(--onmuted)}
 .fs-cols{grid-template-columns:auto auto;justify-content:start;column-gap:clamp(16px,6vw,36px)}
 .fs-col b{font-size:clamp(15px,4.6vw,18px)}
 @media (max-width:360px){.fs-pen{width:30px;margin-left:0}}
+/* ---- Cartoon icon set (spec 2c): img/icons/sprite.svg, drawn as is (never recoloured). One box size per place. ---- */
+svg.ic{display:block;width:24px;height:24px;fill:none!important;stroke:none!important;overflow:visible;flex:0 0 auto}
+.tb svg.ic{width:28px;height:28px}
+.plus svg.ic{width:30px;height:30px}
+.sbtn .sico svg.ic{width:40px;height:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.sbtn.zero .sico svg.ic{opacity:.45;filter:grayscale(.7) drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.hbtns .icon svg.ic,.icon svg.ic{width:24px;height:24px}
+.icon.glass svg.ic{width:28px;height:28px}
+.cplus{background:#efedf5}
+.cplus svg.ic,.swapbtn svg.ic,.cmenu svg.ic{width:24px;height:24px}
+.qm-ic svg.ic{width:28px;height:28px}
+.qm-ic{background:#fff}
+.qm-cam svg.ic{width:34px;height:34px}
+.cam-x svg.ic,.desc-x svg.ic{width:26px;height:26px}
+.fs-pen svg.ic{width:20px;height:20px}
+.fs-dring svg.ic{width:48px;height:48px}
+.streak .fl svg.ic{width:20px;height:20px}
+.dh-star svg.ic,.dh-hstar svg.ic{width:24px;height:24px}
+.dh-star svg.ic.off{opacity:.35;filter:grayscale(1)}
+#edFav svg.ic{width:24px;height:24px;opacity:.35;filter:grayscale(1)}
+#edFav.faved svg.ic{opacity:1;filter:none}
+#favOpen{display:flex;align-items:center;justify-content:center;gap:8px}
+/* ---- Log food page (Calories card "+") ---- */
+dialog.lf{background:var(--page);color:var(--ontext)}
+dialog.lf[open]{display:flex;flex-direction:column;gap:14px}
+.lf-head{display:flex;justify-content:flex-start}
+.lf-head .icon{background:#fff;border:none}
+.lf-pet{flex:1 1 auto;min-height:150px;max-height:300px;display:flex;justify-content:center;align-items:flex-end}
+.lf-pet svg{height:100%;width:auto;max-width:100%;display:block}
+.lf-opts{display:grid;gap:12px}
+.lf-opt{display:flex;align-items:center;gap:16px;min-height:76px;padding:16px 20px;border:none;border-radius:var(--r);background:#fff;color:#1d1733;font:800 20px var(--font);text-align:left;cursor:pointer;transition:transform .12s}
+.lf-opt:active{transform:scale(.98)}
+.lf-opt svg.ic{width:40px;height:40px}
+.lf-kcal{align-self:center;min-height:44px;padding:0 12px;color:var(--ontext);font-size:17px;text-decoration:underline;text-underline-offset:3px}
+/* ---- Pinned headers keep rounded corners (spec): the strip is drawn by ::after (white, rounded); while pinned,
+   ::before paints the page colour behind its top corners so the card body sliding under it never squares them. ---- */
+.hcards .chead,#dataSecs .dsec-bar{background:none!important;box-shadow:none!important}
+.hcards .chead::after,#dataSecs .dsec-bar::after{content:"";position:absolute;inset:0;background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
+.hcards .chead.pinned::before,#dataSecs .dsec-bar.pinned::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--r);background:var(--page);z-index:-1;pointer-events:none}
+/* ---- White cards on Data, Workouts and Meals (spec: one card component, cards stay white on the purple) ---- */
+#dataSecs>.dsec,#tabWork .card,#tabMeals .card{--text:#1d1733;--muted:#6f6890;--s1:#fff;--s2:#f0ecfb;--line:#e4def8;--accent2:#5b3fd1;--on:#1a1033;color:var(--text)}
+#tabWork .card,#tabMeals .card{background:#fff;border:none}
+#dataSecs{gap:12px}
+#dataSecs>.dsec{padding:0 20px 20px;isolation:isolate;border-radius:var(--r)}
+#dataSecs>.dsec::before{content:"";position:absolute;inset:0 0 calc(var(--strip) + 18px);background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
+#dataSecs .dsec-bar{margin:0 -20px 4px;padding:0 20px}
+#dataSecs .dsec-bar h2,#dataSecs .dsec-bar:not(.pinned) h2{font-size:15px;font-weight:600;color:var(--muted)}
+#dataSecs .dsec-body>.card{background:none;border:none;border-radius:0;padding:0;box-shadow:none}
+#dataSecs .hero{background:none}
+/* The cartoon icons have dark outlines, so the tab pill is white (with its faint grey outline) to keep them readable. */
+.tabbar::before{background:#fff;border-color:#dcd8e6}
+.tb-ind{background:#e4dcff}
+/* Food quality: up to 3 things lowering the score */
+.qlist{display:grid;gap:8px;width:100%;margin:14px 0 0;padding:12px 14px;border:none;border-radius:18px;background:#f5f3fa;text-align:left;cursor:pointer;color:#1d1733;font:500 15px/1.35 var(--font)}
+.qlist[hidden]{display:none}
+.qlist .ql b{font-weight:700}
+.qlist .ql span{color:#4a4366}
+/* ---- Full-page celebrations (streak, end fast) ---- */
+.celeb{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));background:rgba(16,10,36,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .25s ease;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#fff;text-align:center}
+.celeb.in{opacity:1}
+.celeb.out{opacity:0}
+.celeb-in{display:grid;justify-items:center;gap:6px;position:relative}
+.celeb-row{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.celeb-fire{position:relative;width:min(52vw,220px);aspect-ratio:1}
+.celeb-fire svg.ic{width:100%;height:100%;transform-origin:50% 90%;animation:cfPop .6s cubic-bezier(.2,1.6,.4,1) both,cfFlick .5s ease-in-out .6s infinite alternate}
+.celeb-pet{width:min(32vw,140px);animation:cfPop .6s cubic-bezier(.2,1.6,.4,1) .15s both}
+.celeb-pet svg{width:100%;height:auto;display:block}
+.celeb-pet.solo{width:min(56vw,230px)}
+.celeb-check{width:min(46vw,190px);animation:cfPop .6s cubic-bezier(.2,1.6,.4,1) both}
+.celeb-check svg.ic{width:100%;height:auto;aspect-ratio:1}
+.celeb-big{margin:8px 0 0;font:900 clamp(30px,9vw,42px)/1.1 var(--font);letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.celeb-n{font-variant-numeric:tabular-nums}
+.celeb-sub{margin:0;font:800 24px var(--font);opacity:.9}
+.celeb-embers i{position:absolute;left:50%;bottom:30%;width:9px;height:9px;margin-left:var(--x);border-radius:50%;background:#ffd24d;box-shadow:0 0 8px #ff8a3d;opacity:0;animation:cfEmber 1.4s ease-out var(--d) infinite}
+.celeb-conf i{position:absolute;top:-20px;left:var(--x);width:10px;height:16px;border-radius:3px;transform:rotate(var(--r));animation:cfFall 2.4s cubic-bezier(.3,.6,.5,1) var(--d) both}
+.celeb-fast.calm .celeb-big{font-size:clamp(26px,8vw,36px)}
+@keyframes cfPop{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cfFlick{0%{transform:scale(1) rotate(-2deg)}100%{transform:scale(1.05,.97) rotate(2deg)}}
+@keyframes cfEmber{0%{transform:translateY(0) scale(1);opacity:0}15%{opacity:1}100%{transform:translateY(-140px) scale(.4);opacity:0}}
+@keyframes cfFall{0%{transform:translateY(0) rotate(var(--r))}100%{transform:translateY(110vh) rotate(calc(var(--r) + 540deg))}}
+.celeb.still *,.celeb.still svg.ic{animation:none!important}
+.celeb.still .celeb-conf,.celeb.still .celeb-embers{display:none}
+@media (prefers-reduced-motion:reduce){.celeb{transition:none}}
+/* ---- Composed dishes: parts in the serving sheet, and the Add ingredient picker ---- */
+.sv-parts{margin-top:14px}
+.sv-parts .st-row{grid-template-columns:minmax(0,1fr) 52px 60px 36px 28px;gap:4px}
+.sv-parts .st-amt{width:52px}
+.sv-parts .st-u{font-size:13px;color:#6f6890;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-parts .st-del{width:28px;height:40px;border:none;background:none;color:#8a83a6;font-size:20px;cursor:pointer}
+.sv-save{border-top:none;padding-top:10px}
+.sv-save[hidden]{display:none}
+#svAddIng{margin-top:10px}
+dialog.pk .dh-search{margin:6px 0 12px}
+.pk-row{width:100%;background:none;border:none;border-top:1px solid #eee9fa;text-align:left;font:inherit;color:inherit}
+.pk-row:first-child{border-top:none}
+.pk-add{display:block;margin:14px auto 0;min-height:44px}
