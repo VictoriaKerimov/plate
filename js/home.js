@@ -70,8 +70,10 @@ function sizeScene(){
 }
 /* The scene's colours fade into the page colour with the scroll position: none at 0, fully faded by 280px. */
 let fadeQ = false;
-function fadeScene(){ fadeQ = false; const f = $('#sceneFade'); if (f) f.style.opacity = Math.max(0, Math.min(1, scrollY / 280)).toFixed(3); }
-addEventListener('scroll', () => { if (!fadeQ){ fadeQ = true; requestAnimationFrame(fadeScene); } }, { passive: true });
+const CSS_SCROLL = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
+function fadeScene(){ fadeQ = false; if (CSS_SCROLL) return; const f = $('#sceneFade'); if (f) f.style.opacity = Math.max(0, Math.min(1, scrollY / 280)).toFixed(3); }
+/* Pure CSS (scroll-driven animation) where supported; this passive listener is only the fallback. */
+if (!CSS_SCROLL) addEventListener('scroll', () => { if (!fadeQ){ fadeQ = true; requestAnimationFrame(fadeScene); } }, { passive: true });
 addEventListener('resize', () => { sizeScene(); fadeScene(); });
 
 /* Home always shows today: no week strip or month picker (spec). Past days are in Data > Streak calendar. */
@@ -309,20 +311,8 @@ $('#wtLog').onclick = () => {
   const all = weights(); all.push({ t: Date.now(), lb: v }); store.set('plate.weights', all.slice(-1000));
   $('#weightDlg').close(); render();
 };
-function openKcal(){
-  ['#kcName', '#kcKcal', '#kcP', '#kcC', '#kcF'].forEach(s => $(s).value = ''); $('#kcErr').textContent = '';
-  const m = mealFor(new Date()); document.querySelectorAll('input[name=kcMeal]').forEach(r => r.checked = r.value === m);
-  $('#kcalDlg').showModal();
-}
-$('#kcLog').onclick = () => {
-  const k = Math.round(+$('#kcKcal').value);
-  if (!(k > 0 && k <= 5000)) return $('#kcErr').textContent = 'Enter calories between 1 and 5,000.';
-  const meal = (document.querySelector('input[name=kcMeal]:checked') || {}).value || mealFor(new Date());
-  const e = { id: Date.now(), name: ($('#kcName').value.trim() || 'Quick calories').slice(0, 60), kcal: k, p: num($('#kcP').value), c: num($('#kcC').value), f: num($('#kcF').value), fiber: 0, sugar: 0, sodium: 0, meal, hall: '', simple: true };
-  $('#kcalDlg').close(); commitLog([e], 0, `Logged ${e.name}.`);
-};
-/* Calories card "+": its own Log food page (spec section 8), not the quick menu. The pet sits above three big
-   buttons that open the same screens as the quick menu, and "Enter calories" keeps manual entry reachable. */
+/* Calories card "+": its own Log food page (spec section 8), not the quick menu. The pet sits above four big
+   buttons: Scan food, Describe and Dining hall (the same screens as the quick menu) and Favorites. */
 function openLogPage(){
   if (isFuture()) selectDay(dayKey());
   $('#lfDlg').showModal();
@@ -330,11 +320,11 @@ function openLogPage(){
   if (typeof petOnce === 'function') petOnce($('#lfPet'), $('#lfBubBox'), $('#lfBub'));
 }
 /* The options open on top of this page, so their close button comes back here (no replay of the petting).
-   Logging food from Scan food, Describe or Enter calories finishes on Home (js/log.js commitLog). */
+   Logging food from Scan food or Describe finishes on Home (js/log.js commitLog). */
 $('#lfScan').onclick = () => openCamera();
 $('#lfDescribe').onclick = () => openDescribe();   // inside the tap, so the iPhone keyboard comes up
 $('#lfDining').onclick = () => openDining();
-$('#lfKcal').onclick = () => openKcal();
+$('#lfFavs').onclick = () => openFavorites();
 $('#calPlus').onclick = openLogPage;
 $('#waterPlus').onclick = openWater;
 $('#weightPlus').onclick = openWeight;
@@ -358,7 +348,7 @@ const qm = fn => () => { $('#quickMenu').close(); fn(); };
 $('#qmWeightBtn').onclick = qm(openWeight);
 $('#qmWaterBtn').onclick = qm(openWater);
 $('#qmFastBtn').onclick = qm(() => curFast() ? endFast() : startFast(fastHours()));
-$('#qmKcal').onclick = qm(openKcal);
+$('#qmFavs').onclick = qm(() => openFavorites());
 /* Describe must open inside the tap so the iPhone keyboard comes up (capture.js). */
 $('#qmDescribe').onclick = qm(() => openDescribe());
 $('#qmScan').onclick = qm(() => openCamera());
@@ -370,6 +360,8 @@ homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#ho
   names: { cal: 'Calories', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' }, notes: { fast: 'Only shows when fasting is on' } });
 /* Settings > Layout: Home cards and Data sections */
 $('#openLayout').onclick = () => { homeL.renderList(); dataLayout.renderList(); $('#layoutDlg').showModal(); };
+/* Change order (bottom of Home): Settings > Layout, scrolled to the Home cards list. */
+$('#changeOrder').onclick = () => { $('#openLayout').click(); requestAnimationFrame(() => { $('#layoutDlg').scrollTop = 0; }); };
 
 drawScene(); setInterval(drawScene, 300000);
 })();

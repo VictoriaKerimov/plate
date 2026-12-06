@@ -42,7 +42,7 @@
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
         <div class="card hcard" id="hc-cal">
-          <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-swap"/></svg></button></span></div><button type="button" class="cplus" id="calPlus" aria-label="Log food"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
+          <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-swap"/></svg></button></span></div><button type="button" class="cplus" id="calPlus" aria-label="Log food"><svg class="cpl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26"/></svg></button>
           <div class="bignum" id="calBig">0</div>
           <div class="minibars" id="calBars"></div>
           <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
@@ -50,7 +50,7 @@
       </section>
       <section class="dsec" data-sec="water">
         <div class="card hcard" id="hc-water">
-          <div class="chead"><span class="clbl">Water</span></div><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
+          <div class="chead"><span class="clbl">Water</span></div><button type="button" class="cplus" id="waterPlus" aria-label="Add to Water"><svg class="cpl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26"/></svg></button>
           <div class="bignum" id="waterBig">0 oz</div>
           <div class="cups" id="cups"></div>
           <button type="button" class="wover" id="wOver" hidden></button>
@@ -76,13 +76,14 @@
       </section>
       <section class="dsec" data-sec="weight">
         <div class="card hcard" id="hc-weight">
-          <div class="chead"><span class="clbl">Weight</span></div><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
+          <div class="chead"><span class="clbl">Weight</span></div><button type="button" class="cplus" id="weightPlus" aria-label="Add to Weight"><svg class="cpl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26"/></svg></button>
           <div class="bignum" id="weightBig">No weight yet</div>
           <p class="csub" id="weightSub"></p>
           <div class="cfoot"><span></span><button type="button" class="cmenu" data-menu="weight" aria-label="Weight settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
         </div>
       </section>
     </div>
+    <button type="button" class="btn chgorder" id="changeOrder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 4L5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/></svg>Change order</button>
     <p class="foot homefoot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
   </section>
 
@@ -285,16 +286,31 @@
 <dialog id="svDlg" class="sheet" aria-labelledby="svName">
   <div class="edhead"><h2 id="svName"></h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="hint" id="svPer"></p>
+  <div id="svBuild" hidden>
+    <div class="field"><label for="svRName">Recipe name</label><input type="text" id="svRName" maxlength="50" autocomplete="off" placeholder="e.g. My grill bowl"></div>
+    <div class="switchrow sv-save"><div><strong>Show in all halls</strong></div><label class="sw"><input type="checkbox" id="svRAll" aria-label="Show in all halls"><span></span></label></div>
+  </div>
   <div class="sv-step"><button type="button" class="icon" id="svMinus" aria-label="Less">−</button><div><b id="svQty"></b><small id="svAmt"></small></div><button type="button" class="icon" id="svPlus" aria-label="More">+</button></div>
   <div class="bignum sv-kcal" id="svKcal"></div>
   <p class="est-mac" id="svMac"></p>
   <div class="sv-parts dh-card" id="svParts"></div>
   <button type="button" class="btn wide" id="svAddIng">Add ingredient</button>
   <div class="switchrow sv-save" id="svSaveRow" hidden><div><strong>Save my version</strong></div><label class="sw"><input type="checkbox" id="svSave" aria-label="Save my version"><span></span></label></div>
+  <button type="button" class="linkbtn sv-torec" id="svToRecipe" hidden>Save as recipe</button>
+  <div id="svUse">
   <p class="lbl mealq">Which meal?</p>
   <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="svMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="svMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="svMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="svMeal" value="Snack"><span>Snack</span></label></div>
   <button type="button" class="btn primary wide" id="svLog">Log it</button>
+  </div>
+  <button type="button" class="btn primary wide" id="svRSave" hidden>Save recipe</button>
+  <div class="sv-mine" id="svRLinks" hidden><button type="button" class="linkbtn" id="svREdit">Edit recipe</button><button type="button" class="linkbtn" id="svRDel">Delete recipe</button></div>
   <div class="sv-mine" id="svMine" hidden><button type="button" class="linkbtn" id="svEdit">Edit this food</button><button type="button" class="linkbtn" id="svDel">Delete it</button></div>
+</dialog>
+
+<dialog id="rcDlg" class="sheet rc" aria-labelledby="rcTitle">
+  <div class="edhead"><h2 id="rcTitle">My recipes</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <button type="button" class="btn primary wide" id="rcNew">New recipe</button>
+  <div class="dh-card rc-list" id="rcList"></div>
 </dialog>
 
 <dialog id="pkDlg" class="sheet pk" aria-labelledby="pkTitle">
@@ -307,6 +323,13 @@
 <dialog id="afDlg" class="sheet af" aria-labelledby="afTitle">
   <div class="edhead"><h2 id="afTitle">Add food</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="hint af-lead">Saved on this phone and shown in all three halls.</p>
+  <div id="afWhere">
+    <p class="lbl mealq">Meal</p>
+    <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="afMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="afMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="afMeal" value="Dinner"><span>Dinner</span></label></div>
+    <div class="field"><label for="afStation">Station or section</label><select id="afStation"></select></div>
+    <p class="lbl mealq">How often</p>
+    <div class="seg" role="radiogroup" aria-label="How often"><label><input type="radio" name="afOften" value="daily" checked><span>Every day</span></label><label><input type="radio" name="afOften" value="today"><span>Just today</span></label></div>
+  </div>
   <div class="seg af-modes" id="afModes" role="radiogroup" aria-label="How to add"><label><input type="radio" name="afMode" value="info" checked><span>Nutrition info</span></label><label><input type="radio" name="afMode" value="photo"><span>Photo</span></label><label><input type="radio" name="afMode" value="describe"><span>Describe</span></label></div>
   <div id="afAI" hidden>
     <div id="afPhotoBox"><button type="button" class="btn wide" id="afPick">Take or choose a photo</button><img id="afImg" class="est-img af-img" alt="Food photo" hidden><p class="hint">A photo of the food, or of its nutrition label.</p></div>
@@ -343,6 +366,7 @@
     <p class="lbl mealq">Which meal?</p>
     <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="stMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="stMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="stMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="stMeal" value="Snack"><span>Snack</span></label></div>
     <button type="button" class="btn primary wide" id="stLog">Log it</button>
+    <button type="button" class="linkbtn st-edit" id="stToRecipe" hidden>Save as recipe</button>
     <button type="button" class="linkbtn st-edit" id="stEdit">Edit this station</button>
   </div>
   <div id="stEditBar" hidden>
@@ -361,7 +385,7 @@
     <button type="button" class="lf-opt" id="lfScan"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-camera"/></svg><span>Scan food</span></button>
     <button type="button" class="lf-opt" id="lfDescribe"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg><span>Describe</span></button>
     <button type="button" class="lf-opt" id="lfDining"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg><span>Dining hall</span></button>
-    <button type="button" class="lf-opt" id="lfKcal"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-kcal"/></svg><span>Enter calories</span></button>
+    <button type="button" class="lf-opt" id="lfFavs"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg><span>Favorites</span></button>
   </div>
 </dialog>
 
@@ -372,7 +396,7 @@
     <div class="qm-row" id="qmFastRow"><div><strong>Fasting</strong><small id="qmFast"></small></div><button type="button" class="qm-ic qm-word" id="qmFastBtn">Start</button></div>
   </div>
   <div class="qm-btns">
-    <button type="button" id="qmKcal"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-kcal"/></svg></span>Enter kcal</button>
+    <button type="button" id="qmFavs"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></span>Favorites</button>
     <button type="button" id="qmDescribe"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg></span>Describe</button>
     <button type="button" id="qmDining"><span class="qm-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg></span>Dining hall</button>
   </div>
@@ -393,20 +417,6 @@
   <div class="padval"><span id="wtVal">0</span> <small>lb</small></div>
   <div class="keypad" id="wtPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
   <button type="button" class="btn primary wide" id="wtLog">Log weight</button>
-</dialog>
-
-<dialog id="kcalDlg" class="sheet">
-  <div class="edhead"><h2>Enter kcal</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <div class="field"><label for="kcName">Name (optional)</label><input type="text" id="kcName" maxlength="60" placeholder="Quick calories"></div>
-  <div class="field"><label for="kcKcal">Calories</label><input type="number" id="kcKcal" inputmode="numeric" min="0" max="5000"></div>
-  <div class="three field">
-    <div><label for="kcP">Protein g</label><input type="number" id="kcP" inputmode="decimal" min="0" placeholder="Optional"></div>
-    <div><label for="kcC">Carbs g</label><input type="number" id="kcC" inputmode="decimal" min="0" placeholder="Optional"></div>
-    <div><label for="kcF">Fat g</label><input type="number" id="kcF" inputmode="decimal" min="0" placeholder="Optional"></div>
-  </div>
-  <div class="field"><span class="lbl">Meal</span><div class="seg mealseg" id="kcMealSeg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="kcMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="kcMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="kcMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="kcMeal" value="Snack"><span>Snack</span></label></div></div>
-  <p class="hint" id="kcErr"></p>
-  <button type="button" class="btn primary wide" id="kcLog">Log it</button>
 </dialog>
 
 <dialog id="fastStartDlg" class="sheet">

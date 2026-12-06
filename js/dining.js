@@ -48,15 +48,15 @@ const openMeal = () => { const m = mealFor(new Date()); return m === 'Snack' ? '
 function show(v){
   view = v;
   dlg.dataset.view = v;
-  $('#dhBack').setAttribute('aria-label', v === 'halls' ? 'Close' : 'Back');
-  $('#dhBack').innerHTML = v === 'halls'
-    ? ico('close') : ico('back');
+  const closes = v === 'halls' || (v === 'favs' && back === 'close');   // Favorites opened on its own closes back to its opener
+  $('#dhBack').setAttribute('aria-label', closes ? 'Close' : 'Back');
+  $('#dhBack').innerHTML = closes ? ico('close') : ico('back');
   $('#dhTitle').textContent = v === 'halls' ? 'Dining hall' : v === 'favs' ? 'Favorites' : short(hall);
-  $('#dhStar').hidden = v === 'favs'; $('#dhAdd').hidden = v === 'favs';
+  $('#dhStar').hidden = v === 'favs'; $('#dhAdd').hidden = v !== 'hall';   // Add food lives on each hall page only
   $('#dhHalls').hidden = v !== 'halls'; $('#dhHall').hidden = v !== 'hall'; $('#dhFavs').hidden = v !== 'favs';
   dlg.scrollTop = 0;
 }
-$('#dhBack').onclick = () => { if (view === 'halls') dlg.close(); else if (view === 'favs') { show(back); if (back === 'hall') drawHall(); } else show('halls'); };
+$('#dhBack').onclick = () => { if (view === 'halls' || (view === 'favs' && back === 'close')) dlg.close(); else if (view === 'favs') { show(back); if (back === 'hall') drawHall(); } else show('halls'); };
 $('#dhStar').onclick = () => {
   back = view; const ml = mealFor(new Date());
   document.querySelectorAll('input[name=dfMeal]').forEach(r => r.checked = r.value === ml);
@@ -99,8 +99,10 @@ function drawList(){
   let any = false;
   /* Build your own stations (js/stations.js) */
   if (window.stationsSection){ const sec = stationsSection(hall, q); if (sec){ list.append(sec); any = true; } }
-  /* Foods the person added themselves show in every hall */
-  const mine = (window.myFoods ? myFoods() : []).filter(i => !q || i.name.toLowerCase().includes(q));
+  /* Foods the person added themselves show in every hall, under their meal and station.
+     Older ones saved before meals and stations existed keep their own "Added by you" section. */
+  const mineAll = (window.myFoods ? myFoods() : []).filter(i => !q || i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q));
+  const mine = mineAll.filter(i => !i.meal);
   if (mine.length){
     any = true;
     const det = el('details', 'dh-meal'); det.open = true;
@@ -109,7 +111,11 @@ function drawList(){
     det.append(sum, card); list.append(det);
   }
   MEAL3.forEach(ml => {
-    const items = q ? lists[ml].filter(i => i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q)) : lists[ml];
+    const items = (q ? lists[ml].filter(i => i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q)) : lists[ml]).slice();
+    mineAll.filter(i => i.meal === ml).forEach(f => {
+      let at = -1; items.forEach((x, j) => { if ((x.station || '') === f.station) at = j; });
+      at < 0 ? items.push(f) : items.splice(at + 1, 0, f);
+    });
     if (!items.length) return;
     any = true;
     const det = el('details', 'dh-meal'); det.open = !!q || ml === openMeal();
@@ -162,7 +168,8 @@ const dishMine = () => store.get('plate.dishMine', {});
 let sv = null;
 function openServing(m, h){
   const saved = dishMine()[mineKey(h, m)];
-  sv = { m, h, b: parseServing(m.serving), parts: saved ? JSON.parse(JSON.stringify(saved)) : [partOf(m, 1, true)], fromSaved: !!saved };
+  sv = { mode: 'dish', m, h, b: parseServing(m.serving), parts: saved ? JSON.parse(JSON.stringify(saved)) : [partOf(m, 1, true)], fromSaved: !!saved };
+  showMode();
   $('#svName').textContent = m.name;
   $('#svPer').textContent = `1 serving is ${m.serving || '1 serving'} · ${Math.round(num(m.cal))} kcal · ${short(h)}`;
   $('#svMine').hidden = !m.mine;
@@ -183,9 +190,23 @@ function drawServing(){
   $('#svMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
   $('#svMinus').disabled = !bp || s <= .25; $('#svPlus').disabled = !bp;
   drawParts();
-  const changed = !plain() || s !== 1;
-  $('#svSaveRow').hidden = !changed && !sv.fromSaved;
+  const changed = !plain() || s !== 1, dish = sv.mode === 'dish';
+  $('#svSaveRow').hidden = !dish || (!changed && !sv.fromSaved);
+  $('#svToRecipe').hidden = !dish || !changed;
   $('#svLog').disabled = !onParts().length;
+  $('#svRSave').disabled = !onParts().length;
+  dlgSv.querySelector('.sv-step').hidden = !bp;
+}
+const dlgSv = $('#svDlg');
+/* Sheet modes: 'dish' (a menu dish), 'recipe' (logging a saved recipe), 'build' (new or editing a recipe). */
+function showMode(){
+  const md = sv.mode;
+  $('#svBuild').hidden = md !== 'build';
+  $('#svUse').hidden = md === 'build';
+  $('#svRSave').hidden = md !== 'build';
+  $('#svRLinks').hidden = md === 'dish' || (md === 'build' && !sv.rid);
+  $('#svREdit').hidden = md !== 'recipe'; $('#svRDel').hidden = md !== 'build';
+  if (md !== 'dish') $('#svMine').hidden = true;
 }
 function drawParts(){
   const box = $('#svParts'); box.innerHTML = '';
@@ -225,10 +246,13 @@ function composedEntry(meal){
 }
 $('#svLog').onclick = () => {
   const meal = (document.querySelector('input[name=svMeal]:checked') || {}).value || mealFor(new Date());
-  const all = dishMine(), k = mineKey(sv.h, sv.m);
-  if (!$('#svSaveRow').hidden && $('#svSave').checked){ all[k] = sv.parts; store.set('plate.dishMine', all); }
-  else if (all[k] && !$('#svSave').checked){ delete all[k]; store.set('plate.dishMine', all); }
-  const e = plain() ? entryFrom(sv.m, sv.h, num(basePart().amt), meal) : composedEntry(meal);
+  if (sv.mode === 'dish'){
+    const all = dishMine(), k = mineKey(sv.h, sv.m);
+    if (!$('#svSaveRow').hidden && $('#svSave').checked){ all[k] = sv.parts; store.set('plate.dishMine', all); }
+    else if (all[k] && !$('#svSave').checked){ delete all[k]; store.set('plate.dishMine', all); }
+  }
+  const e = sv.mode === 'dish' && plain() ? entryFrom(sv.m, sv.h, num(basePart().amt), meal) : composedEntry(meal);
+  if (sv.mode === 'recipe'){ e.src = 'recipe'; e.recipeId = sv.rid; }   // recipes skip the AI sanity check
   $('#svDlg').close(); logOne(e);
 };
 
@@ -238,6 +262,7 @@ function pickItems(){
   const add = i => { const k = mkey(i); if (seen.has(k) || /\bBAR\b/i.test(i.serving || '')) return; seen.add(k); out.push(i); };
   (window.myFoods ? myFoods() : []).forEach(add);
   MEAL3.forEach(ml => (((menuData && menuData.meals) || {})[ml] || []).forEach(add));
+  if (window.stationFoods) stationFoods(sv ? sv.h : hall).forEach(add);   // station ingredients, per their usual unit
   return out;
 }
 function drawPick(){
@@ -256,6 +281,80 @@ function drawPick(){
 $('#svAddIng').onclick = () => { $('#pkSearch').value = ''; drawPick(); $('#pkDlg').showModal(); };
 $('#pkSearch').addEventListener('input', drawPick);
 $('#pkNew').onclick = () => { $('#pkDlg').close(); if (window.openAddFood) openAddFood(); };
+
+/* ---- My recipes: built from any of a hall's foods, saved on the device (plate.recipes) ----
+   { id, name, hall, all (show in all halls), parts } — parts are the same as a composed dish's. */
+const recipes = () => store.get('plate.recipes', []);
+const saveRecipes = l => store.set('plate.recipes', l);
+const recipesFor = h => recipes().filter(r => r.all || r.hall === h);
+const recTotal = r => r.parts.filter(x => x.on && num(x.amt) > 0).reduce((t, x) => t + x.per.cal * num(x.amt), 0);
+function openRecipe(r){
+  sv = { mode: 'recipe', rid: r.id, m: { name: r.name }, h: hall || r.hall, parts: JSON.parse(JSON.stringify(r.parts)) };
+  $('#svName').textContent = r.name;
+  $('#svPer').textContent = `Your recipe · ${r.all ? 'All halls' : short(r.hall)}`;
+  const ml = mealFor(new Date()); document.querySelectorAll('input[name=svMeal]').forEach(x => x.checked = x.value === ml);
+  showMode(); drawServing(); if (!dlgSv.open) dlgSv.showModal();
+}
+/* The builder: a name, foods from this hall with amounts and live totals, "Show in all halls", Save. */
+function openBuilder(parts, name, rid){
+  const old = rid && recipes().find(r => r.id === rid);
+  sv = { mode: 'build', rid: old ? old.id : null, m: { name: name || '' }, h: old ? old.hall : hall, parts: JSON.parse(JSON.stringify(parts || [])).map(x => { delete x.base; return x; }) };
+  $('#svName').textContent = old ? 'Edit recipe' : 'New recipe';
+  $('#svPer').textContent = `Pick foods from ${short(sv.h)} and set the amounts.`;
+  $('#svRName').value = old ? old.name : (name || ''); $('#svRAll').checked = !!(old && old.all);
+  showMode(); drawServing(); if (!dlgSv.open) dlgSv.showModal();
+}
+window.openRecipeBuilder = (parts, name) => openBuilder(parts, name);
+$('#svToRecipe').onclick = () => openBuilder(sv.parts, sv.m.name);
+$('#svREdit').onclick = () => { const r = recipes().find(x => x.id === sv.rid); if (r) openBuilder(r.parts, r.name, r.id); };
+$('#svRDel').onclick = () => {
+  const b = $('#svRDel');
+  if (!b.classList.contains('confirm')){ b.classList.add('confirm'); b.textContent = 'Tap again to delete'; setTimeout(() => { b.classList.remove('confirm'); b.textContent = 'Delete recipe'; }, 4000); return; }
+  b.classList.remove('confirm'); b.textContent = 'Delete recipe';
+  saveRecipes(recipes().filter(r => r.id !== sv.rid)); favs = favs.filter(f => f.recipeId !== sv.rid); saveFavs();
+  dlgSv.close(); toast('Recipe deleted'); drawRecipes(); if (view === 'hall' && menuData) drawList();
+};
+$('#svRSave').onclick = () => {
+  const name = $('#svRName').value.trim().slice(0, 50);
+  if (!name){ $('#svRName').focus(); return toast('Give the recipe a name'); }
+  const parts = sv.parts.filter(x => num(x.amt) > 0).map(x => { const y = { ...x }; delete y.base; return y; });
+  if (!parts.length) return;
+  const l = recipes(), i = l.findIndex(r => r.id === sv.rid), r = { id: sv.rid || 'r' + Date.now(), name, hall: sv.h, all: $('#svRAll').checked, parts };
+  if (i >= 0) l[i] = r; else l.push(r);
+  saveRecipes(l);
+  favs.forEach(f => { if (f.recipeId === r.id) Object.assign(f, recipeFav(r, f.id)); }); saveFavs();
+  toast(`Saved ${name}`); drawRecipes(); if (view === 'hall' && menuData) drawList();
+  openRecipe(r);
+};
+function recipeFav(r, id){
+  const ing = r.parts.filter(x => x.on && num(x.amt) > 0).map(x => { const a = num(x.amt), b = parseServing(x.serving); return { name: x.name, qty: b ? +(a * b.qty).toFixed(2) : +a.toFixed(2), unit: b ? b.unit : 'serving', kcal: x.per.cal * a, p: x.per.p * a, c: x.per.c * a, f: x.per.f * a, fiber: x.per.fiber * a, sugar: x.per.sugar * a, sodium: x.per.sodium * a }; });
+  const t = ingTotals(ing);
+  return { id: id || 'f' + Date.now(), name: r.name, hall: r.hall, ...t, kcal: Math.round(t.kcal), ing, recipeId: r.id, src: 'recipe' };
+}
+function drawRecipes(){
+  const box = $('#rcList'); if (!box) return; box.innerHTML = '';
+  const l = recipesFor(hall);
+  if (!l.length){ box.append(el('p', 'dh-empty', 'No recipes yet. Build one from this hall’s food.')); return; }
+  l.forEach(r => {
+    const row = el('div', 'dh-row'); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', `Log ${r.name}`);
+    const info = el('div', 'dh-info'); info.append(el('strong', '', r.name), el('small', '', r.all ? 'All halls' : short(r.hall)));
+    const kc = el('span', 'dh-kc', `${Math.round(recTotal(r))}`); kc.append(el('small', '', ' kcal'));
+    const on = favs.some(f => f.recipeId === r.id);
+    const star = starBtn(on, on ? `Remove ${r.name} from favorites` : `Add ${r.name} to favorites`, b => {
+      const was = favs.some(f => f.recipeId === r.id);
+      if (was) favs = favs.filter(f => f.recipeId !== r.id); else favs.push(recipeFav(r));
+      saveFavs(); if (typeof renderFavs === 'function') renderFavs();
+      b.classList.toggle('on', !was); b.innerHTML = STAR(!was); b.setAttribute('aria-pressed', String(!was));
+    });
+    row.append(star, info, kc);
+    row.onclick = () => openRecipe(r); row.onkeydown = ev => { if (ev.key === 'Enter') openRecipe(r); };
+    box.append(row);
+  });
+}
+function openRecipes(){ drawRecipes(); $('#rcDlg').showModal(); }
+window.openRecipes = openRecipes;
+window.recipeCount = h => recipesFor(h).length;
+$('#rcNew').onclick = () => openBuilder([], '');
 
 /* Log and stay on the page, so several foods from one meal are quick to add. */
 function logOne(e, label){
@@ -297,13 +396,22 @@ function drawFavs(){
 
 function openDining(){
   if (activeDay && activeDay > dayKey()) selectDay(dayKey());
-  $('#dhToast').hidden = true;
+  $('#dhToast').hidden = true; back = 'halls';
   show('halls'); drawHalls(); dlg.showModal();
 }
 window.openDining = openDining;
+/* Favorites button (quick menu, Log food page): the same Favorites list as the Dining hall star. Close returns to the opener. */
+function openFavorites(){
+  if (activeDay && activeDay > dayKey()) selectDay(dayKey());
+  $('#dhToast').hidden = true; back = 'close';
+  const ml = mealFor(new Date());
+  document.querySelectorAll('input[name=dfMeal]').forEach(r => r.checked = r.value === ml);
+  drawFavs(); show('favs'); dlg.showModal();
+}
+window.openFavorites = openFavorites;
 $('#svEdit').onclick = () => { const id = sv.m.id; $('#svDlg').close(); openAddFood(id); };
 $('#svDel').onclick = () => { const id = sv.m.id; $('#svDlg').close(); deleteMyFood(id); toast('Deleted'); drawList(); };
 $('#dhAdd').onclick = () => { if (window.openAddFood) openAddFood(); };
 dlg.addEventListener('close', () => { if (window.dhCheck) dhCheck.run(); });
-window.dhApi = { hall: () => hall, logOne, toast, redraw: () => { if (view === 'hall' && menuData) drawList(); }, short, el };
+window.dhApi = { stations: () => [...new Set(Object.values((menuData && menuData.meals) || {}).flat().map(i => i.station).filter(Boolean))], hall: () => hall, logOne, toast, redraw: () => { if (view === 'hall' && menuData) drawList(); }, short, el };
 })();

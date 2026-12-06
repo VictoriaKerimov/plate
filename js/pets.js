@@ -188,11 +188,14 @@ function petOnce(box,bubBox,bub){
   var s=g.id.slice(2),list=petList(a),i;
   do{i=Math.floor(Math.random()*list.length);}while(i===last&&list.length>1);last=i;
   var p=list[i];
-  onceT.push(setTimeout(function(){
+  /* Start only after the page has slid in and painted: two frames, then ~300ms (spec), so the motion is never skipped. */
+  var go=function(fn){requestAnimationFrame(function(){requestAnimationFrame(function(){onceT.push(setTimeout(fn,300));});});};
+  go(function(){
+    if(!box.isConnected||!svg.isConnected)return;
     bub.textContent=p.l;bubBox.classList.add('on');
     paintInto(svg,a,p,s);void g.getBBox();g.setAttribute('class','pa-'+p.a);
     onceT.push(setTimeout(function(){g.setAttribute('class','');paintInto(svg,a,moods.happy,s);bubBox.classList.remove('on');},Math.max(2000,p.t+300)));
-  },300));
+  });
 }
 window.petOnce=petOnce;
 (function(){

@@ -51,14 +51,24 @@ window.inStation = h => {
   return i => feeds.has(i.station) || names.has(norm(i.name));
 };
 
+/* Station ingredients as foods (one usual unit each), for the recipe and Add ingredient pickers. */
+window.stationFoods = h => stationsOf(h).flatMap(st => st.ing.map(i => ({ name: i.name, serving: `1 ${i.unit}`, cal: i.kcal, p: i.p, c: i.c, f: i.f, fiber: 0, sugar: 0, sodium: 0, station: st.name })));
+
 /* ---- the "Build your own" section on a hall page ---- */
 window.stationsSection = (h, q) => {
   const list = stationsOf(h).filter(s => !q || s.name.toLowerCase().includes(q));
-  if (q && !list.length) return null;
+  if (q && !list.length && !'my recipes'.includes(q)) return null;
   const { el } = dhApi;
   const wrap = el('section', 'st-sec');
   wrap.append(el('h3', 'st-h', 'Build your own'));
   const grid = el('div', 'st-grid');
+  /* My recipes sits first in Build your own, in every hall. */
+  if (!q || 'my recipes'.includes(q)){
+    const n = window.recipeCount ? recipeCount(h) : 0, rb = el('button', 'st-chip st-rec'); rb.type = 'button';
+    rb.append(el('strong', '', 'My recipes'), el('small', '', n ? `${n} recipe${n === 1 ? '' : 's'}` : 'Build your own'));
+    rb.onclick = () => window.openRecipes && openRecipes();
+    grid.append(rb);
+  }
   list.forEach(s => {
     const b = el('button', 'st-chip'); b.type = 'button';
     b.append(el('strong', '', s.name), el('small', '', `${s.ing.length} ingredient${s.ing.length === 1 ? '' : 's'}`));
@@ -104,6 +114,7 @@ function totals(){
 }
 function drawTotals(){
   const t = totals();
+  $('#stToRecipe').hidden = !picked().length;   // Save as recipe once the person has built something
   $('#stKcal').innerHTML = `${Math.round(t.kcal).toLocaleString()}<small> kcal</small>`;
   $('#stMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
   $('#stLog').disabled = !picked().length;
@@ -178,6 +189,11 @@ $('#stReset').onclick = () => {
 $('#stDelete').onclick = () => {
   saveStations(cur.h, stationsOf(cur.h).filter(s => s.id !== cur.id));
   dlg.close(); dhApi.toast('Station deleted'); dhApi.redraw();
+};
+/* Save as recipe: the ticked rows become a recipe's parts (amounts in the ingredient's own unit). */
+$('#stToRecipe').onclick = () => {
+  const parts = picked().map(r => ({ name: r.name, serving: `1 ${r.unit}`, key: 'st|' + r.name, amt: num(r.amt), on: true, per: { cal: r.kcal, p: r.p, c: r.c, f: r.f, fiber: 0, sugar: 0, sodium: 0 } }));
+  dlg.close(); if (window.openRecipeBuilder) openRecipeBuilder(parts, cur.st.name);
 };
 $('#stLog').onclick = () => {
   const rows = picked(); if (!rows.length) return;
