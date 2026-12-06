@@ -130,8 +130,19 @@ def category_of(text, name):
     return 'other'
 
 
-def friendly(desc):
-    """'Chicken, broilers or fryers, breast, meat only, cooked, roasted' -> 'Chicken breast, cooked'."""
+KIND_NOUNS = {'cheese', 'milk', 'bread', 'rice', 'beans', 'yogurt', 'ice creams', 'ice cream', 'soup', 'sauce', 'juice', 'sausage',
+              'bagels', 'cake', 'pie', 'crackers', 'pasta', 'noodles', 'muffins', 'rolls', 'tortillas', 'potatoes', 'lettuce', 'squash',
+              'peppers', 'onions', 'cabbage', 'apples', 'grapes', 'oil', 'salad dressing', 'pudding', 'pizza', 'cookies', 'candies', 'tea',
+              'coffee', 'cereal', 'oats', 'wheat flour', 'syrup', 'jams', 'honey', 'butter', 'cream', 'sour cream', 'cream cheese'}
+ANIMALS = {'chicken', 'beef', 'pork', 'lamb', 'turkey', 'veal', 'egg', 'duck', 'ham', 'bison', 'goat', 'venison', 'salmon', 'tuna'}
+GENERIC_HEAD = {'nuts', 'snacks', 'beverages', 'spices', 'sweeteners', 'fish', 'crustaceans', 'mollusks', 'cereals ready-to-eat', 'cereals',
+                'fast foods', 'restaurant', 'alcoholic beverage', 'alcoholic beverages', 'seeds', 'vegetables', 'fruit', 'game meat',
+                'formulated bar', 'leavening agents', 'seasoning mix', 'dessert topping', 'frozen novelties', 'candies', 'cookies'}
+
+
+def friendly(desc, full=False):
+    """'Chicken, broilers or fryers, breast, meat only, cooked, roasted' -> 'Chicken breast, cooked'.
+    full=True keeps every meaningful part (used to tell apart foods that would share a short name)."""
     parts = [p.strip() for p in re.split(r',\s*', desc) if p.strip()]
     state, keep = None, []
     for p in parts:
@@ -139,21 +150,31 @@ def friendly(desc):
         if any(re.fullmatch(n, low) for n in NOISE):
             continue
         st = next((s for w, s in STATES if low == w or low.startswith(w + ' ') or low.endswith(' ' + w)), None)
-        if st and (len(low.split()) <= 3 or low in dict(STATES)):
+        if st and len(low.split()) <= 3:
             state = state or st
             continue
         keep.append(p)
     if not keep:
         keep = parts[:1]
-    head = keep[0]
-    if len(keep) > 1 and len(keep[1].split()) <= 2 and len(keep[1]) <= 18:
-        second = keep[1].lower()
-        head = (keep[1].capitalize() + ' ' + head.lower()) if second in ADJ else (head + ' ' + second)
-        rest = keep[2:3]
+    h0 = keep[0].lower()
+    if len(keep) > 1 and len(keep[1].split()) <= 3 and len(keep[1]) <= 24:
+        k1 = keep[1].lower()
+        if h0 in GENERIC_HEAD:
+            head = keep[1][:1].upper() + keep[1][1:]
+        elif h0 in KIND_NOUNS or k1 in ADJ:
+            head = keep[1].capitalize() + ' ' + h0
+        elif h0 in ANIMALS or len(k1.split()) == 1:
+            head = keep[0] + ' ' + k1
+        else:
+            head = keep[0] + ', ' + k1
+        rest = keep[2:]
     else:
-        rest = keep[1:2]
+        head, rest = keep[0], keep[1:]
     name = head
-    if rest and len(rest[0]) <= 24 and len(name) < 28:
+    if full:
+        for r in rest:
+            name += ', ' + r.lower()
+    elif rest and len(rest[0]) <= 24 and len(name) < 28:
         name += ', ' + rest[0].lower()
     if state:
         name += ', ' + state
@@ -182,6 +203,8 @@ def portion_of(row, units):
     word = re.split(r'[,(]', word.strip().lower())[0].strip()
     if not word or SKIP_PORTION.search(word):
         return None
+    if 'serving' in word:
+        word = 'serving'
     word = UNIT_WORDS.get(word, word)
     toks = word.split()
     if len(toks) > 2:
@@ -237,12 +260,14 @@ def build(zips):
 
 def finish(foods):
     rank = {'survey_fndds_food': 0, 'foundation_food': 1, 'sr_legacy_food': 2}
-    out, seen = [], {}
+    out, seen, short = [], {}, set()
+    kinds = {}
     for f in sorted(foods.values(), key=lambda f: (rank[f['type']], -len(f['por']), f['id'])):
         desc = f['desc']
         if re.search(r'baby ?food|infant formula|toddler|\bbabies\b', desc, re.I):
             continue
-        name = friendly(desc)
+        survey = f['type'] == 'survey_fndds_food'
+        name = desc if survey else friendly(desc)
         cat = category_of(f['cat'], desc)
         if cat is None:
             continue
@@ -255,14 +280,20 @@ def finish(foods):
             if not (p or fat or c):
                 continue
             kcal = 4 * p + 9 * fat + 4 * c
-        key = re.sub(r'[^a-z0-9]+', ' ', name.lower()).strip()
-        if key in seen:   # near-duplicate: keep the first (survey > foundation > SR, more portions first)
+        full = desc if survey else friendly(desc, True)
+        key = re.sub(r'[^a-z0-9]+', ' ', full.lower()).strip()
+        if key in seen:   # near-duplicate (same food apart from noise words): keep the first (survey > foundation > SR, more portions first)
             continue
         seen[key] = True
+        if name.lower() in short:   # another food already uses this short name: use the longer one
+            name = full
+        short.add(name.lower())
         common = 1 if f['type'] == 'survey_fndds_food' or f['por'] else 0
         alias = desc if desc.lower() != name.lower() else ''
+        kinds[f['type']] = kinds.get(f['type'], 0) + 1
         out.append([f['id'], name, alias, CATS.index(cat), round(kcal), round(c, 1), round(fat, 1), round(p, 1),
                     round(n.get(N_FIB, 0), 1), common, f['por'][:6]])
+    log('kept per type:', kinds, 'read:', len(foods))
     out.sort(key=lambda r: r[1].lower())
     return out
 
