@@ -98,9 +98,15 @@ function picture(fid, cat){
   return '';
 }
 /* natural units for a database food: its USDA portions (no duplicate units, weight units left to the weight toggle) */
+const SIZES = /^(extra small|small|medium|large|extra large|jumbo|mini|regular)$/;
 function units(fd){
-  const seen = new Set(), out = [];
-  fd.por.forEach(([n, u, g]) => { if (!(n > 0 && g > 0) || /^(oz|g|lb|fl oz)$/.test(u) || seen.has(u)) return; seen.add(u); out.push({ u, g: g / n }); });
+  const seen = new Set(), out = [], noun = stem((fd.name.split(/[ ,]/)[0] || '').toLowerCase());
+  fd.por.forEach(([n, u, g]) => {
+    if (!(n > 0 && g > 0) || /^(oz|g|lb|fl oz)$/.test(u)) return;
+    if (SIZES.test(u)) u = u + ' ' + noun;                 // "medium" -> "medium apple"
+    if (seen.has(u)) return; seen.add(u); out.push({ u, g: g / n });
+  });
+  out.sort((a, b) => (a.u === 'serving') - (b.u === 'serving'));   // a real unit before "serving"
   if (!out.length) out.push({ u: 'serving', g: 100 });
   return out;
 }

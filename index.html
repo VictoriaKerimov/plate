@@ -222,6 +222,7 @@
   <img id="camShot" alt="Your food photo" hidden>
   <div class="cam-guide" id="camGuide" aria-hidden="true"><i></i></div>
   <p class="cam-hint" id="camHint">Fit your plate in the circle</p>
+  <button type="button" class="where-pill wp-cam" id="camWhere" data-where aria-label="Where are you eating? Tap to change"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pin"/></svg><span class="wp-t">Finding you...</span></button>
   <button type="button" class="cam-x" id="camClose" aria-label="Close camera"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button>
   <div class="cam-msg" id="camMsg" role="status" hidden></div>
   <div class="cam-busy" id="camBusy" role="status" hidden><span class="spin" aria-hidden="true"></span>Estimating…</div>
@@ -239,12 +240,33 @@
 </dialog>
 
 <dialog id="descDlg" class="desc" aria-label="Describe your food">
+  <button type="button" class="where-pill wp-desc" id="descWhere" data-where aria-label="Where are you eating? Tap to change"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pin"/></svg><span class="wp-t">Finding you...</span></button>
   <button type="button" class="desc-x" id="descClose" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button>
   <textarea id="descText" placeholder="What did you eat?" aria-label="Describe what you ate" autocomplete="off"></textarea>
   <div class="desc-key" id="descKey" hidden></div>
   <p class="desc-err" id="descErr" role="status"></p>
   <button type="button" class="desc-send" id="descSend" aria-label="Estimate" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </dialog>
+
+<!-- Location button sheet (spec: Location button on Describe and Scan food), js/where.js -->
+<dialog id="whereDlg" class="sheet where" aria-label="Where are you?">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <h2 class="where-h">Where are you?</h2>
+  <div class="where-list" id="whereList" role="radiogroup" aria-label="Where are you?"></div>
+  <p class="where-note" id="whereNote2" role="status" hidden></p>
+</dialog>
+<dialog id="locGuideDlg" class="sheet" aria-label="Make a location shortcut">
+  <div class="edhead"><h2>Make a location shortcut</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <ol class="loc-guide">
+    <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it, for example “Plate location”.</li>
+    <li>Add <b>Get Current Location</b>.</li>
+    <li>Add <b>Text</b>. In it put the <b>Latitude</b> of Current Location, then a comma, then its <b>Longitude</b> (tap the Current Location variable and pick each one). It should look like <code>38.9869,-76.9426</code>.</li>
+    <li>Add <b>Copy to Clipboard</b> with that Text, and finish.</li>
+    <li>Type the same name in Plate, in “Location shortcut”.</li>
+  </ol>
+  <p class="hint">Plate only runs it when you tap “Use my shortcut”. Your location is compared with the dining halls on this phone and then forgotten.</p>
+</dialog>
+<button type="button" class="loc-banner" id="locPaste" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pin"/></svg><span>Tap to paste your location</span></button>
 
 <!-- Meal summary (spec: the AI result screens for Describe and Scan food), js/meal.js -->
 <dialog id="msDlg" class="sheet ms" aria-label="My meal">
@@ -585,6 +607,9 @@
       <label class="sw"><input type="checkbox" id="sGeo" aria-label="Guess dining hall from location"><span></span></label>
     </div>
     <p class="hint" id="geoHint"></p>
+    <div class="field"><label for="sLocSc">Location shortcut</label><input type="text" id="sLocSc" placeholder="Name of your Shortcut (optional)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="hint">A backup for when the phone won’t share your location with Plate.</p>
+      <button type="button" class="rec" id="sLocGuide">How to make it</button></div>
   </div>
 
   <div class="field"><label for="sTheme">Theme</label><select id="sTheme"></select></div>
@@ -643,6 +668,7 @@
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/fooddb.js"></script>
+<script src="js/where.js"></script>
 <script src="js/meal.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/dining.js"></script>

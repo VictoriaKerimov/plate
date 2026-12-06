@@ -57,7 +57,7 @@ $('#sDelFast').onclick = () => { deleteFast(); syncFastNow(); };
 function openSettings(){
   const p = profile || { name:'', calGoal:2000, waterGoal:64, school:'umd', theme:'lavender', provider:'gemini', keyG:'', modelG:'', keyA:'', modelA:'' };
   $('#sName').value = p.name; $('#sCal').value = p.calGoal; $('#sWater').value = p.waterGoal;
-  $('#sSchool').value = schoolOf(p); syncDef(); $('#sDefWhere').value = p.defWhere || ''; $('#sGeo').checked = !!p.geo; $('#geoHint').textContent = ''; $('#sTheme').value = p.theme; $('#sLight').checked = !!p.light; provVals = { gemini: { key: p.keyG || '', model: p.modelG || '' }, anthropic: { key: p.keyA || '', model: p.modelA || '' } }; provCur = p.provider || 'gemini'; $('#sProv').value = provCur; showProv();
+  $('#sSchool').value = schoolOf(p); syncDef(); $('#sDefWhere').value = p.defWhere || ''; $('#sGeo').checked = p.geo !== false; $('#sLocSc').value = p.locShortcut || ''; $('#geoHint').textContent = ''; $('#sTheme').value = p.theme; $('#sLight').checked = !!p.light; provVals = { gemini: { key: p.keyG || '', model: p.modelG || '' }, anthropic: { key: p.keyA || '', model: p.modelA || '' } }; provCur = p.provider || 'gemini'; $('#sProv').value = provCur; showProv();
   $('#setTitle').textContent = profile ? 'Settings' : 'Set up Plate';
   $('#setLead').textContent = profile ? 'Everything is saved on this phone only.' : 'Pick your goals. Everything is saved on this phone only.';
   $('#cancelSet').hidden = !profile; $('#setErr').textContent = '';
@@ -129,7 +129,7 @@ $('#saveSet').onclick = () => {
   provVals[provCur] = { key: $('#sKey').value.trim(), model: $('#sModel').value.trim() };
   profile = Object.assign({}, profile || {}, {
     name: $('#sName').value.trim().slice(0, 30), calGoal: cal, macros, macroPct, waterGoal: water,
-    school: $('#sSchool').value, defWhere: $('#sSchool').value ? $('#sDefWhere').value : '', geo: $('#sGeo').checked && !!$('#sSchool').value, theme: $('#sTheme').value, light: $('#sLight').checked,
+    school: $('#sSchool').value, defWhere: $('#sSchool').value ? $('#sDefWhere').value : '', geo: $('#sGeo').checked, locShortcut: $('#sLocSc').value.trim().slice(0, 80), theme: $('#sTheme').value, light: $('#sLight').checked,
     provider: provCur, keyG: (provVals.gemini || {}).key || '', modelG: (provVals.gemini || {}).model || '', keyA: (provVals.anthropic || {}).key || '', modelA: (provVals.anthropic || {}).model || '', body: readBody(), calMode: mode, addBurn: $('#sAddBurn').checked, confirmLog: $('#sConfirm').checked, pet: Object.assign({}, profile && profile.pet, { species: $('#sPet').value || 'fox', name: $('#sPetName').value.trim().slice(0, 24), personality: $('#sPetPers').value }),
     mainCup: cons.main, containers: cons.extra
   });

@@ -59,8 +59,11 @@ window.natOf = natOf;
 
 /* A database food for an AI item: the database's numbers for the AI's weight, its USDA portions as the units. */
 function applyFood(e, fd, it){
-  const us = FoodDB.units(fd), want = String(it.unit || '').toLowerCase().replace(/s$/, '');
-  const nat = us.find(x => x.u === want) || us[0];
+  let us = FoodDB.units(fd);
+  const want = String(it.unit || '').toLowerCase().replace(/s$/, ''), weight = /^(oz|ounce|g|gram|lb|pound)$/.test(want);
+  let nat = us.find(x => x.u === want);
+  if (!nat && want && !weight && num(it.unit_g) > 0){ nat = { u: want, g: num(it.unit_g) }; us = [nat, ...us]; }   // the AI's own unit ("1 apple")
+  nat = nat || us.find(x => x.u.endsWith(' ' + want)) || us[0];
   const grams = num(it.grams) > 0 ? num(it.grams) : (num(it.unit_g) > 0 ? num(it.unit_g) * (num(it.qty) || 1) : nat.g * (num(it.qty) || 1));
   const k = grams / 100;
   Object.assign(e, { name: fd.name, kcal: Math.round(fd.k * k), p: +(fd.p * k).toFixed(1), c: +(fd.c * k).toFixed(1), f: +(fd.f * k).toFixed(1), fiber: +(fd.fib * k).toFixed(1), src: 'usda', fid: fd.id, cat: fd.cat });

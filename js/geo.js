@@ -24,7 +24,7 @@ function nearestHall(me){
   return { best, bd };
 }
 
-function geoOn(){ return !!(profile && profile.geo && asks() && navigator.geolocation); }
+function geoOn(){ return !!(profile && profile.geo !== false && asks() && navigator.geolocation); }
 
 /* force = ignore the 1 minute cooldown */
 function guessHall(force){
