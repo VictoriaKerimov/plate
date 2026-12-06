@@ -65,7 +65,7 @@ CAT_RULES = [  # (keyword in the USDA category or name, our category); first hit
     ('mixed', 'mixed dishes'), ('meal', 'mixed dishes'), ('sandwich', 'mixed dishes'), ('entree', 'mixed dishes'),
 ]
 RAW_DROP = {'poultry', 'meat', 'fish and seafood'}   # raw meat, poultry and fish are not logged as eaten
-NOISE = [r'broilers or fryers', r'meat only', r'meat and skin', r'separable lean only', r'separable lean and fat', r'trimmed to \S+ fat',
+NOISE = [r'broilers or fryers', r'meat only', r'separable lean only', r'separable lean and fat', r'trimmed to \S+ fat',
          r'all grades', r'choice', r'select', r'prime', r'ns as to .*', r'nfs', r'regular', r'enriched', r'unenriched', r'without salt',
          r'with salt', r'commercial', r'commercially prepared', r'prepared from recipe', r'home-prepared', r'includes usda commodity.*',
          r'composite of .*', r'year round average', r'upc: .*', r'skin not eaten', r'no skin', r'skin / coating eaten', r'all commercial varieties', r'mature seeds', r'fluid', r'dry heat', r'moist heat', r'farmed', r'wild', r'domesticated', r'ready-to-eat', r'not fortified', r'fortified']
@@ -150,6 +150,8 @@ def friendly(desc, full=False):
     state, keep = None, []
     for p in parts:
         low = p.lower().strip('() ')
+        if low in ('meat and skin', 'with skin', 'skin eaten'):
+            p = low = 'with skin'   # keep skin-on apart from meat only
         if any(re.fullmatch(n, low) for n in NOISE):
             continue
         st = next((s for w, s in STATES if low == w or low.startswith(w + ' ') or low.endswith(' ' + w)), None)

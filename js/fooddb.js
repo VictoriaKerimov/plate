@@ -7,7 +7,9 @@ let foods = null, cats = [], loading = null, imgs = { ids: new Set(), cats: new 
 const STATE = new Set(['cooked', 'raw', 'fried', 'baked', 'roasted', 'boiled', 'grilled', 'steamed', 'toasted', 'scrambled', 'canned', 'dry', 'plain', 'fresh', 'regular']);
 const STOP = new Set(['and', 'with', 'or', 'of', 'the', 'a', 'in', 'without', 'nfs', 'ns']);
 const stem = w => w.length > 3 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
-const toks = s => String(s || '').toLowerCase().split(/[^a-z0-9%]+/).filter(w => w && !STOP.has(w)).map(stem);
+/* USDA's "not specified" wording ("NS as to fat", "no added fat", "NFS") means the plain version: ignore it when ranking */
+const NEUTRAL = /\bns as to [^,]+|\bno added fat\b|\bnot further specified\b|\bnfs\b|\bas ingredient\b/g;
+const toks = s => String(s || '').toLowerCase().replace(NEUTRAL, ' ').split(/[^a-z0-9%]+/).filter(w => w && !STOP.has(w)).map(stem);
 
 async function getBytes(url){
   let res = null;
@@ -57,7 +59,7 @@ function score(fd, q){
     if (!hit) return 0;
     s += hit; if (hit === 3) whole++;
   }
-  if (fd.nt[0] === q[0]) s += 1.5;                 // name starts with the first word
+  if (fd.nt[0] === q[0]) s += q.length > 1 ? .3 : 1.5;   // name starts with the (only) word
   s += fd.common * .5;                             // common foods (what people eat) ahead of rare ones
   s -= Math.min(2, fd.len / 40);                   // shorter names first
   for (const w of fd.nt) if (!q.includes(w)) s -= STATE.has(w) ? .1 : .5;   // words the query did not ask for

@@ -178,7 +178,7 @@ function drawItem(){
   $('#miName').textContent = d.name;
   $('#miStar').classList.toggle('on', isFavD());
   const seg = $('#miUnits'); seg.innerHTML = '';
-  const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).slice(0, 3);
+  const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).slice().sort((a, b) => (b.u === d.unit) - (a.u === d.unit)).slice(0, 3);
   const opts = nats.map(x => ['nat:' + x.u, cap(plural(x.u, 2)), x]); if (d.g > 0) opts.push(['wt', wtU() === 'g' ? 'Grams' : 'Ounces']);
   const curV = cur.mode === 'nat' ? 'nat:' + d.unit : cur.mode;
   opts.forEach(([v, t, x]) => {
