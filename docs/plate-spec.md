@@ -74,6 +74,7 @@ All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.s
 | Water drop | `water` | Water card and Water row |
 | Stopwatch (simple clock face) | `fasting` | Fasting card and Fasting row |
 | Camera | `camera` | Scan food |
+| Location pin | `pin` | the location button on Describe and Scan food |
 | Barcode | `barcode` | barcode button in the Scan food camera bar |
 | Speech bubble | `describe` | Describe |
 | Cloche | `dining` | Dining hall |
@@ -297,6 +298,16 @@ Rows and buttons for features that do not exist yet are hidden, not greyed out. 
 
 **Favorites** (the star): a list of favourited foods, each showing its hall, that you can tap to log in one step, with the star to remove it. It also includes the app's existing favourites.
 
+**Location button (on Describe and on the Scan food camera).** Both screens have a **location pill** in the top row, opposite the close button (close at the left, pill at the right): a rounded pill about 48px tall with the `pin` icon and a short label. It says where the person is eating and decides whether dining hall food is used.
+- **It fills itself in.** When Describe or Scan food opens, find the phone's location (only if the user allowed it; ask the first time with the normal iPhone prompt, never at app start). The label shows **"Finding you..."** for up to about 4 seconds, then:
+  - **within about 200 m of a dining hall** (the hall coordinates already in the app's config): the **hall's name**, for example "The Y", "South Campus" or "251 North";
+  - **anywhere else**: **"Not at a dining hall"**;
+  - **location off, denied, no fix, or a very rough fix (worse than about 500 m)**: **"Pick where you are"**, which counts as not at a dining hall until the user picks.
+  The phone's coordinates stay on the phone (compare them locally; keep nothing). The existing Settings switch "Guess dining hall from location" stays and defaults to **on**; when it is off the pill starts at "Pick where you are".
+- **Tap to change.** Tapping the pill opens a small bottom sheet titled **"Where are you?"** with one row each for **The Y**, **South Campus**, **251 North** and **Not at a dining hall**, a check on the current one, and a last row **"Use my location"** that runs the detection again. Picking one by hand wins over detection for the rest of that logging session (until the screens are closed or the meal is logged); the next time Describe or Scan opens it detects again.
+- **What it controls.** When a hall is selected, the AI is given that hall's menu for the meal and prefers matching menu items (these rows get the hall label, see My meal). When it is **"Not at a dining hall"**, the AI is **not** given any menu, the app never swaps in dining hall menu items, and foods come from the bundled food database or the AI (section 8c). The selected hall (or none) is saved with each food in the log as today. The same selection is used when the plus button on My meal returns to Describe.
+- **It never blocks logging.** If the user taps send while it still says "Finding you...", wait up to 2 seconds for it, then continue with what it says at that moment (not at a dining hall if nothing was found). On the camera the pill is a translucent dark pill with white text so it reads over the live picture.
+
 **Meal summary (the AI result screens, used by Describe and Scan food).** After the user sends a description (or uses a scanned photo), three screens follow. Build them once and share them. The Describe page stays open dimmed behind the sheets, with the user's text still in it, so closing the sheet by dragging it down or tapping the dim area goes back to Describe with nothing lost. Use the app's own look (white sheets, 28px corners, the accent colour for the main buttons), not black buttons.
 
 1. **"My meal" sheet** (pops up right after sending; while the AI works it opens at once with shimmering placeholder rows, then fills in):
@@ -336,7 +347,7 @@ For the two AI ways, always show the numbers in editable fields so the person ch
 **Rules for all logging methods:**
 
 - Every flow ends with a **meal type** (Breakfast, Lunch, Dinner, Snack), preselected from the time of day and changeable with one tap (for the AI flows it sits in the time sheet of the meal summary). The food is saved under that meal in the Data tab's food log.
-- The existing "where did you eat" default, favourites list, and edit sheet continue to work. Location never blocks logging.
+- The old "where did you eat" dropdown is replaced, for Describe and Scan food, by the location button (below); the favourites list and edit sheet continue to work. Location never blocks logging.
 - Dining hall items are matched from the menu data by the app. The AI does **not** copy menu numbers itself.
 - **AI sanity check:** when a food comes from the dining hall dataset, the AI checks once per logged meal (not per search result) whether the calories or macros look off for that dish and portion. If they differ a lot, show the existing alert on the main page and ask which version to log. A big calorie gap switches the whole meal. A macro-only gap switches just that macro. With no API key, skip the check and show a small "not checked" note.
 - Foods the user adds to the dining hall database (the Add food button) are saved on the device, appear in all three halls, and stay permanently. They can edit or delete them. They are per-person and do not sync. The AI sanity check does not run on foods the user added themselves.
