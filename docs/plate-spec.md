@@ -26,7 +26,7 @@ Plate is an AI calorie, macro and hydration tracker that I host on GitHub and in
 - Main screen with nested colour-coded rings (calories outside; protein, carbs and fat inside), a calories-left label, a daily food quality score (1 to 100, green to red, resets daily), water tracking with a recommended amount, and a streak next to the name that opens a calendar of everything eaten.
 - Daily calories can be typed in or estimated from height and weight, with a separate switch for adding workout calories to the goal. Workouts are logged on the main screen. Apple Health import works through a Shortcuts-app route.
 - Macro goals can be set in grams or as a percentage of calories. Fibre and sugar show as progress rows.
-- Tap a logged food to edit portion and ingredients. The edit sheet opens on the ingredients view first. Dining hall dishes are not split into ingredients, but a self-built salad is. Favourites are saved for quick add.
+- Tap a logged food to edit portion and ingredients. The edit sheet opens on the ingredients view first. Most dining hall dishes are not split into ingredients, but a self-built salad is, and so is a composed dish like the caprese sandwich (see section 8). Favourites are saved for quick add.
 - Dining hall support: a daily GitHub Action fetches UMD menus (`scripts/fetch_menu.py`, `.github/workflows/menu.yml`). Halls are The Y (locationNum 19), South Campus (16) and 251 North (51). The app matches dining hall foods to menu items itself. If the AI estimate and the menu numbers differ a lot, it alerts on the main page and asks which version to log. A default "where did you eat" location is in settings, and location can be auto-selected from the phone (opt-in) but must never block logging.
 - ~~AI coach chat~~ **Delete it completely** (see the removal note below this list). It no longer exists in the app.
 - Themes: dark and lavender by default, a blue theme, and a light mode. Dark mode uses a very dark neutral grey background with the theme colour only on accents.
@@ -295,13 +295,22 @@ For the two AI ways, always show the numbers in editable fields so the person ch
 
 | Hall | Stations |
 |---|---|
-| The Y | Salad bar, yogurt bowl, stir fry, Mexican, sandwiches |
-| South Campus | Salad bar, yogurt bowl, sandwiches |
-| 251 North | Salad bar, yogurt bowl, sandwiches |
+| The Y | Salad bar, yogurt bowl, stir fry, Mexican |
+| South Campus | Salad bar, yogurt bowl |
+| 251 North | Salad bar, yogurt bowl |
 
-**Ingredients stay inside their station.** Anything that belongs to a build-your-own station (salad bar toppings, yogurt bowl toppings, stir fry and Mexican ingredients, sandwich ingredients, and so on) must **not** appear in the hall's general food list or in search results. It only appears inside its station's checklist. Remove those items from the general list by matching the feed's station or category and the app's own ingredient list for that hall. If an item cannot be classified, leave it in the general list. Do this for every hall.
+**Ingredients stay inside their station.** Anything that belongs to a build-your-own station (salad bar toppings, yogurt bowl toppings, stir fry and Mexican ingredients, and so on) must **not** appear in the hall's general food list or in search results. It only appears inside its station's checklist. Remove those items from the general list by matching the feed's station or category and the app's own ingredient list for that hall. If an item cannot be classified, leave it in the general list. Do this for every hall.
 
-**Sandwiches** is a build-by-ingredients station: the person builds a sandwich by ticking its parts, in groups such as bread, protein, cheese, vegetables, and spreads and sauces, with editable amounts and live totals like the other stations. Use any station and ingredient names the menu feed provides. Users can add or edit stations and ingredients themselves (saved on the device). More stations (for example a Mongolian grill) can be added later.
+**Composed dishes (dishes made of separate ingredients).** Some dining hall dishes are a group of distinct ingredients that the hall serves together, for example the **caprese sandwich** at Joe's Grill (bread, tomato, mozzarella), and the person often adds to them. These are **not** a "Sandwiches" station. They are normal dishes in the menu list and in search, shown as **one row** with the dish name and its total calories, and they behave like this:
+
+- **Tap the row** and the log sheet shows the dish **split into its ingredients**, each on its own line with its amount, calories and a checkbox (all ticked to start), with the dish total at the top updating live. This is the same ingredient editor used for logged foods and stations.
+- The person can **untick or remove** an ingredient, **change its amount**, and **add more** ingredients with an "Add ingredient" row. Added ingredients can be picked from that hall's other items (cheese, bacon, sauces, toppings and so on) or searched, or added by the Add food flow. Extras are part of this one logged dish.
+- Logging saves the dish as **one food with its ingredient list**, so later the food log's edit sheet opens on those same ingredients. If the person changed it, offer a small **"Save my version"** toggle so next time that dish opens with their edits (stored on the device, per person, per hall).
+- **Where the grouping comes from:** use the menu feed's recipe, station or component data for each dish where it exists. Where the feed only gives the finished dish with no parts, keep it as a single item (the person can still add ingredients to it with "Add ingredient"). Use any dish and ingredient names the feed provides. Do not invent ingredient amounts: where the feed has none, use one standard serving and let the person edit.
+- The ingredients of a composed dish follow the **ingredients stay inside their dish** rule: they do not also appear as separate loose rows in the general list or in search, only as options inside the "Add ingredient" picker. Do not delete anything from the feed to do this, only hide the parts from the general list. If an item cannot be classified, leave it in the general list.
+- The AI sanity check treats the whole composed dish as one dish at its edited total.
+
+The old "Sandwiches" station is removed. A sandwich that is built from separate items at a station like Joe's Grill is just a composed dish. Users can add or edit stations, dishes and ingredients themselves (saved on the device). More stations (for example a Mongolian grill) can be added later.
 
 ## 9. Workouts tab (phase 4)
 
