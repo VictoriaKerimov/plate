@@ -62,7 +62,7 @@ function fastEnded(x){
     show('celeb-fast done', `<div class="celeb-conf" aria-hidden="true">${conf}</div><div class="celeb-row"><div class="celeb-check">${ico('check')}</div><div class="celeb-pet">${petOf('excited')}</div></div>
       <p class="celeb-big">Fast complete!</p><p class="celeb-sub">${txt}</p>`);
   } else {
-    show('celeb-fast calm', `<div class="celeb-row"><div class="celeb-pet solo">${petOf('happy')}</div></div><p class="celeb-big">Nice work, ${txt}</p>`);
+    show('celeb-fast calm', `<div class="celeb-row"><div class="celeb-pet solo">${petOf('gentle')}</div></div><p class="celeb-big">Nice work, ${txt}</p>`);
   }
 }
 window.onFastEnded = fastEnded;
