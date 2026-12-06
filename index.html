@@ -410,7 +410,8 @@
 
 <dialog id="fastStartDlg" class="sheet">
   <div class="edhead"><h2 id="fsDlgTitle">Started</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <div class="field"><label for="fsWhen" id="fsWhenLbl">When did this fast start?</label><input type="datetime-local" id="fsWhen"></div>
+  <p class="lbl fs-q" id="fsWhenLbl">When did this fast start?</p>
+  <div class="fs-dt"><div class="field"><label for="fsDate">Date</label><input type="date" id="fsDate"></div><div class="field"><label for="fsTime">Time</label><input type="time" id="fsTime"></div></div>
   <p class="hint" id="fsErr"></p>
   <button type="button" class="btn primary wide" id="fsSave">Save</button>
 </dialog>

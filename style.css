@@ -1047,3 +1047,11 @@ dialog.pk .dh-search{margin:6px 0 12px}
 .pk-row{width:100%;background:none;border:none;border-top:1px solid #eee9fa;text-align:left;font:inherit;color:inherit}
 .pk-row:first-child{border-top:none}
 .pk-add{display:block;margin:14px auto 0;min-height:44px}
+/* Fasting edit sheet: separate Date and Time boxes that never run past the sheet's padding (iOS ignores width otherwise). */
+.fs-q{margin:4px 0 0;font-size:15px}
+.fs-dt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
+.fs-dt .field{min-width:0}
+.fs-dt label{color:var(--muted);font-size:14px}
+.fs-dt input[type=date],.fs-dt input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;padding:11px 10px;border-radius:16px;background:var(--s2);border:1px solid var(--line);color:inherit;font-size:16px;text-align:center}
+.fs-dt input::-webkit-date-and-time-value{text-align:center}
+#fastStartDlg{overflow-x:hidden}

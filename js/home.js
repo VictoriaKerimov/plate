@@ -233,9 +233,11 @@ function openFastTime(which){
   const d = new Date(t0), loc = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   $('#fsDlgTitle').textContent = end ? 'Goal' : 'Started';
   $('#fsWhenLbl').textContent = end ? 'When should this fast end?' : 'When did this fast start?';
-  $('#fsWhen').value = loc; $('#fsErr').textContent = '';
+  $('#fsDate').value = loc.slice(0, 10); $('#fsTime').value = loc.slice(11, 16); $('#fsErr').textContent = '';
   $('#fsSave').onclick = () => {
-    const t = new Date($('#fsWhen').value).getTime(), g = curFast();
+    /* Date and Time are separate boxes (spec); Save combines them into one local moment. */
+    const dv = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('#fsDate').value), tv = /^(\d{1,2}):(\d{2})/.exec($('#fsTime').value);
+    const t = dv && tv ? new Date(+dv[1], dv[2] - 1, +dv[3], +tv[1], +tv[2]).getTime() : NaN, g = curFast();
     if (!(t > 0)) return $('#fsErr').textContent = 'Pick a date and time.';
     if (!g) return $('#fastStartDlg').close();
     if (end){
