@@ -1230,3 +1230,21 @@ dialog.ma[open]{display:flex;flex-direction:column;animation:maIn .25s var(--eas
 .ma-row.on .ma-chk svg{stroke:#fff}
 .ma-none{text-align:center;margin-top:16px}
 #miDlg[open]{display:block}
+/* Scan food: barcode button opposite the gallery (placeholder for now), its message sits above the bar */
+.cam-bc{justify-self:end}
+.cam-bc svg.ic{width:30px;height:30px}
+.cam-toast{bottom:calc(env(safe-area-inset-bottom) + 130px);z-index:3}
+.cam[data-state=msg] .cam-bc{visibility:hidden}
+/* Meal summary rows: plain, no focus outline or side bars; a soft tint only while pressed */
+.ms-row,.ma-row{outline:none!important;box-shadow:none!important;border-left:none!important;border-right:none!important;-webkit-tap-highlight-color:transparent;border-radius:16px;margin:0 -8px;padding-left:8px;padding-right:8px}
+.ms-row:focus,.ms-row:focus-visible,.ma-row:focus,.ma-row:focus-visible{outline:none!important}
+.ms-row:active,.ma-row:active{background:#f6f4fb}
+.ms-row+.ms-row,.ma-row+.ma-row{border-top:1px solid #f0edf7}
+/* Food pictures (spec 8c): real photos later, always a circle, never a broken image */
+.mi-pic{overflow:hidden}
+.mi-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.mi-tag{text-align:center;margin:0 0 8px}
+.mi-tag span{display:inline-block;padding:2px 10px;border-radius:10px;background:#f1eff6;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.02em}
+.ma-ai{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;border:none;border-radius:16px;background:#f1eff6;color:var(--text);font:700 15px var(--font);text-align:left;cursor:pointer}
+.ma-ai svg.ic{width:28px;height:28px;flex:0 0 auto}
+.set-about{margin:22px 0 4px;font-size:15px}

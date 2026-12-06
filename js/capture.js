@@ -72,6 +72,11 @@ $('#camShutter').onclick = () => {
   review(cv.toDataURL('image/jpeg', .82));
 };
 $('#camGallery').onclick = () => $('#camFile').click();
+/* Barcode button: a placeholder until barcode scanning is built (spec 8c); the camera stays on the plate view. */
+$('#camBarcode').onclick = () => {
+  const n = $('#camToast'); n.textContent = 'Barcode scanning is coming later'; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
+  clearTimeout(n._t); n._t = setTimeout(() => { n.hidden = true; }, 2200);
+};
 $('#camFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { review(await shrink(f)); } catch (err) { camMsg(err.message, 'Back to camera', startCam); }

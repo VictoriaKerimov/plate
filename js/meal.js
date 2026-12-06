@@ -12,7 +12,11 @@ const wtU = () => (profile && profile.units === 'metric') ? 'g' : 'oz';
 const fmt = v => String(+(+v).toFixed(2));
 const plural = (u, n) => (n === 1 || /s$|^(oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const pic = big => `<div class="mi-pic${big ? ' mi-big' : ''}">${ico('dining')}</div>`;
+/* picture slot (spec 8c): the food's own photo, then its category's, then the lavender placeholder */
+const pic = (big, it) => {
+  const src = it && window.FoodDB ? FoodDB.picture(it.fid, it.cat) : '';
+  return `<div class="mi-pic${big ? ' mi-big' : ''}">${src ? `<img src="${src}" alt="">` : ico('dining')}</div>`;
+};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const weightOf = (g, q) => g > 0 ? (wtU() === 'g' ? `${Math.round(q * g)} g` : `${fmt(Math.round(q * g / OZ_G * 10) / 10)} oz`) : '';
 const amtLine = (unit, g, q, kcal) => `${fmt(q)} ${plural(unit, q)}${g > 0 ? ` (${weightOf(g, q)})` : ''} · ${Math.round(kcal)} kcal`;
@@ -20,7 +24,9 @@ const amtLine = (unit, g, q, kcal) => `${fmt(q)} ${plural(unit, q)}${g > 0 ? ` (
 function itemOf(e){
   const a = e.ai || { unit: 'serving', qty: 1, g: 0, alts: [] }, q = a.qty > 0 ? a.qty : 1, per = {};
   KS.forEach(k => { per[k] = num(e[k]) / q; });
-  return { e, name: e.name, unit: a.unit || 'serving', g: a.g || 0, qty: q, q0: q, per, alts: a.alts || [], own: false, swapped: false };
+  const units = a.units && a.units.length ? a.units.map(x => ({ ...x })) : (a.g > 0 ? [{ u: a.unit || 'serving', g: a.g }] : []);
+  return { e, name: e.name, unit: a.unit || 'serving', g: a.g || 0, qty: q, q0: q, per, units, alts: a.alts || [], own: false, swapped: false,
+    src: e.src === 'usda' ? 'usda' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
 }
 const val = (it, k) => it.per[k] * it.qty;
 const total = k => ms.items.reduce((a, it) => a + val(it, k), 0) * ms.mult;
@@ -39,7 +45,7 @@ function draw(){
   const list = $('#msList'); list.innerHTML = '';
   ms.items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'ms-row'; row.tabIndex = 0; row.setAttribute('role', 'button');
-    row.innerHTML = `${pic()}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult))}</small></div>`;
+    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult))}</small></div>`;
     const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'ms-pen'; pen.setAttribute('aria-label', 'Adjust ' + it.name); pen.innerHTML = ico('pencil');
     pen.onclick = ev => { ev.stopPropagation(); openAdjust(draftOf(it), 'row'); };
     row.onclick = () => openItem(it);
@@ -69,6 +75,7 @@ async function openMeal({ src, text = '', img = null, hall = '', done }){
   Object.assign(ms, { adding: false, dismissed: false, loading: true, err: null, done, text, src: ms.src || src });
   if (!msD.open) msD.showModal();
   draw();
+  if (window.FoodDB) FoodDB.load().catch(() => {});
   try {
     if (!aiKey()){ const er = new Error('Add an API key to use this'); er.needsKey = true; throw er; }
     const r = await estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall });
@@ -100,7 +107,9 @@ function logMeal(){
     const amt = it.qty * ms.mult, f = amt / (it.q0 || 1);
     e.id = t + i; e.meal = meal; e.at = ms.when.getTime(); e.name = it.name;
     KS.forEach(x => { e[x] = x === 'kcal' ? Math.round(it.per[x] * amt) : Math.round(it.per[x] * amt * 10) / 10; });
-    if (it.swapped || it.own){ delete e.ing; delete e.portion; delete e.base; e.simple = true; e.est = !it.own || e.est; }
+    if (it.swapped || it.own){ delete e.ing; delete e.portion; delete e.base; e.simple = true; }
+    if (it.src === 'usda'){ e.src = 'usda'; e.fid = it.fid; e.cat = it.cat; delete e.est; } else { delete e.src; delete e.fid; if (it.src === 'ai') e.est = true; }
+    if (it.own) delete e.est;
     else if (e.ing && Math.abs(f - 1) > 1e-6) e.ing = e.ing.map(g => { const n = { ...g }; ['qty', 'kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'].forEach(x => { if (x in n) n[x] = Math.round(num(n[x]) * f * 100) / 100; }); return n; });
     if (!e.ing){ e.base = { qty: 1, unit: it.unit }; e.portion = +amt.toFixed(2); e.simple = true; }
     if (it.own) e.own = true;
@@ -134,7 +143,7 @@ $('#msDate').addEventListener('input', readWhen); $('#msTime').addEventListener(
 document.querySelectorAll('input[name=msMeal]').forEach(r => r.onchange = () => { if (r.checked && ms){ ms.meal = r.value; } });
 
 /* ===== 2. Item sheet ===== */
-const draftOf = it => ({ ...it, per: { ...it.per }, alts: it.alts.map(a => ({ ...a })), src: it });
+const draftOf = it => ({ ...it, per: { ...it.per }, units: (it.units || []).map(u => ({ ...u })), alts: it.alts.map(a => ({ ...a })), item: it });
 function openItem(it, d){
   cur = { d: d || draftOf(it), mode: 'nat', edit: false };
   drawItem(); if (!miD.open) miD.showModal();
@@ -169,15 +178,21 @@ function drawItem(){
   $('#miName').textContent = d.name;
   $('#miStar').classList.toggle('on', isFavD());
   const seg = $('#miUnits'); seg.innerHTML = '';
-  const opts = [['nat', cap(plural(d.unit, 2))]]; if (d.g > 0) opts.push(['wt', wtU() === 'g' ? 'Grams' : 'Ounces']);
-  if (!opts.some(o => o[0] === cur.mode)) cur.mode = 'nat';
-  opts.forEach(([v, t]) => {
+  const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).slice().sort((a, b) => (b.u === d.unit) - (a.u === d.unit)).slice(0, 3);
+  const opts = nats.map(x => ['nat:' + x.u, cap(plural(x.u, 2)), x]); if (d.g > 0) opts.push(['wt', wtU() === 'g' ? 'Grams' : 'Ounces']);
+  const curV = cur.mode === 'nat' ? 'nat:' + d.unit : cur.mode;
+  opts.forEach(([v, t, x]) => {
     const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
-    r.type = 'radio'; r.name = 'miUnit'; r.value = v; r.checked = v === cur.mode; s.textContent = t;
-    r.onchange = () => { if (r.checked){ cur.mode = v; drawAmt(); setRuler(true); } };
+    r.type = 'radio'; r.name = 'miUnit'; r.value = v; r.checked = v === curV; s.textContent = t;
+    r.onchange = () => { if (!r.checked) return;
+      if (x){ if (x.u !== d.unit && x.g > 0 && d.g > 0){ const f = x.g / d.g; d.qty = d.qty / f; d.q0 = d.q0 / f; KS.forEach(k => { d.per[k] *= f; }); d.unit = x.u; d.g = x.g; } cur.mode = 'nat'; }   // same weight, new unit
+      else cur.mode = 'wt';
+      drawAmt(); setRuler(true); };
     l.append(r, s); seg.append(l);
   });
   seg.hidden = opts.length < 2;
+  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : 'Estimated';
+  $('#miPic').outerHTML = pic(true, d).replace('class="mi-pic', 'id="miPic" class="mi-pic');
   drawNums(); drawAmt();
 }
 function drawAmt(){
@@ -230,85 +245,113 @@ $('#miStar').onclick = () => {
 };
 $('#miDel').onclick = () => {
   if (!ms) return;
-  ms.items = ms.items.filter(x => x !== cur.d.src);
+  ms.items = ms.items.filter(x => x !== cur.d.item);
   if (!ms.items.length){ closeAll(); return; }
   miD.close(); draw();
 };
 $('#miAdjust').onclick = () => openAdjust(cur.d, 'item');
 $('#miDone').onclick = () => {
-  const d = cur.d, it = d.src; if (!ms || !it) return miD.close();
-  ['name', 'unit', 'g', 'qty', 'q0', 'per', 'alts', 'own', 'swapped', 'e', 'favId'].forEach(k => { it[k] = d[k]; });
+  const d = cur.d, it = d.item; if (!ms || !it) return miD.close();
+  ['name', 'unit', 'g', 'qty', 'q0', 'per', 'units', 'alts', 'own', 'swapped', 'e', 'favId', 'src', 'fid', 'cat'].forEach(k => { it[k] = d[k]; });
   if (!d.favId) delete it.favId;
   miD.close(); draw();
 };
 miD.addEventListener('close', () => { cur = null; });
 
 /* ===== 3. Adjust item ===== */
-let ad = null, aTimer = 0, aSeq = 0;
+/* Rows come from the bundled database first (instant, offline), with the dining hall foods, the user's own foods and
+   favourites ahead of the generic foods, and the AI's own other guesses after them, marked "estimated".
+   "Search with AI" appears only when the database has nothing close. */
+let ad = null, aSeq = 0;
 const SSYS = `You find foods for a calorie tracking app. The user types a food name. Reply with ONLY a JSON object, no prose and no code fences: {"items":[{"name":"","unit":"piece","qty":1,"unit_g":0,"calories":0,"protein_g":0,"carbs_g":0,"fat_g":0}]}. Give up to 8 plausible matches, best first. unit is the food's natural unit in the singular (breast, cup, slice, piece, tbsp), unit_g what one unit weighs in grams, and the numbers are for one default serving of qty units. Round calories to whole numbers and macros to one decimal.`;
+const dbAlt = fd => {   // a database food as a row: one of its natural units
+  const u = FoodDB.units(fd)[0], k = u.g / 100;
+  return { name: fd.name, unit: u.u, qty: 1, g: u.g, kcal: Math.round(fd.k * k), p: +(fd.p * k).toFixed(1), c: +(fd.c * k).toFixed(1), f: +(fd.f * k).toFixed(1), fib: fd.fib * k, src: 'usda', fid: fd.id, cat: fd.cat, units: FoodDB.units(fd) };
+};
 function openAdjust(d, from){
-  ad = { d, from, list: d.alts.slice() };
+  ad = { d, from, ai: null, aiBusy: false };
   $('#maSub').textContent = d.name; $('#maQ').value = d.name;
-  drawAdjust(); if (!maD.open) maD.showModal();
+  if (!maD.open) maD.showModal();
+  results();
+  if (window.FoodDB && !FoodDB.ready()) FoodDB.load().then(() => { if (ad) results(); }).catch(() => {});
+}
+function results(){
+  if (!ad) return;
+  const q = $('#maQ').value.trim(), seen = new Set([ad.d.name.toLowerCase()]), rows = [];
+  const add = a => { const k = a.name.toLowerCase(); if (seen.has(k)) return; seen.add(k); rows.push(a); };
+  if (q){
+    localFoods(q).forEach(add);
+    const db = window.FoodDB && FoodDB.ready() ? FoodDB.search(q, 12) : [];
+    db.forEach(fd => add(dbAlt(fd)));
+    ad.close = db.some(fd => FoodDB.confident(fd, q)) || db.length >= 3;
+  } else ad.close = true;
+  if (ad.ai) ad.ai.forEach(a => add({ ...a, src: 'ai' }));
+  if (!q || q.toLowerCase() === ad.d.name.toLowerCase()) ad.d.alts.forEach(a => add({ ...a, src: a.src || 'ai' }));
+  ad.rows = rows; drawAdjust();
 }
 function altRow(a, chosen, onPick){
   const row = document.createElement('div'); row.className = 'ma-row' + (chosen ? ' on' : ''); row.tabIndex = 0; row.setAttribute('role', 'button');
-  row.innerHTML = `${pic()}<div class="ms-info"><b>${esc(a.name)}</b><small>${esc(amtLine(a.unit, a.g, a.qty, a.kcal))}</small></div><span class="ma-chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>`;
+  const tag = a.src === 'ai' ? ' · estimated' : a.src === 'hall' && a.hall ? ' · ' + hallName(a.hall) : '';
+  row.innerHTML = `${pic(false, a)}<div class="ms-info"><b>${esc(a.name)}</b><small>${esc(amtLine(a.unit, a.g, a.qty, a.kcal) + tag)}</small></div><span class="ma-chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>`;
   row.onclick = onPick; row.onkeydown = ev => { if (ev.key === 'Enter') onPick(); };
   return row;
 }
-function drawAdjust(loading){
+function drawAdjust(){
   const box = $('#maList'), d = ad.d; box.innerHTML = '';
-  box.append(altRow({ name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: val(d, 'kcal') }, true, () => backAdjust()));
-  if (loading) for (let n = 0; n < 4; n++){ const s = document.createElement('div'); s.className = 'ma-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; box.append(s); }
-  else ad.list.forEach(a => box.append(altRow(a, false, () => pick(a))));
-  if (!loading && !ad.list.length){ const p = document.createElement('p'); p.className = 'hint ma-none'; p.textContent = 'No other matches. Try a different name.'; box.append(p); }
+  box.append(altRow({ name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: val(d, 'kcal'), fid: d.fid, cat: d.cat }, true, () => maD.close()));
+  ad.rows.forEach(a => box.append(altRow(a, false, () => pick(a))));
+  if (ad.aiBusy) for (let n = 0; n < 3; n++){ const s = document.createElement('div'); s.className = 'ma-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; box.append(s); }
+  const q = $('#maQ').value.trim();
+  if (q && !ad.close && !ad.aiBusy && !ad.ai && aiKey()){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ma-ai'; b.innerHTML = `${ico('describe')}<span>Search with AI for “${esc(q)}”</span>`;
+    b.onclick = () => aiSearch(q); box.append(b);
+  }
+  if (!ad.rows.length && !ad.aiBusy && (ad.close || !aiKey())){ const p = document.createElement('p'); p.className = 'hint ma-none'; p.textContent = window.FoodDB && !FoodDB.ready() ? 'Loading foods…' : 'No other matches. Try a different name.'; box.append(p); }
 }
 function pick(a){
-  const d = ad.d, old = { name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: Math.round(val(d, 'kcal')), p: +val(d, 'p').toFixed(1), c: +val(d, 'c').toFixed(1), f: +val(d, 'f').toFixed(1) };
-  const q = a.qty > 0 ? a.qty : 1;
-  d.qty = a.unit === d.unit || (a.g > 0 && d.g > 0 && a.unit === d.unit) ? d.qty : q;
-  d.per = { kcal: a.kcal / q, p: a.p / q, c: a.c / q, f: a.f / q, fiber: 0, sugar: 0, sodium: 0 };
-  d.name = a.name; d.unit = a.unit; d.g = a.g; d.q0 = d.qty; d.swapped = true; d.own = false;
-  d.e = { ...d.e, est: true, health: d.e.health };
-  d.alts = [old, ...ad.list.filter(x => x !== a)].slice(0, 8);
+  const d = ad.d, old = { name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: Math.round(val(d, 'kcal')), p: +val(d, 'p').toFixed(1), c: +val(d, 'c').toFixed(1), f: +val(d, 'f').toFixed(1), src: d.src, fid: d.fid, cat: d.cat, units: d.units };
+  const q = a.qty > 0 ? a.qty : 1, units = a.units && a.units.length ? a.units : (a.g > 0 ? [{ u: a.unit, g: a.g }] : []);
+  const same = units.find(x => x.u === d.unit);
+  let qty = q, unit = a.unit, g = a.g;
+  if (same && same.g > 0){ unit = same.u; g = same.g; qty = d.qty; }                                  // keep the amount when the unit exists
+  else if (d.g > 0 && a.g > 0 && a.src === 'usda'){ qty = +(d.qty * d.g / a.g).toFixed(2) || q; }     // otherwise keep the weight
+  const perU = { kcal: a.kcal / q, p: a.p / q, c: a.c / q, f: a.f / q, fiber: num(a.fib) / q, sugar: 0, sodium: 0 }, f = (g > 0 && a.g > 0) ? g / a.g : 1;
+  d.per = {}; KS.forEach(k => { d.per[k] = perU[k] * f; });
+  Object.assign(d, { name: a.name, unit, g, qty, q0: qty, units, swapped: true, own: false, src: a.src === 'usda' ? 'usda' : a.src || 'ai', fid: a.fid, cat: a.cat });
+  d.e = { ...d.e, hall: a.hall || (a.src === 'hall' ? d.e.hall : '') };
+  if (a.src === 'usda'){ d.e.src = 'usda'; d.e.fid = a.fid; d.e.cat = a.cat; delete d.e.est; } else { delete d.e.src; delete d.e.fid; d.e.est = a.src === 'ai'; }
+  d.alts = [old, ...d.alts.filter(x => x.name !== a.name)].slice(0, 8);
   maD.close();
-  if (ad.from === 'item' && cur && miD.open){ cur.d = d; drawItem(); setRuler(true); }
-  else openItem(d.src, d);
+  if (ad.from === 'item' && cur && miD.open){ cur.d = d; cur.mode = 'nat'; drawItem(); setRuler(true); }
+  else openItem(d.item, d);
 }
-function backAdjust(){ maD.close(); }
-$('#maBack').onclick = backAdjust;
-$('#maClr').onclick = () => { $('#maQ').value = ''; $('#maQ').focus(); };
-$('#maQ').addEventListener('input', () => {
-  clearTimeout(aTimer); const q = $('#maQ').value.trim(); if (!q || !ad) return;
-  aTimer = setTimeout(() => search(q), 600);
-});
-async function search(q){
-  const seq = ++aSeq;
-  if (!aiKey()){ ad.list = localFoods(q); drawAdjust(); return; }
-  drawAdjust(true);
+$('#maBack').onclick = () => maD.close();
+$('#maClr').onclick = () => { $('#maQ').value = ''; ad && (ad.ai = null); results(); $('#maQ').focus(); };
+$('#maQ').addEventListener('input', () => { if (!ad) return; aSeq++; ad.ai = null; ad.aiBusy = false; results(); });   // instant, no AI call
+async function aiSearch(q){
+  const seq = ++aSeq; ad.aiBusy = true; drawAdjust();
   try {
     const raw = await callAI(SSYS, [{ type: 'text', text: q }], 1200);
     const out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
     if (seq !== aSeq || !ad) return;
-    ad.list = natOf({ alts: out.items || [] }).alts;
-  } catch { if (seq !== aSeq || !ad) return; ad.list = localFoods(q); }
-  drawAdjust();
+    ad.ai = natOf({ alts: out.items || [] }).alts;
+  } catch { if (seq !== aSeq || !ad) return; ad.ai = []; }
+  ad.aiBusy = false; results();
 }
-/* With no API key: the dining hall foods already loaded, the foods the user added and the favourites. */
+/* The dining hall foods already loaded, the foods the user added and the favourites (ahead of generic foods). */
 function localFoods(q){
   q = q.toLowerCase(); const out = [], seen = new Set();
-  const add = (name, serving, kcal, p, c, f) => {
+  const add = (name, serving, kcal, p, c, f, src, hall) => {
     const k = String(name).toLowerCase(); if (!k.includes(q) || seen.has(k)) return; seen.add(k);
     const b = typeof parseServing === 'function' ? parseServing(serving || '') : null;
-    out.push({ name, unit: b ? b.unit : 'serving', qty: b ? b.qty : 1, g: 0, kcal: Math.round(num(kcal)), p: +num(p).toFixed(1), c: +num(c).toFixed(1), f: +num(f).toFixed(1) });
+    out.push({ name, unit: b ? b.unit : 'serving', qty: b ? b.qty : 1, g: 0, kcal: Math.round(num(kcal)), p: +num(p).toFixed(1), c: +num(c).toFixed(1), f: +num(f).toFixed(1), src, hall });
   };
-  Object.values(typeof menus === 'object' ? menus : {}).forEach(m => m && m.data && Object.values(m.data.meals || {}).flat().forEach(i => add(i.name, i.serving, i.cal, i.p, i.c, i.f)));
-  (window.myFoods ? myFoods() : []).forEach(i => add(i.name, i.serving, i.cal, i.p, i.c, i.f));
-  (typeof favs !== 'undefined' ? favs : []).forEach(i => add(i.name, '', i.kcal, i.p, i.c, i.f));
-  return out.slice(0, 8);
+  Object.entries(typeof menus === 'object' ? menus : {}).forEach(([h, m]) => m && m.data && Object.values(m.data.meals || {}).flat().forEach(i => add(i.name, i.serving, i.cal, i.p, i.c, i.f, 'hall', h)));
+  (window.myFoods ? myFoods() : []).forEach(i => add(i.name, i.serving, i.cal, i.p, i.c, i.f, 'mine'));
+  (typeof favs !== 'undefined' ? favs : []).forEach(i => add(i.name, '', i.kcal, i.p, i.c, i.f, i.fid ? 'usda' : 'fav', i.hall));
+  return out.slice(0, 6);
 }
-maD.addEventListener('close', () => { clearTimeout(aTimer); aSeq++; ad = null; });
+maD.addEventListener('close', () => { aSeq++; ad = null; });
 
 /* ===== drag a sheet down by its handle to close it ===== */
 document.querySelectorAll('[data-grab]').forEach(h => {

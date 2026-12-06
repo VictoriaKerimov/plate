@@ -1,8 +1,8 @@
 /* ---------- Log food with AI ---------- */
 const SYSTEM = `You are a careful nutrition estimator inside a calorie tracking app. The user describes food and/or sends a photo. Reply with ONLY a JSON object, no prose and no code fences, in exactly this shape:
-{"items":[{"name":"short food name","calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"amount":"6 oz"}],"water_oz":0}
-List each distinct food as its own item. health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed meals; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items. Rate the food itself, not the portion size. amount is what the user ate, as a number plus a unit: use oz or cups for foods measured by weight or volume (for example "6 oz" or "1.5 cups"), or a count for countable foods (for example "2 slices"). Never use the word serving. Only when the user assembled a food from separate components (a salad bar salad, a build-your-own bowl or sandwich, or a homemade dish where they listed the ingredients), also add an "ingredients" array to that item, each with name, qty (a number), unit (like cup, tbsp, oz, g, slice or piece), calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg, and make the item's own numbers equal their sums. Never break down a single prepared dish such as pasta, pizza, a burger, a dining hall entree or a menu sandwich. Estimate realistic portions from the description or photo. Set water_oz only if the user mentions drinking plain water, otherwise 0, and never also count that plain water as an item. If the input has no food at all, return {"items":[],"water_oz":0}.
-Every item also has: "unit", the food's natural unit in the singular (breast, cup, slice, piece, tbsp, bowl, sandwich and so on); "qty", how many of that unit the user ate (a number, may be fractional); "unit_g", what one unit weighs in grams; and "alts", up to 8 other plausible foods this could be (different preparations, brands or close matches), each {"name","unit","qty","unit_g","calories","protein_g","carbs_g","fat_g"} with the numbers for one default serving of qty units (usually qty 1). Round calories to whole numbers and macros to one decimal.`;
+{"items":[{"name":"Chicken breast, cooked","terms":"chicken breast cooked","grams":0,"unit":"breast","qty":1,"unit_g":0,"calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"amount":"1 breast","alts":[]}],"water_oz":0}
+Deconstruct the meal: split what the user ate into its separate component foods, one item each, never one combined item. "Chicken and rice" is two items, "Chicken breast, cooked" and "Rice, cooked". "2 boiled eggs and avocado toast" is eggs, bread (toast) and avocado. A burrito bowl is its parts (rice, beans, chicken, salsa, cheese and so on). A prepared dish named as one thing ("pad thai", "lasagna") is split into its main parts too, with typical portions. Name each part as a plain generic food ("Rice, cooked", "Chicken breast, cooked"), give each part its own natural unit and amount, and make the parts add up to a normal serving of what was described (if the user gave a total weight, split it by typical proportions). Do not split a food that is already one ingredient (an apple, a banana, a glass of milk) or a packaged or branded product the user names as one product unless they list its parts. Include oils, sauces, butter and cheese as their own items only when the user mentions them or the dish clearly has them. At most about 8 items. The one exception: when the user says they ate at a dining hall and a food is a dish on that day's menu, keep it as that one menu dish.
+For every item: name is the plain food name; terms is a couple of short search words for a food database (for example "chicken breast cooked"); grams is how much the portion weighs in grams; unit is the food's natural unit in the singular (breast, cup, slice, piece, tbsp, egg and so on); qty is how many of that unit (may be fractional); unit_g is what one unit weighs in grams; amount is qty plus unit as text; calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg are your own estimate for that portion; health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed foods; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items (rate the food, not the portion); alts is up to 4 other plausible foods it could be, each {"name","unit","qty","unit_g","calories","protein_g","carbs_g","fat_g"} for one default serving of qty units. Round calories to whole numbers and macros to one decimal. Estimate realistic portions from the description or photo. Set water_oz only if the user mentions drinking plain water, otherwise 0, and never also count that plain water as an item. If the input has no food at all, return {"items":[],"water_oz":0}.`;
 
 function setStatus(t, err){ const s = $('#status'); s.textContent = t; s.className = err ? 'err' : ''; }
 
@@ -52,10 +52,22 @@ function commitLog(made, w, msg){
 function natOf(it){
   const alt = a => ({ name: String(a.name || 'Food').slice(0, 80), unit: String(a.unit || 'serving').slice(0, 24), qty: num(a.qty) > 0 ? num(a.qty) : 1, g: num(a.unit_g),
     kcal: Math.round(num(a.calories)), p: +num(a.protein_g).toFixed(1), c: +num(a.carbs_g).toFixed(1), f: +num(a.fat_g).toFixed(1) });
-  return { unit: String(it.unit || 'serving').slice(0, 24), qty: num(it.qty) > 0 ? num(it.qty) : 1, g: num(it.unit_g),
+  return { unit: String(it.unit || 'serving').slice(0, 24), qty: num(it.qty) > 0 ? num(it.qty) : 1, g: num(it.unit_g), grams: num(it.grams),
     alts: (Array.isArray(it.alts) ? it.alts : []).slice(0, 8).map(alt).filter(a => a.name) };
 }
 window.natOf = natOf;
+
+/* A database food for an AI item: the database's numbers for the AI's weight, its USDA portions as the units. */
+function applyFood(e, fd, it){
+  const us = FoodDB.units(fd), want = String(it.unit || '').toLowerCase().replace(/s$/, '');
+  const nat = us.find(x => x.u === want) || us[0];
+  const grams = num(it.grams) > 0 ? num(it.grams) : (num(it.unit_g) > 0 ? num(it.unit_g) * (num(it.qty) || 1) : nat.g * (num(it.qty) || 1));
+  const k = grams / 100;
+  Object.assign(e, { name: fd.name, kcal: Math.round(fd.k * k), p: +(fd.p * k).toFixed(1), c: +(fd.c * k).toFixed(1), f: +(fd.f * k).toFixed(1), fiber: +(fd.fib * k).toFixed(1), src: 'usda', fid: fd.id, cat: fd.cat });
+  delete e.est; delete e.ing; delete e.base; delete e.portion; e.simple = true;
+  e.ai = { ...(e.ai || {}), unit: nat.u, g: nat.g, qty: +(grams / nat.g).toFixed(3), units: us, fid: fd.id, cat: fd.cat };
+}
+window.applyFood = applyFood;
 
 /* ---------- Menu vs AI estimate ---------- */
 const CMP = { kcalAbs: 150, kcalPct: .4, macAbs: 15, macPct: .5 };  // how far apart counts as "considerable"
@@ -154,6 +166,15 @@ async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
     }
     return e;
   });
+  /* spec 8c: look each AI food up in the bundled database and use its numbers for that weight when the match is confident */
+  if (window.FoodDB){
+    await FoodDB.load().catch(() => null);
+    if (FoodDB.ready()) made.forEach((e, i) => {
+      if (menuIds.has(e.id) || (e.ing && e.ing.length > 1)) return;
+      const it = (out.items || [])[i] || {}, fd = FoodDB.match(String(it.terms || ''), String(it.name || e.name));
+      if (fd) applyFood(e, fd, it);
+    });
+  }
   const w = Math.round(num(out.water_oz));
   if (!made.length && w <= 0){ const er = new Error('I couldn’t find a food in that. Try describing it a different way.'); er.noFood = true; throw er; }
   const msg = !atHall ? 'Logged.' : !mi.length ? 'Logged. No menu for today, so I estimated.' : matched ? `Logged. ${matched} matched to the menu.` : 'Logged. Nothing matched the menu, so I estimated.';
