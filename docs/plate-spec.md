@@ -50,26 +50,49 @@ The goal is one cohesive, bold, easy-to-read style, closer to bitePal. Do not co
 
 - **Bigger type.** One bold sans-serif (system font stack is fine) used everywhere. Big numbers 44 to 56px bold. Card labels 15px in muted grey. Body text 17px minimum, row titles 18px semibold. Nothing the user has to read is under 13px. Tap targets 44px or more.
 - **One card component.** Every card on every screen is the same white card: about 28px radius, 20px padding, 12px gap between cards, soft shadow or none. A small muted label top-left, an optional round "+" button top-right, a "..." button bottom-right that opens **Settings at that card's section** (no popup menu; see section 11b). Sheets, popups and the camera screen use the same radii and the same buttons.
-- **Matching icon sizes.** Icons that sit next to each other (the bottom bar tabs, the scene bottom row, the "+" and "..." buttons on cards, the icons in rows) must all look the same size. Define one icon size per place (for example 28px in the bottom bar, 40px in the scene row, 24px on cards), draw every icon inside that box with the same padding, and never mix emoji and drawn icons at different visual weights in one row.
+- **Matching icon sizes.** Icons that sit next to each other (the bottom bar tabs, the scene bottom row, the "+" and "..." buttons on cards, the icons in rows) must all look the same size. Define one icon size per place (for example 28px in the bottom bar, 40px in the scene row, 24px on cards), draw every icon inside that box with the same padding, and never use emoji for UI icons. Use the cartoon set in section 2c everywhere.
 - **Colour.** Keep the app's dark lavender theme. Cards are white on the scene background. One accent colour for primary actions and progress. No red for over-target or warnings anywhere (END buttons use the accent).
 - **Motion.** Sheets slide up, cards tap-press slightly, progress rings and bars animate. Keep it quick (under 250ms).
 - **Swipe.** Anything with options that sit side by side can be swiped as well as tapped: the four main tabs and the setup pages.
+
+## 2c. Icon set (use everywhere)
+
+All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.svg` (every icon as a `<symbol id="i-NAME" viewBox="0 0 48 48">`, use with `<svg><use href="icons/sprite.svg#i-NAME"/></svg>`) and one standalone `NAME.svg` per icon. Copy them into the app's images folder. Do not redraw them, recolour them or swap in emoji or other icon libraries. Style: thick dark-purple outline (#2b2240, 3px in the 48px box), rounded corners, flat bright fills. Draw each in the box size for its place (28px bottom bar, 40px scene row, 24px on cards and rows), all with the same padding.
+
+| Icon | Name | Used for |
+|---|---|---|
+| Fork and knife | `meals` | Meals tab |
+| Dumbbell | `workout` | Workouts tab, Workout row in the quick menu |
+| House | `home` | Home tab |
+| Bars | `data` | Data tab |
+| Plus | `plus` | quarter-circle "+" button, card "+" buttons |
+| Cogwheel | `gear` | Settings button on Home |
+| Calendar | `calendar` | Today button in the scene row |
+| Flame | `fire` | streak (scene row, streak animation drawn large) |
+| Shopping cart | `shop` | shop button in the scene row |
+| Scale | `weight` | Weight row in the quick menu, Weight card |
+| Water drop | `water` | Water card and Water row |
+| Stopwatch (simple clock face) | `fasting` | Fasting card and Fasting row |
+| Camera | `camera` | Scan food |
+| Speech bubble | `describe` | Describe |
+| Calculator | `kcal` | Enter kcal and Enter calories |
+| Cloche | `dining` | Dining hall |
+| Star | `star` | favourites |
+| Pencil | `pencil` | edit buttons (Started and Goal in Fasting) |
+| Up and down arrows | `swap` | Calories eaten / left flip |
+| Three dots | `more` | the "..." button on cards |
+| Green check | `check` | completed fasting, done states |
+| Cross | `close` | close buttons on pages and sheets |
+| Left chevron | `back` | back buttons |
+
+Rules: the selected tab keeps the same icon on a filled circle (no recolouring needed). Icons that sit side by side must look the same size. If a screen needs an icon that is not in this set, ask the owner instead of inventing one.
 
 ## 3. Navigation
 
 - The bottom bar has **five equal-width slots**, left to right: **Meals**, **Workouts**, **Home**, **Data**, and a **quarter-circle "+" button** in the bottom-right corner. Home is the middle slot, so it sits exactly at the horizontal center of the screen.
 - The "+" is one slot wide (about 68px), shaped as a quarter circle anchored in the bottom-right corner (curved edge facing up and left), rising slightly above the bar. Tapping it opens the **quick menu** (section 8) from anywhere. Restyle the four tab slots (Meals, Workouts, Home, Data) as one floating rounded pill with a **faint grey outline**, ending just before the "+" slot so there is a clear gap between the pill and the quarter circle. The slot positions do **not** change: the four tabs stay exactly where the five-slot layout puts them (Home still exactly centred) and the pill is drawn around them, not resized to move them. The tabs are **icon-only, with no text labels** (give each an accessible name for screen readers). The selected tab gets a filled circle behind its icon, icons are large, and the same style is used on every screen. **Icons must never be clipped:** draw each icon in a 28px box with at least 2px of padding inside its viewBox, never set overflow hidden on the pill, a slot or the selected circle, and make sure the pill is tall enough for the selected circle plus its padding. Check every icon (Meals, Workouts, Home, Data) in both selected and unselected states on a real phone width, and fix any edge that is cut off.
 
-**Meals icon (knife and fork).** The knife currently reads like a backwards 4. Replace it with this one, which has a tall curved blade with a straight spine, a short handle, and a fork with three tines. It fits the 24px grid with padding, so it also fixes the clipping. Use it unchanged, and match the stroke width of the other tab icons:
-
-```html
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M5 3v5a3 3 0 0 0 6 0V3"/>
-  <path d="M8 3v18"/>
-  <path d="M20 3C17 4.5 15.5 7.5 15.5 11v1.5c0 .8.7 1.5 1.5 1.5h3Z"/>
-  <path d="M20 14v7"/>
-</svg>
-```
+**Tab icons.** The four tabs use the cartoon icons from section 2c: `meals` (plain fork and knife), `workout`, `home`, `data`. Use them as drawn, not the old outline icons.
 - **Swipe between tabs:** swiping sideways on the screen moves between the four tabs in order (Meals, Workouts, Home, Data), with the page sliding and the pill's selected circle following. Tapping an icon does the same slide. A swipe only counts when it starts outside controls that already use sideways gestures (drag-to-reorder, sliders, horizontally scrolling rows) and is clearly more sideways than vertical, so normal vertical scrolling never triggers it. The first and last tabs do not wrap around.
 - **Bottom blur reaches the screen edge.** The blur or fade behind the bottom bar and the page dots must run all the way to the physical bottom of the screen, with no clear strip under it. Make it one fixed layer pinned to `bottom: 0` whose height is the bar plus the dots plus `env(safe-area-inset-bottom)`, so it covers the home-indicator area too. Do not offset it with a margin or by placing it above the inset. Set `viewport-fit=cover` in the viewport meta tag, give the page background a colour that extends under the inset, and let the scrolling content continue underneath the layer with enough bottom padding that the last card is never hidden. Check it as a home-screen web app on an iPhone, because the inset behaves differently from Safari.
 - **Page dots:** four small dots (about 6px, 8px apart) sit just above the bottom bar, centred on the screen, one per tab in the same order. The current tab's dot is filled in the accent colour and the others are muted grey. The dots follow the swipe as the page slides, and tapping a dot jumps to that tab. They stay clear of the quarter-circle "+" and the safe-area inset, and they do not appear over the camera, sheets or the quick menu.
@@ -84,9 +107,9 @@ Home is a **scrolling stack of cards** under the pet scene.
 - **Pet scene (top):** the pet sitting in a simple flat scene you draw yourself (sky, rolling hills, a small house or similar, in the app's colours). The sky switches between day and night with the time of day. Over the scene: the name, with a small moon icon and the word "Fasting" under it **only while a fast is running** (otherwise nothing under the name), a settings icon top-right, and a bottom row described in **Scene bottom row** below.
 - **No calendar on Home.** There is no week strip and no month picker anywhere on Home. Home always shows today, and past days are viewed in the Data tab through the streak calendar. The one calendar control left on Home is the small Today button in the scene bottom row below.
 - **Scene bottom row.** One row along the bottom of the scene, with **no ovals, pills or backgrounds** behind anything in it (just the icons and text, made readable on the scene with a soft shadow):
-  - **Left:** a calendar picture with the word **Today**. Use the provided image `docs/assets/calendar.png` (a plain calendar with no date on it; `calendar-192.png` is a smaller copy and `calendar.svg` is the source). Copy it into the app's images folder and show it as an image inside the shared icon box described below. **Do not use the 📅 or 🗓 emoji**, because the emoji shows a random date on it next to it on the right. Tapping it switches to the Data tab and scrolls to the **Food log** section, the widget that shows what was eaten that day.
-  - **Right:** the streak as the fire emoji 🔥 inside the shared icon box, with the **streak number** right beside it in bold at about 28px (fire dimmed when the streak is 0). Next to it, the market emoji 🏪 in the same shared icon box, which will open the shop for accessories and backgrounds later. Until the shop exists in phase 3, tapping it shows a small "Shop coming soon" message and nothing else.
-  - **All three icons must look the same size.** Give the calendar picture, the 🔥 and the 🏪 one shared icon box of **40px by 40px** (the same width, height and vertical centre line), and make each one visibly fill that box the same amount. The calendar is an image set to 40px tall, and each emoji is a text glyph with `line-height: 1` and a font size tuned so its drawn shape is about 36px across, centred in the box (emoji glyphs differ in how much space they leave around the shape, so check them by eye, not just by font size). The streak number is vertically centred on the fire. Look at the row on an iPhone and adjust until the three icons match, with the same gap between each.
+  - **Left:** the `calendar` icon (section 2c, no date on it) with the word **Today** to its right. Tapping it switches to the Data tab and scrolls to the **Food log** section, the widget that shows what was eaten that day. The old `docs/assets/calendar.png` is no longer used; do not use the 📅 or 🗓 emoji.
+  - **Right:** the `fire` icon (dimmed when the streak is 0) with the **streak number** right beside it in bold at about 28px. Next to it, the `shop` icon (a shopping cart), which will open the shop for accessories and backgrounds later. Until the shop exists in phase 3, tapping it shows a small "Shop coming soon" message and nothing else.
+  - **All three icons must look the same size.** Draw the `calendar`, `fire` and `shop` icons in the same **40px by 40px** box, same vertical centre line, same gap between each. The streak number is vertically centred on the fire. No emoji anywhere in this row.
   - Tapping the streak (fire and number) still opens the streak calendar in Data. Every tap target is at least 44px even though the emoji have no outline. Keep the spacing even and keep the row clear of the bottom of the scene on small phones.
 - **Full-page animations (streak and ending a fast).** Two celebrations pop up and cover the whole screen (above everything, including the bottom bar), with a softly dimmed backdrop, stay for about 3 seconds, then fade away **by themselves**. Tapping anywhere dismisses them early. Each plays once per trigger, never blocks anything after it ends, and with the system "reduce motion" setting on it shows a still version for about 1.5 seconds instead of moving. They are positive only: nothing plays for a broken streak or a missed goal.
   - **Streak:** plays (a) when the streak number goes up, and (b) the first time the app is opened each day when the streak is 1 or more (at most once per day in total). A huge cartoon fire pops up with a bounce and flicker, a few embers float up, the user's pet cheers beside it, and the streak number counts up from the old value to the new one with the words "N day streak!". Use the cartoon fire icon art, drawn large.
