@@ -146,7 +146,7 @@ function logMeal(){
     if (it.src === 'usda'){ e.src = 'usda'; e.fid = it.fid; e.cat = it.cat; delete e.est; } else { delete e.src; delete e.fid; if (it.src === 'ai') e.est = true; }
     if (it.own) delete e.est;
     else if (e.ing && Math.abs(f - 1) > 1e-6) e.ing = e.ing.map(g => { const n = { ...g }; ['qty', 'kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'].forEach(x => { if (x in n) n[x] = Math.round(num(n[x]) * f * 100) / 100; }); return n; });
-    if (!e.ing){ e.base = { qty: 1, unit: it.unit }; e.portion = +amt.toFixed(2); e.simple = true; }
+    if (!e.ing){ e.base = { qty: 1, unit: it.unit }; e.portion = +amt.toFixed(2); e.simple = true; if (it.g > 0) e.ug = it.g; if (it.units && it.units.length) e.units = it.units.slice(0, 4); }
     if (it.own) e.own = true;
     if (it.favId) e.favId = it.favId;
     return e;
@@ -185,33 +185,38 @@ function openItem(it, d){
   drawItem(); if (!miD.open) miD.showModal();
   requestAnimationFrame(() => setRuler(true));
 }
-const stepOf = () => cur.mode === 'nat' ? .25 : wtU() === 'g' ? 5 : .5;
+const stepOf = () => cur.mode === 'nat' ? .25 : wtU() === 'g' ? 1 : .25;
 const shown = () => cur.mode === 'nat' ? cur.d.qty : cur.d.qty * cur.d.g / (wtU() === 'g' ? 1 : OZ_G);
 const fromShown = v => cur.mode === 'nat' ? v : v * (wtU() === 'g' ? 1 : OZ_G) / cur.d.g;
 const isFavD = () => !!(cur.d.favId && typeof favs !== 'undefined' && favs.some(f => f.id === cur.d.favId));
+/* Calories and macro chips; tapping any of them opens the shared Nutrition editor (js/nutrition.js). */
 function drawNums(){
   const d = cur.d, box = $('#miNums'); box.innerHTML = '';
   const fld = (k, label, cls) => {
-    const v = val(d, k), w = document.createElement(cur.edit ? 'label' : 'button');
-    w.className = 'mi-n ' + cls;
-    if (cur.edit){
-      const inp = document.createElement('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.step = k === 'kcal' ? '1' : '0.1';
-      inp.value = k === 'kcal' ? Math.round(v) : Math.round(v * 10) / 10; inp.setAttribute('aria-label', label);
-      inp.oninput = () => { d.per[k] = num(inp.value) / (d.qty || 1); d.own = true; };
-      w.innerHTML = cls === 'kc' ? '' : `<i></i>${label.charAt(0)} `; w.append(inp); w.insertAdjacentText('beforeend', k === 'kcal' ? ' kcal' : ' g');
-    } else {
-      w.type = 'button'; w.innerHTML = cls === 'kc' ? `${ico('pencil')}<b>${Math.round(v)}</b> kcal` : `<i></i>${label.charAt(0)} ${fmt(Math.round(v * 10) / 10)} g`;
-      w.onclick = () => { cur.edit = true; drawNums(); const f = box.querySelector('input'); if (f) f.focus(); };
-    }
+    const v = val(d, k), w = document.createElement('button');
+    w.type = 'button'; w.className = 'mi-n ' + cls;
+    w.innerHTML = cls === 'kc' ? `${ico('pencil')}<b>${Math.round(v)}</b> kcal` : `<i></i>${label.charAt(0)} ${fmt(Math.round(v * 10) / 10)} g`;
+    w.setAttribute('aria-label', `Edit nutrition: ${label} ${Math.round(v * 10) / 10}`);
+    w.onclick = editNutrition;
     return w;
   };
   const row = document.createElement('div'); row.className = 'mi-mac';
   row.append(fld('c', 'Carbs', 'mc'), fld('f', 'Fat', 'mf'), fld('p', 'Protein', 'mp'));
   box.append(fld('kcal', 'Calories', 'kc'), row);
 }
+function editNutrition(){
+  if (!cur || !window.openNutrition) return;
+  const d = cur.d, now = {}; KS.forEach(k => { now[k] = val(d, k); });
+  const put = v => { if (!cur || cur.d !== d) return; const q = d.qty || 1; KS.forEach(k => { d.per[k] = num(v[k]) / q; }); d.own = true; drawNums(); if (cur.logged) drawIng(); };
+  openNutrition(now, put, put);
+}
 function drawItem(){
   const d = cur.d;
   $('#miName').textContent = d.name;
+  $('#miName').classList.toggle('edit', !!cur.logged);
+  $('#miLogged').hidden = !cur.logged;
+  $('#miDel').setAttribute('aria-label', cur.logged ? 'Remove this food' : 'Remove from meal');
+  drawIng();
   $('#miStar').classList.toggle('on', isFavD());
   const seg = $('#miUnits'); seg.innerHTML = '';
   const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).slice().sort((a, b) => (b.u === d.unit) - (a.u === d.unit)).slice(0, 3);
@@ -227,7 +232,7 @@ function drawItem(){
     l.append(r, s); seg.append(l);
   });
   seg.hidden = opts.length < 2;
-  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : 'Estimated';
+  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : d.src === 'ai' ? 'Estimated' : '';
   $('#miPic').outerHTML = pic(true, d).replace('class="mi-pic', 'id="miPic" class="mi-pic');
   drawNums(); drawAmt();
 }
@@ -237,20 +242,14 @@ function drawAmt(){
   $('#miVal').textContent = fmt(Math.round(v * r) / r);
   $('#miUnit').textContent = cur.mode === 'nat' ? plural(d.unit, +fmt(v)) : wtU();
   $('#miEq').textContent = d.g > 0 ? '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${fmt(Math.round(d.qty * 100) / 100)} ${plural(d.unit, d.qty)}`) : '';
-  if (!cur.edit) drawNums(); else syncEdit();
-}
-function syncEdit(){   // amount changed while the fields are open: show the new totals
-  $('#miNums').querySelectorAll('input').forEach(inp => {
-    const k = { Calories: 'kcal', Carbs: 'c', Fat: 'f', Protein: 'p' }[inp.getAttribute('aria-label')]; if (!k || document.activeElement === inp) return;
-    const v = val(cur.d, k); inp.value = k === 'kcal' ? Math.round(v) : Math.round(v * 10) / 10;
-  });
+  drawNums();
 }
 function setAmt(v){
   const st = stepOf(); v = Math.max(st, Math.round(v / st) * st);
   cur.d.qty = fromShown(v); drawAmt();
 }
-$('#miMinus').onclick = () => { setAmt(shown() - stepOf()); setRuler(false, true); };
-$('#miPlus').onclick = () => { setAmt(shown() + stepOf()); setRuler(false, true); };
+holdRepeat($('#miMinus'), () => { if (!cur) return; setAmt(shown() - stepOf()); setRuler(false, true); if (window.fx) fx.tick(); });
+holdRepeat($('#miPlus'), () => { if (!cur) return; setAmt(shown() + stepOf()); setRuler(false, true); if (window.fx) fx.tick(); });
 
 /* the ruler: a native sideways scroller (momentum and easing come for free), one tick per step, the centre tick is
    the value. The spacers and placement are the shared rulerTrack (js/ruler.js). */
@@ -260,8 +259,9 @@ function setRuler(rebuild, smooth){
   if (!cur) return;
   const st = stepOf(), v = shown(), need = Math.max(cur.mode === 'nat' ? 10 : wtU() === 'g' ? 500 : 32, Math.ceil(v * 2.5 / st) * st);
   if (rebuild || v > rMax - st * 4){
-    rMax = need; const n = Math.round(rMax / st), major = cur.mode === 'nat' ? 1 : wtU() === 'g' ? 50 : 1;
-    track.build(n, i => { const x = (i + 1) * st; return Math.abs(x / major - Math.round(x / major)) < 1e-6; });
+    rMax = need; const n = Math.round(rMax / st);
+    /* tick i is the amount (i + 1) x step: longer every 5 steps, a number every 10 */
+    track.build(n, 9, i => fmt((i + 1) * st));
   }
   track.place(Math.round(v / st) - 1, smooth);
 }
@@ -276,6 +276,7 @@ $('#miStar').onclick = () => {
   $('#miStar').classList.toggle('on', isFavD());
 };
 $('#miDel').onclick = () => {
+  if (cur && cur.logged){ $('#miRmDlg').showModal(); return; }
   if (!ms) return;
   ms.items = ms.items.filter(x => x !== cur.d.item);
   if (!ms.items.length){ closeAll(); return; }
@@ -283,12 +284,130 @@ $('#miDel').onclick = () => {
 };
 $('#miAdjust').onclick = () => openAdjust(cur.d, 'item');
 $('#miDone').onclick = () => {
+  if (cur && cur.logged) return saveLogged();
   const d = cur.d, it = d.item; if (!ms || !it) return miD.close();
   ['name', 'unit', 'g', 'qty', 'q0', 'per', 'units', 'alts', 'own', 'swapped', 'e', 'favId', 'src', 'fid', 'cat'].forEach(k => { it[k] = d[k]; });
   if (!d.favId) delete it.favId;
   miD.close(); draw();
 };
 miD.addEventListener('close', () => { cur = null; dropBlank(); });
+
+/* ===== 2b. Item sheet for a logged food (Food log, history, Favorites, Logged summary) =====
+   The same sheet with an editable name, Meal chips and a Date & time row; Done saves back to the food log.
+   Foods made of ingredients show their ingredient rows first; the amount card scales them all. */
+const entryOf = (id, k) => { const d = k ? days[k] : today(); return d && d.entries ? d.entries.find(x => x.id === id) : null; };
+const ingSum = list => { const t = {}; KS.forEach(k => { t[k] = list.reduce((a, g) => a + num(g[k]), 0); }); return t; };
+function openEdit(id, pending, after, k){
+  const e = pending || entryOf(id, k); if (!e) return;
+  const comp = !e.simple && Array.isArray(e.ing) && e.ing.length > 1;
+  const portion = e.portion > 0 ? e.portion : 1, b = e.base;
+  let unit = 'serving', qty = 1, g = 0, units = [];
+  if (!comp){
+    unit = b ? String(b.unit || 'serving') : 'serving'; qty = b ? portion * (num(b.qty) || 1) : portion;
+    g = num(e.ug); units = Array.isArray(e.units) ? e.units.map(x => ({ ...x })) : [];
+    const fd = e.fid && window.FoodDB && FoodDB.ready() ? FoodDB.byId(e.fid) : null;   // database foods: their own units
+    if (fd && !units.length){ units = FoodDB.units(fd); const m = units.find(x => x.u === unit); if (m && !g) g = m.g; }
+  }
+  qty = +qty.toFixed(2) || 1;
+  const per = {}; KS.forEach(x => { per[x] = num(e[x]) / qty; });
+  const src = e.src === 'usda' ? 'usda' : e.src === 'off' ? 'off' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : e.est ? 'ai' : 'other';
+  const it = { e, name: e.name, unit, g, qty, q0: qty, per, units, alts: [], own: false, swapped: false, src, fid: e.fid, cat: e.cat, favId: e.favId };
+  const at = new Date(e.at || (e.id > 1e12 ? e.id : Date.now()));
+  cur = { d: { ...draftOf(it), item: null }, mode: 'nat', logged: { e, k: k || dayKey(), pending: pending || null, after: after || null, ing: comp ? e.ing.map(x => ({ ...x })) : null } };
+  const loc = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString();
+  $('#miDate').value = loc.slice(0, 10); $('#miTime').value = loc.slice(11, 16);
+  const meal = typeof mealOf === 'function' ? mealOf(e) : (e.meal || mealFor(at));
+  document.querySelectorAll('input[name=miMeal]').forEach(r => { r.checked = r.value === meal; });
+  drawItem(); if (!miD.open) miD.showModal();
+  miD.scrollTop = 0;
+  requestAnimationFrame(() => setRuler(true));
+}
+window.openEdit = openEdit;
+/* ingredient rows (composed foods): amounts follow the amount card; tap one to edit its numbers, x removes it */
+function drawIng(){
+  const box = $('#miIng'), L = cur && cur.logged, list = L && L.ing;
+  box.hidden = !list || cur.d.own || cur.d.swapped; box.innerHTML = '';
+  if (box.hidden) return;
+  const f = cur.d.qty || 1;
+  list.forEach((g, i) => {
+    const row = document.createElement('div'); row.className = 'mi-ingr';
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mi-ingb';
+    const q = num(g.qty) * f;
+    bt.innerHTML = `<b>${esc(g.name || 'Ingredient')}</b><small>${q > 0 ? esc(`${fmt(Math.round(q * 100) / 100)} ${g.unit ? plural(g.unit, q) : ''}`.trim()) + ' · ' : ''}${Math.round(num(g.kcal) * f)} kcal</small>`;
+    bt.onclick = () => {
+      const now = {}; KS.forEach(k => { now[k] = num(g[k]) * f; });
+      const put = v => { KS.forEach(k => { g[k] = num(v[k]) / f; }); reIng(); };
+      openNutrition(now, put, put);
+    };
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'mi-ingx'; x.innerHTML = ico('close'); x.setAttribute('aria-label', 'Remove ' + (g.name || 'ingredient'));
+    x.onclick = () => { if (list.length < 2) return; list.splice(i, 1); reIng(); };
+    x.disabled = list.length < 2;
+    row.append(bt, x); box.append(row);
+  });
+}
+function reIng(){ const t = ingSum(cur.logged.ing); KS.forEach(k => { cur.d.per[k] = t[k]; }); drawNums(); drawIng(); }
+$('#miName').onclick = () => {
+  if (!cur || !cur.logged) return;
+  const h = $('#miName'), inp = document.createElement('input');
+  inp.type = 'text'; inp.maxLength = 80; inp.className = 'mi-namein'; inp.value = cur.d.name; inp.setAttribute('aria-label', 'Food name');
+  h.hidden = true; h.after(inp); inp.focus(); inp.select();
+  let fin = false;
+  const done = () => { if (fin) return; fin = true; const v = inp.value.trim(); if (v && cur) cur.d.name = v.slice(0, 80); inp.remove(); h.hidden = false; if (cur) h.textContent = cur.d.name; };
+  inp.onblur = done; inp.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); done(); } };
+};
+function readWhenLogged(){
+  const dv = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('#miDate').value), tv = /^(\d{1,2}):(\d{2})/.exec($('#miTime').value);
+  if (!dv || !tv) return null;
+  const n = new Date(+dv[1], +dv[2] - 1, +dv[3], +tv[1], +tv[2]);
+  return isNaN(n) ? null : n > new Date() ? new Date() : n;
+}
+function saveLogged(){
+  const inp = miD.querySelector('.mi-namein'); if (inp) inp.blur();
+  const L = cur.logged, d = cur.d, e = L.e;
+  e.name = d.name;
+  KS.forEach(x => { e[x] = x === 'kcal' || x === 'sodium' ? Math.round(val(d, x)) : Math.round(val(d, x) * 10) / 10; });
+  if (L.ing && !d.own && !d.swapped){
+    const f = d.qty || 1;
+    e.ing = L.ing.map(g => { const n = { ...g }; ['qty', ...KS].forEach(x => { if (x in n) n[x] = Math.round(num(n[x]) * f * 100) / 100; }); return n; });
+    delete e.portion; delete e.base; delete e.simple;
+  } else {
+    delete e.ing; e.simple = true; e.base = { qty: 1, unit: d.unit }; e.portion = +d.qty.toFixed(2);
+    if (d.g > 0) e.ug = d.g; else delete e.ug;
+    if (d.units && d.units.length) e.units = d.units.slice(0, 4); else delete e.units;
+  }
+  if (d.swapped){
+    e.hall = d.e.hall || '';
+    if (d.src === 'usda'){ e.src = 'usda'; e.fid = d.fid; e.cat = d.cat; delete e.est; } else { delete e.src; delete e.fid; delete e.cat; if (d.src === 'ai') e.est = true; else delete e.est; }
+  }
+  if (d.own){ e.own = true; delete e.est; }
+  if (d.favId) e.favId = d.favId; else delete e.favId;
+  const mr = document.querySelector('input[name=miMeal]:checked'); if (mr) e.meal = mr.value;
+  const when = readWhenLogged();
+  if (when) e.at = when.getTime();
+  if (!L.pending){
+    const nk = when ? dayKey(when) : L.k;
+    if (nk !== L.k && days[L.k]){
+      days[L.k].entries = days[L.k].entries.filter(x => x !== e);
+      (days[nk] ||= { entries: [], water: 0, adds: [] }).entries.push(e);
+    }
+    saveDays();
+  }
+  const after = L.after;
+  miD.close();
+  if (L.pending){ if (after) after(); return; }
+  if (typeof render === 'function') render();
+  if (typeof renderCal === 'function') renderCal();
+}
+$('#miRmNo').onclick = () => $('#miRmDlg').close();
+$('#miRmYes').onclick = () => {
+  $('#miRmDlg').close();
+  if (!cur || !cur.logged) return;
+  const L = cur.logged;
+  if (!L.pending && days[L.k]){ days[L.k].entries = days[L.k].entries.filter(x => x !== L.e); saveDays(); }
+  miD.close();
+  if (typeof render === 'function') render();
+  if (typeof renderCal === 'function') renderCal();
+};
 
 /* ===== 3. Adjust item ===== */
 /* Rows come from the bundled database first (instant, offline), with the dining hall foods, the user's own foods and

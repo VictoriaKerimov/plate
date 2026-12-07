@@ -10,7 +10,7 @@ function resetWhere(){
 }
 function fillWhere(){
   const sc = schoolOf(profile);
-  whereOpts($('#where'), 'Where did you eat?', sc); whereOpts($('#edWhere'), '(no data)', sc);
+  whereOpts($('#where'), 'Where did you eat?', sc); 
   $('#whereBox').hidden = !asks(); resetWhere();
 }
 const fmt = x => Math.round(x).toLocaleString();

@@ -206,8 +206,8 @@ function visitsUI(get, set){
 function paceRuler(b, type, pace, set){
   const hi = maxPace(b, type), m = isMetric();
   return m
-    ? rulerInput({ min: 0.1, max: Math.max(0.1, Math.floor(hi * 0.45359237 * 10) / 10), step: 0.1, major: 0.5, value: +(num(pace || 0.5) * 0.45359237).toFixed(1), unit: 'kg a week', label: 'Pace', onChange: v => set(Math.round(v / 0.45359237 * 100) / 100) })
-    : rulerInput({ min: 0.25, max: hi, step: 0.25, major: 1, value: num(pace) || 0.5, unit: 'lb a week', label: 'Pace', onChange: set });
+    ? rulerInput({ min: 0.1, max: Math.max(0.1, Math.floor(hi * 0.45359237 * 20) / 20), step: 0.05, value: +(Math.round(num(pace || 0.5) * 0.45359237 * 20) / 20).toFixed(2), unit: 'kg a week', label: 'Pace', onChange: v => set(Math.round(v / 0.45359237 * 100) / 100) })
+    : rulerInput({ min: 0.25, max: hi, step: 0.05, value: num(pace) || 0.5, unit: 'lb a week', label: 'Pace', onChange: set });
 }
 
 /* ---------- Pages ---------- */

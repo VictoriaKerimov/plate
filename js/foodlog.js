@@ -10,7 +10,7 @@ function mealOpenState(){
 /* Which dropdown a food goes in, without changing the stored value (e.g. "dessert" shows under Snack). */
 const mealOf = e => MEALS.find(m => m.toLowerCase() === String(e.meal || '').toLowerCase()) || 'Snack';
 function renderMealLog(box, entries, k){
-  const open = mealOpenState(), isToday = k === dayKey();
+  const open = mealOpenState();
   box.innerHTML = '';
   MEALS.forEach(meal => {
     const items = entries.filter(e => mealOf(e) === meal), cal = items.reduce((a, e) => a + num(e.kcal), 0);
@@ -24,7 +24,7 @@ function renderMealLog(box, entries, k){
     head.append(nm, meta, chev);
     const body = document.createElement('div'); body.className = 'meal-b'; body.id = id; body.hidden = !open[meal];
     if (!items.length){ const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged'; body.append(p); }
-    items.forEach(e => body.append(entryRow(e, k, isToday)));
+    items.forEach(e => body.append(entryRow(e, k)));
     head.onclick = () => {
       const s = mealOpenState(); s[meal] = !s[meal]; store.set(OPEN_KEY, s);
       document.querySelectorAll('.meal').forEach(w => {                    // keep Data and calendar in step
@@ -35,20 +35,29 @@ function renderMealLog(box, entries, k){
     wrap.dataset.meal = meal; wrap.append(head, body); box.append(wrap);
   });
 }
-function entryRow(e, k, isToday){
-  const row = document.createElement('div'); row.className = 'entry tap';
-  const info = document.createElement('div');
-  const s = document.createElement('strong'); s.textContent = e.name;
-  const m = document.createElement('small'); m.textContent = `${e.ing && e.ing.length > 1 ? e.ing.length + ' ingredients · ' : ''}P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g${e.est ? ' · estimated' : ''}`;
-  info.append(s, m);
-  if (asks() || e.hall){ const l = document.createElement('small'); l.textContent = 'Location: ' + locText(e.hall) + (e.check === 'not checked' ? ' · not checked' : ''); info.append(l); }
-  const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal);
-  const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + e.name);
-  del.onclick = ev => { ev.stopPropagation(); const d = days[k]; if (!d) return; d.entries = d.entries.filter(x => x.id !== e.id); saveDays(); render(); if (!isToday && typeof renderCal === 'function') renderCal(); };
-  info.tabIndex = 0; info.setAttribute('role', 'button'); info.setAttribute('aria-label', 'Edit ' + e.name);
-  info.onkeydown = ev => { if (ev.key === 'Enter') openEdit(e.id, null, null, k); };
+/* A logged food: the name (two lines at most), a grey amount line, "P 0 g · C 2 g · F 0 g", and "Location: ..." only
+   when the food has a dining hall. Tapping it opens the Item sheet in its logged-food form (openEdit in js/meal.js). */
+const amountText = e => {
+  if (e.ing && e.ing.length > 1) return `${e.ing.length} ingredients`;
+  const q = e.portion > 0 ? e.portion : 1, b = e.base;
+  if (!b) return `${+q.toFixed(2)} ${q === 1 ? 'serving' : 'servings'}`;
+  const n = +(q * (num(b.qty) || 1)).toFixed(2), u = String(b.unit || 'serving');
+  return `${n} ${n === 1 || /s$|^(oz|g|ml|tbsp|tsp|fl oz)$/i.test(u) ? u : u + 's'}`;
+};
+function entryRow(e, k){
+  const row = document.createElement('div'); row.className = 'entry tap flog';
+  const info = document.createElement('div'); info.className = 'flog-i';
+  const s = document.createElement('strong'); s.className = 'flog-n'; s.textContent = e.name;
+  const a = document.createElement('small'); a.textContent = amountText(e) + (e.est ? ' · estimated' : '');
+  const m = document.createElement('small'); m.textContent = `P ${Math.round(num(e.p))} g · C ${Math.round(num(e.c))} g · F ${Math.round(num(e.f))} g`;
+  info.append(s, a, m);
+  if (e.hall && e.hall !== 'none' && hallName(e.hall)){ const l = document.createElement('small'); l.textContent = 'Location: ' + hallName(e.hall) + (e.check === 'not checked' ? ' · not checked' : ''); info.append(l); }
+  const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(num(e.kcal));
+  const chev = document.createElement('span'); chev.className = 'flog-c'; chev.setAttribute('aria-hidden', 'true'); chev.innerHTML = ico('back');
+  row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', `Edit ${e.name}, ${Math.round(num(e.kcal))} kcal`);
+  row.onkeydown = ev => { if (ev.key === 'Enter') openEdit(e.id, null, null, k); };
   row.onclick = () => openEdit(e.id, null, null, k);
-  row.append(info, kc, del); return row;
+  row.append(info, kc, chev); return row;
 }
 
 /* One-tap meal picker in the log sheet. The hidden #meal input keeps the value the rest of the code reads. */

@@ -297,6 +297,7 @@
   <h2 class="mi-name" id="miName"></h2>
   <p class="mi-tag"><span id="miTag"></span></p>
   <div class="mi-nums" id="miNums"></div>
+  <div class="mi-ing" id="miIng" hidden></div>
   <div class="mi-units seg" id="miUnits" role="radiogroup" aria-label="Unit"></div>
   <div class="mi-amt">
     <div class="mi-amtrow"><button type="button" class="mi-pm" id="miMinus" aria-label="Less">−</button><div class="mi-val"><b id="miVal">1</b> <span id="miUnit">serving</span></div><button type="button" class="mi-pm" id="miPlus" aria-label="More">+</button></div>
@@ -305,6 +306,19 @@
   </div>
   <button type="button" class="btn wide mi-ai" id="miAdjust"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pencil"/></svg> Adjust with AI</button>
   <button type="button" class="btn primary wide mi-done" id="miDone"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-check"/></svg> Done</button>
+  <div class="mi-logged" id="miLogged" hidden>
+    <span class="lbl">Meal</span>
+    <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="miMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="miMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="miMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="miMeal" value="Snack"><span>Snack</span></label></div>
+    <span class="lbl">Date &amp; time</span>
+    <div class="tdrow"><div class="field"><label for="miDate">Date</label><input type="date" id="miDate"></div><div class="field"><label for="miTime">Time</label><input type="time" id="miTime"></div></div>
+  </div>
+</dialog>
+
+<dialog id="miRmDlg" class="sheet" aria-label="Remove this food?">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <h2 class="fs-q">Remove this food?</h2>
+  <button type="button" class="btn primary wide" id="miRmYes">Remove</button>
+  <button type="button" class="btn wide" id="miRmNo">Cancel</button>
 </dialog>
 
 <dialog id="maDlg" class="full ma" aria-label="Adjust item">
@@ -489,48 +503,6 @@
   <div id="favItems"></div>
 </dialog>
 
-<dialog id="edit">
-  <div class="edhead"><h2>Edit food</h2><button type="button" class="icon" id="edFav" aria-pressed="false" aria-label="Add to favorites"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button></div>
-  <div class="field"><label for="edName">Name</label><input type="text" id="edName" maxlength="80"></div>
-  <div class="big"><div class="bignum"><span id="bigK">0</span><small>cal</small></div><div class="bigm" id="bigM"></div></div>
-
-  <div id="edSimple">
-    <div class="field"><label for="edPortion">Portion</label>
-      <div class="chips"><button type="button" class="btn" data-p="0.5">½×</button><button type="button" class="btn" data-p="1">1×</button><button type="button" class="btn" data-p="1.5">1.5×</button><button type="button" class="btn" data-p="2">2×</button></div>
-      <div class="lrow" style="margin-top:8px">
-        <input type="number" id="edPortion" inputmode="decimal" min="0" step="any" style="flex:3 1 0;min-width:0">
-        <select id="edUnit" aria-label="Unit" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:4px"></select>
-    </div></div>
-    <div class="three field">
-      <div><label for="edKcal">Calories</label><input type="number" id="edKcal" inputmode="decimal" min="0"></div>
-      <div><label for="edP">Protein g</label><input type="number" id="edP" inputmode="decimal" min="0"></div>
-      <div><label for="edC">Carbs g</label><input type="number" id="edC" inputmode="decimal" min="0"></div>
-    </div>
-    <div class="three field">
-      <div><label for="edF">Fat g</label><input type="number" id="edF" inputmode="decimal" min="0"></div>
-      <div><label for="edFi">Fiber g</label><input type="number" id="edFi" inputmode="decimal" min="0"></div>
-      <div><label for="edSu">Sugar g</label><input type="number" id="edSu" inputmode="decimal" min="0"></div>
-    </div>
-    <div class="three field">
-      <div><label for="edSo">Sodium mg</label><input type="number" id="edSo" inputmode="decimal" min="0"></div>
-    </div>
-    <button class="rec" id="edToIng" type="button" style="display:block;margin-top:14px">Build from ingredients instead</button>
-  </div>
-
-  <div id="edIngBox" hidden>
-    <p class="hint" style="margin:14px 0 0">Change an amount to scale it. Tap an ingredient to edit its calories and macros.</p>
-    <div id="edIngList"></div>
-    <div class="field"><label for="edAddTxt">Add an ingredient</label>
-      <div class="lrow"><input type="text" id="edAddTxt" placeholder="e.g. 2 tbsp ranch dressing"><button class="btn" id="edAdd" type="button">Add</button></div></div>
-    <button class="rec" id="edToTotal" type="button" style="display:block;margin-top:14px">Use one total instead</button>
-  </div>
-
-  <div class="field"><span class="lbl">Meal</span><div class="seg mealseg" id="edMealSeg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="edMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="edMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="edMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="edMeal" value="Snack"><span>Snack</span></label></div></div>
-  <div class="field" id="edWhereField"><label for="edWhere">Where did you eat?</label><select id="edWhere"></select></div>
-  <p id="edStatus" class="hint" role="status"></p>
-  <div class="actions"><button class="btn" id="edCancel" type="button">Cancel</button><button class="btn primary" id="edSave" type="button">Save</button></div>
-</dialog>
-
 <dialog id="cmpDlg">
   <h2>Numbers don’t match</h2>
   <p class="lead">The dining hall menu and the AI’s own estimate disagree. Pick which one to log.</p>
@@ -629,6 +601,7 @@
 <script src="js/edit.js"></script>
 <script src="js/fooddb.js"></script>
 <script src="js/where.js"></script>
+<script src="js/nutrition.js"></script>
 <script src="js/meal.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/barcode.js"></script>
