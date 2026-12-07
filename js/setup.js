@@ -510,13 +510,10 @@ function finishSetup(){
 }
 function finishKeyOnly(){
   const key = S.key.trim(); if (!key){ $('#setupDlg').close(); return; }
-  /* settings is open underneath: drop the key into its fields so Save keeps it */
-  if (dlg.open){
-    provVals[provCur] = { key: $('#sKey').value.trim(), model: $('#sModel').value.trim() };
-    provCur = S.keyProv; $('#sProv').value = provCur; provVals[provCur] = Object.assign({}, provVals[provCur], { key }); showProv();
-    $('#setErr').textContent = 'Key added. Tap Save to keep it.';
-  } else if (profile){
+  /* Saved at once; Settings, if open underneath, shows the new key. */
+  if (profile){
     profile.provider = S.keyProv; profile[S.keyProv === 'gemini' ? 'keyG' : 'keyA'] = key; store.set('plate.profile', profile); render();
+    if (window.settingsRefresh) settingsRefresh();
   }
   $('#setupDlg').close();
 }
@@ -546,8 +543,6 @@ $('#suBack').onclick = () => { if (PAGES[pageIx].id === 'key' && keyStep > 0 && 
 $('#suSkip').onclick = skipSection;
 $('#suClose').onclick = () => $('#setupDlg').close();
 $('#setupDlg').addEventListener('cancel', e => { if (!profile) e.preventDefault(); });
-$('#sKeyGuide').onclick = () => openSetup('key');
-$('#sRerun').onclick = () => { applyTheme(profile.theme, profile.light); dlg.close(); openSetup('full'); };
 
 /* ---------- No key: photo and describe logging are off ---------- */
 function syncNoKey(){

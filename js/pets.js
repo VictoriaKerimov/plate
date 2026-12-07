@@ -179,7 +179,7 @@ function petTap(){
 /* Log food page: the pet (happy, never sleepy) plays one random petting reaction ~300ms after the page opens,
    with its bubble line, then settles into a calm happy pose. It does not loop or replay until the next open. */
 var onceT=[];
-function petOnce(box,bubBox,bub){
+function petOnce(box,bubBox,bub,line){
   onceT.forEach(clearTimeout);onceT=[];
   var info=petInfo(),a=A[info.sp];
   box.innerHTML=petSVG(info.sp,'happy',(info.name||a.n)+', happy to see you');
@@ -192,7 +192,7 @@ function petOnce(box,bubBox,bub){
   var go=function(fn){requestAnimationFrame(function(){requestAnimationFrame(function(){onceT.push(setTimeout(fn,300));});});};
   go(function(){
     if(!box.isConnected||!svg.isConnected)return;
-    bub.textContent=p.l;bubBox.classList.add('on');
+    bub.textContent=line||p.l;bubBox.classList.add('on');
     paintInto(svg,a,p,s);void g.getBBox();g.setAttribute('class','pa-'+p.a);
     onceT.push(setTimeout(function(){g.setAttribute('class','');paintInto(svg,a,moods.happy,s);bubBox.classList.remove('on');},Math.max(2000,p.t+300)));
   });
