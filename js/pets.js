@@ -167,6 +167,7 @@ function renderPet(s){
 }
 function petTap(){
   var box=document.getElementById('pet'),svg=box.querySelector('svg');if(!svg||!cur)return;
+  if(window.fx)fx.pop();
   var info=petInfo(),a=A[info.sp],g=svg.querySelector('[id^="fx"]'),s=g.id.slice(2);
   clearTimeout(tm);g.setAttribute('class','');
   var list=petList(a),i;

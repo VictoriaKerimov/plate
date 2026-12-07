@@ -53,6 +53,12 @@ const undoable = d => (Array.isArray(d.adds) ? d.adds : []).filter(a => a && typ
 const canUndoWater = () => undoable(today()).length > 0;
 function snapWater(d){ d.adds = undoable(d).concat([{ cups: d.cups.slice(), over: num(d.over), oz: d.cupOz }]).slice(-30); }
 function setWater(d){ d.water = r1(d.cups.reduce((a, v) => a + v, 0) + num(d.over)); saveDays(); render(); }
+/* Sound and haptics when water goes in: a pop, or the chime when it reaches the day's goal. */
+function waterFx(before, after){
+  if (!window.fx || !(after > before)) return;
+  const goal = (profile && profile.waterGoal) || 64;
+  before < goal && after >= goal ? fx.chime() : fx.pop();
+}
 
 /* A typed amount or a secondary container fills the first icon that isn't full and spills into the next. */
 function addWater(oz){
@@ -61,13 +67,15 @@ function addWater(oz){
   let left = oz;
   for (let i = 0; i < d.cups.length && left > 0; i++){ const take = Math.min(s - d.cups[i], left); if (take > 0){ d.cups[i] = r1(d.cups[i] + take); left = r1(left - take); } }
   d.over = r1(num(d.over) + left);
-  setWater(d);
+  const before = num(d.water);
+  setWater(d); waterFx(before, d.water);
 }
 /* Tapping an empty icon fills it with one container; tapping one with any water in it empties it. */
 function tapCup(i){
   const d = cupState(today()); snapWater(d);
   d.cups[i] = d.cups[i] > 0 ? 0 : d.cupOz;
-  setWater(d);
+  const before = num(d.water);
+  setWater(d); waterFx(before, d.water);
 }
 /* Replace today's total with the true amount (0 resets the day). Poured in again from the first icon. */
 function setWaterTotal(oz){
@@ -100,9 +108,9 @@ function renderWater(d){
   const t = waterTotals(d), g = profile.waterGoal || 64, c = mainCupOf(profile), type = cupKind(c);
   cupState(d);
   const s = d.cupOz, n = d.cups.length;
-  $('#waterBig').textContent = `${ozText(t.total)} oz`;
+  $('#waterBig').textContent = volText(t.total);
   /* The footer shows only the goal (the recommended amount sits next to the goal in Settings). */
-  $('#waterGoal').textContent = `Goal: ${g} oz`;
+  $('#waterGoal').textContent = `Goal: ${volText(g)}`;
   const box = $('#cups'), sig = `${type}|${n}`;
   if (box.dataset.sig !== sig){
     box.innerHTML = ''; box.dataset.sig = sig;
