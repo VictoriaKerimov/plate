@@ -1628,3 +1628,33 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .ms-credit{display:block;font-size:12px!important;margin-top:2px}
 .lg-disc .mi-pic svg.ic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 #lgDlg button:focus,#lgSh button:focus{outline:none}
+/* ---- Goal page (spec 11b): goal widget, choice tiles, Calories and Workout mode popups ---- */
+.gp-card{padding-top:10px}
+.gp-row{display:flex;align-items:center;gap:12px;padding:12px 2px}
+.gp-row+.gp-row{border-top:1px solid #ebe8f2}
+.gp-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gp-lbl{color:#8a84a3;font-weight:700;font-size:14px}
+.gp-big{font-size:30px;font-weight:900;color:#1d1733;font-variant-numeric:tabular-nums}
+.gp-mode{font-size:19px;font-weight:800;color:#1d1733}
+.gp-src{color:#8a84a3;font-weight:600;font-size:13px;line-height:1.35}
+.gp-pen{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:none;background:#f1edfb;display:grid;place-items:center;padding:0;cursor:pointer}
+.gp-pen svg.ic{width:22px;height:22px}
+.gp-today{border-top:1px solid #ebe8f2;margin-top:4px;padding-top:4px}
+.gp-note{margin:4px 6px 18px;color:#8a84a3;font-size:14px;font-weight:600;line-height:1.4}
+.gp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.gp-tiles.wide{grid-template-columns:1fr}
+.gp-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:22px;border:2px solid #ebe8f2;background:#fff;color:#1d1733;font:inherit;cursor:pointer}
+.gp-tile.on{border-color:var(--accent);background:#f7f4ff}
+.gp-tile b{font-size:17px;font-weight:800}
+.gp-tile small{color:#6d6787;font-size:13px;font-weight:600;line-height:1.35}
+.gp-tic{width:40px;height:40px;border-radius:50%;background:#ece7fd;display:grid;place-items:center;margin-bottom:4px}
+.gp-tic svg.ic{width:24px;height:24px}
+.gp-chk{position:absolute;top:10px;right:10px;width:24px;height:24px;opacity:0;transition:opacity .15s ease}
+.gp-chk svg.ic{width:24px;height:24px}
+.gp-tile.on .gp-chk{opacity:1}
+.gp-tiles.wide .gp-tile{padding-right:44px}
+.gp-live{margin:14px 2px 4px;font-size:16px;font-weight:600;color:#5f5878}
+.gp-live b{color:#1d1733;font-size:20px;font-weight:900}
+.gp-warn{margin:2px 4px 8px;color:#8a84a3;font-size:13px;font-weight:600;line-height:1.4}
+.sx-cancel{margin-top:10px;background:#f1edfb;color:#1d1733;border:none}
+.sx-cancel[hidden]{display:none}

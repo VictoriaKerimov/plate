@@ -19,8 +19,22 @@ if (profile && !profile.smartV){
   profile.smartV = 1; store.set('plate.profile', profile);
 }
 
-/* ---------- smart plan ---------- */
-const smartOn = () => P().addBurn !== false;
+/* The Goal page (spec 11b) splits the old Smart plan switch in two: where the calorie goal comes from
+   (calSrc 'calc' = Calculated, 'own' = My own number, with calOwnAt the day it was typed) and the workout mode
+   (workMode 'smart' = only calories past the allowance are added, 'all' = every calorie burned is added). */
+if (profile && !profile.goalV){
+  profile.calSrc = profile.addBurn === false ? 'own' : 'calc';
+  if (profile.calSrc === 'own' && !profile.calOwnAt) profile.calOwnAt = Date.now();
+  profile.workMode = profile.workMode || 'smart';
+  delete profile.addBurn; profile.goalV = 1; store.set('plate.profile', profile);
+}
+
+/* ---------- calculated goal ---------- */
+const smartOn = () => P().calSrc !== 'own';   // the goal is Calculated (kept up to date)
+const workMode = () => P().workMode === 'all' ? 'all' : 'smart';
+/* Workout allowance: the calories the activity and training answers expect burned that day. Until workouts and the
+   day's planned workout exist (phase 4) no logged burn is planned for, so the allowance is 0. */
+const workAllowance = () => 0;
 /* The body used for the plan: setup's answers with the latest logged weight. */
 function planBody(){
   const b = Object.assign({}, P().body || {}), w = window.lastWeight && lastWeight();
@@ -43,9 +57,8 @@ function planRecalc(){
   store.set('plate.profile', profile);
   return pl.target - was;
 }
-/* "Lose 1 lb/wk", "Maintain", "Gain 0.5 lb/wk" or "Off". */
+/* "Lose 1 lb/wk", "Maintain" or "Gain 0.5 lb/wk" (the plan's goal, whichever the source). */
 function planWords(){
-  if (!smartOn()) return 'Off';
   const g = P().goal || {};
   if (g.type !== 'lose' && g.type !== 'gain') return 'Maintain';
   const p = num(g.pace) || 0.5;
@@ -115,16 +128,16 @@ function cheatWords(){
   return m === 'none' ? 'None this month' : Array.isArray(m) && m.length ? `${m.length} this month` : 'Not picked';
 }
 
-/* The day's calorie goal: the saved goal, plus workout calories when the smart plan is on, plus the cheat-day extra.
+/* The day's calorie goal: the saved goal, plus workout calories by the workout mode, plus the cheat-day extra.
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
   const base = num(P().calGoal) || 2000, burn = (d.workouts || []).reduce((a, w) => a + num(w.kcal), 0);
-  const fromBurn = smartOn() ? burn : 0, cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
+  const fromBurn = workMode() === 'all' ? burn : Math.max(0, burn - workAllowance(k)), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
   const cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
   return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
-Object.assign(window, { smartOn, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
+Object.assign(window, { smartOn, workMode, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
   cheatSet, monthKey, cheatMonth, setCheatMonth, isCheatDay, cheatNeedsPick, cheatWords, dayGoal });
 })();
