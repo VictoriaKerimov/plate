@@ -51,13 +51,14 @@ The goal is one cohesive, bold, easy-to-read style, closer to bitePal. Do not co
 - **Bigger type.** One bold sans-serif (system font stack is fine) used everywhere. Big numbers 44 to 56px bold. Card labels 15px in muted grey. Body text 17px minimum, row titles 18px semibold. Nothing the user has to read is under 13px. Tap targets 44px or more.
 - **One card component.** Every card on every screen is the same white card: about 28px radius, 20px padding, 12px gap between cards, soft shadow or none. A small muted label top-left, an optional round "+" button top-right (**much bigger than before: about 64px across**, a light lavender circle with a bold plus about 30px wide and 4px thick, rounded ends, drawn in the **same dark purple as the page ground colour behind the cards** so it contrasts strongly with the circle; not the cartoon outline plus, and no thin grey outline), a "..." button bottom-right that opens **Settings at that card's section** (no popup menu; see section 11b). Sheets, popups and the camera screen use the same radii and the same buttons.
 - **Matching icon sizes.** Icons that sit next to each other (the bottom bar tabs, the scene bottom row, the "+" and "..." buttons on cards, the icons in rows) must all look the same size. Define one icon size per place (for example 28px in the bottom bar, 40px in the scene row, 24px on cards), draw every icon inside that box with the same padding, and never use emoji for UI icons. Use the cartoon set in section 2c everywhere.
+- **Ruler input (one component for every number the person sets).** It is the same **amount card** as on the item sheet (section 8, "My meal" > item sheet): a round **minus** button at the left, a round **plus** button at the right, the value in big bold type in the middle with its unit in lighter type, and under it a **horizontal ruler** of tick marks the user drags sideways (the middle tick is the current value and stays centred, longer ticks at whole units, easing to a stop, a light tick haptic per step when Haptics is on). Each use sets its own range and step. Where a value is a word (a scale), the word shows in place of the unit under the number. Use it in setup and in Settings **instead of typed number boxes, steppers and small sliders** wherever a number is set (the full list is in section 11b). Typing is still available: tapping the big number opens the keypad for that value.
 - **Colour.** Keep the app's dark lavender theme. Cards are white on the scene background. One accent colour for primary actions and progress. No red for over-target or warnings anywhere (END buttons use the accent).
 - **Motion.** Sheets slide up, cards tap-press slightly, progress rings and bars animate. Keep it quick (under 250ms).
 - **Swipe.** Anything with options that sit side by side can be swiped as well as tapped: the four main tabs and the setup pages.
 
 ## 2c. Icon set (use everywhere)
 
-All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.svg` (every icon as a `<symbol id="i-NAME" viewBox="0 0 48 48">`, use with `<svg><use href="icons/sprite.svg#i-NAME"/></svg>`) and one standalone `NAME.svg` per icon. Copy them into the app's images folder. Do not redraw them, recolour them or swap in emoji or other icon libraries. Style: thick dark-purple outline (#2b2240, 3px in the 48px box), rounded corners, flat bright fills. Draw each in the box size for its place (28px bottom bar, 40px scene row, 24px on cards and rows), all with the same padding.
+All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.svg` (every icon as a `<symbol id="i-NAME" viewBox="0 0 48 48">`, use with `<svg><use href="icons/sprite.svg#i-NAME"/></svg>`) and one standalone `NAME.svg` per icon. Copy them into the app's images folder. Do not redraw them, recolour them or swap in emoji or other icon libraries. Style: thick dark-purple outline (#2b2240, 3px in the 48px box), rounded corners, flat bright fills. Draw each in the box size for its place (28px bottom bar, 40px scene row, 24px on cards and rows), all with the same padding. **Every icon is centred in its 48px box** (the middle of its drawing, measured by its bounding box, sits at 24,24), so it sits dead centre in any circle or button. When an icon is placed in a circle (Settings rows, page titles, the pet card buttons), the circle is `display: grid; place-items: center`, the svg is `display: block` at a fixed square size, with no margin, padding, `vertical-align` or `line-height` offset, and no `transform` nudges; a title next to it is vertically centred on the circle with `align-items: center`. Check every circle at 3x zoom on the phone.
 
 | Icon | Name | Used for |
 |---|---|---|
@@ -89,13 +90,15 @@ All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.s
 | Male and female sign | `sex` | Settings: Sex |
 | Ruler | `height` | Settings: Height |
 | Three bars | `macros` | Settings: Macros |
-| Speedometer | `pace` | Settings: Pace |
+| Speedometer | `pace` | Settings: Pace (inside the Smart plan page) |
 | Light bulb | `smart` | Settings: Smart plan |
 | Leaf | `diet` | Settings: Diet style |
 | Warning triangle | `allergy` | Settings: Allergies |
 | Cupcake | `snack` | Settings: Snacks and dessert |
-| Chef hat | `chef` | Settings: Complexity |
-| Lightning bolt | `quick` | Settings: Simplicity |
+| Thumbs down | `dislike` | Settings: Disliked foods |
+| Pizza slice | `cheat` | Settings: Cheat day |
+| Chef hat | `chef` | Settings: Complexity and simplicity row, and the Complexity part of that sheet |
+| Lightning bolt | `quick` | Settings: the Simplicity part of the Complexity and simplicity sheet |
 | Two overlapping squares | `shortcut` | Settings: Location shortcut |
 | Crescent moon | `moon` | Settings: Eating window |
 | Double arrow | `skip` | Settings: Skip tonight (in Eating window) |
@@ -109,7 +112,7 @@ All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.s
 | Key | `key` | the API key field inside AI and API key |
 | Arrow out of tray | `export` | Settings: Export |
 | Arrow into tray | `import` | Settings: Import |
-| Circular arrow | `reset` | Settings: Recalculate plan |
+| Circular arrow | `reset` | Settings: Recalculate now (inside the Smart plan page) |
 | Target | `target` | Settings: Calories row |
 | Paw | `paw` | Settings: Animal row in the pet sheet |
 | Speaker with waves | `sound` | Settings: Sound effects |
@@ -251,8 +254,8 @@ Shown on first launch. Everything can be changed later in settings.
    - Diet style and allergies.
    - Intermittent fasting option, so people don't snack at night. If turned on, the user picks a **default fast length** chosen from four chips, **12h, 16h, 18h and Custom** (Custom takes a number of hours, blank defaults to 12h). Turning it on shows the Fasting card on Home (section 4). A second, optional **Daily night window** switch with a custom start time and end time (no presets, crossing midnight allowed) makes a fast start automatically every night; leave it off by default, and the user starts each fast from the Fasting card.
    - Meals per day, and whether they snack or have dessert and how often. This feeds the food predictor and the meal planner.
-   - **Meal complexity** scale (1 to 5, how much work a meal is to make).
-   - **Food simplicity** scale (1 to 5, how plain the food itself is): 1 single plain foods (plain white rice), 2 one food with one addition (mac and cheese), 3 a simple combo (rice and chicken, a sandwich), 4 a dish with a few flavours, 5 multi-flavour dishes with sauces and layers. Respect this firmly.
+   - **Meal complexity** scale (1 to 5, how much work a meal is to make; shown on the ruler input with words: 1 Minimal, 2 Easy, 3 Some effort, 4 Involved, 5 Elaborate).
+   - **Food simplicity** scale (1 to 4, how many flavour profiles a dish has; shown on the ruler input with words): **1 One flavour profile** (plain rice, plain chicken), **2 A couple** (rice and chicken with simple seasoning, mac and cheese), **3 Several** (a dish with a few flavours), **4 Many** (multi-flavour dishes with sauces and layers). Respect this firmly. (This replaces the old five-level scale; convert saved values 1 to 1, 2 to 2, 3 to 2, 4 to 3, 5 to 4.)
    - There is **no food-dislikes question** in setup (see the dislikes database in section 10).
 
 **Finish screen:** "Here's your plan" with calories, macros, water goal and a workout outline, with a note that all of it can be changed anytime. The **smart plan** is on by default (one short line in setup, see section 11b for how it works).
@@ -279,11 +282,11 @@ Six animals: **fox, bunny, cat, dog, penguin, terrapin.** The user picks one and
 | Mood | When | Look |
 |---|---|---|
 | Happy (default) | normal state | lid eyes, smile |
-| Excited | a daily goal was hit | big tall eyes, open mouth, stars |
+| Excited | a daily goal was hit, or it is a cheat day (the default mood all day instead of Happy) | big tall eyes, open mouth, stars |
 | Sleepy | night time **and** a fast is running | closed eyes, "zzz" |
 | Hungry | a meal is overdue, or a fast is within about 30 minutes of its goal | tall eyes, small "o" mouth |
 | Proud | an award or streak milestone | happy squint, stars |
-| Gentle | missed a day, or went over calories | low lid eyes, flat mouth, one small tear |
+| Gentle | missed a day, or went over calories (never on a cheat day) | low lid eyes, flat mouth, one small tear |
 
 **Petting:** tapping the pet plays one of four reactions at random (never the same one twice in a row). Each has its own face and animation, and the pet returns to its mood afterward.
 
@@ -502,7 +505,7 @@ Settings is **one scrolling page of cards**, not a list of buttons that open oth
 **Always light.** Settings (and every screen) stays in **light mode**. There is no dark mode to build. The Home scene's day and night art keeps following the time of day exactly as it does now; the Theme row below is a separate thing and does not touch it.
 
 **The page.**
-- A back arrow at the top left (to wherever Settings was opened from, usually Home) and the title **Settings** centred. Swiping from the left edge also goes back. The page background is a very light grey-lavender (about `#eeedf5`), the title bar is on it, and the cards are white.
+- A round **back arrow** at the top left and a round **X** (`close` icon) at the top right, both about 44px, white circles on the grey page. Both do the same thing: return to wherever Settings was opened from (usually Home, at the same scroll position). The title **Settings** is centred between them. Swiping from the left edge also goes back. The page background is a very light grey-lavender (about `#eeedf5`), the title bar is on it, and the cards are white. Pages and sheets that open from a row have only their own back arrow (or drag handle), no X.
 - Below the title, in order, these cards: **Pet**, **Goals**, **Activity**, **Eating preferences**, **UMD dining**, **Application**, **About you**, **Support**, **Other**. Cards are the standard white card from section 2b (28px radius, 12px gap between cards). Each card has a small grey label at the top left (the card's name, except the Pet card, which has none), then its rows.
 - **Every row** is about 64px tall: a round 40px lavender circle with the row's icon from section 2c at the left, the label in bold (17px), then at the right either its current value in lighter grey, a switch, or nothing, and a small grey right chevron (the `back` icon turned to point right) when the row opens something. Rows are separated by a thin straight hairline that starts at the label (not under the icon) and runs to the right padding, with **no hairline after the last row** and no curved or rounded ends on it. Tap feedback is a brief light highlight only; no focus ring may stay behind after a tap. Values never wrap onto two lines unless they are two real values (for example the eating window).
 - Changes save at once (no Save button) and the value shown on the row updates. No row has a subtitle or helper paragraph. The only helper text allowed is where a mistake would be costly (Delete all my data, the API key link).
@@ -510,8 +513,8 @@ Settings is **one scrolling page of cards**, not a list of buttons that open oth
 - Switches use the app's accent colour when on.
 
 **1. Pet card (the first card, no label).**
-- A card about 260px tall showing the **user's own pet in its excited mood** (same art and animation as Home, section 6) big, in the Home scene's colours as the card's background (it follows day and night like the Home scene). The pet is **not** tapped or petted here.
-- The **pet's name sits in the very top-left corner** of the card as small bold text on a soft white pill. In the **top-right corner** a small round **pencil** button (`pencil` icon, about 36px, with a 44px tap area). Tapping the pencil opens a bottom sheet titled with the pet's name, with three rows: **Animal** (`paw`, value is the species, opens the six animals to pick from with each one's picture), **Name** (`name`, a text field) and **Personality** (`smile`, cheerful, chill or sassy). The sheet saves at once and the card behind it updates (the pet and name change straight away).
+- A card about 260px tall showing the **user's own pet in its excited mood** (same art and animation as Home, section 6) big, in front of the **full Home scene background**: the same sky, hills and ground art Home uses, following day and night exactly as Home does, filling the whole card edge to edge (clipped to the card's rounded corners, nothing white showing). The scene shown is the one the person has chosen, so when backgrounds become selectable in phase 3 (the Background button below), changing it changes **both Home and this card**. The pet is **not** tapped or petted here.
+- The **pet's name sits in the very top-left corner** of the card as **plain bold text, no pill and no background** (about 22px, white with a soft dark shadow so it reads on both the day and night scene), slightly bigger than before. In the **top-right corner** a small round **pencil** button (`pencil` icon, about 36px, with a 44px tap area). Tapping the pencil opens a bottom sheet titled with the pet's name, with three rows: **Animal** (`paw`, value is the species, opens the six animals to pick from with each one's picture), **Name** (`name`, a text field) and **Personality** (`smile`, cheerful, chill or sassy). The sheet saves at once and the card behind it updates (the pet and name change straight away).
 - Along the **bottom edge inside the card**, a row of **four round icon buttons with no words**: **Color** (`color`), **Hat** (`hat`), **Costume** (`costume`) and **Background** (`background`), each about 48px with a white circle behind the icon, evenly spaced and centred. Give each an accessible name for screen readers. They do nothing yet: tapping one shows the small friendly "Coming later" message in the same style as the shop's. (They are built properly in phase 3, section 11.)
 
 **2. Goals card.**
@@ -522,10 +525,10 @@ Settings is **one scrolling page of cards**, not a list of buttons that open oth
 | Macros | `macros` | the grams, for example "331/45/70 g" | the macro goals screen from setup |
 | Fasting | `fasting` | "16h", or "Off" | a sheet: an **Intermittent fasting** switch (turning it on shows the Fasting card on Home), the fast length as four chips **12h, 16h, 18h and Custom** (Custom takes a number of hours), and **Delete current fast** (`trash`, asks a second tap) when a fast is running |
 | Water | `water` | the daily goal, "85 oz" | a page: main container (`bottle`), secondary containers (`cup`) and daily goal (`flag`), the same screens the setup flow uses |
-| Weight | `weight` | the latest weight | the weight entry sheet (typing a new number logs today's weight) |
-| Pace | `pace` | the pace in words, as setup shows it | the pace screen from setup, with the safe-pace limit from section 2 |
-| Smart plan | `smart` | a switch | nothing, it is a switch (on by default, see **Smart plan** below) |
-| Recalculate plan | `reset` | nothing, no chevron | asks one confirming tap, then redoes the calorie, macro and water goals from the current About you answers |
+| Weight | `weight` | the latest weight | the weight entry sheet with a ruler input (typing a new number logs today's weight) |
+| Smart plan | `smart` | for example "Lose 1 lb/wk", "Maintain", "Gain 0.5 lb/wk", or "Off" | the **Smart plan page** (below) |
+
+**Ruler input in Settings.** Use the ruler input (section 2b) for every number, in Settings and in the setup screens they share: **Calorie goal** (800 to 6,000 kcal, step 50), each **Macro** (grams, step 5), **Water daily goal** (step 5 oz or 100 ml) and **container sizes** (step 1 oz or 10 ml), **Weight** and **Target weight** (step 0.5 lb or 0.2 kg), **Pace** (step 0.25 lb or 0.1 kg per week), **Age** (step 1), **Height** (step 0.5 in or 1 cm), **Meals per day** (1 to 6), **Dining hall plan visits per week** (1 to 21), **Custom fast length** (1 to 48 hours), **Snacks and dessert** amounts and counts, **Cheat day extra calories** and the **Complexity** and **Simplicity** scales. Choices that are words (sex, goal, diet, personality, animal) stay as chips or lists.
 
 **3. Activity card.**
 
@@ -541,19 +544,26 @@ Settings is **one scrolling page of cards**, not a list of buttons that open oth
 |---|---|---|---|
 | Diet | `diet` | for example "Balanced" | the diet style picker from setup |
 | Allergies | `allergy` | the number, or "None" | the allergies list from setup (same list) |
+| Disliked foods | `dislike` | the number, or "None" | the list of foods the person never wants suggested, with a search box, an **Add** field (type a food, it joins the list) and a delete on each row. It is the same list as the dislikes database in section 10, so foods added there show here and the reverse. Exceptions (for example "avocado, except mashed on toast") are added in the Meals tab as section 10 describes |
 | Meals per day | `meals` | for example "3" | a small stepper sheet |
-| Snacks and dessert | `snack` | a switch | nothing |
+| Snacks and dessert | `snack` | "Off", "Snacks", "Dessert" or "Both" | a sheet (below) |
+| Cheat day | `cheat` | "Off", or the day, for example "Saturday" | a sheet (below) |
 | Eating window | `moon` | the two times on two lines, for example "9:30 PM" over "10:00 AM", or "Off" | a sheet: the **Daily night window** switch, its start and end times (crossing midnight allowed), and **Skip tonight** (`skip`). This is the same night window as section 5, so a fast starts by itself every night while it is on |
-| Complexity | `chef` | the scale number | the complexity scale (how elaborate the suggested meals are) |
-| Simplicity | `quick` | the scale number | the simplicity scale |
+| Complexity and simplicity | `chef` | both numbers, for example "3 and 2" | one sheet holding both (below) |
 
-Diet, Allergies, Complexity and Simplicity are the settings the Food quality card uses; they live here, not on a separate widget page.
+Diet, Allergies and the complexity and simplicity scales are the settings the Food quality card uses; they live here, not on a separate widget page. Rows in this card that are also setup questions are the same screens as setup.
 
-**5. UMD dining card.** Shown always; when **Campus dining** is "None" every other row in this card except Campus dining is hidden, and the dining hall pages and the location pill are hidden everywhere.
+**Snacks and dessert sheet.** Two cards in one sheet, **Snacks** (`snack`) and **Dessert** (`snack`), each starting with a switch. When **Snacks** is on: **Per day** (ruler input, 1 to 5, default 1) and **Calories each** (ruler input, 25 to 500 kcal, step 25, default 150). When **Dessert** is on: **Times per week** (ruler input, 1 to 7, default 3) and **Calories each** (ruler input, 50 to 800 kcal, step 25, default 250). These are the calories **set aside** for them: the meal planner and the meal predictor (sections 5 and 10) leave that room in the day and do not suggest bigger snacks or desserts. They never change the Calories card, and logging anything extra is always allowed with no warning.
+
+**Cheat day sheet.** A **Cheat day** switch at the top (off by default). When on, it shows: **How often** (three chips: **Every week**, **Every 2 weeks**, **Every month**), **Day** (seven weekday chips, default Saturday; for "every month" it means the first of that weekday each month), and **What happens** with two chips, **Higher goal** or **No goal**. With **Higher goal**, a ruler input **Extra calories** appears (100 to 2,000 kcal, step 50, default 500). On a cheat day: with **Higher goal** that day's calorie goal is raised by that amount and the Calories card shows one quiet line such as "+500 kcal cheat day" (the same style as the smart plan's workout line); with **No goal** the Calories card shows only calories eaten with the small label "Cheat day", with no goal, no ring target and no calories-left flip, and the Data tab shows the day's macros without targets. On a cheat day **the pet is excited all day** in place of its default Happy mood (the other moods still apply, except Gentle, which never shows on a cheat day), with warm cheat-day lines in the copy bank. Cheat days are skipped when the smart plan recalculates and checks pace (they do not change the saved plan), nothing about them is ever flagged, and logging food is never required.
+
+**Complexity and simplicity sheet.** One bottom sheet titled **Complexity and simplicity** with two stacked cards. The first, with the `chef` icon, is **Complexity** (ruler input, 1 to 5, words 1 Minimal, 2 Easy, 3 Some effort, 4 Involved, 5 Elaborate). The second, with the `quick` icon, is **Simplicity** (ruler input, 1 to 4, words **1 One flavour profile, 2 A couple, 3 Several, 4 Many**; a short grey line under it says "How many flavours a dish has"). Make them large: each ruler card is full sheet width with the value at about 44px bold, the ruler at least 72px tall and the minus and plus buttons 48px, since the earlier slider was far too small. Both are the same screens as the setup questions.
+
+**5. UMD dining card.** Shown always. **Campus dining** is a plain **switch** (on means UMD dining; on by default if the person chose UMD in setup). When it is **off**, every other row in this card is hidden and the dining hall pages and the location pill are hidden everywhere.
 
 | Row | Icon | Value | Opens |
 |---|---|---|---|
-| Campus dining | `dining` | "UMD" or "None" | a two-choice sheet |
+| Campus dining | `dining` | a switch | nothing |
 | Default hall | `home` | The Y, South Campus or 251 North | a three-choice sheet (this is the hall the app assumes when location cannot be used) |
 | Dining hall plan | `ticket` | "Unlimited" or "5 per week" | a sheet: Unlimited, or a number of visits per week (used by the Meals tab planner later) |
 | Guess hall from location | `pin` | a switch, on by default | nothing (see section 8, location button) |
@@ -606,7 +616,19 @@ Favorites is **not** in this card; it stays reachable from the star in the Dinin
 - **Sound:** short, quiet, pleasant sounds made in the app with the Web Audio API (no downloaded files, nothing to license), the audio context started on the first tap. Volume about 30%. A soft **tick**, a **pop**, a two-note **chime**, and a short happy **jingle**. Do not play any sound at app start or while scrolling.
 - **Moments:** a tick (haptic tick) on tab switches, switches, the card "+" buttons and picking a choice; a pop and a tick when water is added or the pet is petted; the chime and a double tick when a meal is logged (as the Logged summary slides up), when a fast ends and when a daily goal is reached; the **jingle and a double tick when a streak is gained** (the first food log of a new day, with the streak fire animation) **and when an award is unlocked**. Never anything for deleting, errors or going over a target.
 
-**Smart plan:** a switch in the Goals card, on by default. Every plan already includes a **workout calorie allowance**: the calories the person's activity and training answers expect them to burn that day (the day's planned workout once phase 4 exists). When workout calories burned go **past that allowance**, the extra, and only the extra, is added to that day's calorie goal. Burning less than or equal to the allowance changes nothing, and nothing is ever taken away. The Calories card shows one quiet line such as "+120 kcal from workouts" only on days it applies.
+**Smart plan (the page behind the Smart plan row).** The title is **Smart plan** with the `smart` icon. Top to bottom:
+1. A **Smart plan** switch, on by default. On: the app works out the calorie goal and keeps it up to date. Off: the calorie goal stays exactly the number set in the Calories row. If the person edits the Calories row while the plan is on, ask once "Use this number instead of the smart plan?" with **Use this number** (turns the plan off) and **Keep smart plan**.
+2. **Goal**: three chips, **Lose**, **Maintain**, **Gain**.
+3. **Target weight** (`weight`, ruler input), shown for Lose and Gain only.
+4. **Pace** (`pace`, ruler input in lb per week, or kg per week in metric), shown for Lose and Gain only: Lose runs 0.25 to 2 lb a week, Gain 0.25 to 1 lb a week, default 0.5 for both. Lose is also capped at 1% of body weight a week.
+5. A **Your plan** card with three plain numbers: **calories a day**, **weekly change** ("-1 lb", "+0.5 lb", "No change") and, for Lose and Gain, **"About 12 weeks to reach 150 lb"** worked out from the numbers (neutral wording, never a countdown or a deadline).
+6. A **Recalculate now** row (`reset`, no chevron) that asks one confirming tap and redoes the calorie, macro and water goals from the current answers.
+
+**How the plan is worked out.** Maintenance calories come from the Mifflin-St Jeor formula with the person's sex, age, height and current weight, times an activity factor from the Activity level answer (1.2 sedentary, 1.375 light, 1.55 moderate, 1.725 very active, 1.9 extra active; blank means moderate). Daily calories are **maintenance minus 500 kcal for every 1 lb a week** of Lose pace (about 3,500 kcal a pound), **plus** that for Gain, and exactly maintenance for Maintain. **Floors and caps:** never below **1,200 kcal** on the female formula or **1,500 kcal** on the male one; if the chosen pace would go below that, use the fastest pace the floor allows and say once in neutral words "This is the fastest pace that stays above a safe minimum" (section 2). Macros follow the saved percentages unless the person typed gram goals, which stay as typed; water is unchanged.
+
+**It keeps itself current.** The plan recalculates whenever a new weight is logged and whenever Recalculate now is tapped, using the latest weight and the same pace, and shows a quiet "Plan updated" note only when the calories change by 25 kcal or more. At most once every two weeks, and only after at least four weigh-ins in that time, if the real weekly change differs from the planned pace by more than half of it, show one gentle sheet "Want me to adjust your plan?" with **Adjust** (changes calories by up to 100 kcal, still inside the floor and caps) and **Keep as is**. When the target weight is reached, show one sheet "You reached your target weight" with **Switch to Maintain** and **Keep going**. No red, no warning, no guilt, and with no weight logged the plan simply uses the weight from setup.
+
+**Workout allowance (also part of the smart plan, on whenever it is on).** Every plan already includes a **workout calorie allowance**: the calories the person's activity and training answers expect them to burn that day (the day's planned workout once phase 4 exists). When workout calories burned go **past that allowance**, the extra, and only the extra, is added to that day's calorie goal. Burning less than or equal to the allowance changes nothing, and nothing is ever taken away. The Calories card shows one quiet line such as "+120 kcal from workouts" only on days it applies.
 
 **The "..." on a Home card** opens Settings scrolled so the matching card is at the top and briefly highlighted: Calories, Water, Fasting and Weight open at **Goals**, Food quality opens at **Eating preferences**, and later Calories left to burn opens at Goals and Meal plan at Eating preferences. The back arrow on Settings opened this way goes straight back to Home at the same card. There are no popup menus on cards.
 
