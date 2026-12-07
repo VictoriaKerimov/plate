@@ -83,7 +83,7 @@
         </div>
       </section>
     </div>
-    <button type="button" class="btn chgorder" id="changeOrder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 4L5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/></svg>Change order</button>
+    <button type="button" class="btn chgorder" id="changeOrder"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-swap"/></svg>Change order</button>
     <p class="foot homefoot"><a href="https://forms.gle/vaHTfkvrnx9tD7Kx8" target="_blank" rel="noopener noreferrer">Request a change</a></p>
   </section>
 
@@ -195,7 +195,7 @@
   <button class="tb on" data-go="home" aria-label="Home" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-home"/></svg></button>
   <button class="tb" data-go="data" aria-label="Data"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-data"/></svg></button>
   <span class="tb-slot" aria-hidden="true"></span>
-  <button class="plus" id="plusBtn" aria-label="Quick add"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg></button>
+  <button class="plus" id="plusBtn" aria-label="Quick add"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg><svg class="pday" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 2v26M2 15h26"/></svg></button>
 </nav>
 
 <dialog id="logDlg" class="full">
@@ -441,6 +441,7 @@
 
 <dialog id="quickMenu" class="qmenu" aria-label="Quick add">
   <div class="qm-rows">
+    <div class="qm-row"><div><strong>Workout</strong><small>Coming later</small></div><button type="button" class="qm-ic" id="qmWorkoutBtn" aria-label="Log workout"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-workout"/></svg></button></div>
     <div class="qm-row"><div><strong>Weight</strong><small id="qmWeight"></small></div><button type="button" class="qm-ic" id="qmWeightBtn" aria-label="Log weight"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-weight"/></svg></button></div>
     <div class="qm-row"><div><strong>Water</strong><small id="qmWater"></small></div><button type="button" class="qm-ic" id="qmWaterBtn" aria-label="Log water"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-water"/></svg></button></div>
     <div class="qm-row" id="qmFastRow"><div><strong>Fasting</strong><small id="qmFast"></small></div><button type="button" class="qm-ic qm-word" id="qmFastBtn">Start</button></div>
@@ -541,118 +542,39 @@
 </dialog>
 
 
-<dialog id="layoutDlg" class="full">
-  <div class="edhead"><h2>Layout</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <p class="lead">Drag the handle or use the arrows to reorder. Turn an item off to hide it. Changes save right away.</p>
-  <div class="lhead"><h3>Home cards</h3><button type="button" class="rec" id="homeLayoutReset">Reset to default</button></div>
-  <div class="llist" id="homeList"></div>
-  <div class="lhead"><h3>Data sections</h3><button type="button" class="rec" id="dataLayoutReset">Reset to default</button></div>
-  <div class="llist" id="dataList"></div>
-  <button type="button" class="btn primary wide" data-close>Done</button>
+<dialog id="setDlg" class="full setx" aria-label="Settings">
+  <div class="sx-stack" id="sxStack"></div>
+  <div hidden id="sxStore">
+    <div id="sxOrder">
+      <div class="lhead"><h3>Home cards</h3><button type="button" class="rec" id="homeLayoutReset">Reset to default</button></div>
+      <div class="llist" id="homeList"></div>
+      <div class="lhead"><h3>Data sections</h3><button type="button" class="rec" id="dataLayoutReset">Reset to default</button></div>
+      <div class="llist" id="dataList"></div>
+    </div>
+  </div>
+  <input type="file" id="sxImport" accept="application/json,.json" hidden>
 </dialog>
 
-<dialog id="settings">
-  <h2 id="setTitle">Set up Plate</h2>
-  <p class="lead" id="setLead">Everything is saved on this phone only.</p>
-
-  <div class="field"><label for="sName">Your name</label><input type="text" id="sName" autocomplete="given-name"></div>
-  <h3 class="sect">Your pet</h3>
-  <div class="field"><label for="sPet">Animal</label><select id="sPet"></select></div>
-  <div class="field"><label for="sPetName">Pet name</label><input type="text" id="sPetName" maxlength="24" autocomplete="off"></div>
-  <div class="field"><label for="sPetPers">Personality</label><select id="sPetPers"><option value="cheerful">Cheerful</option><option value="chill">Chill</option><option value="sassy">Sassy</option></select></div>
-  <div class="field"><label for="sMode">Daily calories</label>
-    <select id="sMode"><option value="own">Put in your own</option><option value="est">Get an estimate</option></select></div>
-  <div class="field" id="ownBox"><input type="number" id="sCal" inputmode="numeric" min="800" max="6000" aria-label="Daily calories"></div>
-
-  <div class="calc" id="estBox" hidden>
-    <h3>Your estimate</h3>
-    <p class="hint" style="margin:0">Based on age, sex, height and weight (Mifflin-St Jeor) plus normal daily movement. A starting point, not medical advice.</p>
-    <div class="three field">
-      <div><label for="bAge">Age</label><input type="number" id="bAge" inputmode="numeric" min="14" max="100"></div>
-      <div><label for="bFt">Height (ft)</label><input type="number" id="bFt" inputmode="numeric" min="3" max="8"></div>
-      <div><label for="bIn">Inches</label><input type="number" id="bIn" inputmode="numeric" min="0" max="11"></div>
-    </div>
-    <div class="field"><label for="bLb">Weight (lb)</label><input type="number" id="bLb" inputmode="decimal" min="60" max="700"></div>
-    <div class="field"><span class="lbl" style="display:block;font-size:14px;margin-bottom:6px;color:var(--accent2)">Sex used in the formula</span>
-      <div class="seg"><label><input type="radio" name="sex" value="m"><span>Male</span></label><label><input type="radio" name="sex" value="f"><span>Female</span></label></div></div>
-    <p class="res" id="bBase"></p>
-    <p class="res" id="bRes"></p>
+<dialog id="lgDlg" class="full lgx" aria-label="Logged">
+  <div class="lg-scroll" id="lgScroll">
+    <div class="lg-bubwrap"><div class="bub lg-bub" id="lgBubBox" aria-live="polite"><span id="lgBub"></span></div></div>
+    <div class="lg-pet" id="lgPet" aria-hidden="true"></div>
+    <div class="lg-head lg-in"><div class="lg-num"><b id="lgKcal">0</b><span> kcal</span><small>logged</small></div><span class="lg-chip" id="lgChip"></span></div>
+    <div class="lg-card lg-in lg-today"><div class="lg-ring" id="lgRing"></div><div><div class="lg-left" id="lgLeft"></div><div class="lg-of" id="lgOf"></div></div></div>
+    <div class="lg-card lg-in"><h3>Macros</h3><div id="lgMacs"></div></div>
+    <div class="lg-card lg-in"><h3>Logged</h3><div id="lgFoods"></div></div>
   </div>
+  <div class="lg-foot" id="lgFoot">
+    <div class="lg-card lg-fast" id="lgFast" hidden><h3>End your fast?</h3><p id="lgFastTxt"></p></div>
+    <button type="button" class="btn primary wide" id="lgDone">Done</button>
+    <div class="lg-two" id="lgFastBtns" hidden><button type="button" class="btn wide lg-keep" id="lgKeep">Keep fasting</button><button type="button" class="btn primary wide" id="lgEnd">End fast</button></div></div>
+</dialog>
 
-  <div class="field"><div class="lrow2"><label for="mVal">Macro goals</label><button type="button" class="rec" id="macRec"></button></div>
-    <div class="lrow"><select id="mSel" aria-label="Macro"><option value="p">Protein</option><option value="c">Carbs</option><option value="f">Fat</option><option value="fiber">Fiber</option><option value="sugar">Sugar</option></select>
-      <input type="number" id="mVal" inputmode="numeric" min="1" max="2000" aria-label="Goal"><select id="mUnit" aria-label="Unit"><option value="g">g</option><option value="%">%</option></select></div></div>
-
-  <div class="switchrow" style="border-top:none;padding-top:0">
-    <div><strong>Add workout calories to my daily goal</strong><small>Workouts you log on the main screen raise that day’s goal. Works with either option above.</small></div>
-    <label class="sw"><input type="checkbox" id="sAddBurn" aria-label="Add workout calories to my daily goal"><span></span></label>
-  </div>
-
-  <div class="switchrow" style="border-top:none;padding-top:0">
-    <div><strong>Confirm before adding food</strong><small>Shows what the AI found so you can approve it before it’s logged.</small></div>
-    <label class="sw"><input type="checkbox" id="sConfirm" aria-label="Confirm before adding food"><span></span></label>
-  </div>
-
-  <div class="field"><div class="lrow2"><label for="sWater">Water goal (oz)</label><button type="button" class="rec" id="waterRec"></button></div><input type="number" id="sWater" inputmode="numeric" min="16" max="300"><p class="hint" id="waterHint"></p></div>
-  <div class="field cupedit" id="sCons"></div>
-
-  <div class="field"><label for="sSchool">Campus dining</label>
-    <select id="sSchool"><option value="">None</option><option value="umd">UMD</option></select>
-    <p class="hint">Asks where you ate each time you log food, and uses that dining hall’s menu when one is available. Choose None to turn it off.</p></div>
-  <div class="field" id="defWhereField"><label for="sDefWhere">Default location</label><select id="sDefWhere"></select></div>
-
-  <div id="geoRow">
-    <div class="switchrow" style="border-top:none;padding-top:0">
-      <div><strong>Guess dining hall from location</strong><small>Picks the nearest hall when you log food, or “Not at a dining hall” if you’re not near one. Your location stays on this phone.</small></div>
-      <label class="sw"><input type="checkbox" id="sGeo" aria-label="Guess dining hall from location"><span></span></label>
-    </div>
-    <p class="hint" id="geoHint"></p>
-    <div class="field"><label for="sLocSc">Location shortcut</label><input type="text" id="sLocSc" placeholder="Name of your Shortcut (optional)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <p class="hint">A backup for when the phone won’t share your location with Plate.</p>
-      <button type="button" class="rec" id="sLocGuide">How to make it</button></div>
-  </div>
-
-  <div class="field"><label for="sTheme">Theme</label><select id="sTheme"></select></div>
-  <div class="switchrow" style="border-top:none;padding-top:0">
-    <div><strong>Light mode</strong></div>
-    <label class="sw"><input type="checkbox" id="sLight" aria-label="Light mode"><span></span></label>
-  </div>
-
-  <h3 class="sect" id="setFast">Intermittent fasting</h3>
-  <div class="switchrow" style="border-top:none;padding-top:0">
-    <div><strong>Fasting card on Home</strong><small>Start and end your own fasts. Logging food is always allowed.</small></div>
-    <label class="sw"><input type="checkbox" id="sFastOn" aria-label="Intermittent fasting"><span></span></label>
-  </div>
-  <div id="sFastHoursBox"><div class="field"><span class="lbl">Fast length</span><div class="schips" id="sFastLen" role="radiogroup" aria-label="Fast length"><button type="button" class="schip" role="radio" data-h="12"><span>12h</span></button><button type="button" class="schip" role="radio" data-h="16"><span>16h</span></button><button type="button" class="schip" role="radio" data-h="18"><span>18h</span></button><button type="button" class="schip" role="radio" data-h="custom"><span>Custom</span></button></div></div>
-    <div class="field" id="sFastCustom"><label for="sFastHours">Hours</label><input type="number" id="sFastHours" inputmode="decimal" min="1" max="72" step="0.5" placeholder="12"></div>
-    <div class="switchrow" style="border-top:none;padding-top:0">
-      <div><strong>Daily night window</strong><small>A fast starts and ends on its own every night.</small></div>
-      <label class="sw"><input type="checkbox" id="sFastDaily" aria-label="Daily night window"><span></span></label>
-    </div>
-    <div class="twotime" id="sFastTimes"><div class="field"><label for="sFastFrom">Starts at</label><input type="time" id="sFastFrom"></div><div class="field"><label for="sFastTo">Ends at</label><input type="time" id="sFastTo"></div></div>
-  </div>
-
-  <div class="fastnow" id="sFastNow"><button type="button" class="btn wide" id="sSkipNight">Skip tonight</button><button type="button" class="btn wide" id="sDelFast">Delete current fast</button></div>
-
-  <h3 class="sect">Layout</h3>
-  <button type="button" class="btn wide" id="openLayout">Home cards and Data sections</button>
-
-  <h3 class="sect">AI for logging</h3>
-  <div class="field"><label for="sProv">AI</label>
-    <select id="sProv"><option value="gemini">Google Gemini (free)</option><option value="anthropic">Anthropic Claude (paid)</option></select></div>
-  <div class="field"><label for="sKey" id="keyLbl">Gemini API key</label><input type="text" id="sKey" class="secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="AIza…">
-    <p class="hint" id="keyHint"></p></div>
-  <div class="field"><label for="sModel">Model</label><input type="text" id="sModel" autocomplete="off"></div>
-  <button type="button" class="rec" id="sKeyGuide" style="display:block;margin-top:10px">Get a free key, step by step</button>
-  <button type="button" class="rec" id="sRerun" style="display:block;margin-top:12px">Run setup again</button>
-  <h3 class="set-about">About</h3>
-  <p class="hint">Nutrition data: USDA FoodData Central</p>
-
-  <p id="setErr" class="hint err"></p>
-  <div class="actions">
-    <button class="btn" id="cancelSet">Cancel</button>
-    <button class="btn primary" id="saveSet">Save</button>
-  </div>
+<dialog id="sxEdit" class="sheet sx-sheet">
+  <div class="edhead"><h2 id="sxEditTitle"></h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <div id="sxEditBody"></div>
+  <p class="hint err" id="sxEditErr" role="alert"></p>
+  <button type="button" class="btn primary wide" id="sxEditDone">Done</button>
 </dialog>
 
 <script src="js/config.js"></script>
@@ -663,6 +585,7 @@
 <script src="js/fasting.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/setup.js"></script>
+<script src="js/setpages.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/sun.js"></script>
 <script src="js/calendar.js"></script>
@@ -678,6 +601,7 @@
 <script src="js/foodlog.js"></script>
 <script src="js/pets.js"></script>
 <script src="js/celebrate.js"></script>
+<script src="js/logged.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/home.js"></script>

@@ -19,9 +19,11 @@ function curFast(){ const f = store.get(FAST_KEY, null); return f && f.start > 0
 const fastRunning = () => fastOn() && !!curFast();
 function startFast(goal, start){ store.set(FAST_KEY, { start: start || Date.now(), goal: goal || fastHours() }); render(); }
 function saveDoneFast(x){ const all = store.get(FASTS_KEY, []); all.push(x); store.set(FASTS_KEY, all.slice(-500)); }
-function endFast(){
+/* at: when the fast ended (a meal's logged time when eating ends it); now by default. */
+function endFast(at){
   const f = curFast(); if (!f) return;
-  const x = Object.assign({ start: f.start, end: Date.now(), goal: f.goal }, f.daily ? { daily: true } : {});
+  const end = at > f.start && at <= Date.now() ? at : Date.now();
+  const x = Object.assign({ start: f.start, end, goal: f.goal }, f.daily ? { daily: true } : {});
   saveDoneFast(x); store.set(FAST_KEY, null); render();
   if (typeof onFastEnded === 'function') onFastEnded(x);   // full-page animation, no confirmation step
 }

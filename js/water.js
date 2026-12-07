@@ -125,7 +125,8 @@ function renderWater(d){
 
 /* ---------- Container editor, shared by Settings and setup ----------
    state = { main: { type, name, oz }, extra: [{ id, name, oz }] }, edited in place. */
-function cupEditor(box, state){
+/* part: 'main' or 'extra' draws only that half (Settings pages); both by default (setup). */
+function cupEditor(box, state, part){
   const m = state.main;
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   let editing = null;   // index of the secondary row being edited, or 'new'
@@ -143,10 +144,11 @@ function cupEditor(box, state){
     const nm = mk('input'); nm.type = 'text'; nm.maxLength = 20; nm.value = m.name; nm.placeholder = 'Name'; nm.setAttribute('aria-label', 'Main container name'); nm.oninput = () => { m.name = nm.value; };
     const oz = mk('input'); oz.type = 'number'; oz.inputMode = 'decimal'; oz.min = 1; oz.max = 128; oz.value = m.oz || ''; oz.setAttribute('aria-label', 'Main container size in ounces'); oz.oninput = () => { m.oz = +oz.value; };
     row.append(nm, oz, mk('span', null, 'oz'));
-    box.append(mk('span', 'lbl', 'Main container'), mk('p', 'hint tight', 'The Water card on Home is drawn with this.'), types, row);
+    if (part !== 'extra') box.append(...(part ? [] : [mk('span', 'lbl', 'Main container'), mk('p', 'hint tight', 'The Water card on Home is drawn with this.')]), types, row);
+    if (part === 'main') return;
 
     /* Secondary containers: optional, "Name: size" with edit and delete */
-    box.append(mk('span', 'lbl sub2', 'Other containers (optional)'), mk('p', 'hint tight', 'They show up as quick buttons when you tap + on the Water card.'));
+    if (!part) box.append(mk('span', 'lbl sub2', 'Other containers (optional)'), mk('p', 'hint tight', 'They show up as quick buttons when you tap + on the Water card.'));
     const list = mk('div', 'cuplist');
     state.extra.forEach((c, i) => list.append(editing === i ? editRow(c, i) : viewRow(c, i)));
     if (editing === 'new') list.append(editRow({ id: 'c' + Date.now(), name: '', oz: '' }, 'new'));

@@ -357,9 +357,13 @@ window.recipeCount = h => recipesFor(h).length;
 $('#rcNew').onclick = () => openBuilder([], '');
 
 /* Log and stay on the page, so several foods from one meal are quick to add. */
+let visit = [];   // foods logged during this visit: the Logged summary shows them when the page closes (spec 8d)
 function logOne(e, label){
   if (activeDay && activeDay > dayKey()) selectDay(dayKey());   // future days are view only
   commitLog([e], 0, `Logged ${e.name}.`);
+  visit.push(e);
+  /* Favorites opened on its own: a tap logs that favourite and goes straight to the summary. */
+  if (view === 'favs' && back === 'close'){ if (window.dhCheck && e.src === 'menu') dhCheck.add(e); dlg.close(); return; }
   /* Menu foods get one AI sanity check per meal when the page closes (js/dhcheck.js). */
   const checked = e.src === 'menu' && window.dhCheck ? dhCheck.add(e) : null;
   toast(`Added ${label || e.name} to ${e.meal}${checked === false ? ' · not checked' : ''}`);
@@ -412,6 +416,10 @@ window.openFavorites = openFavorites;
 $('#svEdit').onclick = () => { const id = sv.m.id; $('#svDlg').close(); openAddFood(id); };
 $('#svDel').onclick = () => { const id = sv.m.id; $('#svDlg').close(); deleteMyFood(id); toast('Deleted'); drawList(); };
 $('#dhAdd').onclick = () => { if (window.openAddFood) openAddFood(); };
-dlg.addEventListener('close', () => { if (window.dhCheck) dhCheck.run(); });
+dlg.addEventListener('close', () => {
+  if (window.dhCheck) dhCheck.run();
+  const v = visit; visit = [];
+  if (v.length && window.showLogged) showLogged(v);
+});
 window.dhApi = { stations: () => [...new Set(Object.values((menuData && menuData.meals) || {}).flat().map(i => i.station).filter(Boolean))], hall: () => hall, logOne, toast, redraw: () => { if (view === 'hall' && menuData) drawList(); }, short, el };
 })();

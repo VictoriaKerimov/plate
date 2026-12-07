@@ -132,7 +132,6 @@ $('#locPaste').onclick = async () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReturn(); });
 
 /* Settings: the shortcut name and its guide; the guessing switch defaults to on */
-$('#sLocGuide').onclick = () => $('#locGuideDlg').showModal();
 
 window.whereApi = { start: startSession, hall: hallForLog, label, paint, now: () => ws.hall };
 paint();

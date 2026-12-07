@@ -51,14 +51,4 @@ function guessHall(force){
 /* a manual pick wins over the guess until the next log */
 $('#where').addEventListener('change', () => { $('#where').dataset.touched = '1'; geoNote(''); });
 
-/* turning the switch on in settings asks for permission right away */
-$('#sGeo').addEventListener('change', () => {
-  const h = $('#geoHint');
-  if (!$('#sGeo').checked){ h.textContent = ''; return; }
-  if (!navigator.geolocation){ h.textContent = 'This browser can’t share location.'; $('#sGeo').checked = false; return; }
-  h.textContent = 'Asking for permission…';
-  navigator.geolocation.getCurrentPosition(
-    () => { h.textContent = 'Location is on.'; },
-    err => { h.textContent = err && err.code === 1 ? 'Permission was denied. Allow location for this app in your phone settings.' : 'Couldn’t get a location right now. It will try again when you log food.'; if (err && err.code === 1) $('#sGeo').checked = false; },
-    { enableHighAccuracy: false, timeout: 8000 });
-});
+/* Settings > Food asks for permission when the location switch is turned on (js/setpages.js). */

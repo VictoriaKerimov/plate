@@ -255,14 +255,8 @@ function openFastTime(which){
 }
 
 /* ---- "..." on a card opens Settings at that card's part, with no popup menu (spec 2b and 11b) ---- */
-const CARD_SET = { cal: '#sMode', water: '#sWater', fast: '#setFast', quality: '#sConfirm', weight: '#sName' };
-function openSettingsAt(sel){
-  $('#openSettings').click();
-  const t = document.querySelector(sel), box = $('#settings');
-  if (!t || !box) return;
-  requestAnimationFrame(() => { const f = t.closest('.field, .switchrow, h3') || t; box.scrollTop += f.getBoundingClientRect().top - box.getBoundingClientRect().top - 12; });
-}
-document.querySelectorAll('.cmenu').forEach(b => b.onclick = () => openSettingsAt(CARD_SET[b.dataset.menu]));
+/* Each card's own page under Settings > Widgets; its back arrow returns straight to Home (js/setpages.js). */
+document.querySelectorAll('.cmenu').forEach(b => b.onclick = () => openSettingsAt(b.dataset.menu));
 
 /* ---- keypad sheets ---- */
 function keypad(pad, out, maxLen){
@@ -306,6 +300,7 @@ function openWater(){
 }
 $('#wdLog').onclick = () => { const v = wd.get(); if (v > 0 && v <= 400){ addWater(v); $('#waterDlg').close(); } };
 function openWeight(){ const w = lastWeight(); wt.set(w ? w.lb : 0); $('#weightDlg').showModal(); }
+window.openWeight = openWeight; window.lastWeight = lastWeight;
 $('#wtLog').onclick = () => {
   const v = Math.round(wt.get() * 10) / 10; if (!(v >= 50 && v <= 900)) return;
   const all = weights(); all.push({ t: Date.now(), lb: v }); store.set('plate.weights', all.slice(-1000));
@@ -346,6 +341,8 @@ function openQuick(){
 $('#plusBtn').onclick = openQuick;
 const qm = fn => () => { $('#quickMenu').close(); fn(); };
 $('#qmWeightBtn').onclick = qm(openWeight);
+/* Workout is a placeholder until phase 4: a small friendly message, like the shop's. */
+$('#qmWorkoutBtn').onclick = qm(() => homeToast('Workout logging is coming later'));
 $('#qmWaterBtn').onclick = qm(openWater);
 $('#qmFastBtn').onclick = qm(() => curFast() ? endFast() : startFast(fastHours()));
 $('#qmFavs').onclick = qm(() => openFavorites());
@@ -357,11 +354,10 @@ $('#qmDining').onclick = qm(() => openDining());
 /* ---- Home card order and visibility (edited in Settings > Layout) ---- */
 let homeL = null;
 homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#homeList'), reset: $('#homeLayoutReset'), hiddenByDefault: ['weight'],
-  names: { cal: 'Calories', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' }, notes: { fast: 'Only shows when fasting is on' } });
-/* Settings > Layout: Home cards and Data sections */
-$('#openLayout').onclick = () => { homeL.renderList(); dataLayout.renderList(); $('#layoutDlg').showModal(); };
-/* Change order (bottom of Home): Settings > Layout, scrolled to the Home cards list. */
-$('#changeOrder').onclick = () => { $('#openLayout').click(); requestAnimationFrame(() => { $('#layoutDlg').scrollTop = 0; }); };
+  names: { cal: 'Calories', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' } });
+window.homeLayout = homeL;
+/* Change order (bottom of Home): Settings > Widgets > Change order. */
+$('#changeOrder').onclick = () => openSettingsAt('order');
 
 drawScene(); setInterval(drawScene, 300000);
 })();

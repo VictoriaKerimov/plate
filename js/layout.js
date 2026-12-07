@@ -1,6 +1,6 @@
 /* ---------- Reorderable, hideable sections (Home cards and Data sections) ----------
    The page sections live in `box` (.dsec children with data-sec). Their order and visibility are
-   edited in Settings > Layout, in the list `list`. opts: box, key (localStorage key), list, reset,
+   edited in Settings > Widgets > Change order, in the list `list`. opts: box, key (localStorage key), list, reset,
    names ({key: label}), notes ({key: small note}), hiddenByDefault, onChange. */
 function makeLayout(o){
   const box = o.box, KEY = o.key, HID = o.hiddenByDefault || [];
@@ -79,6 +79,7 @@ function makeLayout(o){
 
   const api = {
     sec, renderList, sync(){},
+    hidden: k => state().hidden.includes(k),
     show(k){ const st = state(), s = sec(k); if (s && st.hidden.includes(k)) save(st.order, st.hidden.filter(x => x !== k)); return s; },
     hide(k){ const st = state(); if (!st.hidden.includes(k)) save(st.order, st.hidden.concat(k)); }
   };

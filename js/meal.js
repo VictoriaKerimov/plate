@@ -130,6 +130,7 @@ function logMeal(){
   ms = null;
   [maD, miD, tD, msD].forEach(d => { if (d.open) d.close(); });
   if (done) done();
+  if (window.showLogged) showLogged(made);   // spec 8d: the Logged summary screen
 }
 function closeAll(){ ms = null; [maD, miD, tD, msD].forEach(d => { if (d.open) d.close(); }); if (window.closeCapture) closeCapture(); }
 
