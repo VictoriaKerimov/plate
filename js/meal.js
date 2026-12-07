@@ -58,11 +58,13 @@ function draw(){
     row.onkeydown = ev => { if (ev.key === 'Enter') openItem(it); };
     row.append(pen); list.append(row);
   });
-  if (ms.loading) for (let n = 0; n < 2; n++){ const s = document.createElement('div'); s.className = 'ms-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; list.append(s); }
+  /* One placeholder row while loading, never more: the number of foods isn't known yet. */
+  if (ms.loading) for (let n = 0; n < 1; n++){ const s = document.createElement('div'); s.className = 'ms-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; list.append(s); }
   const box = $('#msMsg'); box.innerHTML = '';
   if (ms.err){
     const p = document.createElement('p'); p.textContent = ms.err.message; box.append(p);
     if (ms.err.needsKey){ const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'How to get a free key'; b.onclick = () => { closeAll(true); openSetup('key'); }; box.append(b); }
+    if (!ms.err.needsKey && ms.retry){ const t = document.createElement('button'); t.type = 'button'; t.className = 'btn primary wide'; t.textContent = 'Try again'; t.onclick = ms.retry; box.append(t); }
     if (!ms.items.length){ const c = document.createElement('button'); c.type = 'button'; c.className = 'btn wide'; c.textContent = 'Close'; c.onclick = () => msD.close(); box.append(c); }
   }
   box.hidden = !ms.err;
@@ -73,7 +75,9 @@ function draw(){
 }
 
 /* Opens the sheet at once with shimmering rows, then fills it in. */
-async function openMeal({ src, text = '', img = null, hall = '', done }){
+const AI_LIMIT = 30000;   // the loading state always ends: 30 seconds, then a friendly error with Try again
+async function openMeal(args){
+  const { src, text = '', img = null, hall = '', done } = args;
   if (ms && ms.dismissed && !ms.adding && src === ms.src && text && text === ms.text && ms.items.length){   // same text again: show the same meal
     ms.dismissed = false; ms.done = done; msD.showModal(); draw(); return;
   }
@@ -81,12 +85,15 @@ async function openMeal({ src, text = '', img = null, hall = '', done }){
   if (!(ms && ms.adding)) ms = { items: [], mult: 1, when: new Date(), meal: null, w: 0, msg: '', src };
   const req = ms.req = ++reqSeq, mine = () => ms && ms.req === req;   // only the latest call may add rows
   Object.assign(ms, { adding: false, dismissed: false, loading: true, err: null, done, text, src: ms.src || src });
+  ms.retry = () => { if (!ms) return; ms.adding = ms.items.length > 0; openMeal(args); };
   if (!msD.open) msD.showModal();
   draw();
   if (window.FoodDB) FoodDB.load().catch(() => {});
   try {
     if (!aiKey()){ const er = new Error('Add an API key to use this'); er.needsKey = true; throw er; }
-    const r = await estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall });
+    let tm = 0;
+    const late = new Promise((_, no) => { tm = setTimeout(() => no(new Error('This is taking longer than it should. Check your connection and try again.')), AI_LIMIT); });
+    const r = await Promise.race([estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall }), late]).finally(() => clearTimeout(tm));
     if (!mine()) return;
     if (!r.cancelled){ r.made.forEach(e => ms.items.push(itemOf(e))); ms.w += r.w; ms.msg = r.msg; }
   } catch (err) { if (mine()) ms.err = err; }
@@ -222,27 +229,23 @@ function setAmt(v){
   const st = stepOf(); v = Math.max(st, Math.round(v / st) * st);
   cur.d.qty = fromShown(v); drawAmt();
 }
-$('#miMinus').onclick = () => { setAmt(shown() - stepOf()); setRuler(true); };
-$('#miPlus').onclick = () => { setAmt(shown() + stepOf()); setRuler(true); };
+$('#miMinus').onclick = () => { setAmt(shown() - stepOf()); setRuler(false, true); };
+$('#miPlus').onclick = () => { setAmt(shown() + stepOf()); setRuler(false, true); };
 
-/* the ruler: a native sideways scroller (momentum and easing come for free), one tick per step, the centre tick is the value */
-const TICK = 12, ruler = $('#miRuler');
-let rMax = 0, quiet = false, rq = false;
-function setRuler(rebuild){
+/* the ruler: a native sideways scroller (momentum and easing come for free), one tick per step, the centre tick is
+   the value. The spacers and placement are the shared rulerTrack (js/ruler.js). */
+const TICK = 12, track = rulerTrack($('#miRuler'), $('#miTicks'), TICK);
+let rMax = 0;
+function setRuler(rebuild, smooth){
   if (!cur) return;
   const st = stepOf(), v = shown(), need = Math.max(cur.mode === 'nat' ? 10 : wtU() === 'g' ? 500 : 32, Math.ceil(v * 2.5 / st) * st);
   if (rebuild || v > rMax - st * 4){
     rMax = need; const n = Math.round(rMax / st), major = cur.mode === 'nat' ? 1 : wtU() === 'g' ? 50 : 1;
-    let h = ''; for (let i = 1; i <= n; i++){ const x = i * st; h += `<i class="${Math.abs(x / major - Math.round(x / major)) < 1e-6 ? 'lg' : ''}"></i>`; }
-    $('#miTicks').innerHTML = h;
+    track.build(n, i => { const x = (i + 1) * st; return Math.abs(x / major - Math.round(x / major)) < 1e-6; });
   }
-  quiet = true; ruler.scrollLeft = (Math.round(v / st) - 1) * TICK;
-  requestAnimationFrame(() => { quiet = false; });
+  track.place(Math.round(v / st) - 1, smooth);
 }
-ruler.addEventListener('scroll', () => {
-  if (quiet || !cur || rq) return; rq = true;
-  requestAnimationFrame(() => { rq = false; const st = stepOf(); setAmt((Math.round(ruler.scrollLeft / TICK) + 1) * st); });
-}, { passive: true });
+track.onIndex(i => { if (!cur) return; const st = stepOf(); setAmt((i + 1) * st); if (window.fx && fx.step) fx.step(); });
 
 $('#miStar').onclick = () => {
   if (typeof favs === 'undefined') return;
@@ -362,14 +365,7 @@ function localFoods(q){
 }
 maD.addEventListener('close', () => { aSeq++; ad = null; });
 
-/* ===== drag a sheet down by its handle to close it ===== */
-document.querySelectorAll('[data-grab]').forEach(h => {
-  const dl = h.closest('dialog'); let y0 = null, dy = 0;
-  h.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; h.setPointerCapture(e.pointerId); dl.style.transition = 'none'; });
-  h.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); dl.style.transform = `translateY(${dy}px)`; });
-  const end = () => { if (y0 == null) return; y0 = null; dl.style.transition = ''; dl.style.transform = ''; if (dy > 90) dl.close(); };
-  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
-});
+/* Dragging a sheet down to close it is shared by every sheet: js/sheetdrag.js */
 
 window.openMeal = openMeal;
 window.mealState = () => ms;

@@ -140,28 +140,46 @@ function sw(label, sub, get, set){
     h('label', { class: 'sw' }, inp, h('span')));
 }
 /* ---------- Shared number screens (setup and Settings use the same ones) ---------- */
-/* Snacks and dessert: the calories set aside for them (spec 11b). Older answers were Never / Sometimes / Most days. */
+/* Snacks and dessert: one set of settings (spec 11b): a switch, how many a day and the calories set aside for each.
+   Older answers (Never / Sometimes / Most days, then separate Snacks and Dessert parts) are carried over. */
 function snackPlans(f){
-  const sn = Object.assign({ on: (f.snacks || 'sometimes') !== 'never', perDay: f.snacks === 'daily' ? 2 : 1, kcal: 150 }, f.snackPlan || {});
-  const ds = Object.assign({ on: (f.dessert || 'sometimes') !== 'never', perWeek: f.dessert === 'daily' ? 5 : 3, kcal: 250 }, f.dessertPlan || {});
-  return { snackPlan: sn, dessertPlan: ds, snacks: sn.on ? 'sometimes' : 'never', dessert: ds.on ? 'sometimes' : 'never' };
+  let sp = f.snackPlan;
+  if (!sp || !('kcal' in sp) || f.dessertPlan){
+    const sn = f.snackPlan || { on: (f.snacks || 'sometimes') !== 'never', perDay: f.snacks === 'daily' ? 2 : 1, kcal: 150 };
+    const ds = f.dessertPlan || { on: (f.dessert || 'sometimes') !== 'never', kcal: 250 };
+    sp = { on: !!(sn.on || ds.on), perDay: sn.on ? (sn.perDay || 1) : 1, kcal: sn.on ? (sn.kcal || 200) : (ds.kcal || 200) };
+  }
+  sp = Object.assign({ on: true, perDay: 1, kcal: 200 }, sp);
+  return { snackPlan: sp, dessertPlan: undefined, snacks: sp.on ? 'sometimes' : 'never', dessert: sp.on ? 'sometimes' : 'never' };
 }
-const snackWords = f => { const { snackPlan: a, dessertPlan: b } = snackPlans(f); return a.on && b.on ? 'Both' : a.on ? 'Snacks' : b.on ? 'Dessert' : 'Off'; };
-/* Two cards, Snacks and Dessert, each a switch with its rulers under it. `put` runs after every change. */
+const snackWords = f => snackPlans(f).snackPlan.on ? 'On' : 'Off';
+/* The switch, then Per day and Calories each while it is on. `put` runs after every change. */
 function snackUI(f, put){
-  const plans = snackPlans(f); f.snackPlan = plans.snackPlan; f.dessertPlan = plans.dessertPlan;
-  const part = (title, o, rows) => {
-    const box = h('div', { class: 'rl-box' }, ...rows.map(([lbl, opts, k]) => h('div', {}, h('p', { class: 'rl-cap', text: lbl }), rulerInput(Object.assign({ value: o[k], label: lbl, onChange: v => { o[k] = v; sync(); } }, opts)))));
-    box.hidden = !o.on;
-    const sync = () => { f.snacks = f.snackPlan.on ? 'sometimes' : 'never'; f.dessert = f.dessertPlan.on ? 'sometimes' : 'never'; put(); };
-    const inp = h('input', { type: 'checkbox', 'aria-label': title }); inp.checked = !!o.on;
-    inp.onchange = () => { o.on = inp.checked; box.hidden = !o.on; sync(); };
-    return h('div', { class: 'sx-card flat rl-card' }, h('div', { class: 'rl-lbl' }, h('span', { class: 'sx-ic', html: ico('snack') }), h('span', { class: 'sx-lbl', text: title }), h('label', { class: 'sw' }, inp, h('span'))), box);
+  const sp = f.snackPlan = snackPlans(f).snackPlan; delete f.dessertPlan;
+  const sync = () => { f.snacks = f.dessert = sp.on ? 'sometimes' : 'never'; put(); };
+  const box = h('div', { class: 'rl-box' },
+    h('p', { class: 'rl-cap', text: 'Per day' }), rulerInput({ min: 1, max: 5, value: sp.perDay, unit: 'a day', label: 'Per day', onChange: v => { sp.perDay = v; sync(); } }),
+    h('p', { class: 'rl-cap', text: 'Calories each' }), rulerInput({ min: 25, max: 800, step: 25, value: sp.kcal, unit: 'kcal', label: 'Calories each', onChange: v => { sp.kcal = v; sync(); } }));
+  box.hidden = !sp.on;
+  const inp = h('input', { type: 'checkbox', 'aria-label': 'Snacks and dessert' }); inp.checked = !!sp.on;
+  inp.onchange = () => { sp.on = inp.checked; box.hidden = !sp.on; sync(); };
+  return [h('div', { class: 'rl-lbl sd-head' }, h('span', { class: 'sx-ic', html: ico('snack') }), h('span', { class: 'sx-lbl', text: 'Snacks and dessert' }), h('label', { class: 'sw' }, inp, h('span'))), box];
+}
+/* Diet: six tiles in a 3 by 2 grid, one picked at a time (setup and Settings share it). */
+const DIET_IC = { '': 'balanced', vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', kosher: 'kosher' };
+function dietGrid(get, set){
+  const g = h('div', { class: 'dgrid', role: 'radiogroup', 'aria-label': 'Diet' });
+  const draw = () => {
+    g.innerHTML = '';
+    DIETS.forEach(([v, n]) => {
+      const on = (get() || '') === v, name = v ? n : 'Balanced';
+      const b = h('button', { type: 'button', class: 'dtile' + (on ? ' on' : ''), role: 'radio', 'aria-checked': String(on) },
+        h('span', { class: 'dt-ic', html: ico(DIET_IC[v]) }), h('span', { class: 'dt-n', text: name }));
+      b.onclick = () => { set(v); if (window.fx) fx.tick(); draw(); };
+      g.append(b);
+    });
   };
-  return [
-    part('Snacks', f.snackPlan, [['Per day', { min: 1, max: 5, unit: v => v === 1 ? 'snack' : 'snacks' }, 'perDay'], ['Calories each', { min: 25, max: 500, step: 25, unit: 'kcal' }, 'kcal']]),
-    part('Dessert', f.dessertPlan, [['Times per week', { min: 1, max: 7, unit: v => v === 1 ? 'time' : 'times' }, 'perWeek'], ['Calories each', { min: 50, max: 800, step: 25, unit: 'kcal' }, 'kcal']])
-  ];
+  draw(); return g;
 }
 /* Complexity (1 to 5) and Simplicity (1 to 4), two big ruler cards with words. */
 function scaleUI(f, put){
@@ -337,7 +355,7 @@ const PAGES = [
       const f = S.food, other = h('input', { type: 'text', id: 'suAllergy', maxlength: 80, placeholder: 'Anything else' });
       other.value = f.allergyOther; other.oninput = () => { f.allergyOther = other.value; };
       add(el, h('h2', { class: 'stitle', text: 'Diet and allergies' }),
-        field('Diet style', chips(DIETS, () => f.diet, v => { f.diet = v; }, { label: 'Diet style' })),
+        field('Diet style', dietGrid(() => f.diet, v => { f.diet = v; })),
         field('Allergies', chips(ALLERGENS.map(a => [a, a]), () => f.allergies, v => { f.allergies = v; }, { multi: true, label: 'Allergies' })),
         h('div', { class: 'field' }, h('label', { for: 'suAllergy', text: 'Other allergies' }), other));
     } },
@@ -356,7 +374,7 @@ const PAGES = [
       }, { label: 'Default fast length' });
       const hrs = h('div', {}, field('Default fast length', lenChips), custom);
       const tIn = (id, get, set) => { const i = h('input', { type: 'time', id }); i.value = get(); i.oninput = () => set(i.value); return i; };
-      const times = h('div', { class: 'twotime' },
+      const times = h('div', { class: 'tdrow' },
         h('div', { class: 'field' }, h('label', { for: 'suFastFrom', text: 'Starts at' }), tIn('suFastFrom', () => f.fastFrom, v => { f.fastFrom = v; })),
         h('div', { class: 'field' }, h('label', { for: 'suFastTo', text: 'Ends at' }), tIn('suFastTo', () => f.fastTo, v => { f.fastTo = v; })));
       times.hidden = !f.fastDaily;
@@ -365,7 +383,7 @@ const PAGES = [
       add(el, h('h2', { class: 'stitle', text: 'Eating rhythm' }),
         sw('Intermittent fasting', 'Adds a Fasting card to Home where you start and end each fast. Logging food is always allowed.', () => f.fastOn, v => { f.fastOn = v; hrs.hidden = daily.hidden = !v; }), hrs, daily,
         field('Meals per day', rulerInput({ min: 1, max: 6, value: f.meals || 3, unit: v => v === 1 ? 'meal' : 'meals', label: 'Meals per day', onChange: v => { f.meals = v; } })),
-        h('span', { class: 'lbl', text: 'Snacks and dessert' }), ...snackUI(f, () => {}));
+        h('div', { class: 'sx-card flat rl-card' }, ...snackUI(f, () => {})));
     } },
 
   { id: 'food4', sec: 4, show: () => !unlimited(), draw(el){

@@ -541,8 +541,6 @@ body.scrubbing{touch-action:none}
 .stepper .icon{font-size:24px;line-height:1;color:var(--text);background:var(--s1);border-color:var(--line)}
 .as-btn{background:none;border:none;cursor:pointer;color:var(--text);flex:1}
 .stepper.sm .padval{font-size:22px;margin:0}
-.twotime{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.twotime[hidden]{display:none}
 .fastnote{margin:10px 0 0;color:var(--muted);font-size:15px;font-weight:600}
 
 /* keypad sheets */
@@ -1047,11 +1045,16 @@ dialog.pk .dh-search{margin:6px 0 12px}
 .pk-add{display:block;margin:14px auto 0;min-height:44px}
 /* Fasting edit sheet: separate Date and Time boxes that never run past the sheet's padding (iOS ignores width otherwise). */
 .fs-q{margin:4px 0 0;font-size:15px}
-.fs-dt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
-.fs-dt .field{min-width:0}
-.fs-dt label{color:var(--muted);font-size:14px}
-.fs-dt input[type=date],.fs-dt input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;min-height:48px;padding:11px 10px;border-radius:16px;background:var(--s2);border:1px solid var(--line);color:inherit;font-size:16px;text-align:center}
-.fs-dt input::-webkit-date-and-time-value{text-align:center}
+/* Time and date boxes (spec 2b): one shared row for every pair, so iOS's wide built-in width never overflows */
+.tdrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
+.tdrow[hidden]{display:none}
+.tdrow > *{min-width:0}
+.tdrow .field{min-width:0;margin:0}
+.tdrow label{display:block;color:var(--muted);font-size:14px;margin-bottom:4px}
+.tdrow input[type=date],.tdrow input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;height:44px;min-height:44px;padding:0 10px;border-radius:16px;background:var(--s2);border:1px solid var(--line);color:inherit;font-size:17px;text-align:center}
+.tdrow input::-webkit-date-and-time-value{text-align:center}
+input[type=date],input[type=time]{max-width:100%;box-sizing:border-box}
+dialog.sheet{overflow-x:hidden}
 #fastStartDlg{overflow-x:hidden}
 /* Log food page bubble: reserved space above the pet so the buttons never move; it fades in and out. */
 .lf-bubwrap{height:64px;display:flex;align-items:flex-end;justify-content:center;flex:0 0 auto}
@@ -1196,7 +1199,7 @@ dialog.desc .desc-send,dialog.desc .desc-err{position:absolute}
 .mi-val{font-size:15px;color:var(--muted)}
 .mi-val b{font-size:34px;font-weight:900;color:var(--text)}
 .mi-rw{position:relative;margin:10px -12px 0}
-.mi-ruler{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;padding:0 calc(50% - 6px);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.mi-ruler{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;padding:0;overscroll-behavior-x:contain;touch-action:pan-x pan-y;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
 .mi-ruler::-webkit-scrollbar{display:none}
 .mi-ticks{display:flex;align-items:flex-end;height:40px;width:max-content}
 .mi-ticks i{flex:0 0 12px;height:14px;scroll-snap-align:center;position:relative}
@@ -1306,9 +1309,10 @@ dialog.setx{--sxbg:#eeedf5;background:var(--sxbg);color:#1d1733;padding:0;overfl
 .sx-title h2{margin:0;font-size:30px;font-weight:800;color:#1d1733;letter-spacing:-.01em}
 .sx-ic{width:40px;height:40px;flex:0 0 auto;border-radius:50%;background:#ece7ff;display:grid;place-items:center}
 .sx-ic svg.ic{width:26px;height:26px}
-.sx-ic.big{width:52px;height:52px;background:#fff}
-.sx-ic.big svg.ic{width:34px;height:34px}
-.sx-ic.sm{width:28px;height:28px;display:inline-grid;vertical-align:middle;margin-right:8px}
+.sx-ic-title{width:52px;height:52px;background:#fff}
+.sx-ic-title svg.ic{width:34px;height:34px}
+.sx-ic.sm{width:28px;height:28px}
+.sx-key .lbl{display:flex;align-items:center;gap:8px}
 .sx-ic.sm svg.ic{width:18px;height:18px}
 .sx-chev{flex:0 0 auto;display:grid;place-items:center;transform:rotate(180deg);opacity:.45;margin-left:2px}
 .sx-chev svg.ic{width:16px;height:16px}
@@ -1349,7 +1353,6 @@ dialog.setx{--sxbg:#eeedf5;background:var(--sxbg);color:#1d1733;padding:0;overfl
 .sx-dbtn svg.ic{width:28px;height:28px}
 .sx-dbtn:active,.sx-pen:active{transform:scale(.94)}
 /* sheets */
-.sx-sheet .twotime{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sx-sheet input[type=text],.sx-sheet input[type=number]{width:100%;box-sizing:border-box}
 .sx-sheet .rec{display:block;margin-top:10px}
 .sx-sheet .petgrid{max-height:50vh;overflow-y:auto}
@@ -1449,7 +1452,7 @@ dialog.lgx.still .lg-arc,dialog.lgx.still .lg-mac i b{transition:none}
 .rl-type{width:7ch;text-align:center;font:900 30px/1.1 var(--font);padding:2px 4px;border-radius:10px}
 .rl-unit{font-size:15px;color:var(--muted);text-align:center;margin-top:2px;min-height:18px}
 .rl-rw{position:relative;margin:10px -12px 0;min-width:0;max-width:calc(100% + 24px)}
-.rl-ruler{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;padding:0 calc(50% - 6px);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);touch-action:pan-x}
+.rl-ruler{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;padding:0;overscroll-behavior-x:contain;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);touch-action:pan-x pan-y}
 .rl-ruler::-webkit-scrollbar{display:none}
 .rl-ticks{display:flex;align-items:flex-end;height:40px;width:max-content}
 .rl-ticks i{flex:0 0 var(--tk,12px);height:14px;scroll-snap-align:center;position:relative}
@@ -1530,3 +1533,38 @@ dialog.lgx.still .lg-arc,dialog.lgx.still .lg-mac i b{transition:none}
 .rl-card .sw input:checked+span{background:var(--accent)}
 .swapbtn[hidden]{display:none!important}
 .setup .rl{background:#fff}
+
+/* Ruler spacers: the centring space lives inside the scrolled row, sized from JavaScript (spec 2b build notes) */
+.rl-sp{flex:0 0 auto;display:block;height:1px}
+dialog.sheet{overscroll-behavior:contain}
+.ms-grab,dialog.sheet .edhead{touch-action:none}
+/* Icon circles: nothing may offset the icon (spec 2c) */
+.sx-ic,.sx-dbtn,.sx-pen,.cal-nav,.sx-del,.dt-ic{padding:0;margin:0;border:0;box-sizing:border-box}
+/* Diet sheet: 3 by 2 grid of tiles */
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dtile{min-width:0;height:96px;border-radius:18px;background:#fff;border:2px solid #e6e0fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 4px;cursor:pointer;color:#1d1733;-webkit-tap-highlight-color:transparent}
+.dt-ic{width:52px;height:52px;border-radius:50%;background:#ece7ff;display:grid;place-items:center}
+.dt-ic svg.ic{display:block;width:32px;height:32px;margin:0}
+.dt-n{font:700 14px var(--font);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dtile.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dtile.on .dt-ic{background:#fff}
+@media (max-width:380px){.dt-n{font-size:13px;letter-spacing:-.01em}}
+/* Macros sheet: colour-coded sliders (spec 11b) */
+.msl-card{background:#f6f5fa;border-radius:20px;padding:14px 16px 10px;margin-top:10px}
+.msl-top{display:flex;align-items:center;gap:10px}
+.msl-dot{width:12px;height:12px;border-radius:50%;background:var(--mc);flex:0 0 auto}
+.msl-n{flex:1;font-weight:700;font-size:17px}
+.msl-val{border:none;background:none;padding:0;font:900 26px var(--font);color:#1d1733;cursor:text}
+.msl-type{width:6ch;text-align:center;font:900 22px var(--font);min-height:40px!important}
+.msl{-webkit-appearance:none;appearance:none;display:block;width:100%;height:52px;margin:2px 0 0;background:transparent;touch-action:pan-y;cursor:pointer}
+.msl::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--mc) 0 var(--pct),#e3dfee var(--pct) 100%)}
+.msl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--mc);box-shadow:0 2px 6px rgba(30,20,70,.25)}
+.msl::-moz-range-track{height:14px;border-radius:7px;background:#e3dfee}
+.msl::-moz-range-progress{height:14px;border-radius:7px;background:var(--mc)}
+.msl::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--mc);box-shadow:0 2px 6px rgba(30,20,70,.25)}
+.msl-share{margin:0;color:#8a84a3;font-size:14px;font-weight:600}
+#sxEdit{overflow-y:auto}
+.sx-planrow.total{border-top:2px solid #d9d4e8}
+.sx-planrow.total span{color:#1d1733;font-weight:800}
+.sx-planrow.total b{font-size:24px;font-weight:900}
+.sx-planrow.total+.sx-planrow{margin-top:8px}
