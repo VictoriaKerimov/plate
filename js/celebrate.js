@@ -37,6 +37,7 @@ function streakCheck(){
   const seen = st.n || 0;
   if (st.day !== today && n >= 1 && (opening || n > seen)){
     store.set(SKEY, { day: today, n });
+    if (!opening && n > seen && window.fx) fx.jingle();   // a streak gained by logging (never at app start)
     playStreak(n > seen ? seen : 0, n);
   } else if (n !== seen) store.set(SKEY, Object.assign(st, { n }));
 }
@@ -54,6 +55,7 @@ window.streakCheck = streakCheck;
 /* End fast: right after END. Goal reached: confetti, a big green check, "Fast complete!" and the length.
    Ended early: a calm version, no confetti, "Nice work, 11h 5m". */
 function fastEnded(x){
+  if (window.fx) fx.chime();
   const len = x.end - x.start, m = Math.max(0, Math.floor(len / 6e4)), txt = `${Math.floor(m / 60)}h ${m % 60}m`;
   const done = !(x.goal > 0) || len >= x.goal * 36e5 - 3e4;
   if (done){

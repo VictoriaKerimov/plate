@@ -41,9 +41,15 @@ const saveDays = () => store.set('plate.days', days);
 /* Cartoon icon set (spec 2c): every UI icon comes from img/icons/sprite.svg. */
 const ico = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-${n}"/></svg>`;
 const num = v => Number.isFinite(+v) ? +v : 0;
+/* Measurement system (Settings > Application): amounts are stored in US units and shown in the chosen system. */
+const isMetric = () => !!(typeof profile !== 'undefined' && profile && profile.units === 'metric');
+const volText = oz => isMetric() ? `${Math.round(num(oz) * 29.5735 / 10) * 10} ml` : `${+num(oz).toFixed(1)} oz`;
+const massNum = lb => isMetric() ? +(num(lb) * 0.45359237).toFixed(1) : num(lb);
+const massText = lb => `${massNum(lb)} ${isMetric() ? 'kg' : 'lb'}`;
 
-function applyTheme(id, light){
-  const t = THEMES[id] || THEMES.lavender, v = light && t.light ? t.light : t.vars;
+/* Always light (spec 11b): there is no dark mode, whatever an older profile saved. */
+function applyTheme(id){
+  const light = true, t = THEMES[id] || THEMES.lavender, v = t.light || t.vars;
   for (const [k, val] of Object.entries(v)) document.documentElement.style.setProperty('--' + k, val);
   document.documentElement.style.colorScheme = light ? 'light' : 'dark';
   document.querySelector('meta[name=theme-color]').content = v.bg;
@@ -57,6 +63,7 @@ function render(){
   d.entries.forEach(e => { for (const k in sum) sum[k] += num(e[k]); });
   const burn = d.workouts.reduce((a, w) => a + num(w.kcal), 0), extra = profile.addBurn ? burn : 0;
   const goal = profile.calGoal + extra, left = goal - sum.kcal;
+  document.documentElement.classList.toggle('nodining', !asks());   // Campus dining None: no dining hall pages or buttons
 
   $('#hi').textContent = profile.name ? `Hi, ${profile.name}` : 'Today';
   renderStreak();

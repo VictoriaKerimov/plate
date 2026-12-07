@@ -117,7 +117,7 @@ function renderHome(x){
   /* Weight: neutral wording only */
   const w = lastWeight(), tgt = num(profile.goal && profile.goal.target);
   $('#weightBig').classList.toggle('none', !w);
-  $('#weightBig').innerHTML = w ? `${w.lb}<small> lb</small>` : 'No weight yet';
+  $('#weightBig').innerHTML = w ? `${massNum(w.lb)}<small> ${isMetric() ? 'kg' : 'lb'}</small>` : 'No weight yet';
   $('#weightSub').textContent = w ? (tgt && Math.abs(w.lb - tgt) <= 1 ? 'At goal' : `Logged ${new Date(w.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}`) : 'Tap + to log your weight';
 
   renderFastCard();
@@ -329,8 +329,8 @@ function openQuick(){
   if (isFuture()) selectDay(dayKey());   // future days are view only, so log to today
   const d = today(), w = lastWeight(), goal = profile.calGoal + (profile.addBurn ? (d.workouts || []).reduce((a, x) => a + num(x.kcal), 0) : 0);
   const eaten = d.entries.reduce((a, e) => a + num(e.kcal), 0), left = goal - eaten;
-  $('#qmWeight').textContent = w ? `${w.lb} lb` : 'Not logged yet';
-  $('#qmWater').textContent = `${ozText(waterTotals(d).total)} oz ${isViewingToday() ? 'today' : 'that day'}`;
+  $('#qmWeight').textContent = w ? massText(w.lb) : 'Not logged yet';
+  $('#qmWater').textContent = `${volText(waterTotals(d).total)} ${isViewingToday() ? 'today' : 'that day'}`;
   $('#qmFastRow').hidden = !fastOn();
   const f = curFast(), fb = $('#qmFastBtn');
   $('#qmFast').textContent = f ? `Goal ${whenText(f.start + f.goal * 36e5)}` : `${goalText(fastHours())} goal`;

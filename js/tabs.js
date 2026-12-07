@@ -25,6 +25,7 @@
     btns.forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
     moveInd(); moveDot();
     if (id !== cur){
+      if (cur && window.fx) fx.tick();
       window.scrollTo(0, 0);
       const page = document.querySelector(`.tab[data-tab="${id}"]`);
       page.classList.remove('in-l', 'in-r');

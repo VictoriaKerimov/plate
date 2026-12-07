@@ -66,6 +66,7 @@ function showLogged(entries){
   cards.forEach(c => c.classList.remove('go'));
   $('#lgKcal').textContent = reduce() ? fmt(kcal) : '0';
   if (!D.open) D.showModal();
+  if (window.fx) fx.chime();
   if (window.petOnce) petOnce($('#lgPet'), $('#lgBubBox'), $('#lgBub'), LINES[Math.floor(Math.random() * LINES.length)]);
   const go = () => {
     cards.forEach((c, i) => timers.push(setTimeout(() => c.classList.add('go'), reduce() ? 0 : 80 + i * 60)));
