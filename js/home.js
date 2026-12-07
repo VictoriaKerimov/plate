@@ -325,6 +325,7 @@ $('#wtLog').onclick = () => {
   const all = weights(); all.push({ t: Date.now(), lb: v }); store.set('plate.weights', all.slice(-1000));
   $('#weightDlg').close(); render();
   if (typeof afterWeight === 'function') afterWeight();   // the smart plan keeps itself current
+  if (window.settingsRefresh) settingsRefresh();   // the Goal page's prediction redraws from the new weight
 };
 /* Calories card "+": its own Log food page (spec section 8), not the quick menu. The pet sits above four big
    buttons: Scan food, Describe and Dining hall (the same screens as the quick menu) and Favorites. */
