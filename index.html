@@ -222,7 +222,9 @@
   <video id="camVideo" playsinline muted autoplay></video>
   <img id="camShot" alt="Your food photo" hidden>
   <div class="cam-guide" id="camGuide" aria-hidden="true"><i></i></div>
+  <div class="cam-bcframe" id="camBcFrame" aria-hidden="true" hidden><i></i></div>
   <p class="cam-hint" id="camHint">Fit your plate in the circle</p>
+  <p class="cam-look" id="camLook" role="status" hidden></p>
   <button type="button" class="where-pill wp-cam" id="camWhere" data-where aria-label="Where are you eating? Tap to change"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pin"/></svg><span class="wp-t">Finding you...</span></button>
   <button type="button" class="cam-x" id="camClose" aria-label="Close camera"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button>
   <div class="cam-msg" id="camMsg" role="status" hidden></div>
@@ -598,6 +600,7 @@
 <script src="js/where.js"></script>
 <script src="js/meal.js"></script>
 <script src="js/capture.js"></script>
+<script src="js/barcode.js"></script>
 <script src="js/dining.js"></script>
 <script src="js/addfood.js"></script>
 <script src="js/stations.js"></script>

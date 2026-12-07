@@ -1237,7 +1237,6 @@ dialog.ma[open]{display:flex;flex-direction:column;animation:maIn .25s var(--eas
 .cam-bc{justify-self:end}
 .cam-bc svg.ic{width:30px;height:30px}
 .cam-toast{bottom:calc(env(safe-area-inset-bottom) + 130px);z-index:3}
-.cam[data-state=msg] .cam-bc{visibility:hidden}
 /* Meal summary rows: plain, no focus outline or side bars; a soft tint only while pressed */
 .ms-row,.ma-row{outline:none!important;box-shadow:none!important;border-left:none!important;border-right:none!important;-webkit-tap-highlight-color:transparent;border-radius:16px;margin:0 -8px;padding-left:8px;padding-right:8px}
 .ms-row:focus,.ms-row:focus-visible,.ma-row:focus,.ma-row:focus-visible{outline:none!important}
@@ -1568,3 +1567,13 @@ dialog.sheet{overscroll-behavior:contain}
 .sx-planrow.total span{color:#1d1733;font-weight:800}
 .sx-planrow.total b{font-size:24px;font-weight:900}
 .sx-planrow.total+.sx-planrow{margin-top:8px}
+/* Barcode scanning (spec 8c): a wide frame with white corner brackets */
+.cam-bcframe{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.cam-bcframe[hidden]{display:none}
+.cam-bcframe i{position:relative;width:80vw;max-width:460px;height:40vw;max-height:230px;border-radius:22px;box-shadow:0 0 0 200vmax rgba(0,0,0,.42);
+  background:linear-gradient(#fff,#fff) top left/34px 4px,linear-gradient(#fff,#fff) top left/4px 34px,linear-gradient(#fff,#fff) top right/34px 4px,linear-gradient(#fff,#fff) top right/4px 34px,
+    linear-gradient(#fff,#fff) bottom left/34px 4px,linear-gradient(#fff,#fff) bottom left/4px 34px,linear-gradient(#fff,#fff) bottom right/34px 4px,linear-gradient(#fff,#fff) bottom right/4px 34px;background-repeat:no-repeat}
+dialog.cam.bc .cam-shutter{visibility:hidden}
+.cam-look{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:10px 18px;border-radius:999px;background:rgba(20,14,40,.8);color:#fff;font-weight:700;font-size:16px;z-index:3}
+.cam-look[hidden]{display:none}
+.ms-credit{display:block;font-size:12px!important;margin-top:2px}

@@ -26,7 +26,9 @@ function camState(s){   // live | review | busy | msg
   $('#camReview').hidden = s !== 'review';
   $('#camBusy').hidden = s !== 'busy';
   $('#camShot').hidden = !(s === 'review' || s === 'busy');
-  $('#camGuide').hidden = s !== 'live';
+  const bc = cam.classList.contains('bc');
+  $('#camGuide').hidden = s !== 'live' || bc;
+  $('#camBcFrame').hidden = s !== 'live' || !bc;
   $('#camHint').hidden = s !== 'live';
   if (s !== 'msg') $('#camMsg').hidden = true;
 }
@@ -62,8 +64,9 @@ function openCamera(keep){
   if (isFutureDay()) selectDay(dayKey());
   cam.showModal();
   if (!keep && window.whereApi && !$('#descDlg').open) whereApi.start();   // a new logging session: detect again
-  if (!aiKey()){ camState('msg'); $('#camBar').hidden = true; return keyMsg($('#camMsg')); }
-  startCam();
+  /* No key: photos need the AI, but barcode scanning doesn't, so the bar (with the barcode button) stays. */
+  if (!aiKey() && !cam.classList.contains('bc')){ stopCam(); camState('msg'); return keyMsg($('#camMsg')); }
+  if (!stream) startCam();
 }
 function review(img){ shot = img; $('#camShot').src = img; stopCam(); camState('review'); }
 $('#camShutter').onclick = () => {
@@ -74,11 +77,9 @@ $('#camShutter').onclick = () => {
   review(cv.toDataURL('image/jpeg', .82));
 };
 $('#camGallery').onclick = () => $('#camFile').click();
-/* Barcode button: a placeholder until barcode scanning is built (spec 8c); the camera stays on the plate view. */
-$('#camBarcode').onclick = () => {
-  const n = $('#camToast'); n.textContent = 'Barcode scanning is coming later'; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
-  clearTimeout(n._t); n._t = setTimeout(() => { n.hidden = true; }, 2200);
-};
+/* The barcode button switches to barcode scanning (js/barcode.js). */
+window.camStart = startCam;
+window.camPlate = () => { if (!aiKey()){ stopCam(); camState('msg'); keyMsg($('#camMsg')); } else if (stream) camState('live'); else startCam(); };
 $('#camFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { review(await shrink(f)); } catch (err) { camMsg(err.message, 'Back to camera', startCam); }
@@ -92,7 +93,7 @@ $('#camUse').onclick = async () => {
   finally { camSending = false; $('#camUse').disabled = false; }
 };
 $('#camClose').onclick = () => cam.close();
-cam.addEventListener('close', () => { stopCam(); shot = null; const st = window.mealState && mealState(); if (st && st.src === 'cam') mealDrop(); });
+cam.addEventListener('close', () => { stopCam(); shot = null; const st = window.mealState && mealState(); if (st && (st.src === 'cam' || st.src === 'barcode')) mealDrop(); });
 cam.addEventListener('cancel', e => { if (cam.dataset.state === 'busy') e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stopCam(); else if (!document.hidden && cam.open && cam.dataset.state === 'live') startCam(); });
 

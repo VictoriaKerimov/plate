@@ -182,7 +182,9 @@ function mainPage(c){
     c.append(b);
   }
   c.append(petCard(), goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
-    h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }));
+    h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
+    h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
+    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
 }
 
 /* 1. Pet card: the person's own pet, excited, on the Home scene's colours; name top-left, pencil top-right,
@@ -657,10 +659,13 @@ function sourcesPage(c){
     ['Macro ranges', 'Dietary Reference Intakes, National Academies'],
     ['Healthy eating', 'Dietary Guidelines for Americans, 2020 to 2025'],
     ['Food numbers', 'USDA FoodData Central'],
-    ['Dining hall foods', 'UMD Dining nutrition labels']
+    ['Dining hall foods', 'UMD Dining nutrition labels'],
+    ['Barcode data', 'Open Food Facts (openfoodfacts.org), open database licence']
   ];
   c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))),
-    h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }));
+    h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
+    h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
+    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
 }
 
 /* ---------- Export and import (spec 15) ---------- */
