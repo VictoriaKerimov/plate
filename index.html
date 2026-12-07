@@ -282,7 +282,7 @@
 <dialog id="msTimeDlg" class="sheet" aria-label="When did you eat?">
   <div class="ms-grab" data-grab aria-hidden="true"></div>
   <h2 class="fs-q">When did you eat?</h2>
-  <div class="fs-dt"><div class="field"><label for="msDate">Date</label><input type="date" id="msDate"></div><div class="field"><label for="msTime">Time</label><input type="time" id="msTime"></div></div>
+  <div class="tdrow"><div class="field"><label for="msDate">Date</label><input type="date" id="msDate"></div><div class="field"><label for="msTime">Time</label><input type="time" id="msTime"></div></div>
   <div class="seg mealseg ms-meals" role="radiogroup" aria-label="Meal"><label><input type="radio" name="msMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="msMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="msMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="msMeal" value="Snack"><span>Snack</span></label></div>
   <button type="button" class="btn primary wide" data-close>Done</button>
 </dialog>
@@ -473,7 +473,7 @@
 <dialog id="fastStartDlg" class="sheet">
   <div class="edhead"><h2 id="fsDlgTitle">Started</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <p class="lbl fs-q" id="fsWhenLbl">When did this fast start?</p>
-  <div class="fs-dt"><div class="field"><label for="fsDate">Date</label><input type="date" id="fsDate"></div><div class="field"><label for="fsTime">Time</label><input type="time" id="fsTime"></div></div>
+  <div class="tdrow"><div class="field"><label for="fsDate">Date</label><input type="date" id="fsDate"></div><div class="field"><label for="fsTime">Time</label><input type="time" id="fsTime"></div></div>
   <p class="hint" id="fsErr"></p>
   <button type="button" class="btn primary wide" id="fsSave">Save</button>
 </dialog>
@@ -611,5 +611,6 @@
 <script src="js/home.js"></script>
 <script src="js/pin.js"></script>
 <script src="js/main.js"></script>
+<script src="js/sheetdrag.js"></script>
 </body>
 </html>

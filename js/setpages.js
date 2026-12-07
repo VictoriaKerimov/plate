@@ -68,7 +68,7 @@ function makePage(title, icon, draw, direct){
   if (x) x.onclick = () => D.close();
   const top = icon ? h('div', { class: 'sx-head' }, back) : h('div', { class: 'sx-head sx-bar' }, back, h('h2', { class: 'sx-btitle', text: title }), x);
   const scroll = h('div', { class: 'sx-scroll' },
-    icon ? h('div', { class: 'sx-title' }, h('span', { class: 'sx-ic big', html: ico(icon) }), h('h2', { text: title })) : null,
+    icon ? h('div', { class: 'sx-title' }, h('span', { class: 'sx-ic sx-ic-title', html: ico(icon) }), h('h2', { text: title })) : null,
     content);
   const el = h('section', { class: 'sx-page', 'aria-label': title }, top, scroll);
   const p = { el, content, scroll, draw, direct };
@@ -101,7 +101,7 @@ D.addEventListener('close', () => { stack = []; ST.innerHTML = ''; if (ED.open) 
   let sx = 0, sy = 0, dx = 0, on = false, top = null;
   ST.addEventListener('touchstart', e => {
     const t = e.touches[0]; on = false; top = null;
-    if (t.clientX - ST.getBoundingClientRect().left > 24 || !stack.length) return;
+    if (t.clientX - ST.getBoundingClientRect().left > 24 || !stack.length || e.target.closest(NO_SHEET_DRAG)) return;
     sx = t.clientX; sy = t.clientY; dx = 0; on = true; top = stack[stack.length - 1].el;
   }, { passive: true });
   ST.addEventListener('touchmove', e => {
@@ -281,8 +281,11 @@ function smartPage(c){
     const weeks = ahead && pace ? Math.max(1, Math.round(Math.abs(num(b.lb) - num(g.target)) / pace)) : 0;
     note.textContent = pl && pl.clamped ? 'This is the fastest pace that stays above a safe minimum' : ''; note.hidden = !note.textContent;
     planBox.innerHTML = '';
+    /* Baseline, the workout extra past the allowance (hidden while the plan is off) and today's goal. */
+    const G = dayGoal(), extra = smartOn() ? G.fromBurn : 0, tg = line("Today's goal", `${fmt(kcal + extra)} kcal`); tg.classList.add('total');
     planBox.append(h('div', { class: 'sx-card sx-pad' }, h('h3', { class: 'sx-clbl', text: 'Your plan' }),
-      line('Calories a day', `${fmt(kcal)} kcal`), line('Weekly change', change),
+      line('Baseline calories', `${fmt(kcal)} kcal`), smartOn() ? line('Workout extra today', `+${fmt(extra)} kcal`) : null, tg,
+      line('Weekly change', change),
       weeks ? h('p', { class: 'sx-planweeks', text: `About ${weeks} ${weeks === 1 ? 'week' : 'weeks'} to reach ${massText(num(g.target))}` }) : null));
   }
   drawPlan(); c.append(planBox);
@@ -301,20 +304,39 @@ function calSheet(){
     planAsk('Use this number instead of the smart plan?', '', ['Use this number', () => { profile.calGoal = v; profile.calMode = 'own'; profile.addBurn = false; save(); }], ['Keep smart plan', () => {}]);
   });
 }
+/* Macros: one colour-coded slider card per macro, colours matching the Home rings (spec 11b). Grams set here stay as
+   set; "Use the recommended split" goes back to the recommended percentages. */
 function macroSheet(){
   sheet('Macros', el => {
     const goal = P().calGoal || 2000, cur = macroGoals(goal);
     profile.macros ||= {}; profile.macroPct ||= {};
-    const MAX = { p: 400, c: 800, f: 300, fiber: 100, sugar: 300 };
-    /* Grams typed here stay as typed; without them the macros follow the saved percentages. */
-    Object.entries(MACN).forEach(([k, name]) => {
-      el.append(h('p', { class: 'rl-cap', text: name }), rulerInput({ min: 0, max: MAX[k] || 400, step: 5, major: 50, value: Math.round(cur[k] / 5) * 5, unit: 'g', label: name, onChange: v => {
-        profile.macros[k] = v; delete profile.macroPct[k]; save();
-      } }));
+    const MAX = { p: 400, c: 800, f: 300, fiber: 100, sugar: 300 }, KCAL = { p: 4, c: 4, f: 9 };
+    const COL = { p: 'var(--rp)', c: 'var(--rc)', f: 'var(--rf)', fiber: 'var(--neutral)', sugar: 'var(--neutral)' };
+    [['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat'], ['fiber', 'Fiber'], ['sugar', 'Sugar']].forEach(([k, name]) => {
+      let v = Math.min(MAX[k], Math.round(cur[k] / 5) * 5);
+      const r = h('input', { type: 'range', class: 'msl', min: 0, max: MAX[k], step: 5, 'aria-label': `${name} in grams` });
+      const val = h('button', { type: 'button', class: 'msl-val', 'aria-label': `Type ${name} grams` });
+      const share = KCAL[k] ? h('p', { class: 'msl-share' }) : null;
+      const card = h('div', { class: 'msl-card', style: `--mc:${COL[k]}` },
+        h('div', { class: 'msl-top' }, h('i', { class: 'msl-dot' }), h('span', { class: 'msl-n', text: name }), val), r, share);
+      const show = () => {
+        r.value = v; card.style.setProperty('--pct', (v / MAX[k] * 100).toFixed(1) + '%');
+        val.textContent = `${v} g`;
+        if (share) share.textContent = `${Math.round(v * KCAL[k] / goal * 100)}% of calories`;
+      };
+      const put = x => { x = Math.max(0, Math.min(MAX[k], Math.round(x / 5) * 5)); if (x === v) return; v = x; profile.macros[k] = v; delete profile.macroPct[k]; show(); save(); };
+      r.oninput = () => { put(+r.value); if (window.fx && fx.step) fx.step(); };
+      val.onclick = () => {
+        const inp = h('input', { type: 'number', inputmode: 'numeric', class: 'msl-type', min: 0, max: MAX[k], 'aria-label': `${name} in grams` }); inp.value = v;
+        val.replaceWith(inp); inp.focus(); inp.select();
+        const done = () => { if (!inp.isConnected) return; inp.replaceWith(val); if (inp.value !== '') put(+inp.value); };
+        inp.onblur = done; inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); done(); } };
+      };
+      show(); el.append(card);
     });
-    const r = h('button', { type: 'button', class: 'rec', text: 'Use the recommended split' });
-    r.onclick = () => { profile.macros = {}; profile.macroPct = {}; save(); macroSheet(); };
-    el.append(r);
+    const rec = h('button', { type: 'button', class: 'rec', text: 'Use the recommended split' });
+    rec.onclick = () => { profile.macros = {}; profile.macroPct = {}; save(); macroSheet(); };
+    el.append(rec);
   });
 }
 function fastSheet(){
@@ -371,7 +393,8 @@ function activityCard(){
   const a = P().activity || {}, t = P().training || {};
   return card('Activity',
     row('activity', 'Activity level', { value: (ACTIVITY[a.level] || {}).name || 'Not set', tap: () => setupSheet('Activity level', ['activity'], d => { profile.activity = d.activity; recalc(); }) }),
-    row('training', 'Training plan', { value: pick(GAINS, t.type) || 'Not set', tap: () => setupSheet('Training plan', ['train1', 'train2'], d => { profile.training = d.training; }) }),
+    /* Training plans are in progress: the row holds the place and only shows a message (spec 11b). */
+    row('training', 'Training plan', { value: 'In progress', chev: false, tap: () => toast('Training plans are in progress') }),
     row('thermo', 'Warm-up and cool-down', { value: 'Coming later' }));
 }
 
@@ -379,7 +402,7 @@ function activityCard(){
 function eatingCard(){
   const f = food(), al = (f.allergies || []).length + (f.allergyOther ? 1 : 0), dw = (fastSettings().daily || {}), win = fastOn() && dw.on;
   return card('Eating preferences', h('span', { 'data-card': 'eating', class: 'sx-anchor' }),
-    row('diet', 'Diet', { value: pick(DIETS, f.diet || '') === 'No preference' || !f.diet ? 'Balanced' : pick(DIETS, f.diet), tap: () => sheet('Diet', el => el.append(chips(DIETS.map(([v, n]) => [v, v ? n : 'Balanced']), () => f.diet || '', v => { f.diet = v; save(); }, { col: true, label: 'Diet' }))) }),
+    row('diet', 'Diet', { value: pick(DIETS, f.diet || '') === 'No preference' || !f.diet ? 'Balanced' : pick(DIETS, f.diet), tap: () => sheet('Diet', el => el.append(dietGrid(() => f.diet || '', v => { f.diet = v; save(); }))) }),
     row('allergy', 'Allergies', { value: al ? String(al) : 'None', tap: () => sheet('Allergies', el => {
       f.allergies ||= [];
       el.append(chips(ALLERGENS.map(a => [a, a]), () => f.allergies, v => { f.allergies = v; save(); }, { multi: true, label: 'Allergies' }),
@@ -387,7 +410,7 @@ function eatingCard(){
     }) }),
     row('dislike', 'Disliked foods', { value: dislikes().length ? String(dislikes().length) : 'None', tap: () => open('Disliked foods', 'dislike', dislikesPage) }),
     row('meals', 'Meals per day', { value: String(f.meals || 3), tap: mealsSheet }),
-    row('snack', 'Snacks and dessert', { value: snackWords(f), tap: () => sheet('Snacks and dessert', el => el.append(...snackUI(f, save))) }),
+    row('snack', 'Snacks and dessert', { value: snackWords(f), tap: () => sheet('Snacks and dessert', el => el.append(h('div', { class: 'sx-card flat rl-card' }, ...snackUI(f, save)))) }),
     row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
     row('moon', 'Eating window', { value: win ? [timeText(dw.start), timeText(dw.end)] : 'Off', tap: nightSheet }),
     row('chef', 'Complexity and simplicity', { value: `${f.complexity || 3} and ${Math.min(4, f.simplicity || 2)}`, tap: () => sheet('Complexity and simplicity', el => el.append(...scaleUI(f, save))) }));
@@ -499,7 +522,7 @@ function nightSheet(){
     const drawSkip = () => { skipBox.innerHTML = ''; skipBox.hidden = !dailyWin(); if (dailyWin()) skipBox.append(row('skip', 'Skip tonight', { toggle: { get: skippedTonight, set: v => skipTonight(!v) } })); };
     const put = () => { saveFastSettings(Object.assign(on ? { on: true } : {}, { daily: dailyPatch(fastSettings().daily, on && a && b && a !== b, a, b) })); if (on) setShown('fast', true); drawSkip(); };
     const tIn = (v, set, id) => { const i = h('input', { type: 'time', id }); i.value = v; i.oninput = () => { set(i.value); put(); }; return i; };
-    const times = h('div', { class: 'twotime' },
+    const times = h('div', { class: 'tdrow' },
       h('div', { class: 'field' }, h('label', { for: 'sxFrom', text: 'Starts at' }), tIn(a, v => { a = v; }, 'sxFrom')),
       h('div', { class: 'field' }, h('label', { for: 'sxTo', text: 'Ends at' }), tIn(b, v => { b = v; }, 'sxTo')));
     times.hidden = !on;

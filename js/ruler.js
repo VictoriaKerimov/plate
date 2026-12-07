@@ -4,6 +4,49 @@
    longer ticks at whole units, native momentum and snapping, a light haptic tick per step). Tapping the big number
    opens the keypad for typing.
    rulerInput({ min, max, step, value, unit, words, major, fmt, label, big, onChange }) returns the element. */
+/* The scrolling part of every ruler (this input and the item sheet's ruler share it). iPhone Safari does not count a
+   scroller's right padding as scrollable space, so the centring space is two spacer elements inside the ticks row,
+   sized in pixels from the ruler's width: then the first tick can sit under the centre mark at scroll 0 and the last
+   one at the end. place(i) puts tick i under the mark; onIndex(cb) reports the tick a finger drag stops on. */
+function rulerTrack(ruler, ticks, TICK){
+  let want = 0, quiet = false, qt = 0, rq = false, cb = null;
+  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit = () => {
+    const w = ruler.clientWidth; if (!w) return false;
+    const sp = Math.max(0, (w - TICK) / 2) + 'px';
+    ticks.querySelectorAll('.rl-sp').forEach(e => { e.style.width = sp; });
+    return true;
+  };
+  function build(n, isMajor){
+    let h = '<span class="rl-sp"></span>';
+    for (let i = 0; i < n; i++) h += `<i class="${isMajor(i) ? 'lg' : ''}"></i>`;
+    ticks.innerHTML = h + '<span class="rl-sp"></span>';
+    ticks.style.setProperty('--tk', TICK + 'px');
+    fit();
+  }
+  function place(i, smooth){
+    want = i; if (!fit()) return;
+    const x = i * TICK; if (Math.abs(ruler.scrollLeft - x) < 1) return;
+    quiet = true; clearTimeout(qt);
+    if (smooth && !reduce() && ruler.scrollTo) ruler.scrollTo({ left: x, behavior: 'smooth' }); else ruler.scrollLeft = x;
+    qt = setTimeout(() => { quiet = false; if (!smooth && Math.abs(ruler.scrollLeft - want * TICK) > 1) place(want); }, smooth ? 450 : 60);
+  }
+  /* A finger on the ruler always wins over a smooth scroll still running. */
+  const grab = () => { quiet = false; clearTimeout(qt); };
+  ruler.addEventListener('touchstart', grab, { passive: true });
+  ruler.addEventListener('pointerdown', grab);
+  ruler.addEventListener('wheel', grab, { passive: true });
+  ruler.addEventListener('scroll', () => {
+    if (quiet || rq || !cb) return; rq = true;
+    requestAnimationFrame(() => { rq = false; if (!quiet) cb(want = Math.round(ruler.scrollLeft / TICK)); });
+  }, { passive: true });
+  /* Hidden when built (a sheet not open yet): place again as soon as it has a width. */
+  if (window.ResizeObserver) new ResizeObserver(() => { if (fit()) place(want); }).observe(ruler);
+  return { build, place, onIndex: f => { cb = f; }, fit };
+}
+/* Sheets close by dragging down, but never from a touch that starts on a ruler, slider, time box or text field. */
+const NO_SHEET_DRAG = '.rl-ruler, .mi-ruler, input, textarea, select, .msl';
+
 function rulerInput(o){
   const step = o.step || 1, min = o.min, max = o.max;
   const n = Math.round((max - min) / step), TICK = n <= 24 ? 28 : 12, dec = (String(step).split('.')[1] || '').length;
@@ -20,10 +63,8 @@ function rulerInput(o){
     + `<div class="rl-rw" aria-hidden="true"><div class="rl-ruler"><div class="rl-ticks"></div></div><i class="rl-mark"></i></div>`;
   const [minus, plus] = el.querySelectorAll('.rl-pm'), numB = el.querySelector('.rl-num'), unitE = el.querySelector('.rl-unit');
   const ruler = el.querySelector('.rl-ruler'), ticks = el.querySelector('.rl-ticks');
-  let h = '';
-  for (let i = 0; i <= n; i++){ const x = min + i * step; h += `<i class="${Math.abs(x / major - Math.round(x / major)) < 1e-6 ? 'lg' : ''}"></i>`; }
-  ticks.innerHTML = h;
-  ruler.style.padding = `0 calc(50% - ${TICK / 2}px)`; ticks.style.setProperty('--tk', TICK + 'px');
+  const track = rulerTrack(ruler, ticks, TICK);
+  track.build(n + 1, i => { const x = min + i * step; return Math.abs(x / major - Math.round(x / major)) < 1e-6; });
   if (n <= 24) el.classList.add('few');
   el.setAttribute('role', 'group'); if (o.label) el.setAttribute('aria-label', o.label);
 
@@ -32,27 +73,19 @@ function rulerInput(o){
     unitE.textContent = o.words ? (o.words[Math.round(val)] || '') : (typeof o.unit === 'function' ? o.unit(val) : (o.unit || ''));
     minus.disabled = val <= min; plus.disabled = val >= max;
   };
-  let quiet = false, rq = false;
-  const place = () => {
-    if (!ruler.clientWidth) return;
-    quiet = true; ruler.scrollLeft = Math.round((val - min) / step) * TICK;
-    requestAnimationFrame(() => requestAnimationFrame(() => { quiet = false; }));
-  };
+  const place = smooth => track.place(Math.round((val - min) / step), smooth);
   const set = (v, from) => {
     v = clamp(v);
-    if (v === val){ if (from !== 'scroll') place(); return; }
+    if (v === val){ if (from !== 'scroll') place(from !== 'api'); return; }
     val = v; show();
     if (from === 'scroll'){ if (window.fx && fx.step) fx.step(); }
-    else place();
+    else place(from === 'btn' || from === 'type');
     if (o.onChange) o.onChange(val);
     el.dispatchEvent(new Event('input', { bubbles: true }));   // so sheets that save on input also save ruler changes
   };
+  track.onIndex(i => set(min + i * step, 'scroll'));
   minus.onclick = () => { set(val - step, 'btn'); if (window.fx) fx.tick(); };
   plus.onclick = () => { set(val + step, 'btn'); if (window.fx) fx.tick(); };
-  ruler.addEventListener('scroll', () => {
-    if (quiet || rq) return; rq = true;
-    requestAnimationFrame(() => { rq = false; set(min + Math.round(ruler.scrollLeft / TICK) * step, 'scroll'); });
-  }, { passive: true });
   /* Typing: the big number turns into a number field with the keypad. */
   numB.onclick = () => {
     const inp = document.createElement('input');
@@ -63,9 +96,7 @@ function rulerInput(o){
     inp.onblur = done; inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); done(); } };
   };
   show();
-  /* The ruler can only be placed once it has a width (it may be built before its sheet opens). */
-  if (window.ResizeObserver) new ResizeObserver(() => place()).observe(ruler);
-  requestAnimationFrame(place);
+  place(false); requestAnimationFrame(() => place(false));
   el.value = () => val;
   el.setValue = v => set(v, 'api');
   return el;
