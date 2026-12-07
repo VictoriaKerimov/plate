@@ -150,9 +150,10 @@ function cupEditor(box, state, part){
     });
     const row = mk('div', 'conrow');
     const nm = mk('input'); nm.type = 'text'; nm.maxLength = 20; nm.value = m.name; nm.placeholder = 'Name'; nm.setAttribute('aria-label', 'Main container name'); nm.oninput = () => { m.name = nm.value; };
-    const oz = mk('input'); oz.type = 'number'; oz.inputMode = 'decimal'; oz.min = 1; oz.max = 128; oz.value = m.oz || ''; oz.setAttribute('aria-label', 'Main container size in ounces'); oz.oninput = () => { m.oz = +oz.value; };
-    row.append(nm, oz, mk('span', null, 'oz'));
-    if (part !== 'extra') box.append(...(part ? [] : [mk('span', 'lbl', 'Main container'), mk('p', 'hint tight', 'The Water card on Home is drawn with this.')]), types, row);
+    /* Size on the ruler input (spec 2b): step 1 oz, or 10 ml in metric. */
+    const oz = volRuler(m.oz || 16, v => { m.oz = v; }, { min: 1, max: 128, ozStep: 1, mlStep: 10, label: 'Main container size' });
+    row.append(nm);
+    if (part !== 'extra') box.append(...(part ? [] : [mk('span', 'lbl', 'Main container'), mk('p', 'hint tight', 'The Water card on Home is drawn with this.')]), types, row, oz);
     if (part === 'main') return;
 
     /* Secondary containers: optional, "Name: size" with edit and delete */
@@ -179,17 +180,19 @@ function cupEditor(box, state, part){
   const editRow = (c, i) => {
     const r = mk('div', 'conrow edit');
     const nm = mk('input'); nm.type = 'text'; nm.maxLength = 20; nm.value = c.name; nm.placeholder = 'Name'; nm.setAttribute('aria-label', 'Container name');
-    const oz = mk('input'); oz.type = 'number'; oz.inputMode = 'decimal'; oz.min = 1; oz.max = 128; oz.value = c.oz || ''; oz.placeholder = 'Size'; oz.setAttribute('aria-label', 'Size in ounces');
+    let size = num(c.oz) || 8;
+    const oz = volRuler(size, v => { size = v; }, { min: 1, max: 128, ozStep: 1, mlStep: 10, label: 'Container size' });
     const ok = mk('button', 'btn sm primary', 'Save'); ok.type = 'button';
     const err = mk('p', 'hint err');
     ok.onclick = () => {
-      const name = nm.value.trim().slice(0, 20), v = r1(+oz.value);
-      if (!name || !(v >= 1 && v <= 128)){ err.textContent = 'Give it a name and a size between 1 and 128 oz.'; r.after(err); return; }
+      const name = nm.value.trim().slice(0, 20), v = r1(size);
+      if (!name || !(v >= 1 && v <= 128)){ err.textContent = 'Give it a name and a size between 1 and 128 oz.'; wrap.after(err); return; }
       if (i === 'new') state.extra.push({ id: c.id, name, oz: v }); else Object.assign(state.extra[i], { name, oz: v });
       editing = null; draw();
     };
     const no = icon('M6 6l12 12M18 6L6 18', 'Cancel'); no.onclick = () => { editing = null; draw(); };
-    r.append(nm, oz, mk('span', null, 'oz'), ok, no); return r;
+    r.append(nm, ok, no);
+    const wrap = mk('div', 'conedit'); wrap.append(r, oz); return wrap;
   };
   draw();
 }

@@ -57,7 +57,10 @@ $('#sceneSet').onclick = () => $('#openSettings').click();
 $('#sceneStreak').onclick = () => $('#streakBtn').click();
 $('#sceneToday').onclick = () => showDataSection('log');
 function homeToast(t){
-  const n = $('#homeToast'); n.textContent = t; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
+  /* Shown in whatever is on top (Settings, a sheet), since anything under an open dialog can't be seen. */
+  const n = $('#homeToast'), top = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
+  if (n.parentNode !== top) top.append(n);
+  n.textContent = t; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
   clearTimeout(homeToast.t); homeToast.t = setTimeout(() => { n.hidden = true; }, 2200);
 }
 $('#sceneShop').onclick = () => homeToast('Shop coming soon');
@@ -89,19 +92,27 @@ let calMode = store.get('plate.calMode', 'eaten');
 $('#calSwap').onclick = () => { calMode = calMode === 'eaten' ? 'left' : 'eaten'; store.set('plate.calMode', calMode); render(); };
 function renderHome(x){
   if (!profile) return;
-  const { d, sum, goal, left, T } = x;
+  const { d, sum, goal, left, T } = x, G = x.G || {};
   $('#sceneName').textContent = profile.name ? `Hi, ${profile.name}` : 'Hi';
   const n = streakCount(); $('#sceneStreakN').textContent = n; $('#sceneStreak').classList.toggle('zero', !n); $('#sceneStreak').setAttribute('aria-label', `${n} day streak. Open calendar.`);
   sizeScene(); fadeScene();
   $('#tabHome').classList.toggle('viewonly', isFuture());
 
   /* Calories */
-  const over = left < 0;
-  $('#hc-cal .clbl').textContent = calMode === 'eaten' ? 'Calories eaten' : (over ? 'Calories over' : 'Calories left');
-  $('#calBig').innerHTML = `${fmt(calMode === 'eaten' ? sum.kcal : Math.abs(left))}<small> kcal</small>`;
-  $('#calGoal').textContent = `Goal: ${fmt(goal)} kcal`;
+  /* A "No goal" cheat day shows only calories eaten, labelled "Cheat day": no goal and no calories-left flip. */
+  const over = left < 0, ng = !!G.nogoal, mode = ng ? 'eaten' : calMode;
+  $('#hc-cal .clbl').textContent = ng ? 'Cheat day' : mode === 'eaten' ? 'Calories eaten' : (over ? 'Calories over' : 'Calories left');
+  $('#calSwap').hidden = ng;
+  $('#calBig').innerHTML = `${fmt(mode === 'eaten' ? sum.kcal : Math.abs(left))}<small> kcal</small>`;
+  $('#calGoal').textContent = ng ? '' : `Goal: ${fmt(goal)} kcal`;
   $('#calBars').innerHTML = [['Carbs', 'c', T.c, 'var(--rc)'], ['Fats', 'f', T.f, 'var(--rf)'], ['Proteins', 'p', T.p, 'var(--rp)']]
-    .map(([nm, k, t, c]) => `<div class="mb"><span>${nm}</span><i><b style="width:${Math.min(100, sum[k] / t * 100).toFixed(1)}%;background:${c}"></b></i><small>${Math.round(sum[k])}/${t}g</small></div>`).join('');
+    .map(([nm, k, t, c]) => `<div class="mb"><span>${nm}</span><i><b style="width:${ng ? 0 : Math.min(100, sum[k] / t * 100).toFixed(1)}%;background:${c}"></b></i><small>${Math.round(sum[k])}${ng ? '' : '/' + t}g</small></div>`).join('');
+  /* One quiet line: the cheat day's extra calories, or the workout calories added by the smart plan. */
+  const note = [G.cheatKcal ? `+${fmt(G.cheatKcal)} kcal cheat day` : '', G.fromBurn ? `+${fmt(G.fromBurn)} kcal from workouts` : ''].filter(Boolean).join(' · ');
+  $('#calNote').textContent = note; $('#calNote').hidden = !note;
+  /* Cheat day reminder: a red dot on the Settings gear while this month's days are not picked. */
+  const dot = typeof cheatNeedsPick === 'function' && cheatNeedsPick();
+  $('#sceneSet').classList.toggle('dot', dot); $('#sceneSet').setAttribute('aria-label', dot ? 'Settings. Pick your cheat days.' : 'Settings');
 
   /* Food quality */
   const sc = dayScore(d);
@@ -271,7 +282,7 @@ function keypad(pad, out, maxLen){
   });
   return { get: () => +v || 0, set: x => { v = x ? String(x) : ''; show(); } };
 }
-const wd = keypad($('#wdPad'), $('#wdVal'), 5), wt = keypad($('#wtPad'), $('#wtVal'), 5);
+const wd = keypad($('#wdPad'), $('#wdVal'), 5);
 /* Water intake: chips for the secondary containers (only if there are any), the typed amount and the keypad.
    Each chip tap adds its size to the amount, so two taps of "Cup: 12 oz" make 24 oz. */
 function syncWdTools(){
@@ -299,12 +310,20 @@ function openWater(){
   $('#waterDlg').showModal();
 }
 $('#wdLog').onclick = () => { const v = wd.get(); if (v > 0 && v <= 400){ addWater(v); $('#waterDlg').close(); } };
-function openWeight(){ const w = lastWeight(); wt.set(w ? w.lb : 0); $('#weightDlg').showModal(); }
-window.openWeight = openWeight; window.lastWeight = lastWeight;
+/* Weight is set on the ruler input (spec 2b), starting at the last weight. */
+let wtVal = 0;
+function openWeight(){
+  const w = lastWeight(); wtVal = w ? w.lb : num(profile.body && profile.body.lb) || 150;
+  const box = $('#wtRuler'); box.innerHTML = '';
+  box.append(massRuler(wtVal, v => { wtVal = v; }, { label: 'Weight', big: true }));
+  $('#weightDlg').showModal();
+}
+window.openWeight = openWeight; window.homeToast = homeToast; window.lastWeight = lastWeight;
 $('#wtLog').onclick = () => {
-  const v = Math.round(wt.get() * 10) / 10; if (!(v >= 50 && v <= 900)) return;
+  const v = Math.round(wtVal * 10) / 10; if (!(v >= 50 && v <= 900)) return;
   const all = weights(); all.push({ t: Date.now(), lb: v }); store.set('plate.weights', all.slice(-1000));
   $('#weightDlg').close(); render();
+  if (typeof afterWeight === 'function') afterWeight();   // the smart plan keeps itself current
 };
 /* Calories card "+": its own Log food page (spec section 8), not the quick menu. The pet sits above four big
    buttons: Scan food, Describe and Dining hall (the same screens as the quick menu) and Favorites. */
@@ -327,7 +346,7 @@ $('#weightPlus').onclick = openWeight;
 /* ---- the corner + : quick menu ---- */
 function openQuick(){
   if (isFuture()) selectDay(dayKey());   // future days are view only, so log to today
-  const d = today(), w = lastWeight(), goal = profile.calGoal + (profile.addBurn ? (d.workouts || []).reduce((a, x) => a + num(x.kcal), 0) : 0);
+  const d = today(), w = lastWeight(), G = dayGoal(d), goal = G.goal;
   const eaten = d.entries.reduce((a, e) => a + num(e.kcal), 0), left = goal - eaten;
   $('#qmWeight').textContent = w ? massText(w.lb) : 'Not logged yet';
   $('#qmWater').textContent = `${volText(waterTotals(d).total)} ${isViewingToday() ? 'today' : 'that day'}`;
@@ -335,7 +354,7 @@ function openQuick(){
   const f = curFast(), fb = $('#qmFastBtn');
   $('#qmFast').textContent = f ? `Goal ${whenText(f.start + f.goal * 36e5)}` : `${goalText(fastHours())} goal`;
   fb.textContent = f ? 'END' : 'Start'; fb.classList.toggle('end', !!f); fb.setAttribute('aria-label', f ? 'End fast' : 'Start fast');
-  $('#qmLeft').textContent = left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`;
+  $('#qmLeft').textContent = G.nogoal ? `${fmt(eaten)} kcal today` : left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`;
   $('#quickMenu').showModal();
 }
 $('#plusBtn').onclick = openQuick;

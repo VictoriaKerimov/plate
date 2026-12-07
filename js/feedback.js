@@ -86,7 +86,9 @@ window.fx = {
   /* a meal logged, a fast ended, a daily goal reached */
   chime(){ play(SOUNDS.chime); doubleTick(); },
   /* a streak gained, an award unlocked */
-  jingle(){ play(SOUNDS.jingle); doubleTick(); }
+  jingle(){ play(SOUNDS.jingle); doubleTick(); },
+  /* one step on a ruler input: a light haptic tick only (no sound while scrolling), at most every 35ms */
+  step(){ const n = Date.now(); if (n - (fx._s || 0) < 35) return; fx._s = n; hapticTick(); }
 };
 
 /* Taps that always tick: choice chips, the card "+" buttons, and every switch. */

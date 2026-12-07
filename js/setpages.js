@@ -25,11 +25,8 @@ function refresh(){
   stack.forEach(p => { const sc = p.scroll.scrollTop; p.content.innerHTML = ''; p.draw(p.content); p.scroll.scrollTop = sc; });
 }
 window.settingsRefresh = () => { if (D.open) refresh(); };
-/* The calorie goal follows body and pace changes when it is the estimate (not the person's own number). */
-function recalc(){
-  const b = body();
-  if (P().calMode !== 'own' && bodyOk(b)) profile.calGoal = planCalories(b, P().activity, P().goal).target;
-}
+/* The calorie goal follows body, activity and goal changes while the smart plan is on (js/plan.js). */
+function recalc(){ if (window.planRecalc) planRecalc(); }
 
 /* ---------- building blocks ---------- */
 const circ = name => h('span', { class: 'sx-ic', html: ico(name) });
@@ -66,7 +63,10 @@ function confirmTap(r, ask, act){
 function makePage(title, icon, draw, direct){
   const back = h('button', { type: 'button', class: 'icon sx-back', 'aria-label': 'Back', html: ico('back') });
   const content = h('div', { class: 'sx-content' });
-  const top = icon ? h('div', { class: 'sx-head' }, back) : h('div', { class: 'sx-head sx-bar' }, back, h('h2', { class: 'sx-btitle', text: title }), h('span', { class: 'sx-sp' }));
+  /* The Settings page has a round back arrow and a round X (both go back); pages opened from a row only a back arrow. */
+  const x = icon ? null : h('button', { type: 'button', class: 'icon sx-back sx-x', 'aria-label': 'Close settings', html: ico('close') });
+  if (x) x.onclick = () => D.close();
+  const top = icon ? h('div', { class: 'sx-head' }, back) : h('div', { class: 'sx-head sx-bar' }, back, h('h2', { class: 'sx-btitle', text: title }), x);
   const scroll = h('div', { class: 'sx-scroll' },
     icon ? h('div', { class: 'sx-title' }, h('span', { class: 'sx-ic big', html: ico(icon) }), h('h2', { text: title })) : null,
     content);
@@ -118,21 +118,24 @@ D.addEventListener('close', () => { stack = []; ST.innerHTML = ''; if (ED.open) 
 })();
 
 /* ---------- bottom sheet ---------- */
-let sheetDone = null;
-function sheet(title, build, done, doneText){
+let sheetDone = null, sheetAfter = null;
+function sheet(title, build, done, doneText, after){
+  sheetAfter = after || null;
+  ED.querySelectorAll('.cal-none').forEach(x => x.remove());
   $('#sxEditTitle').textContent = title; $('#sxEditErr').textContent = '';
   $('#sxEditDone').textContent = doneText || 'Done';
   const b = $('#sxEditBody'); b.innerHTML = '';
   sheetDone = done || null;
   build(b, t => { $('#sxEditErr').textContent = t || ''; });
   if (!ED.open) ED.showModal();
+  ED.scrollTop = 0;
 }
 $('#sxEditDone').onclick = () => {
   const err = sheetDone && sheetDone();
   if (err){ $('#sxEditErr').textContent = err; return; }
   ED.close();
 };
-ED.addEventListener('close', () => { sheetDone = null; refresh(); });
+ED.addEventListener('close', () => { sheetDone = null; const a = sheetAfter; sheetAfter = null; refresh(); if (a) a(); });
 const label = (t, el) => h('div', { class: 'field' }, h('span', { class: 'lbl', text: t }), el);
 function textIn(val, max, set, attrs = {}){
   const i = h('input', Object.assign({ type: 'text', maxlength: max, autocomplete: 'off' }, attrs)); i.value = val || '';
@@ -171,6 +174,13 @@ const paceWords = g => {
 
 /* ---------- the Settings page ---------- */
 function mainPage(c){
+  /* Start-of-month reminder: a banner that opens the cheat day calendar straight away. */
+  if (window.cheatNeedsPick && cheatNeedsPick()){
+    const b = h('button', { type: 'button', class: 'sx-card sx-banner' }, circ('cheat'),
+      h('span', { class: 'sx-lbl', text: `Pick your cheat days for ${new Date().toLocaleDateString([], { month: 'long' })}` }), chev());
+    b.onclick = () => calendarSheet();
+    c.append(b);
+  }
   c.append(petCard(), goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }));
 }
@@ -185,7 +195,10 @@ function petCard(){
     const b = h('button', { type: 'button', class: 'sx-dbtn', 'aria-label': n, html: ico(k) });
     b.onclick = () => toast('Coming later'); return b;
   }));
+  /* The full Home scene (sky, hills, ground; day or night) behind the pet. */
+  const bg = ($('#sceneBg') || {}).innerHTML || '';
   return h('div', { class: 'sx-petcard', 'data-card': 'pet' },
+    h('div', { class: 'sx-petbg', html: `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bg.replace(/skyg/g, 'sxskyg')}</svg>` }),
     h('div', { class: 'sx-petart', html: window.petSVG ? petSVG(pet.species || 'fox', 'excited', name) : '' }),
     h('span', { class: 'sx-petname', text: name }), pen, dress);
 }
@@ -218,86 +231,105 @@ function goalsCard(){
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
     row('water', 'Water', { value: volText(P().waterGoal || 64), tap: () => open('Water', 'water', waterPage) }),
     row('weight', 'Weight', { value: w ? massText(w.lb) : 'None', tap: () => window.openWeight && openWeight() }),
-    row('pace', 'Pace', { value: paceWords(P().goal), tap: paceSheet }),
-    row('smart', 'Smart plan', { toggle: { get: () => P().addBurn !== false, set: v => { profile.addBurn = v; save(); } } }),
-    row('reset', 'Recalculate plan', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) }));
+    row('smart', 'Smart plan', { value: planWords(), tap: () => open('Smart plan', 'smart', smartPage) }));
 }
-/* Redo the calorie, macro and water goals from the About you answers. */
+/* Redo the calorie, macro and water goals from the current answers (Recalculate now). */
 function recalcPlan(){
-  const b = body();
+  const b = planBody();
   if (!bodyOk(b)){ toast('Add your age, sex, height and weight first'); refresh(); return; }
-  profile.calGoal = planCalories(b, P().activity, P().goal).target; profile.calMode = 'est';
-  profile.macros = {}; profile.macroPct = {};
+  profile.planAdj = 0; profile.addBurn = true;
+  const pl = planCalories(b, P().activity, P().goal); profile.calGoal = pl.target; profile.calMode = 'est';
+  profile.macros = {};
   const water = waterRecOz(+b.lb), r = cleanCups(cupDraft(P()), water);
   if (!r.err) profile.waterGoal = water;
   save(); toast('Plan recalculated');
 }
+/* Smart plan page (spec 11b): switch, goal, target weight, pace, Your plan, Recalculate now. */
+function smartPage(c){
+  const g = profile.goal = Object.assign({ type: 'maintain', pace: 0 }, P().goal || {}), b = planBody(), on = smartOn();
+  const lose = g.type === 'lose', moving = lose || g.type === 'gain';
+  const put = () => { recalc(); save(); };
+  c.append(card('', row('smart', 'Smart plan', { toggle: { get: smartOn, set: v => { profile.addBurn = v; if (v) recalc(); save(); } } })));
+  const goalCard = h('div', { class: 'sx-card sx-pad' }, h('h3', { class: 'sx-clbl', text: 'Goal' }),
+    chips([['lose', 'Lose'], ['maintain', 'Maintain'], ['gain', 'Gain']], () => g.type, v => {
+      g.type = v || g.type;
+      if (g.type === 'maintain') g.pace = 0; else if (!(g.pace > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
+      put();
+    }, { label: 'Goal' }));
+  c.append(goalCard);
+  /* The rulers save quietly and only redraw the Your plan card, so a drag is never cut off. */
+  const planBox = h('div'), note = h('p', { class: 'rl-note' });
+  let qt = 0;
+  const keep = () => { recalc(); store.set('plate.profile', profile); drawPlan(); clearTimeout(qt); qt = setTimeout(render, 300); };
+  if (moving){
+    if (!num(g.target)) g.target = Math.round(num(b.lb || 150) + (lose ? -10 : 10));
+    if (!(g.pace > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
+    c.append(h('div', { class: 'sx-card sx-pad' },
+      h('div', { class: 'rl-lbl' }, circ('weight'), h('span', { text: 'Target weight' })),
+      massRuler(g.target, v => { g.target = v; g.reachedAt = null; keep(); }, { label: 'Target weight' }),
+      h('div', { class: 'rl-lbl' }, circ('pace'), h('span', { text: 'Pace' })),
+      paceRuler(b, g.type, g.pace, v => { g.pace = v; keep(); }), note));
+  }
+  /* Your plan: three plain numbers. */
+  const line = (k, v) => h('div', { class: 'sx-planrow' }, h('span', { text: k }), h('b', { text: v }));
+  function drawPlan(){
+    const pl = bodyOk(b) ? planCalories(b, P().activity, g) : null, cp = currentPlan();
+    const kcal = smartOn() || !cp ? num(P().calGoal) : cp.target;
+    const pace = pl ? pl.effPace : num(g.pace), unit = metric() ? 'kg' : 'lb', paceU = metric() ? +(pace * 0.45359237).toFixed(1) : +pace.toFixed(2);
+    const change = !moving || !pace ? 'No change' : `${lose ? '-' : '+'}${paceU} ${unit}`;
+    const ahead = moving && num(g.target) && (lose ? num(b.lb) > num(g.target) : num(b.lb) < num(g.target));
+    const weeks = ahead && pace ? Math.max(1, Math.round(Math.abs(num(b.lb) - num(g.target)) / pace)) : 0;
+    note.textContent = pl && pl.clamped ? 'This is the fastest pace that stays above a safe minimum' : ''; note.hidden = !note.textContent;
+    planBox.innerHTML = '';
+    planBox.append(h('div', { class: 'sx-card sx-pad' }, h('h3', { class: 'sx-clbl', text: 'Your plan' }),
+      line('Calories a day', `${fmt(kcal)} kcal`), line('Weekly change', change),
+      weeks ? h('p', { class: 'sx-planweeks', text: `About ${weeks} ${weeks === 1 ? 'week' : 'weeks'} to reach ${massText(num(g.target))}` }) : null));
+  }
+  drawPlan(); c.append(planBox);
+  c.append(card('', row('reset', 'Recalculate now', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) })));
+}
 function calSheet(){
-  sheet('Calories', (el, err) => {
-    const b = body(), rec = bodyOk(b) ? planCalories(b, P().activity, P().goal).target : null;
-    const inp = numIn(P().calGoal, { inputmode: 'numeric', min: 800, max: 6000, 'aria-label': 'Daily calories' }, v => {
-      if (!(v >= 800 && v <= 6000)) return err('Enter a goal between 800 and 6,000.'); err('');
-      profile.calGoal = Math.round(v); profile.calMode = v === rec ? 'est' : 'own'; save();
-    });
-    el.append(label('kcal a day', inp));
-    if (rec){
-      const r = h('button', { type: 'button', class: 'rec', text: `Estimate from your height and weight: ${fmt(rec)}` });
-      r.onclick = () => { inp.value = rec; profile.calGoal = rec; profile.calMode = 'est'; err(''); save(); };
-      el.append(r);
-    }
+  const was = num(P().calGoal) || 2000;
+  let v = was;
+  sheet('Calories', el => {
+    el.append(rulerInput({ min: 800, max: 6000, step: 50, major: 500, value: was, unit: 'kcal a day', label: 'Daily calories', big: true, onChange: x => {
+      v = x; if (!smartOn()){ profile.calGoal = x; profile.calMode = 'own'; save(); }
+    } }));
+  }, null, null, () => {
+    /* Edited while the smart plan is on: ask once whether this number replaces it. */
+    if (!smartOn() || v === was) return;
+    planAsk('Use this number instead of the smart plan?', '', ['Use this number', () => { profile.calGoal = v; profile.calMode = 'own'; profile.addBurn = false; save(); }], ['Keep smart plan', () => {}]);
   });
 }
 function macroSheet(){
   sheet('Macros', el => {
-    const goal = P().calGoal || 2000, rec = macroRec(goal);
+    const goal = P().calGoal || 2000, cur = macroGoals(goal);
     profile.macros ||= {}; profile.macroPct ||= {};
+    const MAX = { p: 400, c: 800, f: 300, fiber: 100, sugar: 300 };
+    /* Grams typed here stay as typed; without them the macros follow the saved percentages. */
     Object.entries(MACN).forEach(([k, name]) => {
-      const pct = !!(PCTREC[k] && profile.macroPct[k]);
-      const unit = h('select', { 'aria-label': `${name} unit` }); unit.add(new Option('g', 'g')); if (PCTREC[k]) unit.add(new Option('%', '%'));
-      unit.value = pct ? '%' : 'g'; unit.disabled = !PCTREC[k];
-      const inp = h('input', { type: 'number', inputmode: 'numeric', min: 1, max: 2000, 'aria-label': name });
-      const ph = () => { inp.placeholder = String(unit.value === '%' ? PCTREC[k] : rec[k]); };
-      inp.value = pct ? profile.macroPct[k] : (profile.macros[k] || ''); ph();
-      const put = () => {
-        const v = Math.round(+inp.value); delete profile.macros[k]; delete profile.macroPct[k];
-        if (v > 0) (unit.value === '%' ? (v <= 100 ? profile.macroPct : {}) : profile.macros)[k] = v;
-        save();
-      };
-      inp.oninput = put; unit.onchange = () => { inp.value = ''; ph(); put(); };
-      el.append(h('div', { class: 'field sx-mac' }, h('span', { class: 'lbl', text: name }), h('div', { class: 'lrow' }, inp, unit)));
+      el.append(h('p', { class: 'rl-cap', text: name }), rulerInput({ min: 0, max: MAX[k] || 400, step: 5, major: 50, value: Math.round(cur[k] / 5) * 5, unit: 'g', label: name, onChange: v => {
+        profile.macros[k] = v; delete profile.macroPct[k]; save();
+      } }));
     });
+    const r = h('button', { type: 'button', class: 'rec', text: 'Use the recommended split' });
+    r.onclick = () => { profile.macros = {}; profile.macroPct = {}; save(); macroSheet(); };
+    el.append(r);
   });
 }
 function fastSheet(){
   sheet('Fasting', (el, err) => {
     let mode = FAST_CHIPS.includes(fastHours()) ? fastHours() : 'custom';
-    const hrs = numIn(mode === 'custom' ? fastHours() : '', { min: 1, max: 72, step: 0.5, placeholder: '12', 'aria-label': 'Hours' }, v => {
-      if (!(v >= 1 && v <= 72)) return err('Enter between 1 and 72 hours.'); err(''); saveFastSettings({ hours: Math.round(v * 2) / 2 });
-    });
-    const custom = label('Hours', hrs); custom.hidden = mode !== 'custom';
+    const hrs = rulerInput({ min: 1, max: 48, value: mode === 'custom' ? fastHours() : 14, unit: 'hours', label: 'Custom fast length', onChange: v => saveFastSettings({ hours: v }) });
+    const custom = h('div', {}, hrs); custom.hidden = mode !== 'custom';
     const len = h('div', {}, label('Fast length', chips([...FAST_CHIPS.map(n => [n, n + 'h']), ['custom', 'Custom']], () => mode, v => {
       mode = v === '' ? mode : v; custom.hidden = mode !== 'custom';
-      if (mode === 'custom') hrs.focus(); else { err(''); saveFastSettings({ hours: mode }); }
+      saveFastSettings({ hours: mode === 'custom' ? hrs.value() : mode });
     }, { label: 'Fast length' })), custom);
     len.hidden = !fastOn();
     const del = row('trash', 'Delete current fast', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to delete this fast', () => { deleteFast(); delBox.hidden = true; }) });
     const delBox = h('div', { class: 'sx-card flat' }, del); delBox.hidden = !(fastOn() && curFast());
     el.append(sw('Intermittent fasting', '', () => fastOn(), v => { saveFastSettings({ on: v }); if (v) setShown('fast', true); len.hidden = !v; delBox.hidden = !v || !curFast(); }), len, delBox);
-  });
-}
-function paceSheet(){
-  sheet('Pace', el => {
-    const g = profile.goal = Object.assign({ type: 'maintain', pace: 0 }, P().goal || {}), b = body(), box = h('div');
-    const draw = () => {
-      box.innerHTML = '';
-      if (g.type !== 'lose' && g.type !== 'gain') return;
-      const lose = g.type === 'lose', paces = lose ? LOSE_PACES : GAIN_PACES;
-      const okP = v => !lose || !bodyOk(b) || paceOk(b, P().activity || { level: 'moderate' }, v);
-      if (!paces.includes(+g.pace) || !okP(+g.pace)){ g.pace = okP(0.5) && paces.includes(0.5) ? 0.5 : paces.filter(okP).slice(-1)[0] || paces[0]; recalc(); save(); }
-      box.append(label('A week', chips(paces.map(v => [v, metric() ? kgText(v) : `${v} lb`, '', !okP(v)]), () => +g.pace, v => { if (v){ g.pace = v; recalc(); save(); } }, { label: 'Pace' })));
-    };
-    el.append(chips([['lose', 'Lose weight'], ['maintain', 'Maintain'], ['gain', 'Gain weight']], () => g.type, v => { g.type = v || 'maintain'; if (g.type === 'maintain') g.pace = 0; draw(); recalc(); save(); }, { label: 'Goal' }), box);
-    draw();
   });
 }
 /* Water page: main container, secondary containers and daily goal (the setup flow's container editor). */
@@ -322,16 +354,15 @@ function cupSheet(title, part){
 }
 function waterGoalSheet(){
   sheet('Daily goal', (el, err) => {
-    const rec = waterRecOz(+body().lb);
+    const rec = waterRecOz(+planBody().lb);
     const put = v => {
-      if (!(v >= 16 && v <= 300)) return err('Enter a goal between 16 and 300 oz.');
       const r = cleanCups(cupDraft(P()), Math.round(v)); if (r.err) return err(r.err);
       err(''); profile.waterGoal = Math.round(v); save();
     };
-    const inp = numIn(P().waterGoal || 64, { inputmode: 'numeric', min: 16, max: 300, 'aria-label': 'Water goal in ounces' }, v => put(v));
-    const r = h('button', { type: 'button', class: 'rec', text: `Recommended: ${rec} oz` });
-    r.onclick = () => { inp.value = rec; put(rec); };
-    el.append(label('oz a day', inp), r);
+    const rl = volRuler(P().waterGoal || 64, put, { min: 20, max: 300, ozStep: 5, mlStep: 100, label: 'Daily water goal', big: true });
+    const r = h('button', { type: 'button', class: 'rec', text: `Recommended: ${volText(rec)}` });
+    r.onclick = () => { rl.setValue(isMetric() ? Math.round(rec * 29.5735 / 100) * 100 : Math.round(rec / 5) * 5); };
+    el.append(rl, r);
   });
 }
 
@@ -354,20 +385,110 @@ function eatingCard(){
       el.append(chips(ALLERGENS.map(a => [a, a]), () => f.allergies, v => { f.allergies = v; save(); }, { multi: true, label: 'Allergies' }),
         label('Other', textIn(f.allergyOther, 80, v => { f.allergyOther = v.trim().slice(0, 80); save(); }, { 'aria-label': 'Other allergies' })));
     }) }),
+    row('dislike', 'Disliked foods', { value: dislikes().length ? String(dislikes().length) : 'None', tap: () => open('Disliked foods', 'dislike', dislikesPage) }),
     row('meals', 'Meals per day', { value: String(f.meals || 3), tap: mealsSheet }),
-    row('snack', 'Snacks and dessert', { toggle: { get: () => (f.snacks || 'sometimes') !== 'never' || (f.dessert || 'sometimes') !== 'never', set: v => { f.snacks = f.dessert = v ? 'sometimes' : 'never'; save(); } } }),
+    row('snack', 'Snacks and dessert', { value: snackWords(f), tap: () => sheet('Snacks and dessert', el => el.append(...snackUI(f, save))) }),
+    row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
     row('moon', 'Eating window', { value: win ? [timeText(dw.start), timeText(dw.end)] : 'Off', tap: nightSheet }),
-    row('chef', 'Complexity', { value: String(f.complexity || 3), tap: () => sheet('Complexity', el => el.append(slider('Complexity', f.complexity || 3, COMPLEX, v => { f.complexity = v; save(); }))) }),
-    row('quick', 'Simplicity', { value: String(f.simplicity || 3), tap: () => sheet('Simplicity', el => el.append(slider('Simplicity', f.simplicity || 3, SIMPLE, v => { f.simplicity = v; save(); }))) }));
+    row('chef', 'Complexity and simplicity', { value: `${f.complexity || 3} and ${Math.min(4, f.simplicity || 2)}`, tap: () => sheet('Complexity and simplicity', el => el.append(...scaleUI(f, save))) }));
 }
 function mealsSheet(){
   sheet('Meals per day', el => {
-    const f = food(), out = h('b', { class: 'sx-stepn', text: String(f.meals || 3) });
-    const step = d => { f.meals = Math.max(1, Math.min(6, (f.meals || 3) + d)); out.textContent = f.meals; save(); if (window.fx) fx.tick(); };
-    const minus = h('button', { type: 'button', class: 'sx-step', 'aria-label': 'Fewer meals', text: '−' }), plus = h('button', { type: 'button', class: 'sx-step', 'aria-label': 'More meals', text: '+' });
-    minus.onclick = () => step(-1); plus.onclick = () => step(1);
-    el.append(h('div', { class: 'sx-stepper' }, minus, out, plus));
+    const f = food();
+    el.append(rulerInput({ min: 1, max: 6, value: f.meals || 3, unit: v => v === 1 ? 'meal' : 'meals', label: 'Meals per day', big: true, onChange: v => { f.meals = v; save(); } }));
   });
+}
+/* Disliked foods (spec 10 and 11b): one list on the device, plate.dislikes, shared with the Meals tab later. */
+const dislikes = () => store.get('plate.dislikes', []);
+function dislikesPage(c){
+  let q = '';
+  const list = h('div');
+  const draw = () => {
+    const all = dislikes(), shown = all.filter(x => !q || x.toLowerCase().includes(q.toLowerCase()));
+    list.innerHTML = '';
+    if (!all.length){ list.append(h('p', { class: 'sx-empty', text: 'No disliked foods yet' })); return; }
+    if (!shown.length){ list.append(h('p', { class: 'sx-empty', text: 'No matches' })); return; }
+    list.append(card('', ...shown.map(name => {
+      const del = h('button', { type: 'button', class: 'sx-del', 'aria-label': `Remove ${name}`, html: ico('trash') });
+      del.onclick = () => { store.set('plate.dislikes', dislikes().filter(x => x !== name)); draw(); };
+      return h('div', { class: 'sx-row still' }, circ('dislike'), h('span', { class: 'sx-lbl', text: name }), del);
+    })));
+  };
+  const search = h('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search disliked foods', autocomplete: 'off' });
+  search.oninput = () => { q = search.value.trim(); draw(); };
+  const addIn = h('input', { type: 'text', maxlength: 60, placeholder: 'Add a food', 'aria-label': 'Add a disliked food', autocomplete: 'off' });
+  const addB = h('button', { type: 'button', class: 'btn primary', text: 'Add' });
+  const add = () => {
+    const v = addIn.value.trim().slice(0, 60); if (!v) return;
+    const all = dislikes(); if (!all.some(x => x.toLowerCase() === v.toLowerCase())) all.push(v);
+    store.set('plate.dislikes', all); addIn.value = ''; draw(); if (window.fx) fx.tick();
+  };
+  addB.onclick = add; addIn.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } };
+  c.append(h('div', { class: 'sx-addrow' }, addIn, addB), search, list);
+  draw();
+}
+/* Cheat day sheet: the switch, what happens, the extra calories and the month calendar. */
+function cheatSheet(){
+  const f = food();
+  sheet('Cheat day', el => {
+    const cs = f.cheat = cheatSet(), box = h('div');
+    const extra = h('div', {}, h('p', { class: 'rl-cap', text: 'Extra calories' }),
+      rulerInput({ min: 100, max: 2000, step: 50, major: 500, value: cs.extra, unit: 'kcal', label: 'Extra calories', onChange: v => { cs.extra = v; save(); } }));
+    extra.hidden = cs.mode !== 'higher';
+    box.append(h('p', { class: 'rl-cap', text: 'What happens' }),
+      chips([['higher', 'Higher goal'], ['none', 'No goal']], () => cs.mode, v => { if (v){ cs.mode = v; extra.hidden = v !== 'higher'; save(); } }, { label: 'What happens' }),
+      extra,
+      h('div', { class: 'sx-card flat' }, row('calendar', 'Pick cheat days', { value: cheatWords() === 'Not picked' ? '' : cheatWords(), tap: () => calendarSheet(cheatSheet) })));
+    box.hidden = !cs.on;
+    el.append(sw('Cheat day', '', () => cs.on, v => { cs.on = v; box.hidden = !v; save(); }), box);
+  });
+}
+/* Month calendar (pick cheat days): this month up to 12 ahead, weeks from Sunday, past days greyed. */
+function calendarSheet(back){
+  const now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1), todayK = dayKey();
+  let off = 0;
+  const draft = {};   // month key -> picked day keys, for the months touched here
+  const mkOf = o => monthKey(new Date(first.getFullYear(), first.getMonth() + o, 1));
+  const picks = mk => draft[mk] || (draft[mk] = (Array.isArray(cheatMonth(mk)) ? cheatMonth(mk) : []).slice());
+  const commit = noneHere => {
+    Object.keys(draft).forEach(mk => { if (draft[mk].length) setCheatMonth(mk, draft[mk].sort()); else if (mk !== mkOf(off)) setCheatMonth(mk, cheatMonth(mk) === 'none' ? 'none' : undefined); });
+    const here = mkOf(off);
+    if (noneHere || !picks(here).length) setCheatMonth(here, 'none');
+    render();
+  };
+  sheet('Cheat days', el => {
+    const head = h('div', { class: 'cal-head' }), grid = h('div', { class: 'cal-grid', role: 'grid' }), count = h('p', { class: 'cal-count' });
+    const prev = h('button', { type: 'button', class: 'cal-nav', 'aria-label': 'Previous month', html: ico('back') });
+    const next = h('button', { type: 'button', class: 'cal-nav nx', 'aria-label': 'Next month', html: ico('back') });
+    const title = h('h3', { class: 'cal-month' });
+    prev.onclick = () => { if (off > 0){ off--; draw(); } };
+    next.onclick = () => { if (off < 12){ off++; draw(); } };
+    head.append(prev, title, next);
+    const none = h('button', { type: 'button', class: 'rec cal-none', text: 'No cheat days this month' });
+    none.onclick = () => { draft[mkOf(off)] = []; commit(true); ED.close(); if (back) setTimeout(back); };
+    function draw(){
+      const m = new Date(first.getFullYear(), first.getMonth() + off, 1), mk = mkOf(off), list = picks(mk);
+      title.textContent = m.toLocaleDateString([], { month: 'long', year: m.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+      prev.disabled = off === 0; next.disabled = off === 12;
+      grid.innerHTML = '';
+      ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => grid.append(h('span', { class: 'cal-dow', text: d, 'aria-hidden': 'true' })));
+      for (let i = 0; i < m.getDay(); i++) grid.append(h('span'));
+      const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      for (let d = 1; d <= n; d++){
+        const k = `${mk}-${String(d).padStart(2, '0')}`, on = list.includes(k), past = k < todayK;
+        const b = h('button', { type: 'button', class: 'cal-day' + (on ? ' on' : '') + (k === todayK ? ' today' : ''), disabled: past, 'aria-pressed': String(on),
+          'aria-label': new Date(m.getFullYear(), m.getMonth(), d).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + (on ? ', cheat day' : '') },
+          h('span', { text: String(d) }), on ? h('i', { html: ico('cheat') }) : null);
+        b.onclick = () => { const i = list.indexOf(k); i < 0 ? list.push(k) : list.splice(i, 1); if (window.fx) fx.tick(); draw(); };
+        grid.append(b);
+      }
+      count.textContent = `${list.length} cheat ${list.length === 1 ? 'day' : 'days'}`;
+    }
+    el.append(head, grid, count);
+    draw();
+    /* "No cheat days this month" sits under the Save button. */
+    setTimeout(() => $('#sxEditDone').after(none));
+  }, () => { commit(false); if (back) setTimeout(back); }, 'Save');
 }
 /* The daily night window (spec 5). It belongs to fasting, so switching it on also turns fasting on. */
 function nightSheet(){
@@ -391,12 +512,13 @@ function nightSheet(){
 const hallShort = id => { const n = (HALLS.find(x => x.id === id) || {}).name || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 function diningCard(){
   const umd = !!schoolOf(P()), halls = (SCHOOLS.umd || {}).halls || [], visits = food().visits;
-  const rows = [row('dining', 'Campus dining', { value: umd ? 'UMD' : 'None', tap: () => sheet('Campus dining', el => el.append(chips([['umd', 'UMD'], ['', 'None']], () => schoolOf(P()), v => {
-    profile.school = v; if (!v) profile.defWhere = ''; save(); menus = {}; fillWhere(); if (window.whereApi) whereApi.paint();
-  }, { label: 'Campus dining' }))) })];
+  /* Campus dining is a plain switch; off hides the other rows, the dining hall pages and the location pill. */
+  const rows = [row('dining', 'Campus dining', { toggle: { get: () => !!schoolOf(P()), set: v => {
+    profile.school = v ? 'umd' : ''; if (!v) profile.defWhere = ''; save(); menus = {}; fillWhere(); if (window.whereApi) whereApi.paint();
+  } } })];
   if (umd) rows.push(
     row('home', 'Default hall', { value: hallShort(P().defWhere) || 'None', tap: () => sheet('Default hall', el => el.append(chips(halls.map(x => [x.id, hallShort(x.id)]), () => P().defWhere || '', v => { profile.defWhere = v; save(); fillWhere(); }, { col: true, label: 'Default hall' }))) }),
-    row('ticket', 'Dining hall plan', { value: visits === 'unlimited' ? 'Unlimited' : visits ? `${visits} per week` : 'Not set', tap: () => sheet('Dining hall plan', el => el.append(chips(VISITS.map(([v, n]) => [v, v === 'unlimited' ? n : `${n} per week`]), () => food().visits, v => { food().visits = v === '' ? null : v; save(); }, { col: true, label: 'Dining hall plan' }))) }),
+    row('ticket', 'Dining hall plan', { value: visits === 'unlimited' ? 'Unlimited' : visits ? `${visits} per week` : 'Not set', tap: () => sheet('Dining hall plan', el => el.append(visitsUI(() => food().visits, v => { food().visits = v; save(); }))) }),
     row('pin', 'Guess hall from location', { toggle: { get: () => P().geo !== false, set: (v, inp) => {
       profile.geo = v; save();
       if (v && navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, e => { if (e && e.code === 1){ profile.geo = false; inp.checked = false; save(); } }, { enableHighAccuracy: false, timeout: 8000 });
@@ -466,20 +588,9 @@ function aboutCard(){
 function detailsPage(c){
   const b = body();
   c.append(card('',
-    row('age', 'Age', { value: b.age ? String(b.age) : '', tap: () => sheet('Age', (el, err) => el.append(numIn(b.age, { inputmode: 'numeric', min: 14, max: 100, 'aria-label': 'Age' }, v => {
-      if (!(v >= 14 && v <= 100)) return err('Enter an age between 14 and 100.'); err(''); b.age = Math.round(v); recalc(); save(); }))) }),
+    row('age', 'Age', { value: b.age ? String(b.age) : '', tap: () => sheet('Age', el => el.append(rulerInput({ min: 14, max: 100, value: b.age || 20, unit: 'years', label: 'Age', big: true, onChange: v => { b.age = v; recalc(); save(); } }))) }),
     row('sex', 'Sex', { value: pick(SEXES, b.sex), tap: () => sheet('Sex', el => el.append(chips(SEXES, () => b.sex, v => { if (v){ b.sex = v; recalc(); save(); } }, { label: 'Sex used in the calorie formula' }))) }),
-    row('height', 'Height', { value: heightText(b), tap: () => sheet('Height', (el, err) => {
-      if (metric()){
-        el.append(label('cm', numIn(b.ft ? Math.round(heightIn(b) * 2.54) : '', { inputmode: 'numeric', min: 91, max: 244, 'aria-label': 'Height in centimetres' }, v => {
-          if (!(v >= 91 && v <= 244)) return err('Enter your height in centimetres.'); err('');
-          const inches = Math.round(v / 2.54); b.ft = Math.floor(inches / 12); b.inch = inches % 12; recalc(); save(); })));
-        return;
-      }
-      const set = () => { const ft = +fi.value, inch = +ii.value || 0; if (!(ft >= 3 && ft <= 8) || !(inch >= 0 && inch <= 11)) return err('Enter your height in feet and inches.'); err(''); b.ft = ft; b.inch = inch; recalc(); save(); };
-      const fi = numIn(b.ft, { inputmode: 'numeric', min: 3, max: 8, 'aria-label': 'Feet' }, set), ii = numIn(b.inch, { inputmode: 'numeric', min: 0, max: 11, 'aria-label': 'Inches' }, set);
-      el.append(h('div', { class: 'twotime' }, label('Feet', fi), label('Inches', ii)));
-    }) })));
+    row('height', 'Height', { value: heightText(b), tap: () => sheet('Height', el => el.append(heightRuler(b, (ft, inch) => { b.ft = ft; b.inch = inch; recalc(); save(); }, { label: 'Height', big: true }))) })));
 }
 
 /* 8. Support */

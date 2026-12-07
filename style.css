@@ -59,7 +59,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn:disabled{opacity:.55;cursor:default}
 .wbtns .btn{flex:1;padding:10px 6px}
 .wbtns .undo{flex:0 0 auto;color:var(--muted)}
-textarea,input[type=text],input[type=number],input[type=password],select{
+textarea,input[type=text],input[type=number],input[type=password],input[type=search],select{
   width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
 textarea{resize:vertical;min-height:84px;margin:10px 0}
 .lrow{display:flex;gap:8px}
@@ -369,7 +369,7 @@ dialog{border-radius:var(--r);padding:20px}
 .btn.wide{display:block;width:100%;margin-top:14px}
 .icon{width:44px;height:44px;border-radius:50%}
 .icon.sm{width:44px;height:44px;border-radius:50%}
-textarea,input[type=text],input[type=number],input[type=password],input[type=datetime-local],input[type=time],select{border-radius:16px;min-height:48px}
+textarea,input[type=text],input[type=number],input[type=password],input[type=search],input[type=datetime-local],input[type=time],select{border-radius:16px;min-height:48px}
 input[type=datetime-local],input[type=time]{width:100%;background:var(--s2);border:1px solid var(--line);padding:11px 12px;font-size:16px;color:inherit}
 .seg span{border-radius:16px;min-height:44px;display:flex;align-items:center;justify-content:center}
 .schip{border-radius:18px;min-height:48px}
@@ -1438,3 +1438,95 @@ dialog.lgx.still .lg-arc,dialog.lgx.still .lg-mac i b{transition:none}
 @keyframes lgfast{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.lg-foot .lg-fast{animation:none}}
 .qm-ic.qm-word:not(.end){color:#1d1733}   /* the white Start pill had white text */
+
+/* Ruler input (spec 2b): the item sheet's amount card, used for every number the person sets */
+.rl{background:#f7f5fc;border-radius:var(--r);padding:14px 12px 10px;min-width:0;max-width:100%;margin:6px 0 10px}
+.rl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rl-pm{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:none;background:#fff;font:700 26px/1 var(--font);color:var(--accent);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08);display:grid;place-items:center;padding:0}
+.rl-pm:disabled{opacity:.35}
+.rl-mid{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+.rl-num{border:none;background:none;padding:0;font:900 34px/1.1 var(--font);color:var(--text);cursor:text;font-variant-numeric:tabular-nums}
+.rl-type{width:7ch;text-align:center;font:900 30px/1.1 var(--font);padding:2px 4px;border-radius:10px}
+.rl-unit{font-size:15px;color:var(--muted);text-align:center;margin-top:2px;min-height:18px}
+.rl-rw{position:relative;margin:10px -12px 0;min-width:0;max-width:calc(100% + 24px)}
+.rl-ruler{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;padding:0 calc(50% - 6px);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);touch-action:pan-x}
+.rl-ruler::-webkit-scrollbar{display:none}
+.rl-ticks{display:flex;align-items:flex-end;height:40px;width:max-content}
+.rl-ticks i{flex:0 0 var(--tk,12px);height:14px;scroll-snap-align:center;position:relative}
+.rl-ticks i::after{content:"";position:absolute;left:calc(50% - 1px);bottom:0;width:2px;height:100%;border-radius:1px;background:#cdc7dd}
+.rl-ticks i.lg{height:28px}
+.rl-ticks i.lg::after{background:#a49dbb}
+.rl.few .rl-ticks i{height:28px}
+.rl.few .rl-ticks i::after{background:#a49dbb}
+.rl-mark{position:absolute;left:50%;bottom:0;width:3px;height:40px;margin-left:-1.5px;border-radius:2px;background:var(--accent);pointer-events:none}
+.rl.rl-big{padding:18px 14px 14px}
+.rl.rl-big .rl-pm{flex-basis:48px;width:48px;height:48px}
+.rl.rl-big .rl-num{font-size:44px}
+.rl.rl-big .rl-unit{font-size:17px;font-weight:600;color:var(--text)}
+.rl.rl-big .rl-ticks{height:72px}
+.rl.rl-big .rl-ticks i{height:30px}
+.rl.rl-big .rl-ticks i.lg{height:56px}
+.rl.rl-big .rl-mark{height:72px}
+.rl-lbl{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:4px 0 0}
+.rl-lbl .sx-ic{flex:0 0 40px}
+.rl-note{color:var(--muted);font-size:14px;margin:0 0 6px;text-align:center}
+.rl.rl-big.few .rl-ticks i{height:56px}
+.rl-cap{margin:12px 0 0;font-size:15px;font-weight:700;color:#8a84a3}
+.rl-card{padding:14px 14px 8px}
+.rl-card .switchrow{margin:10px 0 0}
+.rl-box[hidden]{display:none}
+.conedit{display:grid;gap:4px}
+
+/* Settings top bar: round back arrow left, round X right, title centred (spec 11b) */
+.sx-head .sx-back{width:44px;height:44px;border-radius:50%;background:#fff;border:none;padding:0;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sx-head .sx-back svg.ic{display:block;width:24px;height:24px;margin:0}
+/* Pet card: the full Home scene behind the pet, the name as plain bold text */
+.sx-petbg{position:absolute;inset:0}
+.sx-petbg svg{display:block;width:100%;height:100%}
+.sx-petname{padding:0;border-radius:0;background:none;font-size:22px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(20,10,50,.55),0 0 10px rgba(20,10,50,.25);left:16px;top:12px}
+/* Cheat day banner, plan card, dislikes, calendar */
+.sx-banner{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border:none;font:700 17px var(--font);text-align:left;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
+.sx-banner:active{background:#f4f2fa}
+.sx-pad{padding:6px 16px 14px}
+.sx-pad .sx-clbl{margin:10px 2px 8px}
+.sx-pad .rl-lbl{margin-top:12px}
+.sx-planrow{display:flex;justify-content:space-between;align-items:baseline;padding:8px 2px;font-size:17px}
+.sx-planrow+.sx-planrow{border-top:1px solid #ebe8f2}
+.sx-planrow span{color:#5f5878;font-weight:600}
+.sx-planrow b{font-size:20px;font-weight:800}
+.sx-planweeks{margin:8px 2px 0;color:#5f5878;font-weight:600}
+.sx-addrow{display:flex;gap:8px}
+.sx-addrow input{flex:1 1 auto;min-width:0}
+.sx-content > input[type=search]{width:100%;box-sizing:border-box}
+.sx-del{flex:0 0 44px;width:44px;height:44px;border:none;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.sx-del svg.ic{display:block;width:22px;height:22px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.cal-month{margin:0;font-size:20px;font-weight:800}
+.cal-nav{width:40px;height:40px;border-radius:50%;border:none;background:#ece7ff;display:grid;place-items:center;padding:0;cursor:pointer}
+.cal-nav svg.ic{display:block;width:20px;height:20px}
+.cal-nav.nx svg.ic{transform:rotate(180deg)}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-dow{font-size:13px;font-weight:700;color:#9b96b0;padding:4px 0}
+.cal-day{position:relative;aspect-ratio:1;border:none;border-radius:50%;background:none;font:700 16px var(--font);color:#1d1733;cursor:pointer;display:grid;place-items:center;padding:0;min-height:40px}
+.cal-day.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal-day.on{background:var(--accent);color:#fff}
+.cal-day i{position:absolute;right:1px;bottom:1px;width:16px;height:16px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.cal-day i svg.ic{display:block;width:12px;height:12px}
+.cal-day:disabled{color:#cfcadd;cursor:default}
+.cal-count{text-align:center;color:#8a84a3;font-weight:600;margin:12px 0 0}
+.cal-none{display:block;margin:10px auto 0}
+/* Cheat day reminder dot on the Home Settings gear */
+#sceneSet{position:relative}
+#sceneSet.dot::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px #fff}
+/* Calories card: one quiet line (cheat day or workout calories) */
+.calnote{margin:8px 0 -4px;color:var(--muted);font-size:14px;font-weight:600}
+.calnote[hidden]{display:none}
+.asksheet .btn{margin-top:10px}
+.sx-ic svg.ic,.sx-dbtn svg.ic,.sx-pen svg.ic,.sx-chev svg.ic,.sx-check svg.ic,.lf-ic svg.ic{display:block;margin:0}
+.rl-card .rl{background:#fff}
+.rl-lbl .sw{flex:0 0 auto}
+.rl-card .sw span{background:#ddd8ea}
+.rl-card .sw input:checked+span{background:var(--accent)}
+.swapbtn[hidden]{display:none!important}
+.setup .rl{background:#fff}

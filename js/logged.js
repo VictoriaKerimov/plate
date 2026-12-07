@@ -41,15 +41,16 @@ function showLogged(entries){
   /* Today: the day the meal was logged to (today, normally) */
   const dk = dayKey(new Date(at)), d = days[dk] || { entries: [] };
   const sum = { kcal: 0, p: 0, c: 0, f: 0 }; (d.entries || []).forEach(e => { for (const k in sum) sum[k] += num(e[k]); });
-  const burn = (d.workouts || []).reduce((a, w) => a + num(w.kcal), 0), goal = (profile.calGoal || 2000) + (profile.addBurn ? burn : 0), left = goal - sum.kcal;
-  $('#lgLeft').innerHTML = left >= 0 ? `<b>${fmt(left)}</b> left` : `over by <b>${fmt(-left)}</b>`;
+  const G = dayGoal(d, dk), goal = G.goal, left = G.nogoal ? 0 : goal - sum.kcal;
+  /* A "No goal" cheat day: the day's calories, no goal. */
+  $('#lgLeft').innerHTML = G.nogoal ? `<b>${fmt(sum.kcal)}</b> today` : left >= 0 ? `<b>${fmt(left)}</b> left` : `over by <b>${fmt(-left)}</b>`;
   $('#lgLeft').classList.toggle('over', left < 0);
-  $('#lgOf').textContent = `of ${fmt(goal)} kcal`;
+  $('#lgOf').textContent = G.nogoal ? 'Cheat day' : `of ${fmt(goal)} kcal`;
   $('#lgRing').innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" class="lg-trk"/><circle cx="60" cy="60" r="${R}" class="lg-arc" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}"/></svg>`;
-  const frac = Math.max(0, Math.min(1, sum.kcal / goal));
+  const frac = G.nogoal ? 0 : Math.max(0, Math.min(1, sum.kcal / goal));
 
   const T = macroGoals(goal), m = { p: 0, c: 0, f: 0 }; entries.forEach(e => { for (const k in m) m[k] += num(e[k]); });
-  $('#lgMacs').innerHTML = MAC.map(([k, n, col]) => `<div class="lg-mac"><div class="lg-mrow"><span>${n}</span><span><b>${fmt(m[k])} g</b><small> · ${fmt(sum[k])} of ${fmt(T[k])} g today</small></span></div><i><b data-w="${Math.min(100, sum[k] / (T[k] || 1) * 100).toFixed(1)}" style="background:${col}"></b></i></div>`).join('');
+  $('#lgMacs').innerHTML = MAC.map(([k, n, col]) => `<div class="lg-mac"><div class="lg-mrow"><span>${n}</span><span><b>${fmt(m[k])} g</b><small> · ${fmt(sum[k])}${G.nogoal ? '' : ` of ${fmt(T[k])}`} g today</small></span></div><i><b data-w="${G.nogoal ? 0 : Math.min(100, sum[k] / (T[k] || 1) * 100).toFixed(1)}" style="background:${col}"></b></i></div>`).join('');
   $('#lgFoods').innerHTML = entries.map(e => `<div class="lg-food">${pic(e)}<div class="lg-fi"><strong>${esc(e.name || 'Food')}</strong><small>${esc(amount(e))}</small></div><span class="lg-fk">${fmt(num(e.kcal))}<small> kcal</small></span></div>`).join('');
 
   /* Eating ends the fast: more than 25 kcal, eaten after the fast started and not in the future. One prompt. */

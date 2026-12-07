@@ -7,7 +7,7 @@
   fillWhere();
   setMeal(mealFor(new Date()));
   if (!profile) openSetup();
-  else { applyTheme(profile.theme, profile.light); render(); }
+  else { applyTheme(profile.theme, profile.light); if (typeof planRecalc === 'function') planRecalc(); render(); }   // the smart plan keeps the goal current
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) guessHall(); });
 
