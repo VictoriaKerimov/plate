@@ -558,18 +558,45 @@
 </dialog>
 
 <dialog id="lgDlg" class="full lgx" aria-label="Logged">
+  <div class="lg-bar">
+    <button type="button" class="lg-rb" id="lgX" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button>
+    <div class="lg-tt"><b id="lgTitle"></b><small id="lgWhen"></small></div>
+    <button type="button" class="lg-rb" id="lgMore" aria-label="Edit meal" aria-haspopup="menu" aria-expanded="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button>
+    <div class="lg-menu" id="lgMenu" role="menu" hidden>
+      <span class="lg-mlbl">Edit</span>
+      <button type="button" role="menuitem" data-act="name"><b>Name &amp; ingredients</b><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-dining"/></svg></button>
+      <button type="button" role="menuitem" data-act="time"><b>Date &amp; time</b><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-clock"/></svg></button>
+      <button type="button" role="menuitem" data-act="nums"><b>Calories &amp; macros</b><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-fire"/></svg></button>
+      <button type="button" role="menuitem" data-act="del" class="lg-mdel"><b>Delete meal</b><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-trash"/></svg></button>
+    </div>
+  </div>
   <div class="lg-scroll" id="lgScroll">
-    <div class="lg-bubwrap"><div class="bub lg-bub" id="lgBubBox" aria-live="polite"><span id="lgBub"></span></div></div>
-    <div class="lg-pet" id="lgPet" aria-hidden="true"></div>
-    <div class="lg-head lg-in"><div class="lg-num"><b id="lgKcal">0</b><span> kcal</span><small>logged</small></div><span class="lg-chip" id="lgChip"></span></div>
-    <div class="lg-card lg-in lg-today"><div class="lg-ring" id="lgRing"></div><div><div class="lg-left" id="lgLeft"></div><div class="lg-of" id="lgOf"></div></div></div>
-    <div class="lg-card lg-in"><h3>Macros</h3><div id="lgMacs"></div></div>
-    <div class="lg-card lg-in"><h3>Logged</h3><div id="lgFoods"></div></div>
+    <div class="lg-hero">
+      <div class="lg-disc" id="lgPics"></div>
+      <div class="lg-petwrap"><div class="bub lg-bub" id="lgBubBox" aria-live="polite"><span id="lgBub"></span></div><div class="lg-pet" id="lgPet" aria-hidden="true"></div></div>
+      <button type="button" class="lg-star" id="lgStar" aria-pressed="false" aria-label="Save this meal to Favorites"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button>
+    </div>
+    <div class="lg-card lg-in">
+      <div class="lg-ch"><span>Daily progress</span><button type="button" class="lg-pill" id="lgGoalEdit">Edit</button></div>
+      <div class="lg-kr"><svg class="ic lg-fire" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-fire"/></svg><b class="lg-kc">+<span id="lgKcal">0</span> kcal</b><small id="lgOf"></small></div>
+      <i class="lg-bar14" id="lgCalBar"><b></b></i>
+      <div id="lgMacs"></div>
+    </div>
+    <div class="lg-card lg-in"><div class="lg-ch"><span>My meal</span><button type="button" class="lg-pill" id="lgMealEdit">Edit</button></div><div id="lgFoods"></div></div>
+    <div class="lg-card lg-in" id="lgQual"><div class="lg-ch"><span>Food quality</span></div><div class="lg-qw" id="lgQWord"></div><div class="lg-seg" id="lgSeg"><i></i><i></i><i></i><i></i><i></i><span class="lg-qm" id="lgQMark"></span></div></div>
+    <div class="lg-card lg-in" id="lgTips"><div class="lg-ch"><span>Nutrition tips</span></div><div id="lgTipsBody"></div></div>
   </div>
   <div class="lg-foot" id="lgFoot">
     <div class="lg-card lg-fast" id="lgFast" hidden><h3>End your fast?</h3><p id="lgFastTxt"></p></div>
     <button type="button" class="btn primary wide" id="lgDone">Done</button>
     <div class="lg-two" id="lgFastBtns" hidden><button type="button" class="btn wide lg-keep" id="lgKeep">Keep fasting</button><button type="button" class="btn primary wide" id="lgEnd">End fast</button></div></div>
+</dialog>
+
+<dialog id="lgSh" class="sheet" aria-labelledby="lgShT">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <h2 class="fs-q" id="lgShT"></h2>
+  <div id="lgShBody"></div>
+  <div class="lg-two" id="lgShBtns"></div>
 </dialog>
 
 <dialog id="sxEdit" class="sheet sx-sheet">
