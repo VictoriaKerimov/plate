@@ -129,24 +129,26 @@ function petMood(s){
   var fasting=typeof inFastingWindow==='function'?inFastingWindow(now):null,night=typeof isNight==='function'?isNight(now):(h>=21||h<6);
   /* Sleepy every night, from sunset to sunrise. The line says "Fasting" only while a fast is running. */
   if(night)return 'sleepy';
-  if(s.goal>0&&s.kcal>s.goal)return 'gentle';
+  /* A cheat day: excited all day in place of Happy, and never Gentle (spec 6). */
+  var cheat=typeof isCheatDay==='function'&&isCheatDay(dayKey());
+  if(!cheat&&s.goal>0&&s.kcal>s.goal)return 'gentle';
   var hit=(s.goal>0&&s.kcal>=s.goal*.9)||(profile.waterGoal&&d.water>=profile.waterGoal)||(s.tp>0&&s.p>=s.tp);
   if(hit)return 'excited';
   var n=streakCount();
   if(es.length&&MILESTONES.indexOf(n)>=0)return 'proud';
   var y=new Date();y.setDate(y.getDate()-1);
-  if(!es.length&&!hasFood(dayKey(y))&&Object.keys(days).some(function(k){return k<dayKey(y)&&hasFood(k);}))return 'gentle';
+  if(!cheat&&!es.length&&!hasFood(dayKey(y))&&Object.keys(days).some(function(k){return k<dayKey(y)&&hasFood(k);}))return 'gentle';
   if(fasting===true){
     /* During a fast: hungry only in the last 30 minutes before its goal, never a meal-overdue nudge. */
     var tg=typeof fastToGoal==='function'?fastToGoal(+now):null;
-    return tg!=null&&tg<=30*6e4&&tg>0?'hungry':'happy';
+    return tg!=null&&tg<=30*6e4&&tg>0?'hungry':cheat?'excited':'happy';
   }
   if(h>=7&&h<21){
     var last=es.reduce(function(m,e){var t=+e.id;return t>1e12&&t>m?t:m;},0);
     var ever=es.length||Object.keys(days).some(hasFood);
     if(ever&&(!es.length?h>=10:(last&&now-last>5*36e5)))return 'hungry';
   }
-  return 'happy';
+  return cheat?'excited':'happy';
 }
 
 var cur=null,last=-1,tm=null,shown=null;
@@ -155,7 +157,8 @@ function petInfo(){var p=(profile&&profile.pet)||{};return {sp:A[p.species]?p.sp
    so a petting animation is not cut off by an unrelated render. */
 function fastingNow(){return typeof inFastingWindow==='function'&&inFastingWindow()===true;}
 /* The sleepy line mentions the fast only while one is running. */
-function moodLine(m){return m==='sleepy'&&fastingNow()?'Fasting... zzz. See you in the morning.':pick(moods[m].l);}
+var CHEAT_LINES=['Cheat day! Enjoy every bite.','Treat day! Have fun with it.','Today is for your favourites!','Cheat day. Savour it!'];
+function moodLine(m){if(m==='excited'&&typeof isCheatDay==='function'&&isCheatDay(dayKey()))return pick(CHEAT_LINES);return m==='sleepy'&&fastingNow()?'Fasting... zzz. See you in the morning.':pick(moods[m].l);}
 function renderPet(s){
   var box=document.getElementById('pet');if(!box||!profile)return;
   var info=petInfo(),mood=petMood(s),key=info.sp+'|'+info.name+'|'+mood+'|'+fastingNow();

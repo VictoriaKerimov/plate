@@ -9,33 +9,37 @@ const petArt = (species, mood = 'happy') => petSVG(species, mood);
 
 /* ---------- Plan math ---------- */
 const ACTIVITY = {
-  low:      { f: 1.2,  name: 'Mostly sitting',    hint: 'Desk, classes, driving. Few steps outside workouts.' },
-  light:    { f: 1.3,  name: 'Lightly active',    hint: 'Some walking between classes or errands.' },
-  moderate: { f: 1.4,  name: 'Moderately active', hint: 'On your feet a fair bit, lots of walking.' },
-  high:     { f: 1.55, name: 'Very active',       hint: 'On your feet most of the day, or a physical job.' }
+  low:      { f: 1.2,   name: 'Mostly sitting',    hint: 'Desk, classes, driving. Few steps outside workouts.' },
+  light:    { f: 1.375, name: 'Lightly active',    hint: 'Some walking between classes or errands.' },
+  moderate: { f: 1.55,  name: 'Moderately active', hint: 'On your feet a fair bit, lots of walking.' },
+  high:     { f: 1.725, name: 'Very active',       hint: 'On your feet most of the day, or a physical job.' },
+  extra:    { f: 1.9,   name: 'Extra active',      hint: 'A hard physical job, or training twice a day.' }
 };
-const LOSE_PACES = [0.25, 0.5, 0.75, 1], GAIN_PACES = [0.25, 0.5];
+/* Pace in lb a week (spec 11b, Smart plan): Lose 0.25 to 2 (and at most 1% of body weight), Gain 0.25 to 1. */
+const PACE = { lose: [0.25, 2], gain: [0.25, 1] };
 const bodyOk = b => b && b.age >= 14 && b.age <= 100 && b.ft >= 3 && b.ft <= 8 && b.lb >= 60 && b.lb <= 700 && (b.sex === 'm' || b.sex === 'f');
-const heightIn = b => b.ft * 12 + (b.inch || 0);
+const heightIn = b => b.ft * 12 + (num(b.inch) || 0);
 /* Lowest weight in the healthy BMI range (18.5) for this height. */
 const minHealthyLb = b => Math.ceil(18.5 * heightIn(b) * heightIn(b) / 703);
-/* Daily calories for a body, activity level and goal. Activity is outside workouts, because logged workouts are added on top.
-   floor: a conservative minimum (never below resting burn, and never below 1,200 / 1,500). */
+/* Fastest pace for a goal, in lb a week, on the 0.25 grid. */
+const maxPace = (b, type) => type === 'gain' ? PACE.gain[1] : Math.max(PACE.lose[0], Math.floor(Math.min(PACE.lose[1], num(b && b.lb) * 0.01 || PACE.lose[1]) * 4) / 4);
+/* Daily calories (spec 11b, "How the plan is worked out"): Mifflin-St Jeor times the activity factor (blank means
+   moderate), minus 500 kcal for every 1 lb a week of Lose pace, plus that for Gain. Never below 1,200 (female) or
+   1,500 (male): when the pace would go below, the floor is used (effPace is the pace that the floor allows). */
 function planCalories(b, activity, goal){
   const kg = b.lb * 0.45359237, cm = heightIn(b) * 2.54;
   const bmr = 10 * kg + 6.25 * cm - 5 * b.age + (b.sex === 'm' ? 5 : -161);
-  const f = activity ? (ACTIVITY[activity.level] || ACTIVITY.moderate).f : 1.2;
-  const maint = bmr * f, floor = Math.max(b.sex === 'm' ? 1500 : 1200, Math.round(bmr / 10) * 10);
-  const type = (goal && goal.type) || 'maintain', pace = num(goal && goal.pace);
+  const f = (ACTIVITY[(activity && activity.level) || 'moderate'] || ACTIVITY.moderate).f;
+  const maint = bmr * f, floor = b.sex === 'm' ? 1500 : 1200;
+  const type = (goal && goal.type) || 'maintain', pace = type === 'maintain' ? 0 : num(goal && goal.pace);
   const delta = type === 'lose' ? -pace * 500 : type === 'gain' ? pace * 500 : 0;
-  const raw = Math.round((maint + delta) / 10) * 10, target = type === 'lose' ? Math.max(floor, raw) : raw;
-  return { bmr, maint, floor, raw, target, clamped: type === 'lose' && raw < floor };
+  const raw = Math.round((maint + delta) / 10) * 10, target = Math.max(floor, raw);
+  const clamped = type === 'lose' && raw < floor;
+  const effPace = clamped ? Math.max(0, Math.floor((maint - floor) / 500 * 100) / 100) : pace;
+  return { bmr, maint, floor, raw, target, clamped, effPace, type };
 }
-/* Fastest weight-loss pace allowed: 1 lb a week, or 1% of body weight if that's less, and never below the calorie floor. */
-function paceOk(b, activity, pace){
-  if (pace > Math.min(1, b.lb * 0.01) + 1e-9) return false;
-  return !planCalories(b, activity, { type: 'lose', pace }).clamped;
-}
+/* A Lose pace is allowed up to 2 lb a week and 1% of body weight (the calorie floor is handled by planCalories). */
+function paceOk(b, activity, pace){ return pace <= maxPace(b, 'lose') + 1e-9; }
 const hourText = h => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric' }); };
 const GAINS = [['strength', 'Strength'], ['muscle', 'Muscle'], ['endurance', 'Endurance'], ['general', 'General fitness'], ['fatloss', 'Fat loss']];
 const EQUIP = [['gym', 'Full gym'], ['dumbbells', 'Dumbbells'], ['bodyweight', 'Bodyweight only']];
@@ -44,8 +48,9 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DIETS = [['', 'No preference'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['pescatarian', 'Pescatarian'], ['halal', 'Halal'], ['kosher', 'Kosher']];
 const ALLERGENS = ['Peanuts', 'Tree nuts', 'Dairy', 'Eggs', 'Gluten', 'Soy', 'Fish', 'Shellfish', 'Sesame'];
 const OFTEN = [['never', 'Never'], ['sometimes', 'Sometimes'], ['daily', 'Most days']];
-const COMPLEX = ['', 'Almost no work (heat up, pour, assemble)', 'A little work (one pan, under 15 min)', 'Some cooking (20 to 30 min)', 'Real cooking (30 to 45 min)', 'Happy to spend an hour'];
-const SIMPLE = ['', 'Single plain foods (plain white rice)', 'One food with one addition (mac and cheese)', 'A simple combo (rice and chicken, a sandwich)', 'A dish with a few flavours', 'Multi-flavour dishes with sauces and layers'];
+/* The two eating scales (spec 3 and 11b), shown as words on the ruler input. */
+const COMPLEX = ['', 'Minimal', 'Easy', 'Some effort', 'Involved', 'Elaborate'];
+const SIMPLE = ['', 'One flavour profile', 'A couple', 'Several', 'Many'];
 const VISITS = [[3, '3'], [5, '5'], [7, '7'], [10, '10'], [14, '14'], ['unlimited', 'Unlimited']];
 function splitFor(days, goal){
   if (!days) return 'No set workout days yet. Log anything you do and it counts.';
@@ -72,7 +77,7 @@ function draftFrom(p){
     goal: Object.assign({ type: '', target: '', pace: 0.5 }, p.goal || {}),
     activity: Object.assign({ level: '', perWeek: null }, p.activity || {}),
     training: Object.assign({ type: '', length: null, days: [], equipment: '', level: '', autoRest: false, adjustMissed: false }, p.training || {}),
-    food: Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastOn: false, fastHours: '', meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 3 }, p.food || {}, (() => { const fs = typeof fastSettings === 'function' ? fastSettings() : {}; const dw = fs.daily || {}; return { fastOn: !!fs.on, fastHours: fs.on ? fs.hours : '', fastDaily: !!dw.on, fastFrom: dw.start || '21:00', fastTo: dw.end || '07:00', fastSince: dw.since || null }; })()),
+    food: Object.assign({ school: p.school === '' ? '' : 'umd', hall: p.defWhere || '', visits: null, diet: '', allergies: [], allergyOther: '', fastOn: false, fastHours: '', meals: null, snacks: '', dessert: '', complexity: 3, simplicity: 2 }, p.food || {}, (() => { const fs = typeof fastSettings === 'function' ? fastSettings() : {}; const dw = fs.daily || {}; return { fastOn: !!fs.on, fastHours: fs.on ? fs.hours : '', fastDaily: !!dw.on, fastFrom: dw.start || '21:00', fastTo: dw.end || '07:00', fastSince: dw.since || null }; })()),
     cups: cupDraft(p)
   };
 }
@@ -86,7 +91,8 @@ function withDefaults(s){
     training: { type: t.type || 'general', length: t.length || 45, days: t.days.slice(), equipment: t.equipment || 'dumbbells', level: t.level || 'beginner', autoRest: !!t.autoRest, adjustMissed: !!t.adjustMissed },
     food: { school: f.school, hall: f.school ? f.hall : '', visits: f.school ? f.visits : null, diet: f.diet, allergies: f.allergies.slice(), allergyOther: f.allergyOther.trim().slice(0, 80),
       fasting: { on: !!f.fastOn, hours: num(f.fastHours) >= 1 && num(f.fastHours) <= 72 ? num(f.fastHours) : 12, daily: dailyPatch({ on: !!f.fastSince, since: f.fastSince }, f.fastOn && f.fastDaily && f.fastFrom && f.fastTo && f.fastFrom !== f.fastTo, f.fastFrom, f.fastTo) },
-      meals: f.meals || 3, snacks: f.snacks || 'sometimes', dessert: f.dessert || 'sometimes', complexity: +f.complexity || 3, simplicity: +f.simplicity || 3 }
+      meals: f.meals || 3, ...snackPlans(f), complexity: +f.complexity || 3, simplicity: Math.min(4, +f.simplicity || 2), simple4: true,
+      cheat: f.cheat ? Object.assign({}, f.cheat) : undefined }
   };
 }
 const unlimited = () => S.food.school && S.food.visits === 'unlimited';
@@ -133,11 +139,57 @@ function sw(label, sub, get, set){
     h('div', {}, h('strong', { text: label }), sub ? h('small', { text: sub }) : null),
     h('label', { class: 'sw' }, inp, h('span')));
 }
-function slider(label, val, words, set){
-  const out = h('span', { class: 'slv' }), r = h('input', { type: 'range', min: 1, max: 5, step: 1, 'aria-label': label });
-  const show = () => { out.textContent = `${r.value}: ${words[+r.value]}`; };
-  r.value = val; r.oninput = () => { set(+r.value); show(); }; show();
-  return h('div', { class: 'field tune' }, h('span', { class: 'lbl', text: label }), r, out);
+/* ---------- Shared number screens (setup and Settings use the same ones) ---------- */
+/* Snacks and dessert: the calories set aside for them (spec 11b). Older answers were Never / Sometimes / Most days. */
+function snackPlans(f){
+  const sn = Object.assign({ on: (f.snacks || 'sometimes') !== 'never', perDay: f.snacks === 'daily' ? 2 : 1, kcal: 150 }, f.snackPlan || {});
+  const ds = Object.assign({ on: (f.dessert || 'sometimes') !== 'never', perWeek: f.dessert === 'daily' ? 5 : 3, kcal: 250 }, f.dessertPlan || {});
+  return { snackPlan: sn, dessertPlan: ds, snacks: sn.on ? 'sometimes' : 'never', dessert: ds.on ? 'sometimes' : 'never' };
+}
+const snackWords = f => { const { snackPlan: a, dessertPlan: b } = snackPlans(f); return a.on && b.on ? 'Both' : a.on ? 'Snacks' : b.on ? 'Dessert' : 'Off'; };
+/* Two cards, Snacks and Dessert, each a switch with its rulers under it. `put` runs after every change. */
+function snackUI(f, put){
+  const plans = snackPlans(f); f.snackPlan = plans.snackPlan; f.dessertPlan = plans.dessertPlan;
+  const part = (title, o, rows) => {
+    const box = h('div', { class: 'rl-box' }, ...rows.map(([lbl, opts, k]) => h('div', {}, h('p', { class: 'rl-cap', text: lbl }), rulerInput(Object.assign({ value: o[k], label: lbl, onChange: v => { o[k] = v; sync(); } }, opts)))));
+    box.hidden = !o.on;
+    const sync = () => { f.snacks = f.snackPlan.on ? 'sometimes' : 'never'; f.dessert = f.dessertPlan.on ? 'sometimes' : 'never'; put(); };
+    const inp = h('input', { type: 'checkbox', 'aria-label': title }); inp.checked = !!o.on;
+    inp.onchange = () => { o.on = inp.checked; box.hidden = !o.on; sync(); };
+    return h('div', { class: 'sx-card flat rl-card' }, h('div', { class: 'rl-lbl' }, h('span', { class: 'sx-ic', html: ico('snack') }), h('span', { class: 'sx-lbl', text: title }), h('label', { class: 'sw' }, inp, h('span'))), box);
+  };
+  return [
+    part('Snacks', f.snackPlan, [['Per day', { min: 1, max: 5, unit: v => v === 1 ? 'snack' : 'snacks' }, 'perDay'], ['Calories each', { min: 25, max: 500, step: 25, unit: 'kcal' }, 'kcal']]),
+    part('Dessert', f.dessertPlan, [['Times per week', { min: 1, max: 7, unit: v => v === 1 ? 'time' : 'times' }, 'perWeek'], ['Calories each', { min: 50, max: 800, step: 25, unit: 'kcal' }, 'kcal']])
+  ];
+}
+/* Complexity (1 to 5) and Simplicity (1 to 4), two big ruler cards with words. */
+function scaleUI(f, put){
+  return [
+    h('div', { class: 'sx-card flat rl-card' }, h('div', { class: 'rl-lbl' }, h('span', { class: 'sx-ic', html: ico('chef') }), h('span', { text: 'Complexity' })),
+      rulerInput({ min: 1, max: 5, value: +f.complexity || 3, words: COMPLEX, big: true, label: 'Complexity', onChange: v => { f.complexity = v; put(); } })),
+    h('div', { class: 'sx-card flat rl-card' }, h('div', { class: 'rl-lbl' }, h('span', { class: 'sx-ic', html: ico('quick') }), h('span', { text: 'Simplicity' })),
+      rulerInput({ min: 1, max: 4, value: Math.min(4, +f.simplicity || 2), words: SIMPLE, big: true, label: 'Simplicity', onChange: v => { f.simplicity = v; put(); } }),
+      h('p', { class: 'rl-note', text: 'How many flavours a dish has' }))
+  ];
+}
+/* Dining hall plan: Unlimited, or a number of visits a week (1 to 21). */
+function visitsUI(get, set){
+  const v0 = get(), box = h('div');
+  let n = typeof v0 === 'number' ? v0 : 5;
+  const r = rulerInput({ min: 1, max: 21, value: n, unit: v => v === 1 ? 'visit a week' : 'visits a week', label: 'Visits per week', onChange: v => { n = v; set(v); } });
+  box.append(r); box.hidden = get() === 'unlimited' || get() == null;
+  const c = chips([['unlimited', 'Unlimited'], ['week', 'Per week']], () => get() === 'unlimited' ? 'unlimited' : get() == null ? '' : 'week', v => {
+    set(v === 'unlimited' ? 'unlimited' : v === 'week' ? n : null); box.hidden = v !== 'week';
+  }, { label: 'Dining hall plan' });
+  return h('div', {}, c, box);
+}
+/* Pace ruler in lb a week (kg in metric), 0.25 to the fastest allowed. */
+function paceRuler(b, type, pace, set){
+  const hi = maxPace(b, type), m = isMetric();
+  return m
+    ? rulerInput({ min: 0.1, max: Math.max(0.1, Math.floor(hi * 0.45359237 * 10) / 10), step: 0.1, major: 0.5, value: +(num(pace || 0.5) * 0.45359237).toFixed(1), unit: 'kg a week', label: 'Pace', onChange: v => set(Math.round(v / 0.45359237 * 100) / 100) })
+    : rulerInput({ min: 0.25, max: hi, step: 0.25, major: 1, value: num(pace) || 0.5, unit: 'lb a week', label: 'Pace', onChange: set });
 }
 
 /* ---------- Pages ---------- */
@@ -153,21 +205,21 @@ const PAGES = [
       const b = S.body;
       const sex = chips([['m', 'Male'], ['f', 'Female']], () => b.sex, v => { b.sex = v; }, { label: 'Sex used in the formula' });
       const nameIn = h('input', { type: 'text', id: 'suName', autocomplete: 'given-name', maxlength: 30 }); nameIn.value = S.name; nameIn.oninput = () => { S.name = nameIn.value; };
+      /* Numbers are set on the ruler input (spec 2b); each starts at a middle value. */
+      if (!b.age) b.age = 20; if (!b.ft){ b.ft = 5; b.inch = 6; } if (!b.lb) b.lb = 150;
       add(el, h('h2', { class: 'stitle', text: 'About you' }),
         h('p', { class: 'lead', text: 'Used to estimate how many calories you need. A starting point, not medical advice.' }),
         field('Your name', nameIn),
-        h('div', { class: 'three field' },
-          h('div', {}, h('label', { for: 'suAge', text: 'Age' }), numInput('suAge', b.age, { inputmode: 'numeric', min: 14, max: 100 }, v => { b.age = v; })),
-          h('div', {}, h('label', { for: 'suFt', text: 'Height (ft)' }), numInput('suFt', b.ft, { inputmode: 'numeric', min: 3, max: 8 }, v => { b.ft = v; })),
-          h('div', {}, h('label', { for: 'suIn', text: 'Inches' }), numInput('suIn', b.inch, { inputmode: 'numeric', min: 0, max: 11 }, v => { b.inch = v; }))),
-        h('div', { class: 'field' }, h('label', { for: 'suLb', text: 'Weight (lb)' }), numInput('suLb', b.lb, { min: 60, max: 700 }, v => { b.lb = v; })),
+        field('Age', rulerInput({ min: 14, max: 100, value: b.age, unit: 'years', label: 'Age', onChange: v => { b.age = v; } })),
+        field('Height', heightRuler(b, (ft, inch) => { b.ft = ft; b.inch = inch; }, { label: 'Height' })),
+        field('Weight', massRuler(b.lb, v => { b.lb = v; }, { label: 'Weight' })),
         field('Sex used in the calorie formula', sex));
     },
     check(){
       const b = S.body;
       if (!S.name.trim()) return 'Add your name.';
       if (!(b.age >= 14 && b.age <= 100)) return 'Enter an age between 14 and 100.';
-      if (!(b.ft >= 3 && b.ft <= 8) || !(+b.inch >= 0 && +b.inch <= 11)) return 'Enter your height in feet and inches.';
+      if (!(b.ft >= 3 && b.ft <= 8) || !(+b.inch >= 0 && +b.inch < 12)) return 'Enter your height in feet and inches.';
       if (!(b.lb >= 60 && b.lb <= 700)) return 'Enter a weight between 60 and 700 lb.';
       if (!b.sex) return 'Pick the sex to use in the formula.';
     } },
@@ -203,20 +255,16 @@ const PAGES = [
         if (g.type !== 'lose' && g.type !== 'gain'){
           add(box, h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Plate uses maintain.' })); return;
         }
-        const lose = g.type === 'lose', paces = lose ? LOSE_PACES : GAIN_PACES;
-        const okP = v => !lose || paceOk(b, S.activity.level ? S.activity : { level: 'moderate' }, v);
-        if (!paces.includes(+g.pace) || !okP(+g.pace)) g.pace = paces.filter(okP).slice(-1)[0] || paces[0];
-        const tgt = numInput('suTarget', g.target, { min: 60, max: 700, placeholder: lose ? 'Optional' : 'Optional' }, v => { g.target = v; });
+        const lose = g.type === 'lose', act = S.activity.level ? S.activity : { level: 'moderate' };
+        if (!(num(g.pace) > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
+        if (!num(g.target)) g.target = lose ? Math.max(minHealthyLb(b) || 60, num(b.lb) - 10) : Math.min(700, num(b.lb) + 10);
         const est = h('p', { class: 'res' });
         const showEst = () => {
-          const pl = planCalories(b, S.activity.level ? S.activity : { level: 'moderate' }, { type: g.type, pace: g.pace });
-          est.textContent = pl.clamped ? `Plate won’t go below ${fmt(pl.floor)} cal a day, so it uses that.` : `About ${fmt(pl.target)} cal a day.`;
+          const pl = planCalories(b, act, { type: g.type, pace: g.pace });
+          est.textContent = pl.clamped ? `About ${fmt(pl.target)} cal a day. This is the fastest pace that stays above a safe minimum.` : `About ${fmt(pl.target)} cal a day.`;
         };
-        const blocked = lose && paces.some(v => !okP(v));
-        const pc = chips(paces.map(v => [v, `${v} lb`, 'a week', !okP(v)]), () => +g.pace, v => { g.pace = v || g.pace; showEst(); }, { label: 'Pace' });
-        add(box, h('div', { class: 'field' }, h('label', { for: 'suTarget', text: 'Target weight (lb)' }), tgt),
-          field(lose ? 'Pace' : 'Pace (slow gains are mostly muscle)', pc),
-          blocked ? h('p', { class: 'hint', text: 'Faster paces are greyed out because they would need fewer calories than Plate’s safe minimum for your body, or more than 1% of your weight a week.' }) : null,
+        add(box, field('Target weight', massRuler(g.target, v => { g.target = v; }, { label: 'Target weight' })),
+          field(lose ? 'Pace' : 'Pace (slow gains are mostly muscle)', paceRuler(b, g.type, g.pace, v => { g.pace = v; showEst(); })),
           est);
         showEst();
       };
@@ -276,7 +324,7 @@ const PAGES = [
         ((SCHOOLS[f.school] || {}).halls || []).forEach(x => sel.add(new Option(x.name, x.id)));
         sel.value = f.hall; sel.onchange = () => { f.hall = sel.value; };
         add(box, h('div', { class: 'field' }, h('label', { for: 'suHall', text: 'Default dining hall' }), sel),
-          field('Dining hall visits per week', chips(VISITS, () => f.visits, v => { f.visits = v === '' ? null : v; }, { label: 'Visits per week' })));
+          field('Dining hall plan', visitsUI(() => f.visits, v => { f.visits = v; })));
       };
       add(el, h('h2', { class: 'stitle', text: 'Food' }),
         h('p', { class: 'lead', text: 'Plate can use dining hall menus to fill in calories for you.' }),
@@ -298,13 +346,13 @@ const PAGES = [
       const f = S.food;
       let lenMode = FAST_CHIPS.includes(+f.fastHours) ? +f.fastHours : f.fastHours === '' || f.fastHours == null ? 12 : 'custom';
       if (f.fastHours === '' || f.fastHours == null) f.fastHours = 12;
-      const hrsIn = numInput('suFastH', lenMode === 'custom' ? f.fastHours : '', { min: 1, max: 72, step: 0.5, placeholder: '12' }, v => { f.fastHours = v; });
-      const custom = h('div', { class: 'field' }, h('label', { for: 'suFastH', text: 'Hours (blank means 12)' }), hrsIn);
+      const hrsIn = rulerInput({ min: 1, max: 48, value: lenMode === 'custom' ? f.fastHours : 14, unit: 'hours', label: 'Custom fast length', onChange: v => { f.fastHours = v; } });
+      const custom = field('Hours', hrsIn);
       custom.hidden = lenMode !== 'custom';
       const lenChips = chips([...FAST_CHIPS.map(n => [n, n + 'h']), ['custom', 'Custom']], () => lenMode, v => {
         lenMode = v === '' ? lenMode : v;
         custom.hidden = lenMode !== 'custom';
-        if (lenMode === 'custom'){ f.fastHours = hrsIn.value === '' ? '' : +hrsIn.value; hrsIn.focus(); } else f.fastHours = lenMode;
+        if (lenMode === 'custom') f.fastHours = hrsIn.value(); else f.fastHours = lenMode;
       }, { label: 'Default fast length' });
       const hrs = h('div', {}, field('Default fast length', lenChips), custom);
       const tIn = (id, get, set) => { const i = h('input', { type: 'time', id }); i.value = get(); i.oninput = () => set(i.value); return i; };
@@ -316,17 +364,15 @@ const PAGES = [
       hrs.hidden = daily.hidden = !f.fastOn;
       add(el, h('h2', { class: 'stitle', text: 'Eating rhythm' }),
         sw('Intermittent fasting', 'Adds a Fasting card to Home where you start and end each fast. Logging food is always allowed.', () => f.fastOn, v => { f.fastOn = v; hrs.hidden = daily.hidden = !v; }), hrs, daily,
-        field('Meals per day', chips([[2, '2'], [3, '3'], [4, '4'], [5, '5']], () => f.meals, v => { f.meals = v || null; }, { label: 'Meals per day' })),
-        field('Snacks', chips(OFTEN, () => f.snacks, v => { f.snacks = v; }, { label: 'Snacks' })),
-        field('Dessert', chips(OFTEN, () => f.dessert, v => { f.dessert = v; }, { label: 'Dessert' })));
+        field('Meals per day', rulerInput({ min: 1, max: 6, value: f.meals || 3, unit: v => v === 1 ? 'meal' : 'meals', label: 'Meals per day', onChange: v => { f.meals = v; } })),
+        h('span', { class: 'lbl', text: 'Snacks and dessert' }), ...snackUI(f, () => {}));
     } },
 
   { id: 'food4', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
       add(el, h('h2', { class: 'stitle', text: 'How you like to eat' }),
         h('p', { class: 'lead', text: 'Plain food is great. Plate plans around what feels easy for you and won’t push you toward fancier food.' }),
-        slider('Meal complexity: how much work a meal is to make', f.complexity, COMPLEX, v => { f.complexity = v; }),
-        slider('Food simplicity: how plain the food itself is', f.simplicity, SIMPLE, v => { f.simplicity = v; }));
+        ...scaleUI(f, () => {}));
     } },
 
   { id: 'done', sec: 5, draw: drawPlan, cta: 'Start using Plate' }
@@ -499,7 +545,7 @@ function finishSetup(){
     theme: base.theme || 'lavender', light: !!base.light, provider: prov,
     keyG: prov === 'gemini' && key ? key : (base.keyG || ''), keyA: prov === 'anthropic' && key ? key : (base.keyA || ''),
     modelG: base.modelG || '', modelA: base.modelA || '',
-    addBurn: true, confirmLog: base.confirmLog !== false,
+    addBurn: true, smartV: 1, planAdj: 0, confirmLog: base.confirmLog !== false,
     pet: { species: S.pet.species, name: (S.pet.name.trim() || petName(S.pet.species)).slice(0, 20), personality: S.pet.personality || 'cheerful' },
     goal: d.goal, activity: d.activity, training: d.training, food: d.food, mainCup: cons.main, containers: cons.extra, setupDone: true
   });

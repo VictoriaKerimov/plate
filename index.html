@@ -45,6 +45,7 @@
           <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-swap"/></svg></button></span></div><button type="button" class="cplus" id="calPlus" aria-label="Log food"><svg class="cpl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26"/></svg></button>
           <div class="bignum" id="calBig">0</div>
           <div class="minibars" id="calBars"></div>
+          <p class="calnote" id="calNote" hidden></p>
           <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
         </div>
       </section>
@@ -465,8 +466,7 @@
 
 <dialog id="weightDlg" class="sheet">
   <div class="edhead"><h2>Weight</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <div class="padval"><span id="wtVal">0</span> <small>lb</small></div>
-  <div class="keypad" id="wtPad"><button type="button" data-k="1" aria-label="1">1</button><button type="button" data-k="2" aria-label="2">2</button><button type="button" data-k="3" aria-label="3">3</button><button type="button" data-k="4" aria-label="4">4</button><button type="button" data-k="5" aria-label="5">5</button><button type="button" data-k="6" aria-label="6">6</button><button type="button" data-k="7" aria-label="7">7</button><button type="button" data-k="8" aria-label="8">8</button><button type="button" data-k="9" aria-label="9">9</button><button type="button" data-k="." aria-label=".">.</button><button type="button" data-k="0" aria-label="0">0</button><button type="button" data-k="⌫" aria-label="Delete">⌫</button></div>
+  <div id="wtRuler"></div>
   <button type="button" class="btn primary wide" id="wtLog">Log weight</button>
 </dialog>
 
@@ -571,7 +571,8 @@
 </dialog>
 
 <dialog id="sxEdit" class="sheet sx-sheet">
-  <div class="edhead"><h2 id="sxEditTitle"></h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <div class="edhead"><h2 id="sxEditTitle"></h2></div>
   <div id="sxEditBody"></div>
   <p class="hint err" id="sxEditErr" role="alert"></p>
   <button type="button" class="btn primary wide" id="sxEditDone">Done</button>
@@ -580,12 +581,14 @@
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script src="js/feedback.js"></script>
+<script src="js/ruler.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/log.js"></script>
 <script src="js/water.js"></script>
 <script src="js/fasting.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/setup.js"></script>
+<script src="js/plan.js"></script>
 <script src="js/setpages.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/sun.js"></script>
