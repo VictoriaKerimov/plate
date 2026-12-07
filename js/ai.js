@@ -53,33 +53,68 @@ function applyMenu(o, items){
 
 
 const WSYS = `You estimate calories burned for a workout inside a calorie tracking app. The user describes a workout and may give body details. Reply with ONLY a JSON object, no prose and no code fences: {"name":"short workout name","calories":0}. calories is the extra energy the workout itself burned, above resting. Give a realistic estimate; if duration or intensity is missing, assume a typical moderate 30 minute session. If the input is not a workout, return {"name":"","calories":0}.`;
+/* ---------- One wrapper for every AI request (spec 8, "AI requests that fail with high demand") ----------
+   Busy answers (500, 502, 503, 504, 529), timeouts and network failures are retried quietly up to 3 times after about
+   1, 2 and 4 seconds; after the second failure the next try goes to a backup model. 429 waits only when the reply
+   asks for 10 seconds or less. 20 seconds per try, about 60 in total. The person only ever sees our own wording. */
+const AI_TRY_MS = 20000, AI_TOTAL_MS = 60000, BUSY = [500, 502, 503, 504, 529];
+const AI_MSG = {
+  busy: 'The AI is busy right now (the free Google AI gets crowded at peak times). Nothing was lost. Try again in a moment.',
+  limit: 'The free AI limit was hit. Try again in a minute, or later today if it is the daily limit.',
+  net: 'Couldn’t reach the AI. Check your connection.'
+};
 function aiError(status, msg){
-  if (status === 429){ return aiProv() === 'gemini' ? 'The free AI limit was hit. Try again in a minute, or later today if it’s the daily limit.' : 'Too many requests. Wait a minute and try again.'; }
+  if (status === 429) return aiProv() === 'gemini' ? AI_MSG.limit : 'Too many requests. Wait a minute and try again.';
   if (status === 401 || status === 403) return 'That API key was rejected. Check it in settings.';
   if (/credit/i.test(msg || '')) return 'Your Anthropic credit is out. Add credit at console.anthropic.com.';
   if (status === 400 && /api key/i.test(msg || '')) return 'That API key was not accepted. Check it in settings.';
-  return msg || `Request failed (${status})`;
+  if (BUSY.includes(status)) return AI_MSG.busy;
+  return 'The AI couldn’t answer that. Try again in a moment.';
 }
-async function post(url, headers, body){
-  try { return await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) }); }
-  catch { throw new Error('Couldn’t reach the AI service. Check your connection and try again.'); }
+/* One try. Throws { status, wait, net, timeout, msg } so the wrapper can decide. */
+async function aiOnce(model, system, content, maxTokens, signal){
+  const key = aiKey(), gem = aiProv() === 'gemini';
+  let res;
+  try {
+    res = gem
+      ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', signal,
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: content.map(b => b.type === 'text' ? { text: b.text } : { inlineData: { mimeType: b.source.media_type, data: b.source.data } }) }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 2048), responseMimeType: 'application/json' } }) })
+      : await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal,
+          headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content }] }) });
+  } catch (e) { throw { net: !(e && e.name === 'AbortError'), timeout: !!(e && e.name === 'AbortError') }; }
+  if (!res.ok){
+    const j = await res.json().catch(() => ({})), m = (j.error && j.error.message) || '';
+    /* "Retry after": the header, or Gemini's RetryInfo ("7s"). */
+    let wait = +res.headers.get('retry-after') || 0;
+    const ri = ((j.error && j.error.details) || []).find(d => d && d.retryDelay); if (!wait && ri) wait = parseFloat(ri.retryDelay) || 0;
+    throw { status: res.status, wait, msg: m };
+  }
+  const data = await res.json();
+  if (gem){ const c = data.candidates && data.candidates[0]; return ((c && c.content && c.content.parts) || []).map(p => p.text || '').join(''); }
+  return data.content.map(b => b.text || '').join('');
 }
 async function callAI(system, content, maxTokens){
-  const key = aiKey(), model = aiModel();
-  if (aiProv() === 'gemini'){
-    const parts = content.map(b => b.type === 'text' ? { text: b.text } : { inlineData: { mimeType: b.source.media_type, data: b.source.data } });
-    const res = await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      { 'content-type': 'application/json', 'x-goog-api-key': key },
-      { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 2048), responseMimeType: 'application/json' } });
-    if (!res.ok){ const j = await res.json().catch(() => ({})); throw new Error(aiError(res.status, j.error && j.error.message)); }
-    const data = await res.json(), c = data.candidates && data.candidates[0];
-    return ((c && c.content && c.content.parts) || []).map(p => p.text || '').join('');
+  const chosen = aiModel(), backups = (AI_BACKUP[aiProv()] || []).filter(m => m !== chosen), t0 = Date.now();
+  let fails = 0, last = null;
+  for (let n = 0; n < 4; n++){
+    const left = AI_TOTAL_MS - (Date.now() - t0); if (left <= 500) break;
+    const model = fails >= 2 && backups.length ? backups[Math.min(fails - 2, backups.length - 1)] : chosen;
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), Math.min(AI_TRY_MS, left));
+    try { return await aiOnce(model, system, content, maxTokens, ac.signal); }
+    catch (e) { last = e; if (e && e.status) console.info('AI request failed:', e.status); }
+    finally { clearTimeout(tm); }
+    const busy = last.net || last.timeout || BUSY.includes(last.status), soon = last.status === 429 && last.wait > 0 && last.wait <= 10;
+    if (!(busy || soon) || n === 3) break;
+    fails++;
+    const wait = soon ? last.wait * 1000 : [1000, 2000, 4000][n] + Math.random() * 400;
+    if (Date.now() - t0 + wait >= AI_TOTAL_MS) break;
+    await new Promise(r => setTimeout(r, wait));
   }
-  const res = await post('https://api.anthropic.com/v1/messages',
-    { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    { model, max_tokens: maxTokens, system, messages: [{ role: 'user', content }] });
-  if (!res.ok){ const j = await res.json().catch(() => ({})); throw new Error(aiError(res.status, j.error && j.error.message)); }
-  const data = await res.json(); return data.content.map(b => b.text || '').join('');
+  const err = new Error(last.net ? AI_MSG.net : last.timeout ? AI_MSG.busy : aiError(last.status, last.msg));
+  err.kind = last.net ? 'net' : last.timeout || BUSY.includes(last.status) ? 'busy' : last.status === 429 ? 'limit' : 'other';
+  throw err;
 }
 async function ask(system, content){
   const raw = await callAI(system, [{ type: 'text', text: content }], 400);

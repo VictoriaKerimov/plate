@@ -24,7 +24,7 @@ const amtLine = (unit, g, q, kcal) => {
   const a = `${fmt(q)} ${plural(unit, q)}`, w = g > 0 && !/^(oz|ounces?|g|grams?|lb|lbs)$/i.test(unit) ? weightOf(g, q) : '';
   return `${a}${w && w !== a ? ` (${w})` : ''} · ${Math.round(kcal)} kcal`;
 };
-const srcTag = it => it.src === 'hall' && it.e && it.e.hall ? ' · ' + shortHall(it.e.hall) : it.src === 'ai' ? ' · est.' : '';
+const srcTag = it => it.src === 'off' ? '' : it.src === 'hall' && it.e && it.e.hall ? ' · ' + shortHall(it.e.hall) : it.src === 'ai' ? ' · est.' : '';
 const shortHall = h => { const n = hallName(h) || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 
 function itemOf(e){
@@ -32,7 +32,7 @@ function itemOf(e){
   KS.forEach(k => { per[k] = num(e[k]) / q; });
   const units = a.units && a.units.length ? a.units.map(x => ({ ...x })) : (a.g > 0 ? [{ u: a.unit || 'serving', g: a.g }] : []);
   return { e, name: e.name, unit: a.unit || 'serving', g: a.g || 0, qty: q, q0: q, per, units, alts: a.alts || [], own: false, swapped: false,
-    src: e.src === 'usda' ? 'usda' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
+    src: e.src === 'usda' ? 'usda' : e.src === 'off' ? 'off' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
 }
 const val = (it, k) => it.per[k] * it.qty;
 const total = k => ms.items.reduce((a, it) => a + val(it, k), 0) * ms.mult;
@@ -51,7 +51,7 @@ function draw(){
   const list = $('#msList'); list.innerHTML = '';
   ms.items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'ms-row'; row.tabIndex = 0; row.setAttribute('role', 'button');
-    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult) + srcTag(it))}</small></div>`;
+    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult) + srcTag(it))}</small>${it.src === 'off' ? '<small class="ms-credit">Nutrition data: Open Food Facts</small>' : ''}</div>`;
     const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'ms-pen'; pen.setAttribute('aria-label', 'Adjust ' + it.name); pen.innerHTML = ico('pencil');
     pen.onclick = ev => { ev.stopPropagation(); openAdjust(draftOf(it), 'row'); };
     row.onclick = () => openItem(it);
@@ -65,6 +65,10 @@ function draw(){
     const p = document.createElement('p'); p.textContent = ms.err.message; box.append(p);
     if (ms.err.needsKey){ const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.textContent = 'How to get a free key'; b.onclick = () => { closeAll(true); openSetup('key'); }; box.append(b); }
     if (!ms.err.needsKey && ms.retry){ const t = document.createElement('button'); t.type = 'button'; t.className = 'btn primary wide'; t.textContent = 'Try again'; t.onclick = ms.retry; box.append(t); }
+    /* When the food database knows the words, offer its search (the Adjust item page) instead of the AI. */
+    if (!ms.err.needsKey && ms.text && window.FoodDB && FoodDB.ready() && FoodDB.search(ms.text, 3).length){
+      const f = document.createElement('button'); f.type = 'button'; f.className = 'btn wide'; f.textContent = 'Search foods instead'; f.onclick = searchInstead; box.append(f);
+    }
     if (!ms.items.length){ const c = document.createElement('button'); c.type = 'button'; c.className = 'btn wide'; c.textContent = 'Close'; c.onclick = () => msD.close(); box.append(c); }
   }
   box.hidden = !ms.err;
@@ -75,7 +79,6 @@ function draw(){
 }
 
 /* Opens the sheet at once with shimmering rows, then fills it in. */
-const AI_LIMIT = 30000;   // the loading state always ends: 30 seconds, then a friendly error with Try again
 async function openMeal(args){
   const { src, text = '', img = null, hall = '', done } = args;
   if (ms && ms.dismissed && !ms.adding && src === ms.src && text && text === ms.text && ms.items.length){   // same text again: show the same meal
@@ -91,9 +94,8 @@ async function openMeal(args){
   if (window.FoodDB) FoodDB.load().catch(() => {});
   try {
     if (!aiKey()){ const er = new Error('Add an API key to use this'); er.needsKey = true; throw er; }
-    let tm = 0;
-    const late = new Promise((_, no) => { tm = setTimeout(() => no(new Error('This is taking longer than it should. Check your connection and try again.')), AI_LIMIT); });
-    const r = await Promise.race([estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall }), late]).finally(() => clearTimeout(tm));
+    /* Retries, backup models and the time limits (20 s a try, about 60 s in all) live in callAI (js/ai.js). */
+    const r = await estimateFood({ text, photo: img, meal: ms.meal || mealFor(ms.when), hall });
     if (!mine()) return;
     if (!r.cancelled){ r.made.forEach(e => ms.items.push(itemOf(e))); ms.w += r.w; ms.msg = r.msg; }
   } catch (err) { if (mine()) ms.err = err; }
@@ -101,6 +103,23 @@ async function openMeal(args){
   ms.loading = false; draw();
 }
 
+/* "Search foods instead": an empty row named after the text, opened in the food search; it goes away unless a food is picked. */
+function searchInstead(){
+  if (!ms) return;
+  const it = itemOf({ name: ms.text.slice(0, 60), kcal: 0, p: 0, c: 0, f: 0, fiber: 0, sugar: 0, sodium: 0, meal: ms.meal || mealFor(ms.when) });
+  it.blank = true; ms.items.push(it); ms.err = null; draw();
+  openAdjust(draftOf(it), 'row');
+}
+function dropBlank(){ setTimeout(() => { if (!ms || maD.open || miD.open) return; const n = ms.items.length; ms.items = ms.items.filter(x => !x.blank || x.swapped); if (ms.items.length !== n) draw(); }); }
+/* A scanned product (js/barcode.js): the same My meal sheet with that one food, no AI. Later scans join the meal. */
+function openMealItems({ src, entries, done }){
+  if (!(ms && ms.adding)) ms = { items: [], mult: 1, when: new Date(), meal: null, w: 0, msg: '', src };
+  Object.assign(ms, { adding: false, dismissed: false, loading: false, err: null, done, text: '', retry: null, req: ++reqSeq });
+  entries.forEach(e => ms.items.push(itemOf(e)));
+  if (!msD.open) msD.showModal();
+  draw();
+}
+window.openMealItems = openMealItems;
 $('#msMult').onclick = () => { if (!ms) return; ms.mult = ms.mult >= 10 ? .5 : ms.mult + .5; draw(); };
 $('#msTrash').onclick = () => {
   const b = $('#msTrash');
@@ -110,7 +129,8 @@ $('#msTrash').onclick = () => {
 $('#msAdd').onclick = () => {   // back to the Describe text area, empty, keyboard up; what is sent next joins this meal
   if (!ms || ms.loading) return;
   ms.adding = true; msD.close();
-  if (window.describeMore) describeMore();
+  if (ms.src === 'barcode' && window.barcodeMore) barcodeMore();   // scan the next item into the same meal
+  else if (window.describeMore) describeMore();
 };
 $('#msLog').onclick = () => { if (ms && !ms.loading && ms.items.length) logMeal(); };
 msD.addEventListener('close', () => { $('#msTrash').classList.remove('confirm'); if (ms) ms.dismissed = true; });
@@ -207,7 +227,7 @@ function drawItem(){
     l.append(r, s); seg.append(l);
   });
   seg.hidden = opts.length < 2;
-  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : 'Estimated';
+  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : 'Estimated';
   $('#miPic').outerHTML = pic(true, d).replace('class="mi-pic', 'id="miPic" class="mi-pic');
   drawNums(); drawAmt();
 }
@@ -268,7 +288,7 @@ $('#miDone').onclick = () => {
   if (!d.favId) delete it.favId;
   miD.close(); draw();
 };
-miD.addEventListener('close', () => { cur = null; });
+miD.addEventListener('close', () => { cur = null; dropBlank(); });
 
 /* ===== 3. Adjust item ===== */
 /* Rows come from the bundled database first (instant, offline), with the dining hall foods, the user's own foods and
@@ -363,7 +383,7 @@ function localFoods(q){
   (typeof favs !== 'undefined' ? favs : []).forEach(i => add(i.name, '', i.kcal, i.p, i.c, i.f, i.fid ? 'usda' : 'fav', i.hall));
   return out.slice(0, 6);
 }
-maD.addEventListener('close', () => { aSeq++; ad = null; });
+maD.addEventListener('close', () => { aSeq++; ad = null; dropBlank(); });
 
 /* Dragging a sheet down to close it is shared by every sheet: js/sheetdrag.js */
 

@@ -9,6 +9,9 @@ let days = store.get('plate.days', {});
 let menus = {}, photo = null;
 
 const DEF_MODEL = { gemini: 'gemini-3.1-flash-lite', anthropic: 'claude-haiku-5-5' };
+/* Backup models for one request when the chosen one is busy (spec 8, "high demand"). Free Gemini models that take images;
+   check Google's model list when changing them. The model chosen in Settings is never changed. */
+const AI_BACKUP = { gemini: ['gemini-3.5-flash-lite', 'gemini-3.6-flash'], anthropic: [] };
 function normProfile(p){
   if (p && !p.provider){ p.provider = p.apiKey ? 'anthropic' : 'gemini'; p.keyA = p.apiKey || ''; p.modelA = p.model || ''; p.keyG = ''; p.modelG = ''; }
   return p;
