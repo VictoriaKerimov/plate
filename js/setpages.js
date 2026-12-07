@@ -309,7 +309,7 @@ function calPopup(){
     const drawBody = () => {
       body.innerHTML = '';
       if (d.src === 'own'){
-        body.append(rulerInput({ min: 800, max: 6000, step: 50, major: 500, value: Math.round(d.own / 50) * 50, unit: 'kcal a day', label: 'Daily calories', big: true, onChange: x => { d.own = x; showLive(); } }));
+        body.append(rulerInput({ min: 800, max: 6000, step: 1, value: Math.round(d.own), unit: 'kcal a day', label: 'Daily calories', big: true, onChange: x => { d.own = x; showLive(); } }));
       } else {
         const moving = g.type === 'lose' || g.type === 'gain';
         body.append(h('div', { class: 'rl-lbl' }, h('span', { text: 'Goal' })),
@@ -430,7 +430,7 @@ function waterGoalSheet(){
       const r = cleanCups(cupDraft(P()), Math.round(v)); if (r.err) return err(r.err);
       err(''); profile.waterGoal = Math.round(v); save();
     };
-    const rl = volRuler(P().waterGoal || 64, put, { min: 20, max: 300, ozStep: 5, mlStep: 100, label: 'Daily water goal', big: true });
+    const rl = volRuler(P().waterGoal || 64, put, { min: 20, max: 300, ozStep: 1, mlStep: 10, label: 'Daily water goal', big: true });
     const r = h('button', { type: 'button', class: 'rec', text: `Recommended: ${volText(rec)}` });
     r.onclick = () => { rl.setValue(isMetric() ? Math.round(rec * 29.5735 / 100) * 100 : Math.round(rec / 5) * 5); };
     el.append(rl, r);
@@ -505,7 +505,7 @@ function cheatSheet(){
   sheet('Cheat day', el => {
     const cs = f.cheat = cheatSet(), box = h('div');
     const extra = h('div', {}, h('p', { class: 'rl-cap', text: 'Extra calories' }),
-      rulerInput({ min: 100, max: 2000, step: 50, major: 500, value: cs.extra, unit: 'kcal', label: 'Extra calories', onChange: v => { cs.extra = v; save(); } }));
+      rulerInput({ min: 100, max: 2000, step: 10, value: Math.round(cs.extra / 10) * 10, unit: 'kcal', label: 'Extra calories', onChange: v => { cs.extra = v; save(); } }));
     extra.hidden = cs.mode !== 'higher';
     box.append(h('p', { class: 'rl-cap', text: 'What happens' }),
       chips([['higher', 'Higher goal'], ['none', 'No goal']], () => cs.mode, v => { if (v){ cs.mode = v; extra.hidden = v !== 'higher'; save(); } }, { label: 'What happens' }),

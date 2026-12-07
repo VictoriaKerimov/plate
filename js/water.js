@@ -151,7 +151,7 @@ function cupEditor(box, state, part){
     const row = mk('div', 'conrow');
     const nm = mk('input'); nm.type = 'text'; nm.maxLength = 20; nm.value = m.name; nm.placeholder = 'Name'; nm.setAttribute('aria-label', 'Main container name'); nm.oninput = () => { m.name = nm.value; };
     /* Size on the ruler input (spec 2b): step 1 oz, or 10 ml in metric. */
-    const oz = volRuler(m.oz || 16, v => { m.oz = v; }, { min: 1, max: 128, ozStep: 1, mlStep: 10, label: 'Main container size' });
+    const oz = volRuler(m.oz || 16, v => { m.oz = v; }, { min: 1, max: 128, ozStep: 1, mlStep: 5, label: 'Main container size' });
     row.append(nm);
     if (part !== 'extra') box.append(...(part ? [] : [mk('span', 'lbl', 'Main container'), mk('p', 'hint tight', 'The Water card on Home is drawn with this.')]), types, row, oz);
     if (part === 'main') return;
@@ -181,7 +181,7 @@ function cupEditor(box, state, part){
     const r = mk('div', 'conrow edit');
     const nm = mk('input'); nm.type = 'text'; nm.maxLength = 20; nm.value = c.name; nm.placeholder = 'Name'; nm.setAttribute('aria-label', 'Container name');
     let size = num(c.oz) || 8;
-    const oz = volRuler(size, v => { size = v; }, { min: 1, max: 128, ozStep: 1, mlStep: 10, label: 'Container size' });
+    const oz = volRuler(size, v => { size = v; }, { min: 1, max: 128, ozStep: 1, mlStep: 5, label: 'Container size' });
     const ok = mk('button', 'btn sm primary', 'Save'); ok.type = 'button';
     const err = mk('p', 'hint err');
     ok.onclick = () => {

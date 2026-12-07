@@ -198,7 +198,7 @@ $('#lgStar').onclick = () => {
 $('#lgGoalEdit').onclick = () => { if (window.openCalSheet) openCalSheet(); };
 $('#lgMealEdit').onclick = () => editMeal();
 /* anything edited on top (a food, the calorie goal) redraws this page when it closes */
-['#edit', '#sxEdit'].forEach(s => { const x = $(s); if (x) x.addEventListener('close', () => { if (D.open && cur) setTimeout(() => draw(false)); }); });
+['#miDlg', '#sxEdit'].forEach(s => { const x = $(s); if (x) x.addEventListener('close', () => { if (D.open && cur) setTimeout(() => draw(false)); }); });
 
 /* ---- "..." menu ---- */
 function menu(on){ MENU.hidden = !on; $('#lgMore').setAttribute('aria-expanded', String(on)); }
