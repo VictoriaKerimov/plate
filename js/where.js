@@ -2,7 +2,7 @@
    A pill in the top row says where the person is eating and decides whether dining hall food is used.
    It fills itself in from the phone's location (compared with the halls on the phone, nothing kept),
    can be changed by hand for the rest of that logging session, and never blocks logging.
-   Backup: an iPhone Shortcut that returns "lat,lng" (run only from a tap). */
+   Backup: an iPhone Shortcut that copies "lat,lng" (run only from a tap on the pill). */
 (function(){
 const LIMIT = 5000, NEAR = 200, ROUGH = 500, PENDING = 'plate.locPending';
 const ws = { hall: null, state: 'idle', manual: false, err: '', wait: null };   // hall: id | 'none' | null (unknown)
@@ -80,56 +80,67 @@ function drawSheet(){
   halls().forEach(h => row(shortName(h.id), ws.hall === h.id, pick(h.id)));
   row('Not at a dining hall', ws.hall === 'none', pick('none'));
   row(ws.state === 'finding' ? 'Finding you...' : 'Use my location', false, () => { ws.manual = false; locate(); }, 'pin');
-  if (scName()) row('Use my shortcut', false, runShortcut, 'pin');
   const n = $('#whereNote2'); n.textContent = ws.err ? ERR[ws.err] || '' : ''; n.hidden = !ws.err;
 }
-document.querySelectorAll('[data-where]').forEach(b => b.onclick = () => { drawSheet(); dlg.showModal(); });
+function openSheet(){ drawSheet(); if (!dlg.open) dlg.showModal(); }
+/* With a Location shortcut set, a tap on the pill runs it at once; pressing and holding (~400ms) opens the hall
+   list instead. Without one, a tap opens the hall list. */
+document.querySelectorAll('[data-where]').forEach(b => {
+  let t = 0, held = false;
+  const cancel = () => clearTimeout(t);
+  b.addEventListener('pointerdown', () => { held = false; cancel(); if (!scName()) return; t = setTimeout(() => { held = true; if (window.fx) fx.tick(); openSheet(); }, 400); });
+  b.addEventListener('pointerup', cancel); b.addEventListener('pointerleave', cancel); b.addEventListener('pointercancel', cancel);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.onclick = () => { cancel(); if (held){ held = false; return; } if (scName()) runShortcut(); else openSheet(); };
+});
 
-/* ---- the Shortcut backup ---- */
-const base = () => location.href.split(/[?#]/)[0];
+/* ---- the Shortcut backup ----
+   Runs shortcuts://run-shortcut?name=... and nothing else: no x-callback and no web address to come back to (a link
+   always opens a separate Safari copy of Plate, never the Home Screen app). The shortcut copies "lat,lng"; the person
+   comes back by the "< Plate" link or the app switcher, and one tap on the banner pastes it. */
 function runShortcut(){
   const name = scName(); if (!name) return;
   const desc = $('#descDlg'), cam = $('#camDlg');
   store.set(PENDING, { t: Date.now(), screen: cam.open && !desc.open ? 'cam' : 'desc', text: $('#descText').value || '' });
-  const cb = k => encodeURIComponent(base() + '?loc=' + k);
-  location.href = `shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent(name)}&x-success=${cb('ok')}&x-cancel=${cb('cancel')}&x-error=${cb('error')}`;
+  location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
 }
 const parseLL = t => {
   const m = String(t || '').trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/); if (!m) return null;
   const lat = +m[1], lng = +m[2];
   return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 ? { lat, lng } : null;
 };
+const banner = $('#locPaste'), safari = $('#locSafari');
+/* the banner sits in whatever is on top (an open dialog covers anything under it) */
+function showBanner(n){ const top = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (n.parentNode !== top) top.append(n); n.hidden = false; }
+/* ll = coordinates from the clipboard, or null when the shortcut failed. */
 function resume(ll){
-  const p = store.get(PENDING, null); localStorage.removeItem(PENDING); $('#locPaste').hidden = true;
+  const p = store.get(PENDING, null); localStorage.removeItem(PENDING); banner.hidden = true;
   if (ll){ useCoords(ll.lat, ll.lng); ws.manual = true; }
-  else { ws.err = ws.err || 'timeout'; ws.state = 'set'; }
-  const screen = p && p.screen;
-  if (screen === 'cam' && window.openCamera){ openCamera(true); }
-  else if (screen === 'desc' && window.openDescribe){ openDescribe(true); $('#descText').value = p.text || ''; $('#descText').dispatchEvent(new Event('input')); }
+  else { ws.hall = null; ws.err = ws.err || 'timeout'; ws.state = 'set'; }
+  const screen = p && p.screen, desc = $('#descDlg'), cam = $('#camDlg');
+  if (screen === 'cam' && window.openCamera && !cam.open){ openCamera(true); }
+  else if (screen === 'desc' && window.openDescribe && !desc.open){ openDescribe(true); $('#descText').value = p.text || ''; $('#descText').dispatchEvent(new Event('input')); }
   paint();
+  /* the shortcut failed, or it worked but no hall is within 200 m: the hall list opens once to pick by hand */
+  if (!ll || ws.hall === 'none') setTimeout(openSheet, 150);
 }
 const standalone = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 function checkReturn(){
-  const q = new URLSearchParams(location.search), loc = q.get('loc');
   const pending = store.get(PENDING, null), fresh = pending && Date.now() - pending.t < 120000;
-  if (loc){
-    const ll = parseLL(q.get('result'));
-    history.replaceState(null, '', base() + location.hash);
-    if (!pending && !standalone()){ homeMsg('Open Plate from your home screen to finish'); return; }   // came back in a Safari tab
-    if (ll) return resume(ll);
-    if (loc !== 'ok'){ localStorage.removeItem(PENDING); return resume(null); }
-  }
-  if (fresh) $('#locPaste').hidden = false;   // no result came back: offer the clipboard
-  else if (pending) localStorage.removeItem(PENDING);
+  if (!fresh){ if (pending) localStorage.removeItem(PENDING); return; }
+  if (!standalone()){ showBanner(safari); return; }   // opened in a Safari tab: say so, leave the clipboard alone
+  showBanner(banner);
 }
 function homeMsg(t){ if (typeof homeToast === 'function') homeToast(t); }
-$('#locPaste').onclick = async () => {
+$('#locPasteGo').onclick = async () => {
   let ll = null;
-  try { ll = parseLL(await navigator.clipboard.readText()); } catch {}
-  if (!ll){ homeMsg('That isn’t a location. Run the shortcut again.'); return; }
+  try { ll = parseLL(await navigator.clipboard.readText()); } catch {}   // only from this tap; iOS shows its Paste bubble
+  if (!ll){ homeMsg('That didn’t look like a location. Run the shortcut again.'); resume(null); return; }
   resume(ll);
 };
+$('#locPasteX').onclick = () => resume(null);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReturn(); });
+window.addEventListener('pageshow', checkReturn);
 
 /* Settings: the shortcut name and its guide; the guessing switch defaults to on */
 

@@ -3,7 +3,8 @@
    a time: weight change = (the baseline goal at that weight - maintenance at that weight) x 7 / 3,500 lb. Calculated
    goals follow the plan (a straight line at the pace); My own number keeps the typed calories, so the line flattens.
    It stops at the target for Lose and Gain. Left of "Now" the last 3 weekly averages are drawn in ink. When the line
-   is longer than about 26 weeks the chart scrolls sideways with a thumb bar and a "Now" button. Tap to read a point.
+   is longer than about 26 weeks the chart scrolls sideways with a thumb bar and a "Now" button. Tap, or press and hold
+   and drag, to read a week.
    Drawn as plain SVG, no chart library. Workouts and cheat days are ignored. */
 (function(){
 const NS = 'http://www.w3.org/2000/svg', WK = 7 * 864e5, VIEW_WEEKS = 26, H = 200, PAD_T = 22, PAD_B = 26, YW = 44;
@@ -156,7 +157,9 @@ function predictCard(){
           setTimeout(() => { line.style.strokeDasharray = ''; line.style.strokeDashoffset = ''; line.style.transition = ''; }, 650); })); }
     }
 
-    /* reading a point: the logged line left of now, the prediction right of it */
+    /* Inspect a week: weekly columns (invisible), a tinted band, a guide line, a dot on the line and a label.
+       Tap places it; press and hold (~350ms, finger still) starts inspect mode, which locks the chart's and the
+       page's scrolling while the finger is down; dragging moves it column by column; near an edge it scrolls. */
     const valueAt = t => {
       const src = t <= now ? [...past, { t: now, lb: f.start }] : f.pts;
       if (!src.length || t < src[0].t - WK / 2 || t > src[src.length - 1].t + WK / 4) return null;
@@ -164,21 +167,76 @@ function predictCard(){
       for (let i = 1; i < src.length; i++) if (t <= src[i].t){ const a = src[i - 1], b = src[i]; return a.lb + (b.lb - a.lb) * (t - a.t) / (b.t - a.t || 1); }
       return src[src.length - 1].lb;
     };
-    const mark = cx => {
-      const t = t0 + (cx - 8) / (W - 24) * (t1 - t0), v = valueAt(t);
-      if (v == null){ clear(); return; }
-      const x = X(t), y = Y(v);
-      mk.setAttribute('x1', x); mk.setAttribute('x2', x); mk.style.display = ''; mdot.setAttribute('cx', x); mdot.setAttribute('cy', y); mdot.style.display = '';
-      tip.innerHTML = `${md(t)} · <b>${wtTxt(v)}</b> <small>${t <= now ? 'Logged avg' : 'Predicted'}</small>`; tip.hidden = false;
-      const vx = x - sc.scrollLeft + YW; tip.style.left = Math.max(YW, Math.min(wrap.clientWidth - tip.offsetWidth - 4, vx - tip.offsetWidth / 2)) + 'px';
+    const colW = X(now + WK) - X(now);
+    const band = sv('rect', { y: PAD_T - 8, height: H - PAD_B - PAD_T + 8, width: colW, rx: 6, class: 'pr-colband' }); band.style.display = 'none';
+    svg.insertBefore(band, svg.firstChild);
+    let col = null;
+    const colOf = cx => {
+      const t = t0 + (cx - 8) / (W - 24) * (t1 - t0), i = Math.round((t - now) / WK);
+      const ti = Math.max(t0, Math.min(t1, now + i * WK));
+      return valueAt(ti) == null ? null : { i, t: ti };
     };
-    const clear = () => { mk.style.display = 'none'; mdot.style.display = 'none'; tip.hidden = true; };
-    const cxOf = e => e.clientX - svg.getBoundingClientRect().left;
-    let down = null;
-    svg.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; if (!scrolls && e.pointerType !== 'touch') mark(cxOf(e)); });
-    svg.addEventListener('pointermove', e => { if (!down || scrolls) return; if (Math.abs(e.clientX - down.x) > 4 && Math.abs(e.clientX - down.x) > Math.abs(e.clientY - down.y)) mark(cxOf(e)); });
-    svg.addEventListener('pointerup', e => { if (down && Math.abs(e.clientX - down.x) < 8 && Math.abs(e.clientY - down.y) < 8) mark(cxOf(e)); down = null; });
-    svg.addEventListener('pointercancel', () => { down = null; });
+    const mark = (cx, fingerY) => {
+      const c = colOf(cx); if (!c){ clear(); return false; }
+      const changed = !col || col.i !== c.i; col = c;
+      const v = valueAt(c.t), x = X(c.t), y = Y(v);
+      band.setAttribute('x', x - colW / 2); band.style.display = '';
+      mk.setAttribute('x1', x); mk.setAttribute('x2', x); mk.style.display = ''; mdot.setAttribute('cx', x); mdot.setAttribute('cy', y); mdot.style.display = '';
+      tip.innerHTML = `${md(c.t)} · <b>${wtTxt(v)}</b> <small>· ${c.t < now - 36e5 ? 'Logged average' : c.i === 0 ? 'Now' : 'Predicted'}</small>`; tip.hidden = false;
+      const vx = x - sc.scrollLeft + YW, th = tip.offsetHeight || 26;
+      let top = y - 14 - th; if (fingerY != null) top = Math.min(top, fingerY - 56 - th);
+      if (top < -34) top = y + 14;   // no room above: below the dot
+      tip.style.top = top + 'px';
+      tip.style.left = Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, vx - tip.offsetWidth / 2)) + 'px';
+      return changed;
+    };
+    const clear = () => { col = null; band.style.display = 'none'; mk.style.display = 'none'; mdot.style.display = 'none'; tip.hidden = true; };
+    const cxOf = clientX => clientX - svg.getBoundingClientRect().left, fyOf = clientY => clientY - wrap.getBoundingClientRect().top;
+    const page = () => wrap.closest('.sx-scroll');
+    /* mouse and pen: a click places the marker */
+    svg.addEventListener('click', e => { if (e.pointerType === 'touch' || touched) return; mark(cxOf(e.clientX)); });
+    /* touch: tap, or press and hold for inspect mode */
+    let touched = false, hold = 0, st = null, inspect = false, edgeRaf = 0, lastX = 0, lastY = 0;
+    const stopEdge = () => { cancelAnimationFrame(edgeRaf); edgeRaf = 0; };
+    const edge = () => {
+      stopEdge(); if (!inspect || !scrolls) return;
+      const r = sc.getBoundingClientRect(), dir = lastX < r.left + 32 ? -1 : lastX > r.right - 32 ? 1 : 0; if (!dir) return;
+      let prev = performance.now();
+      const step = now2 => { if (!inspect) return; const dt = (now2 - prev) / 1000; prev = now2; sc.scrollLeft += dir * 120 * dt; if (mark(cxOf(lastX), fyOf(lastY)) && window.fx) fx.tick(); edgeRaf = requestAnimationFrame(step); };
+      edgeRaf = requestAnimationFrame(step);
+    };
+    const end = () => {
+      clearTimeout(hold); stopEdge();
+      if (inspect){ inspect = false; wrap.classList.remove('inspect'); const pg = page(); if (pg) pg.classList.remove('pr-lock'); }
+      st = null;
+    };
+    svg.addEventListener('touchstart', e => {
+      touched = true; if (e.touches.length > 1){ end(); return; }
+      const t = e.touches[0]; st = { x: t.clientX, y: t.clientY, moved: false }; lastX = t.clientX; lastY = t.clientY;
+      clearTimeout(hold);
+      hold = setTimeout(() => {
+        if (!st || st.moved) return;
+        inspect = true; wrap.classList.add('inspect'); const pg = page(); if (pg) pg.classList.add('pr-lock');
+        if (window.fx) fx.tick();
+        mark(cxOf(lastX), fyOf(lastY)); edge();
+      }, 350);
+    }, { passive: true });
+    const onMove = e => {
+      if (!st) return;
+      const t = e.touches[0]; lastX = t.clientX; lastY = t.clientY;
+      if (inspect){ e.preventDefault(); if (mark(cxOf(lastX), fyOf(lastY)) && window.fx) fx.tick(); edge(); return; }
+      if (Math.abs(t.clientX - st.x) > 8 || Math.abs(t.clientY - st.y) > 8){ st.moved = true; clearTimeout(hold); }
+    };
+    svg.addEventListener('touchmove', onMove, { passive: false });
+    /* the page's own scroller must not move either while inspecting */
+    const pg0 = page(); if (pg0 && !pg0._prLock){ pg0._prLock = true; pg0.addEventListener('touchmove', e => { if (pg0.classList.contains('pr-lock')) e.preventDefault(); }, { passive: false }); }
+    svg.addEventListener('touchend', () => {
+      const tap = st && !st.moved && !inspect; end();
+      if (tap){ if (col && col.i === (colOf(cxOf(lastX)) || {}).i) clear(); else mark(cxOf(lastX)); }
+    });
+    svg.addEventListener('touchcancel', end);
+    /* a tap outside the chart clears the marker */
+    document.addEventListener('pointerdown', e => { if (col && wrap.isConnected && !wrap.contains(e.target)) clear(); }, true);
 
     /* scrolling: thumb bar in step with the chart, opens with Now a third from the left */
     bar.hidden = !scrolls;
@@ -187,7 +245,7 @@ function predictCard(){
       const max = W - viewW, tw = track.clientWidth, thw = Math.max(36, tw * viewW / W);
       thumb.style.width = thw + 'px'; thumb.style.transform = `translateX(${max > 0 ? sc.scrollLeft / max * (tw - thw) : 0}px)`;
       const nx = X(now) - sc.scrollLeft; nowB.hidden = nx >= 0 && nx <= viewW;
-      if (!tip.hidden) clear();
+      if (!tip.hidden && !inspect) clear();
     };
     sc.addEventListener('scroll', sync, { passive: true });
     sc.scrollLeft = Math.max(0, X(now) - viewW / 3);
