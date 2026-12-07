@@ -79,12 +79,12 @@ All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.s
 | Speech bubble | `describe` | Describe |
 | Cloche | `dining` | Dining hall |
 | Star | `star` | favourites, the Favorites buttons |
-| Pencil | `pencil` | edit buttons (Started and Goal in Fasting) |
+| Pencil | `pencil` | edit buttons (Started and Goal in Fasting, the pet card in Settings), and the Request a change row |
 | Up and down arrows | `swap` | Calories eaten / left flip **and** the Change order button (the very same icon in both places) |
-| Trash can | `trash` | delete buttons (item, meal) |
-| Person | `person` | Settings: About you |
-| Four colour squares | `widgets` | Settings: Widgets |
-| Name tag | `name` | Settings: Name rows |
+| Trash can | `trash` | delete buttons (item, meal), Settings: Delete all my data and Delete current fast |
+| Person | `person` | Settings: Personal details |
+| Four colour squares | `widgets` | Settings: Home layout |
+| Name tag | `name` | Settings: Your name, and the pet's Name |
 | Birthday cake | `age` | Settings: Age |
 | Male and female sign | `sex` | Settings: Sex |
 | Ruler | `height` | Settings: Height |
@@ -94,24 +94,39 @@ All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.s
 | Leaf | `diet` | Settings: Diet style |
 | Warning triangle | `allergy` | Settings: Allergies |
 | Cupcake | `snack` | Settings: Snacks and dessert |
-| Chef hat | `chef` | Settings: Complexity scale |
-| Lightning bolt | `quick` | Settings: Simplicity scale |
+| Chef hat | `chef` | Settings: Complexity |
+| Lightning bolt | `quick` | Settings: Simplicity |
 | Two overlapping squares | `shortcut` | Settings: Location shortcut |
-| Crescent moon | `moon` | Settings: Night window |
-| Double arrow | `skip` | Settings: Skip tonight |
-| Water bottle | `bottle` | Settings: Main container |
-| Cup | `cup` | Settings: Secondary containers |
-| Flag | `flag` | Settings: Daily goal |
-| Smiley | `smile` | Settings: Personality |
+| Crescent moon | `moon` | Settings: Eating window |
+| Double arrow | `skip` | Settings: Skip tonight (in Eating window) |
+| Water bottle | `bottle` | Settings: Main container (in Water) |
+| Cup | `cup` | Settings: Secondary containers (in Water) |
+| Flag | `flag` | Settings: Daily goal (in Water) |
+| Smiley | `smile` | Settings: Personality (in the pet sheet) |
 | Heart | `heart` | Food quality widget |
-| Eye | `eye` | Settings: Show on Home switches |
-| Sparkles | `sparkle` | Settings: AI and API key, Provider |
-| Key | `key` | Settings: API key |
+| Eye | `eye` | Settings: reserved (Show on Home now uses each card's own icon) |
+| Sparkles | `sparkle` | Settings: AI and API key |
+| Key | `key` | the API key field inside AI and API key |
 | Arrow out of tray | `export` | Settings: Export |
 | Arrow into tray | `import` | Settings: Import |
-| Circular arrow | `reset` | Settings: Reset |
-| Target | `target` | Settings: Calorie goal row and the Calories widget |
-| Paw | `paw` | Settings: Pet |
+| Circular arrow | `reset` | Settings: Recalculate plan |
+| Target | `target` | Settings: Calories row |
+| Paw | `paw` | Settings: Animal row in the pet sheet |
+| Speaker with waves | `sound` | Settings: Sound effects |
+| Phone with vibration lines | `haptics` | Settings: Haptics |
+| Sun | `sun` | Settings: Theme |
+| Pulse line on a purple square | `activity` | Settings: Activity level |
+| Clipboard with checks | `training` | Settings: Training plan |
+| Thermometer | `thermo` | Settings: Warm-up and cool-down |
+| Ticket | `ticket` | Settings: Dining hall plan |
+| Open book | `book` | Settings: My recipes, Nutrition advice sources |
+| Bookmark | `bookmark` | Settings: Saved versions |
+| Info circle | `info` | Settings: App version |
+| Diagonal ruler | `ruler` | Settings: Measurement system |
+| Paint palette | `color` | pet card dress-up button: Color |
+| Top hat | `hat` | pet card dress-up button: Hat |
+| T-shirt | `costume` | pet card dress-up button: Costume |
+| Picture of a hill and sun | `background` | pet card dress-up button: Background |
 | Three dots | `more` | the "..." button on cards |
 | Green check | `check` | completed fasting, done states |
 | Cross | `close` | close buttons on pages and sheets |
@@ -185,14 +200,14 @@ Home is a **scrolling stack of cards** under the pet scene.
      - **No half-states.** The card in front is always either the full card (rounded on all four corners, nothing cut mid-line at the top) or just the 56px strip. Never a flat-topped card with a cut-off line of text at its top edge.
      - **Fallback that is better than glitching.** If a version of these rules cannot be made clean on iPhone, **turn pinning off** rather than ship flicker: cards then scroll normally, each card always paints its own rounded corners, and nothing pins or fades. Tell the owner you did this and why.
      - **How to test.** Screen-record at 60fps on a real iPhone as a home-screen web app, flick up and down very fast at the top, in the middle, at every card boundary and in the Data tab, then step through the video frame by frame. **No frame may show** a flat top edge, a half-cut line of text at a card's top, header text over body text, a stray white sliver, or a faded "+" with no card.
-- **Layout:** a **Change order** button sits at the very bottom of Home, directly above the Request a change link: a normal button in the standard white button style with the **`swap` icon, exactly the same icon (same shape, size and colour) as the Calories eaten / left flip**, not a drag handle or a different pair of arrows. Tapping it opens **Settings > Widgets > Change order** on the "Home cards" list, where the cards are dragged into order (see below). It appears only on Home. There is still no reorder control on the cards themselves.
+- **Layout:** a **Change order** button sits at the very bottom of Home, directly above the Request a change link: a normal button in the standard white button style with the **`swap` icon, exactly the same icon (same shape, size and colour) as the Calories eaten / left flip**, not a drag handle or a different pair of arrows. Tapping it opens **Settings > Home layout > Change order** on the "Home cards" list, where the cards are dragged into order (see below). It appears only on Home. There is still no reorder control on the cards themselves.
 - The logged-food list no longer appears on Home. It lives in the Data tab, grouped by meal.
-- **Fasting card (only if intermittent fasting is on):** one of the Home cards (default position: third, after Calories and Water), never directly under the pet. There is **no clock or dial**. The card contains: the label "Fasting"; a big elapsed timer counting up (HH:MM:SS, updating every second while Home is open); a **Started** time (day and time, with a pencil to edit it); a **Goal** time (start plus goal length); "Goal: 12h" with a "..." button that opens Settings > Widgets > Fasting; and a round **END** button inside a ring (exact look in **Fasting card look** below). With no fast running, the card shows the **Ready to start?** layout from that same section. The user starts and ends their own fasts, so there are no daily windows and nothing crosses midnight. Past the goal the timer keeps counting and the ring stays full, with one quiet line ("Goal reached"), no celebration and no warning. END works at any time with no judgement. Logging food during a fast is always allowed and shows one quiet line ("Logged during your fast"), with no streak, score or warning. Every finished fast is saved on the device (start, end, goal) for Trends. **Daily night window (optional, on top of the manual timer):** the user can also set a repeating nightly fast with a custom **start time** and **end time** (for example 9:00 PM to 7:00 AM, no presets), which can cross midnight. The manual timer above keeps working exactly as described. When the window is on, a fast is started automatically at the window's start time every day and ends at its end time. Work it out from timestamps, so if the app was closed the card still shows the right start, elapsed time and goal when it is opened. It appears on the same Fasting card with the same timer, Started and Goal rows, and END. With no fast running and the night window on, the "Should start in" row (see below) shows the time left until it starts. Rules: (1) END ends tonight's fast early and tomorrow's still starts as usual. (2) If a manual fast is already running when the window starts, keep it going and do not create a second one. (3) Settings > Widgets > Fasting holds the **Edit daily window** switch with its start and end time, the default fast length, **Skip tonight** and **Delete current fast**. (4) Eating is never blocked or flagged: logging food during the window is always allowed and shows only the one quiet line ("Logged during your fast"), with no warning, score or streak. (5) Scheduled fasts are saved like any other (start, end, goal) and tagged "daily". Hidden entirely if fasting is off. Use the app's own theme colours and neutral/accent only, never red (the one extra colour allowed is green for the completed-fasting ring).
+- **Fasting card (only if intermittent fasting is on):** one of the Home cards (default position: third, after Calories and Water), never directly under the pet. There is **no clock or dial**. The card contains: the label "Fasting"; a big elapsed timer counting up (HH:MM:SS, updating every second while Home is open); a **Started** time (day and time, with a pencil to edit it); a **Goal** time (start plus goal length); "Goal: 12h" with a "..." button that opens Settings at the Goals card (Fasting); and a round **END** button inside a ring (exact look in **Fasting card look** below). With no fast running, the card shows the **Ready to start?** layout from that same section. The user starts and ends their own fasts, so there are no daily windows and nothing crosses midnight. Past the goal the timer keeps counting and the ring stays full, with one quiet line ("Goal reached"), no celebration and no warning. END works at any time with no judgement. Logging food during a fast is always allowed and shows one quiet line ("Logged during your fast"), with no streak, score or warning. Every finished fast is saved on the device (start, end, goal) for Trends. **Daily night window (optional, on top of the manual timer):** the user can also set a repeating nightly fast with a custom **start time** and **end time** (for example 9:00 PM to 7:00 AM, no presets), which can cross midnight. The manual timer above keeps working exactly as described. When the window is on, a fast is started automatically at the window's start time every day and ends at its end time. Work it out from timestamps, so if the app was closed the card still shows the right start, elapsed time and goal when it is opened. It appears on the same Fasting card with the same timer, Started and Goal rows, and END. With no fast running and the night window on, the "Should start in" row (see below) shows the time left until it starts. Rules: (1) END ends tonight's fast early and tomorrow's still starts as usual. (2) If a manual fast is already running when the window starts, keep it going and do not create a second one. (3) Settings holds these: the **Eating window** row (Eating preferences card) has the daily night window switch with its start and end time and **Skip tonight**, and the **Fasting** row (Goals card) has the default fast length and **Delete current fast**. (4) Eating is never blocked or flagged: logging food during the window is always allowed and shows only the one quiet line ("Logged during your fast"), with no warning, score or streak. (5) Scheduled fasts are saved like any other (start, end, goal) and tagged "daily". Hidden entirely if fasting is off. Use the app's own theme colours and neutral/accent only, never red (the one extra colour allowed is green for the completed-fasting ring).
 - **Fasting card look.** A white card in the standard card style, with these two states.
   - **Running:** the small grey label "Fasting" at the top-left. Under it a huge bold timer, HH:MM:SS (about 56px, heavy weight, near-black, tabular digits). At the top-right a round **END** control about 86px wide (80% of the previous 108px; scale the ring thickness, progress dot and the END text down with it): a thick light-grey ring track, the progress toward the goal drawn on it in the accent colour, and a small accent dot marking the current progress point (it starts at 12 o'clock), with the word **END** in bold condensed capitals in the accent colour in the middle. Tapping it ends the fast. Below, two columns: **Started** (grey label) with the value in bold, for example "Sat, 2:31 PM", followed by a light-grey pencil icon that edits it, and **Goal** with its value in bold, for example "Sun, 6:31 AM", **also followed by a light-grey pencil icon** that edits the end time. Editing the end time changes the goal for this fast only (the goal length in the footer updates to match) and it must be after the start time. **Edit sheet (both pencils, Started and Goal):** the sheet has the question as a label, then **two separate boxes stacked or side by side: a Date box and a Time box**, each with its own small grey label ("Date", "Time"), instead of one combined date-and-time field. Use `<input type="date">` and `<input type="time">`, each styled as the same lavender rounded box, with `width: 100%`, `min-width: 0`, `max-width: 100%`, `box-sizing: border-box`, `-webkit-appearance: none` and `appearance: none`, and the text centred. **Nothing may stick out past the sheet's padding.** The native iOS date and time inputs ignore width unless set like this, and the current single box runs off the right edge of the screen. Check it on a real iPhone width. Then the Save button. Save combines the two into one moment.
     The default length in Settings does not change. The footer has "Goal: 16h" in grey on the left and the "..." button on the right.
   - **Not running:** the same label, then "**Ready to start?**" in the same huge size but in very light grey. At the top-right a round **START** button, the same size as the END control, a filled very light grey circle with **START** in bold dark capitals. If the night window is on, a **Should start in** row (grey label) with the time left in bold below it, for example "6h 58m", and nothing there if the window is off. Footer: "Goal: 16h" on the left and the "..." button on the right. Under the footer a thin divider, then a **Completed fasting** row: the grey label with the length of the most recent finished fast in bold ("16h 28m") and, on the right, **nothing, except a green check mark** (a green circle with a white check, about 48px wide) when that fast reached its goal. There is no ring, no partial ring and no empty circle at all when the goal was not reached, and no message either way. Hide the whole Completed row until a fast has finished.
-  - The goal length is changed in Settings > Widgets > Fasting (the "..." button, with the 12h, 16h, 18h and Custom chips), not on the card. Starting a fast uses the default length from setup unless it was changed there.
+  - The goal length is changed in Settings > Goals > Fasting (the "..." button, with the 12h, 16h, 18h and Custom chips), not on the card. Starting a fast uses the default length from setup unless it was changed there.
 - On opening the app with an active streak, play a full-page fire animation (phase 3). It must be skippable with a tap and auto-dismiss after a couple of seconds.
 
 ## 4b. Data tab
@@ -209,7 +224,7 @@ All macros live here. The Data tab is a scrolling page of **sections** that the 
 
 **Meal type:** every logged food has one meal type (breakfast, lunch, dinner or snack). The logging flow (section 8) suggests one from the time of day, and the user can change it when logging or later from the edit sheet. Foods already logged before this change get a meal type from the time they were logged. A snack logged during a fasting window is allowed and never flagged.
 
-**Rearranging:** there is **no "Edit layout" button in the Data tab**. It moves to **Settings > Widgets > Change order**, one screen with two lists, "Home cards" and "Data sections". In each list the user can drag items to reorder them (touch), use up and down arrows, and hide or show each one, with a "Reset to default" for each list. The layout is saved on the device and applies immediately. Dragging must work by touch on a phone. The Data tab itself has no page title and no edit controls: it opens straight onto its sections.
+**Rearranging:** there is **no "Edit layout" button in the Data tab**. It moves to **Settings > Home layout > Change order**, one screen with two lists, "Home cards" and "Data sections". In each list the user can drag items to reorder them (touch), use up and down arrows, and hide or show each one, with a "Reset to default" for each list. The layout is saved on the device and applies immediately. Dragging must work by touch on a phone. The Data tab itself has no page title and no edit controls: it opens straight onto its sections.
 
 ## 5. Setup flow (phase 1)
 
@@ -339,7 +354,7 @@ Rows and buttons for features that do not exist yet are hidden, not greyed out. 
 - **What it controls.** When a hall is selected, the AI is given that hall's menu for the meal and prefers matching menu items (these rows get the hall label, see My meal). When it is **"Not at a dining hall"**, the AI is **not** given any menu, the app never swaps in dining hall menu items, and foods come from the bundled food database or the AI (section 8c). The selected hall (or none) is saved with each food in the log as today. The same selection is used when the plus button on My meal returns to Describe.
 - **The pill hugs its text.** Right now there is a big empty gap between the end of the location text and the end of the button. The pill must be only as wide as its icon and label plus padding: `display: inline-flex; flex: 0 0 auto; width: fit-content; align-items: center; gap: 8px; padding: 0 16px 0 12px;`, never stretched to fill the row, no fixed or minimum width, and no extra space after the text. It sits at the right end of the top row. Only if the label is too long for the space next to the close button does it shorten with "..." (`max-width: calc(100% - 72px)`, `text-overflow: ellipsis`). The same applies to the pill on the camera. Check it with each label ("Finding you...", "The Y", "South Campus", "251 North", "Not at a dining hall", "Pick where you are").
 - **Location often fails in an iPhone home-screen web app, so make failure clear and recoverable.** The browser location call can hang with no prompt and never time out, and the Settings switch for guessing is the first thing to check. So: (1) wrap the call so it **gives up after 5 seconds** itself (do not rely on the browser's own timeout), (2) when it fails, say why in the "Where are you?" sheet under the rows: "Location is blocked for Plate. On your iPhone open Settings > Privacy & Security > Location Services > Safari Websites and choose While Using the App, with Precise Location on." (or "Couldn't get your location right now" for a timeout), (3) run the location request from the person's tap (opening Describe or Scan, or tapping "Use my location") so iOS is willing to show its prompt, and (4) never fail silently.
-- **Backup: run an iPhone Shortcut.** In Settings > Food add a row **"Location shortcut"**: one text field for the name of a Shortcut the user made (empty = off) and a **"How to make it"** row that opens a short numbered guide: 1) open the Shortcuts app, tap +, name it (for example "Plate location"); 2) add **Get Current Location**; 3) add **Text** and put **Latitude** then a comma then **Longitude** of the Current Location in it (tap the Current Location variable and pick each property), so the text looks like `38.9869,-76.9426`; 4) add **Copy to Clipboard** with that Text, and finish (the text is also the shortcut's result); 5) type the same name in Plate. When a name is set:
+- **Backup: run an iPhone Shortcut.** In Settings > UMD dining add a row **"Location shortcut"**: one text field for the name of a Shortcut the user made (empty = off) and a **"How to make it"** row that opens a short numbered guide: 1) open the Shortcuts app, tap +, name it (for example "Plate location"); 2) add **Get Current Location**; 3) add **Text** and put **Latitude** then a comma then **Longitude** of the Current Location in it (tap the Current Location variable and pick each property), so the text looks like `38.9869,-76.9426`; 4) add **Copy to Clipboard** with that Text, and finish (the text is also the shortcut's result); 5) type the same name in Plate. When a name is set:
   - A **"Use my shortcut"** row (with the `pin` icon) is added to the "Where are you?" sheet, and when the browser location fails the pill says **"Tap to locate"** instead of "Pick where you are". The shortcut is never started automatically, because it switches to the Shortcuts app; only on that tap.
   - **Running it:** save what the person was doing (Describe text, which screen, which flow) so nothing is lost, then open `shortcuts://x-callback-url/run-shortcut?name=<url-encoded name>` with `x-success`, `x-cancel` and `x-error` set to Plate's own address (the page's current URL without any query) plus `?loc=ok`, `?loc=cancel` or `?loc=error`. Do not send any input or any app data to the shortcut.
   - **Coming back:** when Plate loads or becomes visible again with a `result` parameter (Shortcuts adds the shortcut's text output as `result`), read it, remove the parameters from the address with `history.replaceState`, and continue. If there is no `result` but the person was just sent to the shortcut (within the last 2 minutes), show a small banner **"Tap to paste your location"**; tapping it reads the clipboard (iOS asks for the paste confirmation) and uses it. Accept only text that is exactly two numbers separated by a comma, latitude between -90 and 90 and longitude between -180 and 180; ignore anything else.
@@ -440,7 +455,7 @@ The AI and the Adjust item page need a real database behind them, because AI-onl
   - **Adjust item page:** the list and the search box are powered by the database (section 8).
   - **Units:** the unit toggle in the item sheet comes from the food's USDA portion list (for example Breasts, Cups, Slices) plus ounces or grams. Switching units keeps the same weight.
   - **The Data tab and the food log** show database foods the same as any other food.
-- **Labels:** database foods show a small grey "USDA" tag in the item sheet. AI-only foods show "Estimated". Dining hall foods show the hall's name. The Settings home page footer carries the plain line "Nutrition data: USDA FoodData Central" (section 11b).
+- **Labels:** database foods show a small grey "USDA" tag in the item sheet. AI-only foods show "Estimated". Dining hall foods show the hall's name. The Settings page footer carries the plain line "Nutrition data: USDA FoodData Central" (section 11b).
 - **Pictures:** foods will get **real photos, added later** (no cartoon drawings). Build the picture slot now so photos can be dropped in without code changes: each food has an optional picture looked up first by its own id in `img/foods/<id>.jpg`, then by its category in `img/foods/category-<category>.jpg`, then the neutral lavender placeholder circle with the `dining` icon. Photos are square, 256 by 256px or smaller, JPEG or WebP, shown as 56px circles in lists and 104px circles in the item sheet, always cropped to a circle with `object-fit: cover`. Use only photos the owner supplies or that are properly licensed. Never hotlink an image from another site and never use Open Food Facts photos for generic foods. Missing pictures must never cause a broken-image icon: check that the file exists (list the available picture ids in `data/food-images.json`) before showing it.
 - **Barcode scanning (later, not in the current phase; the button itself is built now and shows "coming later" until this feature exists).** It lives inside Scan food: the **barcode button on the right of the camera's bottom bar**, opposite the gallery button, with the shutter between them. Tapping it swaps the plate circle for a wide **barcode frame** (rounded rectangle) with the hint "Point at a barcode"; the shutter is replaced by nothing (barcodes are read automatically when they are in frame) and the barcode button turns into a **plate** button that goes back to the plate view. When a barcode is read, look the product up in the free **Open Food Facts** API and open the same **My meal sheet** (section 8) with that one product (its name, serving size, and calories and macros per serving), editable like any other food. Make one lookup per real scan (their rule), never bulk requests, show "Nutrition data: Open Food Facts" with the product, and if the product is not found say "We could not find this product" with buttons **Try again** and **Describe it** (opens Describe). Open Food Facts photos may be shown for the scanned product only, credited under their share-alike license. Reading barcodes may need a small scanning library on iPhone as a home-screen web app, so test it on a real phone first. Camera permission handling is the same as for photos.
 
@@ -482,52 +497,122 @@ All meal prep lives here only.
 
 ## 11b. Settings (change to phase 1)
 
-Redesign Settings in the same style as the rest of the app.
+Settings is **one scrolling page of cards**, not a list of buttons that open other pages. It replaces the earlier section-button and Widgets design completely (remove the Widgets pages, the per-section pages and the profile card). Rows that need more than a switch open a small bottom sheet or, for longer ones, a page that slides in from the right.
 
-- **Settings is a menu of buttons, one per section, not one long page.** The gear on the Home pet scene opens the **Settings home page**: a back arrow (to Home), the title **Settings**, a profile card at the top (the pet and the name), then a vertical list of big full-width white buttons, one per section, each about 72px tall with 28px corners, a round lavender circle at the left holding the section's cartoon icon, the section name in bold, one short grey **current value** at the right (for example "5 widgets", "Foxy"; no sentences) and a small right chevron (the `back` icon turned to point right). In this order:
+**Always light.** Settings (and every screen) stays in **light mode**. There is no dark mode to build. The Home scene's day and night art keeps following the time of day exactly as it does now; the Theme row below is a separate thing and does not touch it.
 
-  | Button | Icon | Opens |
-  |---|---|---|
-  | About you | `person` | name, age, sex, height, weight |
-  | **Widgets** | `widgets` | everything about the Home cards (below) |
-  | Food | `meals` | meals per day, snacks and dessert, Guess dining hall from location, Location shortcut |
-  | Pet | `paw` | animal, name, personality |
-  | AI and API key | `sparkle` | provider, API key and its help link |
-  | Data | `data` | export, import, reset |
+**The page.**
+- A back arrow at the top left (to wherever Settings was opened from, usually Home) and the title **Settings** centred. Swiping from the left edge also goes back. The page background is a very light grey-lavender (about `#eeedf5`), the title bar is on it, and the cards are white.
+- Below the title, in order, these cards: **Pet**, **Goals**, **Activity**, **Eating preferences**, **UMD dining**, **Application**, **About you**, **Support**, **Other**. Cards are the standard white card from section 2b (28px radius, 12px gap between cards). Each card has a small grey label at the top left (the card's name, except the Pet card, which has none), then its rows.
+- **Every row** is about 64px tall: a round 40px lavender circle with the row's icon from section 2c at the left, the label in bold (17px), then at the right either its current value in lighter grey, a switch, or nothing, and a small grey right chevron (the `back` icon turned to point right) when the row opens something. Rows are separated by a thin straight hairline that starts at the label (not under the icon) and runs to the right padding, with **no hairline after the last row** and no curved or rounded ends on it. Tap feedback is a brief light highlight only; no focus ring may stay behind after a tap. Values never wrap onto two lines unless they are two real values (for example the eating window).
+- Changes save at once (no Save button) and the value shown on the row updates. No row has a subtitle or helper paragraph. The only helper text allowed is where a mistake would be costly (Delete all my data, the API key link).
+- **Footer:** a small centred grey line at the very bottom, "Nutrition data: USDA FoodData Central", with room above the bottom of the screen.
+- Switches use the app's accent colour when on.
 
-- **Widgets (new; replaces the old Layout, Goals and plan, Fasting and Water buttons).** "Widgets" is what the person calls the Home cards, so every setting that belongs to a card lives under its card here. The Widgets page has, at the top, a button **Change order** (`swap` icon, the same icon as on Home) that opens the order page (two lists, "Home cards" and "Data sections", with drag, up and down arrows, hide or show and "Reset to default", as in section 3). Under it one big button per widget, same style as above, each with its icon, its name, and at the right a small grey **On** or **Off** (for the ones that can be hidden):
+**1. Pet card (the first card, no label).**
+- A card about 260px tall showing the **user's own pet in its excited mood** (same art and animation as Home, section 6) big, in the Home scene's colours as the card's background (it follows day and night like the Home scene). The pet is **not** tapped or petted here.
+- The **pet's name sits in the very top-left corner** of the card as small bold text on a soft white pill. In the **top-right corner** a small round **pencil** button (`pencil` icon, about 36px, with a 44px tap area). Tapping the pencil opens a bottom sheet titled with the pet's name, with three rows: **Animal** (`paw`, value is the species, opens the six animals to pick from with each one's picture), **Name** (`name`, a text field) and **Personality** (`smile`, cheerful, chill or sassy). The sheet saves at once and the card behind it updates (the pet and name change straight away).
+- Along the **bottom edge inside the card**, a row of **four round icon buttons with no words**: **Color** (`color`), **Hat** (`hat`), **Costume** (`costume`) and **Background** (`background`), each about 48px with a white circle behind the icon, evenly spaced and centred. Give each an accessible name for screen readers. They do nothing yet: tapping one shows the small friendly "Coming later" message in the same style as the shop's. (They are built properly in phase 3, section 11.)
 
-  | Widget | Icon | Its page holds |
-  |---|---|---|
-  | Calories | `target` | calorie goal, macros, pace, smart plan switch |
-  | Water | `water` | main container, secondary containers, daily goal, Show on Home |
-  | Fasting | `fasting` | fast length (four chips **12h, 16h, 18h and Custom**, Custom takes a number of hours), the daily night window, Skip tonight, Delete current fast, Show on Home |
-  | Food quality | `heart` | diet style, allergies, complexity scale, simplicity scale, Show on Home |
-  | Weight | `weight` | latest weight, Show on Home |
+**2. Goals card.**
 
-  Calories has no Show on Home switch (it always shows). New widgets added in later phases (Meal plan, Calories left to burn) get their own button here the same way.
-- **Tapping any button opens a page with only that section's settings.** The page has a back arrow (to the page it came from, which stays where it was), the section's icon and name as a large title, and then its rows in standard white cards, each row a label at the left and its value or switch at the right. Nothing from another section appears. Changes save at once (no Save button) and the value on the page before updates. Swiping from the left edge goes back like the back arrow. Pages slide in from the right and back out to it, quickly (about 250ms). Reset in Data is the only coral item and always asks a second tap to confirm.
-- **Every setting row has its own picture.** Each row starts with a round 40px lavender circle holding a cartoon icon from section 2c (the whole set, no emoji), then the label, then the value or switch at the right. Use exactly these:
+| Row | Icon | Value at right | Opens |
+|---|---|---|---|
+| Calories | `target` | "2,004 kcal" | the Calorie goal screen from setup (typed or estimated from height and weight) |
+| Macros | `macros` | the grams, for example "331/45/70 g" | the macro goals screen from setup |
+| Fasting | `fasting` | "16h", or "Off" | a sheet: an **Intermittent fasting** switch (turning it on shows the Fasting card on Home), the fast length as four chips **12h, 16h, 18h and Custom** (Custom takes a number of hours), and **Delete current fast** (`trash`, asks a second tap) when a fast is running |
+| Water | `water` | the daily goal, "85 oz" | a page: main container (`bottle`), secondary containers (`cup`) and daily goal (`flag`), the same screens the setup flow uses |
+| Weight | `weight` | the latest weight | the weight entry sheet (typing a new number logs today's weight) |
+| Pace | `pace` | the pace in words, as setup shows it | the pace screen from setup, with the safe-pace limit from section 2 |
+| Smart plan | `smart` | a switch | nothing, it is a switch (on by default, see **Smart plan** below) |
+| Recalculate plan | `reset` | nothing, no chevron | asks one confirming tap, then redoes the calorie, macro and water goals from the current About you answers |
 
-  | Page | Row: icon |
-  |---|---|
-  | About you | Name: `name`, Age: `age`, Sex: `sex`, Height: `height`, Weight: `weight` |
-  | Calories | Calorie goal: `target`, Macros: `macros`, Pace: `pace`, Smart plan: `smart` |
-  | Water | Main container: `bottle`, Secondary containers: `cup`, Daily goal: `flag`, Show on Home: `eye` |
-  | Fasting | Fast length: `fasting`, Night window: `moon`, Skip tonight: `skip`, Delete current fast: `trash`, Show on Home: `eye` |
-  | Food quality | Diet style: `diet`, Allergies: `allergy`, Complexity scale: `chef`, Simplicity scale: `quick`, Show on Home: `eye` |
-  | Weight | Latest weight: `weight`, Show on Home: `eye` |
-  | Food | Meals per day: `meals`, Snacks and dessert: `snack`, Guess dining hall from location: `pin`, Location shortcut: `shortcut` |
-  | Pet | Animal: `paw`, Name: `name`, Personality: `smile` |
-  | AI and API key | Provider: `sparkle`, API key: `key` |
-  | Data | Export: `export`, Import: `import`, Reset: `reset` |
-  | Widgets (page) | Change order: `swap`, Calories: `target`, Water: `water`, Fasting: `fasting`, Food quality: `heart`, Weight: `weight` |
-- **No explanations.** Labels must be self-explanatory, so do not add subtitles, descriptions or helper paragraphs to rows. The only helper text allowed is where a mistake would be costly (reset or delete data, and the API key link).
-- **Footer:** a small centred grey line at the bottom of the Settings home page, "Nutrition data: USDA FoodData Central".
-- **Shared screens:** each page is the same screen the setup flow uses for that group, with the same code, so a change in one is a change in both.
-- **The "..." on a card opens that card's own page under Widgets directly** (not the list): Calories opens Widgets > Calories, Water opens Widgets > Water, Fasting opens Widgets > Fasting, Food quality opens Widgets > Food quality, Weight opens Widgets > Weight, and later Calories left to burn opens Widgets > Calories and Meal plan opens Food. The back arrow on a page opened this way goes straight back to Home at the same card. There are no popup menus on cards.
-- **Smart plan:** a switch in Goals and plan, on by default. Every plan already includes a **workout calorie allowance**: the calories the person's activity and training answers expect them to burn that day (the day's planned workout once phase 4 exists). When workout calories burned go **past that allowance**, the extra, and only the extra, is added to that day's calorie goal. Burning less than or equal to the allowance changes nothing, and nothing is ever taken away. The Calories card shows one quiet line such as "+120 kcal from workouts" only on days it applies.
-- No guilt anywhere: changing a goal never shows a warning, and the calorie floor stays.
+**3. Activity card.**
+
+| Row | Icon | Value | Opens |
+|---|---|---|---|
+| Activity level | `activity` | for example "Moderately active" | the daily-activity screen from setup |
+| Training plan | `training` | the training type, for example "Strength" | the **Training** screen from setup (section 5, item 4: type of gains, workouts per week, workout length, days available, equipment, experience level and the rest-day options), the same code as setup |
+| Warm-up and cool-down | `thermo` | the grey words "Coming later" until phase 4, then a switch | nothing until phase 4 (section 9) |
+
+**4. Eating preferences card.**
+
+| Row | Icon | Value | Opens |
+|---|---|---|---|
+| Diet | `diet` | for example "Balanced" | the diet style picker from setup |
+| Allergies | `allergy` | the number, or "None" | the allergies list from setup (same list) |
+| Meals per day | `meals` | for example "3" | a small stepper sheet |
+| Snacks and dessert | `snack` | a switch | nothing |
+| Eating window | `moon` | the two times on two lines, for example "9:30 PM" over "10:00 AM", or "Off" | a sheet: the **Daily night window** switch, its start and end times (crossing midnight allowed), and **Skip tonight** (`skip`). This is the same night window as section 5, so a fast starts by itself every night while it is on |
+| Complexity | `chef` | the scale number | the complexity scale (how elaborate the suggested meals are) |
+| Simplicity | `quick` | the scale number | the simplicity scale |
+
+Diet, Allergies, Complexity and Simplicity are the settings the Food quality card uses; they live here, not on a separate widget page.
+
+**5. UMD dining card.** Shown always; when **Campus dining** is "None" every other row in this card except Campus dining is hidden, and the dining hall pages and the location pill are hidden everywhere.
+
+| Row | Icon | Value | Opens |
+|---|---|---|---|
+| Campus dining | `dining` | "UMD" or "None" | a two-choice sheet |
+| Default hall | `home` | The Y, South Campus or 251 North | a three-choice sheet (this is the hall the app assumes when location cannot be used) |
+| Dining hall plan | `ticket` | "Unlimited" or "5 per week" | a sheet: Unlimited, or a number of visits per week (used by the Meals tab planner later) |
+| Guess hall from location | `pin` | a switch, on by default | nothing (see section 8, location button) |
+| Location shortcut | `shortcut` | the Shortcut's name, empty means off | a sheet with one text field and a **How to make it** row that opens the numbered guide from section 8 |
+| My recipes | `book` | the number of saved recipes | the My recipes list (the same one as the hall pages' "Build your own" > My recipes), with delete |
+| Saved versions | `bookmark` | the number | the list of dishes saved with "Save my version" (section 8, composed dishes), each can be opened or reset to the hall's original |
+
+Favorites is **not** in this card; it stays reachable from the star in the Dining hall and from the Favorites buttons.
+
+**6. Application card.**
+
+| Row | Icon | Value | Opens |
+|---|---|---|---|
+| Theme | `sun` | "Light" | a small sheet with three choices: **Light** (selected, check), **Dark** and **Auto**, where Dark and Auto are greyed out with the word "Later". Tapping a greyed one does nothing. The app always stays light |
+| Home layout | `widgets` | nothing | a page (below) |
+| Measurement system | `ruler` | "US" or "Metric" | a two-choice sheet: **US** (oz, lb, ft and in) or **Metric** (ml, kg, cm). It changes every amount, weight, height and container size shown in the app, and stored values are converted. Default US |
+| Sound effects | `sound` | a switch, on by default | nothing |
+| Haptics | `haptics` | a switch, on by default | nothing |
+
+**Home layout page** (back arrow, the `widgets` icon and "Home layout" as a large title): first a **Change order** row (`swap`, the same icon as on Home) that opens the order page (two lists, "Home cards" and "Data sections", with drag, up and down arrows, hide or show, and "Reset to default" for each, as in section 3); then a card labelled **Show on Home** with one switch row per Home card that can be hidden: Water (`water`), Fasting (`fasting`, only listed while intermittent fasting is on), Food quality (`heart`) and Weight (`weight`). Calories is not listed because it always shows. New cards from later phases (Meal plan, Calories left to burn) get a row here the same way.
+
+**7. About you card.**
+
+| Row | Icon | Value | Opens |
+|---|---|---|---|
+| Your name | `name` | the name | a text field sheet |
+| Personal details | `person` | nothing | a page with **Age** (`age`), **Sex** (`sex`, the one used in the calorie formula) and **Height** (`height`) rows, each opening its picker from setup |
+
+**8. Support card.**
+
+| Row | Icon | Opens |
+|---|---|---|
+| Request a change | `pencil` | the same Google Form as the link at the bottom of Home (opens in a new tab) |
+
+**9. Other card.**
+
+| Row | Icon | Value | Opens |
+|---|---|---|---|
+| AI and API key | `sparkle` | the provider name | the provider choice, the API key field and its help link (as in setup) |
+| Export | `export` | the date of the last export | the export, as in section 15 |
+| Import | `import` | nothing | the import, as in section 15 |
+| Share anonymous usage count | `data` | a switch, on by default | nothing (section 15) |
+| Nutrition advice sources | `book` | nothing | a short page listing the sources behind the nutrition guidance and the line "Nutrition data: USDA FoodData Central" |
+| App version | `info` | the version number | nothing (not tappable, no chevron) |
+| Delete all my data | `trash` | nothing | **the only coral (red) item in Settings**, label and icon in coral; it asks for a second confirming tap and then erases everything on the device (the old Reset). There is no separate Reset row |
+
+**Sound effects and haptics** (the two switches above; either can be off on its own, since an iPhone's silent switch can mute web sound while haptics still work):
+- Put them in one small module (for example `js/feedback.js`) with a function per moment, so every screen calls the same code. Both functions do nothing when their setting is off, and never throw.
+- **Haptics:** iOS has no real haptics API for web apps. Use the hidden-switch method: keep one hidden `<input type="checkbox" switch>` with its `<label>` in the page and trigger a tap by calling `click()` on the label (this works on iOS 18 and newer; on older iPhones, iPads and desktops it simply does nothing). A "double tick" is two taps about 80ms apart. Call it only straight from a tap or an event that a tap started (logging a meal, for example), never from a timer. On Android use `navigator.vibrate`. **Test it on a real phone, running as the home-screen web app**, and tell me whether it worked.
+- **Sound:** short, quiet, pleasant sounds made in the app with the Web Audio API (no downloaded files, nothing to license), the audio context started on the first tap. Volume about 30%. A soft **tick**, a **pop**, a two-note **chime**, and a short happy **jingle**. Do not play any sound at app start or while scrolling.
+- **Moments:** a tick (haptic tick) on tab switches, switches, the card "+" buttons and picking a choice; a pop and a tick when water is added or the pet is petted; the chime and a double tick when a meal is logged (as the Logged summary slides up), when a fast ends and when a daily goal is reached; the **jingle and a double tick when a streak is gained** (the first food log of a new day, with the streak fire animation) **and when an award is unlocked**. Never anything for deleting, errors or going over a target.
+
+**Smart plan:** a switch in the Goals card, on by default. Every plan already includes a **workout calorie allowance**: the calories the person's activity and training answers expect them to burn that day (the day's planned workout once phase 4 exists). When workout calories burned go **past that allowance**, the extra, and only the extra, is added to that day's calorie goal. Burning less than or equal to the allowance changes nothing, and nothing is ever taken away. The Calories card shows one quiet line such as "+120 kcal from workouts" only on days it applies.
+
+**The "..." on a Home card** opens Settings scrolled so the matching card is at the top and briefly highlighted: Calories, Water, Fasting and Weight open at **Goals**, Food quality opens at **Eating preferences**, and later Calories left to burn opens at Goals and Meal plan at Eating preferences. The back arrow on Settings opened this way goes straight back to Home at the same card. There are no popup menus on cards.
+
+**Shared screens:** each sheet or page that is also a setup question is the same screen the setup flow uses, with the same code, so a change in one is a change in both.
+
+No guilt anywhere: changing a goal never shows a warning, and the calorie floor stays.
 
 ## 12. Phases
 
@@ -568,10 +653,10 @@ These are not features for the user to see, except export/import and one setting
 
 **README.** Replace the one-line `README.md` with a real one: what Plate is (an AI calorie tracker built around UMD dining hall menus), 3 to 5 phone screenshots (put them in `docs/screenshots/`, leave placeholders and tell me which ones to take if you cannot make them), the main features, a short "How it works" section with a simple diagram (text or Mermaid) of the pieces: the static app on GitHub Pages, the daily GitHub Action that scrapes UMD nutrition labels into `menu/*.json`, the app matching logged foods to menu items and comparing them with the AI estimate, the user's own Gemini key called straight from the phone, and the usage counter. Then how to install it on a phone and how to get a free API key. Keep it short and readable.
 
-**Export and import (Settings > Data).**
+**Export and import (Settings > Other).**
 - **Export** saves everything Plate stores on the device (profile, days and food log, favourites, water containers, fasts, layout, pet, added dining hall foods, and anything later phases add) to one JSON file named like `plate-backup-2026-12-05.json`, through the phone's share/save sheet. The API key is **left out** of the file.
 - **Import** reads that file, shows what it contains (number of days, foods, favourites) and asks for confirmation before replacing the current data. Reject files that are not a Plate backup with a plain message. Include a `version` field in the file so older backups still import after the data format changes.
-- Show one quiet reminder in Settings > Data with the date of the last export. No popups or nagging.
+- Show one quiet reminder in Settings > Other (the Export row's value) with the date of the last export. No popups or nagging.
 
 **Code cleanup.**
 - Move to ES modules (`<script type="module">`) with one clear job per file (storage, AI calls, menu matching, each tab, each sheet, pets, settings). No shared globals between files; import what you need.
@@ -585,5 +670,5 @@ These are not features for the user to see, except export/import and one setting
 - **What is sent:** when the app is opened, at most once per day per device, send `{ id, day, opened: true, logged }` to a tiny counter service, where `id` is a random install ID made on the device (not tied to the name, email or API key), `day` is the local date, and `logged` is true if the person logged any food or water that day (send a second ping later that day the first time something is logged, if the first one said false). Nothing else: no food, no goals, no body data, no location, no API key. If the request fails or the phone is offline, drop it silently and never slow down or break the app.
 - **Service:** a Cloudflare Worker with a D1 database (both free tier) in a `server/` folder, with a step-by-step setup guide in `server/README.md` written for someone who has never used Cloudflare. It stores one row per id per day. The app reads the counter URL from one constant in a config file; if it is empty, the app sends nothing.
 - **Owner stats page:** a URL on the Worker protected by a secret token (set as a Worker secret, never committed) that shows a simple page with: active users today, in the last 7 days and in the last 30 days (counting only devices with `logged` true), devices that opened the app in those same windows, total installs ever, a 30-day chart of daily active users, and week-1 retention (of devices first seen 7 to 14 days ago, how many logged something in their second week).
-- **Count me out:** a switch in Settings > Data labelled "Share anonymous usage count", on by default, with one line under it: "Only sends that this phone opened Plate today. No food or personal data." When off, nothing is sent. I will turn it off on my own phone so my use is not counted.
+- **Count me out:** a switch in Settings > Other labelled "Share anonymous usage count", on by default, with one line under it: "Only sends that this phone opened Plate today. No food or personal data." When off, nothing is sent. I will turn it off on my own phone so my use is not counted.
 - Mention the counter in the README and in the privacy note.
