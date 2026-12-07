@@ -1658,3 +1658,46 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-warn{margin:2px 4px 8px;color:#8a84a3;font-size:13px;font-weight:600;line-height:1.4}
 .sx-cancel{margin-top:10px;background:#f1edfb;color:#1d1733;border:none}
 .sx-cancel[hidden]{display:none}
+/* ---- Goal page: weight prediction chart ---- */
+.pr-card{margin-top:4px}
+.pr-chart{position:relative;height:200px;margin:4px 0 0}
+.pr-y{position:absolute;left:0;top:0;width:40px;height:100%;pointer-events:none}
+.pr-y span{position:absolute;left:0;transform:translateY(-50%);font-size:11px;font-weight:700;color:#a49dbb}
+.pr-scroll{position:absolute;left:44px;right:0;top:0;height:100%;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pr-scroll::-webkit-scrollbar{display:none}
+.pr-svg{display:block;overflow:visible}
+.pr-grid{stroke:#efecf5;stroke-width:1}
+.pr-dl{font-size:11px;font-weight:700;fill:#a49dbb}
+.pr-band{fill:var(--accent);opacity:.12}
+.pr-tgt{stroke:#c9c3dc;stroke-width:1.5;stroke-dasharray:5 5}
+.pr-tl{font-size:11px;font-weight:700;fill:#8a84a3}
+.pr-past{stroke:#2b2240;stroke-width:2.5;stroke-linecap:round}
+.pr-gap{stroke:#2b2240;stroke-width:1.5;stroke-dasharray:1 5;stroke-linecap:round}
+.pr-pd{fill:#2b2240;stroke:#fff;stroke-width:2}
+.pr-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.pr-nowdot{fill:#fff;stroke:var(--accent);stroke-width:3}
+.pr-nl{font-size:12px;font-weight:800;fill:#1d1733}
+.pr-flag{fill:var(--accent);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.pr-fl{font-size:12px;font-weight:800;fill:#5f5878}
+.pr-mk{stroke:#8a84a3;stroke-width:1.5;stroke-dasharray:3 3}
+.pr-mdot{fill:#fff;stroke:#1d1733;stroke-width:2.5}
+.pr-tip{position:absolute;top:-6px;z-index:2;background:#1d1733;color:#fff;font-size:12px;font-weight:600;padding:5px 9px;border-radius:10px;white-space:nowrap;pointer-events:none}
+.pr-tip[hidden]{display:none}
+.pr-tip small{opacity:.7;margin-left:4px}
+.pr-bar{display:flex;align-items:center;gap:10px;margin:8px 0 0 44px}
+.pr-bar[hidden]{display:none}
+.pr-track{position:relative;flex:1 1 auto;height:14px;border-radius:99px;background:#efecf5;touch-action:none;cursor:pointer}
+.pr-track::before{content:'';position:absolute;left:0;right:0;top:-15px;bottom:-15px}
+.pr-thumb{position:absolute;left:0;top:0;height:14px;border-radius:99px;background:var(--accent)}
+.pr-now{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:none;background:#f1edfb;display:grid;place-items:center;padding:0;cursor:pointer}
+.pr-now[hidden]{display:none}
+.pr-now svg.ic{width:20px;height:20px}
+.pr-sum{margin:12px 2px 4px;font-size:16px;font-weight:600;color:#3a3352;line-height:1.4}
+.pr-sum b{color:#1d1733;font-weight:800}
+.pr-leg{display:flex;flex-wrap:wrap;gap:14px;margin:6px 2px;font-size:12px;font-weight:700;color:#8a84a3}
+.pr-leg span{display:inline-flex;align-items:center;gap:6px}
+.pr-ld{width:9px;height:9px;border-radius:50%;background:#2b2240}
+.pr-lp{width:16px;height:3px;border-radius:2px;background:var(--accent)}
+.pr-honest{margin:4px 2px 2px;font-size:12px;font-weight:600;color:#a49dbb}
+.pr-none{margin:6px 2px 10px;color:#8a84a3;font-weight:600}
+.pr-add{background:#f1edfb;color:#1d1733;border:none}
