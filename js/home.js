@@ -160,6 +160,7 @@ function scoreLowerers(d){
     return { what: `${x.name.length > 28 ? x.name.slice(0, 27) + '…' : x.name}: `, fix: q ? q.fix(ctx) : (ctx.plain ? 'a plain fruit or vegetable on the side would help' : 'adding a fruit or vegetable would help') };
   });
 }
+window.scoreLowerers = scoreLowerers;
 $('#qList').onclick = () => showDataSection('quality');
 
 /* ---- Fasting card (spec: Fasting card look) ----

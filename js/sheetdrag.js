@@ -16,7 +16,7 @@ const scrollerIn = (el, dl) => {
 let st = null;
 document.addEventListener('touchstart', e => {
   st = null;
-  const dl = e.target.closest && e.target.closest('dialog.sheet[open]');
+  const dl = e.target.closest && e.target.closest('dialog.sheet[open], dialog.lgx[open]');
   if (!dl || e.touches.length > 1 || e.target.closest(NO_SHEET_DRAG)) return;
   const t = e.touches[0], head = t.clientY - dl.getBoundingClientRect().top <= HEAD;
   const sc = head ? null : scrollerIn(e.target, dl);

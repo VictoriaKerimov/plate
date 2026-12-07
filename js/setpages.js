@@ -726,7 +726,7 @@ function openSettingsAt(k){
     box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
   });
 }
-window.openSettings = openSettings; window.openSettingsAt = openSettingsAt;
+window.openSettings = openSettings; window.openSettingsAt = openSettingsAt; window.openCalSheet = calSheet;
 $('#openSettings').onclick = openSettings;
 $('#weightDlg').addEventListener('close', () => { if (D.open) refresh(); });
 })();

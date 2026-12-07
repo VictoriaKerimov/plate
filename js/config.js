@@ -15,7 +15,7 @@ const THEMES = {
 };
 /* lat/lng are used by "Guess dining hall from location". Leave null to skip a hall.
    Get them from Google Maps: long-press the hall entrance and copy the numbers at the top. */
-const APP_VERSION = '0.39';
+const APP_VERSION = '0.40';
 const SCHOOLS = {
   umd: { name: 'UMD', halls: [
     { id:'251-north',    name:'251 North',            lat:38.992753, lng:-76.949620 },
