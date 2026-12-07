@@ -119,8 +119,9 @@ D.addEventListener('close', () => { stack = []; ST.innerHTML = ''; if (ED.open) 
 
 /* ---------- bottom sheet ---------- */
 let sheetDone = null, sheetAfter = null;
-function sheet(title, build, done, doneText, after){
+function sheet(title, build, done, doneText, after, cancel){
   sheetAfter = after || null;
+  $('#sxEditCancel').hidden = !cancel;
   ED.querySelectorAll('.cal-none').forEach(x => x.remove());
   $('#sxEditTitle').textContent = title; $('#sxEditErr').textContent = '';
   $('#sxEditDone').textContent = doneText || 'Done';
@@ -135,6 +136,7 @@ $('#sxEditDone').onclick = () => {
   if (err){ $('#sxEditErr').textContent = err; return; }
   ED.close();
 };
+$('#sxEditCancel').onclick = () => { sheetDone = null; ED.close(); };
 ED.addEventListener('close', () => { sheetDone = null; const a = sheetAfter; sheetAfter = null; refresh(); if (a) a(); });
 const label = (t, el) => h('div', { class: 'field' }, h('span', { class: 'lbl', text: t }), el);
 function textIn(val, max, set, attrs = {}){
@@ -228,83 +230,127 @@ function petSheet(){
 function goalsCard(){
   const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW();
   return card('Goals', h('span', { 'data-card': 'goals', class: 'sx-anchor' }),
-    row('target', 'Calories', { value: `${fmt(P().calGoal || 2000)} kcal`, tap: calSheet }),
+    row('target', 'Goal', { value: `${fmt(P().calGoal || 2000)} kcal`, tap: () => open('Goal', 'target', goalPage) }),
     row('macros', 'Macros', { value: `${g.c}/${g.p}/${g.f} g`, tap: macroSheet }),
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
     row('water', 'Water', { value: volText(P().waterGoal || 64), tap: () => open('Water', 'water', waterPage) }),
-    row('weight', 'Weight', { value: w ? massText(w.lb) : 'None', tap: () => window.openWeight && openWeight() }),
-    row('smart', 'Smart plan', { value: planWords(), tap: () => open('Smart plan', 'smart', smartPage) }));
+    row('weight', 'Weight', { value: w ? massText(w.lb) : 'None', tap: () => window.openWeight && openWeight() }));
 }
 /* Redo the calorie, macro and water goals from the current answers (Recalculate now). */
 function recalcPlan(){
   const b = planBody();
   if (!bodyOk(b)){ toast('Add your age, sex, height and weight first'); refresh(); return; }
-  profile.planAdj = 0; profile.addBurn = true;
+  profile.planAdj = 0; profile.calSrc = 'calc';
   const pl = planCalories(b, P().activity, P().goal); profile.calGoal = pl.target; profile.calMode = 'est';
   profile.macros = {};
   const water = waterRecOz(+b.lb), r = cleanCups(cupDraft(P()), water);
   if (!r.err) profile.waterGoal = water;
   save(); toast('Plan recalculated');
 }
-/* Smart plan page (spec 11b): switch, goal, target weight, pace, Your plan, Recalculate now. */
-function smartPage(c){
-  const g = profile.goal = Object.assign({ type: 'maintain', pace: 0 }, P().goal || {}), b = planBody(), on = smartOn();
-  const lose = g.type === 'lose', moving = lose || g.type === 'gain';
-  const put = () => { recalc(); save(); };
-  c.append(card('', row('smart', 'Smart plan', { toggle: { get: smartOn, set: v => { profile.addBurn = v; if (v) recalc(); save(); } } })));
-  const goalCard = h('div', { class: 'sx-card sx-pad' }, h('h3', { class: 'sx-clbl', text: 'Goal' }),
-    chips([['lose', 'Lose'], ['maintain', 'Maintain'], ['gain', 'Gain']], () => g.type, v => {
-      g.type = v || g.type;
-      if (g.type === 'maintain') g.pace = 0; else if (!(g.pace > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
-      put();
-    }, { label: 'Goal' }));
-  c.append(goalCard);
-  /* The rulers save quietly and only redraw the Your plan card, so a drag is never cut off. */
-  const planBox = h('div'), note = h('p', { class: 'rl-note' });
-  let qt = 0;
-  const keep = () => { recalc(); store.set('plate.profile', profile); drawPlan(); clearTimeout(qt); qt = setTimeout(render, 300); };
-  if (moving){
-    if (!num(g.target)) g.target = Math.round(num(b.lb || 150) + (lose ? -10 : 10));
-    if (!(g.pace > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
-    c.append(h('div', { class: 'sx-card sx-pad' },
-      h('div', { class: 'rl-lbl' }, circ('weight'), h('span', { text: 'Target weight' })),
-      massRuler(g.target, v => { g.target = v; g.reachedAt = null; keep(); }, { label: 'Target weight' }),
-      h('div', { class: 'rl-lbl' }, circ('pace'), h('span', { text: 'Pace' })),
-      paceRuler(b, g.type, g.pace, v => { g.pace = v; keep(); }), note));
-  }
-  /* Your plan: three plain numbers. */
-  const line = (k, v) => h('div', { class: 'sx-planrow' }, h('span', { text: k }), h('b', { text: v }));
-  function drawPlan(){
-    const pl = bodyOk(b) ? planCalories(b, P().activity, g) : null, cp = currentPlan();
-    const kcal = smartOn() || !cp ? num(P().calGoal) : cp.target;
-    const pace = pl ? pl.effPace : num(g.pace), unit = metric() ? 'kg' : 'lb', paceU = metric() ? +(pace * 0.45359237).toFixed(1) : +pace.toFixed(2);
-    const change = !moving || !pace ? 'No change' : `${lose ? '-' : '+'}${paceU} ${unit}`;
+/* Goal page (spec 11b): the goal widget (Calories with its source line, Workout mode, today's numbers), Recalculate
+   now while the goal is Calculated, and a note on what else the goal depends on. */
+const MODES = { smart: ['Smart', 'Only calories burned past your allowance are added'], all: ['Add all calories burned', 'Every calorie you burn is added to your goal'] };
+function srcLine(){
+  if (smartOn()) return `Calculated from your plan · ${planWords()}`;
+  const t = num(P().calOwnAt);
+  return 'Typed by you' + (t ? ` · ${new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : '');
+}
+function goalPage(c){
+  const line = (k, v, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') }, h('span', { text: k }), h('b', { text: v }));
+  const pen = (label, fn) => { const b = h('button', { type: 'button', class: 'gp-pen', 'aria-label': label, html: ico('pencil') }); b.onclick = fn; return b; };
+  const kcal = num(P().calGoal) || 2000, G = dayGoal(), m = MODES[workMode()];
+  const rows = [line('Baseline', `${fmt(kcal)} kcal`), line('Workout extra today', `+${fmt(G.fromBurn)} kcal`)];
+  if (G.cheatKcal) rows.push(line('Cheat day extra', `+${fmt(G.cheatKcal)} kcal`));
+  rows.push(line("Today's goal", G.nogoal ? 'No goal today' : `${fmt(G.goal)} kcal`, 'total'));
+  if (smartOn()){
+    const g = P().goal || {}, b = planBody(), moving = g.type === 'lose' || g.type === 'gain', lose = g.type === 'lose';
+    const pl = bodyOk(b) ? planCalories(b, P().activity, g) : null, pace = pl ? pl.effPace : num(g.pace);
+    const paceU = metric() ? +(pace * 0.45359237).toFixed(1) : +pace.toFixed(2);
+    rows.push(line('Weekly change', !moving || !pace ? 'No change' : `${lose ? '-' : '+'}${paceU} ${metric() ? 'kg' : 'lb'}`));
     const ahead = moving && num(g.target) && (lose ? num(b.lb) > num(g.target) : num(b.lb) < num(g.target));
     const weeks = ahead && pace ? Math.max(1, Math.round(Math.abs(num(b.lb) - num(g.target)) / pace)) : 0;
-    note.textContent = pl && pl.clamped ? 'This is the fastest pace that stays above a safe minimum' : ''; note.hidden = !note.textContent;
-    planBox.innerHTML = '';
-    /* Baseline, the workout extra past the allowance (hidden while the plan is off) and today's goal. */
-    const G = dayGoal(), extra = smartOn() ? G.fromBurn : 0, tg = line("Today's goal", `${fmt(kcal + extra)} kcal`); tg.classList.add('total');
-    planBox.append(h('div', { class: 'sx-card sx-pad' }, h('h3', { class: 'sx-clbl', text: 'Your plan' }),
-      line('Baseline calories', `${fmt(kcal)} kcal`), smartOn() ? line('Workout extra today', `+${fmt(extra)} kcal`) : null, tg,
-      line('Weekly change', change),
-      weeks ? h('p', { class: 'sx-planweeks', text: `About ${weeks} ${weeks === 1 ? 'week' : 'weeks'} to reach ${massText(num(g.target))}` }) : null));
+    if (weeks) rows.push(h('p', { class: 'sx-planweeks', text: `About ${weeks} ${weeks === 1 ? 'week' : 'weeks'} to reach ${massText(num(g.target))}` }));
   }
-  drawPlan(); c.append(planBox);
-  c.append(card('', row('reset', 'Recalculate now', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) })));
+  c.append(h('div', { class: 'sx-card sx-pad gp-card' },
+    h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Calories' }), h('b', { class: 'gp-big', text: `${fmt(kcal)} kcal` }), h('small', { class: 'gp-src', text: srcLine() })), pen('Change calorie goal', calPopup)),
+    h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Workout mode' }), h('b', { class: 'gp-mode', text: m[0] }), h('small', { class: 'gp-src', text: m[1] })), pen('Change workout mode', workPopup)),
+    h('div', { class: 'gp-today' }, ...rows)));
+  if (smartOn()) c.append(card('', row('reset', 'Recalculate now', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) })));
+  c.append(h('p', { class: 'gp-note', text: 'Your goal also depends on your activity level, sex, age, height and weight, which you can change in About you and Activity.' }));
 }
-function calSheet(){
-  const was = num(P().calGoal) || 2000;
-  let v = was;
-  sheet('Calories', el => {
-    el.append(rulerInput({ min: 800, max: 6000, step: 50, major: 500, value: was, unit: 'kcal a day', label: 'Daily calories', big: true, onChange: x => {
-      v = x; if (!smartOn()){ profile.calGoal = x; profile.calMode = 'own'; save(); }
-    } }));
-  }, null, null, () => {
-    /* Edited while the smart plan is on: ask once whether this number replaces it. */
-    if (!smartOn() || v === was) return;
-    planAsk('Use this number instead of the smart plan?', '', ['Use this number', () => { profile.calGoal = v; profile.calMode = 'own'; profile.addBurn = false; save(); }], ['Keep smart plan', () => {}]);
-  });
+/* Two or more big choice tiles, one selected (accent border and a check). */
+function tiles(list, get, set, wide){
+  const box = h('div', { class: 'gp-tiles' + (wide ? ' wide' : ''), role: 'radiogroup' });
+  const draw = () => { box.innerHTML = ''; list.forEach(([k, icon, name, text]) => {
+    const on = get() === k;
+    const b = h('button', { type: 'button', class: 'gp-tile' + (on ? ' on' : ''), role: 'radio', 'aria-checked': String(on) },
+      h('span', { class: 'gp-tic', html: ico(icon) }), h('b', { text: name }), h('small', { text }), h('span', { class: 'gp-chk', html: ico('check') }));
+    b.onclick = () => { if (get() !== k){ set(k); draw(); if (window.fx) fx.tick(); } };
+    box.append(b);
+  }); };
+  draw(); return box;
+}
+/* Calories popup: Calculated (goal, target weight, pace) or My own number (a ruler). Nothing changes until Save. */
+function calPopup(){
+  const b = planBody();
+  const d = { src: smartOn() ? 'calc' : 'own', goal: Object.assign({ type: 'maintain', pace: 0 }, JSON.parse(JSON.stringify(P().goal || {}))), own: num(P().calGoal) || 2000 };
+  const g = d.goal;
+  const calcKcal = () => { if (!bodyOk(b)) return null; const pl = planCalories(b, P().activity, g); const adj = sameGoal() ? num(P().planAdj) : 0; return { pl, kcal: adj ? Math.max(pl.floor, pl.target + adj) : pl.target }; };
+  const was = JSON.stringify(P().goal || {}), sameGoal = () => { const o = P().goal || {}; return o.type === g.type && num(o.pace) === num(g.pace); };
+  sheet('Calorie goal', el => {
+    const body = h('div'), live = h('p', { class: 'gp-live' }), note = h('p', { class: 'rl-note' });
+    const showLive = () => {
+      if (d.src === 'own'){ live.innerHTML = `Your goal: <b>${fmt(d.own)} kcal</b>`; note.hidden = true; return; }
+      const r = calcKcal();
+      live.innerHTML = r ? `Your goal: <b>${fmt(r.kcal)} kcal</b>` : 'Add your age, sex, height and weight in About you first';
+      note.textContent = r && r.pl.clamped ? 'This is the fastest pace that stays above a safe minimum' : ''; note.hidden = !note.textContent;
+    };
+    const drawBody = () => {
+      body.innerHTML = '';
+      if (d.src === 'own'){
+        body.append(rulerInput({ min: 800, max: 6000, step: 50, major: 500, value: Math.round(d.own / 50) * 50, unit: 'kcal a day', label: 'Daily calories', big: true, onChange: x => { d.own = x; showLive(); } }));
+      } else {
+        const moving = g.type === 'lose' || g.type === 'gain';
+        body.append(h('div', { class: 'rl-lbl' }, h('span', { text: 'Goal' })),
+          chips([['lose', 'Lose'], ['maintain', 'Maintain'], ['gain', 'Gain']], () => g.type, v => {
+            if (!v || v === g.type) return;
+            g.type = v;
+            if (v === 'maintain') g.pace = 0; else if (!(g.pace > 0) || g.pace > maxPace(b, v)) g.pace = Math.min(0.5, maxPace(b, v));
+            setTimeout(drawBody);
+          }, { label: 'Goal' }));
+        if (moving){
+          if (!num(g.target)) g.target = Math.round(num(b.lb || 150) + (g.type === 'lose' ? -10 : 10));
+          if (!(g.pace > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
+          body.append(h('div', { class: 'rl-lbl' }, circ('weight'), h('span', { text: 'Target weight' })),
+            massRuler(g.target, v => { g.target = v; showLive(); }, { label: 'Target weight' }),
+            h('div', { class: 'rl-lbl' }, circ('pace'), h('span', { text: 'Pace' })),
+            paceRuler(b, g.type, g.pace, v => { g.pace = v; showLive(); }));
+        }
+      }
+      body.append(note, live); showLive();
+    };
+    el.append(tiles([['calc', 'smart', 'Calculated', 'We work it out from your body, activity and goal, and keep it up to date'], ['own', 'pencil', 'My own number', 'You choose the number']],
+      () => d.src, v => { d.src = v; drawBody(); }), body);
+    drawBody();
+  }, () => {
+    if (d.src === 'own'){
+      profile.goal = g; profile.calSrc = 'own'; profile.calGoal = d.own; profile.calMode = 'own'; profile.calOwnAt = Date.now();
+    } else {
+      if (!bodyOk(b)) return 'Add your age, sex, height and weight in About you first';
+      if (JSON.stringify(g) !== was){ profile.planAdj = 0; if (num(g.target) !== num((P().goal || {}).target)) g.reachedAt = null; }
+      profile.goal = g; profile.calSrc = 'calc'; planRecalc();
+    }
+    save();
+  }, 'Save', null, true);
+}
+/* Workout mode popup: Smart (default) or Add all calories burned. */
+function workPopup(){
+  let m = workMode();
+  sheet('Workout mode', el => {
+    el.append(tiles([['smart', 'smart', 'Smart', 'Your goal already includes an allowance for your usual workouts. Only calories burned past that are added. Nothing is ever taken away.'],
+      ['all', 'fire', 'Add all calories burned', 'Every calorie burned in a logged workout is added to that day’s goal.']], () => m, v => { m = v; }, true),
+      h('p', { class: 'gp-warn', text: 'Workout calorie numbers are estimates, so this can overstate how much you can eat.' }));
+  }, () => { profile.workMode = m; save(); }, 'Save', null, true);
 }
 /* Macros: one colour-coded slider card per macro, colours matching the Home rings (spec 11b). Grams set here stay as
    set; "Use the recommended split" goes back to the recommended percentages. */
@@ -715,6 +761,7 @@ function openSettings(){
    Calories, Water, Fasting and Weight open at Goals; Food quality at Eating preferences. Change order opens its page. */
 function openSettingsAt(k){
   if (!profile) return;
+  if (k === 'cal'){ stack = []; ST.innerHTML = ''; push(makePage('Goal', 'target', goalPage, true), false); if (!D.open) D.showModal(); return; }
   if (k === 'order'){ stack = []; ST.innerHTML = ''; push(makePage('Change order', 'swap', orderPage, true), false); if (!D.open) D.showModal(); return; }
   openSettings();
   const p = stack[0], at = k === 'quality' ? 'eating' : 'goals';
@@ -726,7 +773,7 @@ function openSettingsAt(k){
     box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
   });
 }
-window.openSettings = openSettings; window.openSettingsAt = openSettingsAt; window.openCalSheet = calSheet;
+window.openSettings = openSettings; window.openSettingsAt = openSettingsAt; window.openCalSheet = calPopup;
 $('#openSettings').onclick = openSettings;
 $('#weightDlg').addEventListener('close', () => { if (D.open) refresh(); });
 })();
