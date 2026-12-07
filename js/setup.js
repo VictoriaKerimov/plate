@@ -15,14 +15,14 @@ const ACTIVITY = {
   high:     { f: 1.725, name: 'Very active',       hint: 'On your feet most of the day, or a physical job.' },
   extra:    { f: 1.9,   name: 'Extra active',      hint: 'A hard physical job, or training twice a day.' }
 };
-/* Pace in lb a week (spec 11b, Smart plan): Lose 0.25 to 2 (and at most 1% of body weight), Gain 0.25 to 1. */
+/* Pace in lb a week (spec 11b, Smart plan): Lose 0.25 to 2, Gain 0.25 to 1. */
 const PACE = { lose: [0.25, 2], gain: [0.25, 1] };
 const bodyOk = b => b && b.age >= 14 && b.age <= 100 && b.ft >= 3 && b.ft <= 8 && b.lb >= 60 && b.lb <= 700 && (b.sex === 'm' || b.sex === 'f');
 const heightIn = b => b.ft * 12 + (num(b.inch) || 0);
 /* Lowest weight in the healthy BMI range (18.5) for this height. */
 const minHealthyLb = b => Math.ceil(18.5 * heightIn(b) * heightIn(b) / 703);
-/* Fastest pace for a goal, in lb a week, on the 0.25 grid. */
-const maxPace = (b, type) => type === 'gain' ? PACE.gain[1] : Math.max(PACE.lose[0], Math.floor(Math.min(PACE.lose[1], num(b && b.lb) * 0.01 || PACE.lose[1]) * 4) / 4);
+/* Fastest pace for a goal, in lb a week: 2 for Lose (everyone, spec 11b), 1 for Gain. The calorie floor is the only other limit. */
+const maxPace = (b, type) => type === 'gain' ? PACE.gain[1] : PACE.lose[1];
 /* Daily calories (spec 11b, "How the plan is worked out"): Mifflin-St Jeor times the activity factor (blank means
    moderate), minus 500 kcal for every 1 lb a week of Lose pace, plus that for Gain. Never below 1,200 (female) or
    1,500 (male): when the pace would go below, the floor is used (effPace is the pace that the floor allows). */
@@ -38,7 +38,7 @@ function planCalories(b, activity, goal){
   const effPace = clamped ? Math.max(0, Math.floor((maint - floor) / 500 * 100) / 100) : pace;
   return { bmr, maint, floor, raw, target, clamped, effPace, type };
 }
-/* A Lose pace is allowed up to 2 lb a week and 1% of body weight (the calorie floor is handled by planCalories). */
+/* A Lose pace is allowed up to 2 lb a week (the calorie floor is handled by planCalories). */
 function paceOk(b, activity, pace){ return pace <= maxPace(b, 'lose') + 1e-9; }
 const hourText = h => { const d = new Date(); d.setHours(h, 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric' }); };
 const GAINS = [['strength', 'Strength'], ['muscle', 'Muscle'], ['endurance', 'Endurance'], ['general', 'General fitness'], ['fatloss', 'Fat loss']];
