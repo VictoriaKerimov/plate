@@ -143,6 +143,7 @@ label.sw{display:block;position:relative;flex:0 0 auto;width:50px;height:30px;ma
 .hline{position:absolute;left:0;right:0;top:5px;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--hy),var(--hg))}
 #hMark{position:absolute;top:0;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--text);border:3px solid var(--s1);box-shadow:0 0 0 2px var(--line);transition:left .6s cubic-bezier(.2,.8,.2,1),background .3s;display:none}
 .hscale{display:flex;justify-content:space-between;margin:6px 10px 0;color:var(--muted);font-size:13px}
+.htips{margin-top:14px;padding-top:12px;border-top:1px solid #ecebf3}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 2px}
 .dhead h3{margin:0}
 .qb{display:inline-flex;align-items:center;gap:7px;font:700 18px var(--font)}
@@ -1053,6 +1054,10 @@ dialog.pk .dh-search{margin:6px 0 12px}
 .tdrow label{display:block;color:var(--muted);font-size:14px;margin-bottom:4px}
 .tdrow input[type=date],.tdrow input[type=time]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;height:44px;min-height:44px;padding:0 10px;border-radius:16px;background:var(--s2);border:1px solid var(--line);color:inherit;font-size:17px;text-align:center}
 .tdrow input::-webkit-date-and-time-value{text-align:center}
+/* Vertical centring on iPhone (spec 2b): with appearance none and a fixed height iOS draws the value at the top. */
+.tdrow input[type=date],.tdrow input[type=time]{display:flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;line-height:44px}
+.tdrow input::-webkit-date-and-time-value{display:flex;align-items:center;justify-content:center;height:100%;min-height:0;margin:0;padding:0;text-align:center;line-height:normal}
+.tdrow input::-webkit-datetime-edit,.tdrow input::-webkit-datetime-edit-fields-wrapper{display:flex;align-items:center;padding:0}
 input[type=date],input[type=time]{max-width:100%;box-sizing:border-box}
 dialog.sheet{overflow-x:hidden}
 #fastStartDlg{overflow-x:hidden}

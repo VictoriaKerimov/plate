@@ -45,15 +45,7 @@ function whenOf(at){
 }
 const word = s => s >= 80 ? 'Great' : s >= 60 ? 'Good' : s >= 40 ? 'Fair' : 'Needs work';
 
-/* Keep doing: the best one or two things going well today (no AI). */
-function goodThings(d, sum, T, nogoal){
-  const out = [], rated = (d.entries || []).filter(e => num(e.health) >= 85).sort((a, b) => num(b.health) - num(a.health));
-  if (rated[0]) out.push(`${rated[0].name} is a great pick`);
-  if (!nogoal && T.p && sum.p >= T.p * 0.6) out.push('Good protein so far today');
-  if (out.length < 2 && !nogoal && sum.fiber >= fibGoal(T, 0) * 0.5) out.push('Nice amount of fiber today');
-  if (out.length < 2 && rated[1] && rated[1].name !== rated[0].name) out.push(`${rated[1].name} adds good nutrition`);
-  return out.slice(0, 2);
-}
+/* Keep doing and How to improve come from js/rating.js (goodThings, scoreLowerers). */
 const fibGoal = (T, goal) => num(T.fiber) > 0 ? num(T.fiber) : Math.round(14 * (goal || 2000) / 1000);
 
 function draw(first){
@@ -82,7 +74,7 @@ function draw(first){
   $('#lgFoods').innerHTML = es.map(e => `<div class="lg-food">${pic(e)}<div class="lg-fi"><strong>${esc(e.name || 'Food')}</strong><small>${esc([amount(e), `${fmt(num(e.kcal))} kcal`].filter(Boolean).join(' · '))}</small></div></div>`).join('');
 
   /* Food quality: today's score after this meal; hidden while there is none */
-  const s = typeof dayScore === 'function' ? dayScore(d) : 0;
+  const s = dayScore(d);
   $('#lgQual').hidden = !s;
   if (s){
     $('#lgQWord').textContent = word(s);
@@ -91,7 +83,7 @@ function draw(first){
     const mk = $('#lgQMark'); mk.textContent = s; mk.style.left = `${Math.max(4, Math.min(96, s))}%`;
   }
   /* Nutrition tips: Keep doing and How to improve, from the same factors as the Home Food quality card */
-  const good = goodThings(d, sum, T, ng), low = window.scoreLowerers ? scoreLowerers(d).slice(0, 2) : [];
+  const good = goodThings(d, sum, T, ng), low = scoreLowerers(d).slice(0, 2);
   $('#lgTips').hidden = !good.length && !low.length;
   $('#lgTipsBody').innerHTML = (good.length ? `<div class="lg-tl">Keep doing</div>${good.map(t => `<div class="lg-tip"><span class="lg-ok">${ico('check')}</span><span>${esc(t)}</span></div>`).join('')}` : '')
     + (low.length ? `<div class="lg-tl">How to improve</div>${low.map(x => `<div class="lg-tip"><span class="lg-bang">!</span><span><b>${esc(x.what)}</b>${esc(x.fix)}</span></div>`).join('')}` : '');
@@ -175,8 +167,7 @@ function favOf(es){
   if (es.length === 1 && typeof favFrom === 'function'){ const f = favFrom(es[0]); f.id = id; if (es[0].mealName) f.name = es[0].mealName; return f; }
   const f = { id, name: titleOf(es), hall: '' };
   KS.forEach(k => { f[k] = es.reduce((a, e) => a + num(e[k]), 0); }); f.kcal = Math.round(f.kcal);
-  const w = es.reduce((a, e) => a + (num(e.health) > 0 ? Math.max(num(e.kcal), 25) : 0), 0);
-  f.health = w ? Math.round(es.reduce((a, e) => a + (num(e.health) > 0 ? num(e.health) * Math.max(num(e.kcal), 25) : 0), 0) / w) : 0;
+  f.health = dayScore({ entries: es });   // the meal's rating: calorie-weighted, same as the day's score
   f.ing = es.map(e => {
     const b = e.base, q = b ? +(num(e.portion) || 1) * (num(b.qty) || 1) : (num(e.portion) || 1);
     const o = { name: e.name || 'Food', qty: +q.toFixed(2), unit: b ? b.unit : 'serving' }; KS.forEach(k => { o[k] = num(e[k]); }); return o;

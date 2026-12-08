@@ -9,11 +9,6 @@ function renderStreak(){
   b.innerHTML = `<span class="fl">${ico('fire')}</span>${n}`; b.className = 'streak' + (n ? '' : ' zero');
   b.setAttribute('aria-label', `${n} day streak. Open calendar.`);
 }
-function dayScore(day){
-  const rated = ((day && day.entries) || []).filter(e => num(e.health) > 0);
-  let hs = 0, hw = 0; rated.forEach(e => { const w = Math.max(num(e.kcal), 25); hs += num(e.health) * w; hw += w; });
-  return hw ? Math.max(1, Math.min(100, Math.round(hs / hw))) : 0;
-}
 function scoreColor(s){
   const cs = getComputedStyle(document.documentElement), c = (v, d) => cs.getPropertyValue(v).trim() || d, t = s < 50 ? s / 50 : (s - 50) / 50;
   return s < 50 ? mixHex(c('--hr', '#ff9aae'), c('--hy', '#ffd60a'), t) : mixHex(c('--hy', '#ffd60a'), c('--hg', '#8ce6b2'), t);
@@ -69,6 +64,18 @@ $('#calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calM
 
 const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.replace('#', '').slice(i - 1, i + 1), 16));
 const mixHex = (a, b, t) => { const A = hex2rgb(a), B = hex2rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
+/* Data > Food quality: the same "Keep doing" and "lowering the score" lines as Home and the Logged summary (spec 8e). */
+function renderQualityTips(d, sum, G){
+  const box = $('#hTips');
+  if (!box) return;
+  const T = typeof macroGoals === 'function' ? macroGoals(G.goal) : {};
+  const good = dayScore(d) ? goodThings(d, sum, T, !!G.nogoal) : [], low = scoreLowerers(d);
+  box.hidden = !good.length && !low.length;
+  box.innerHTML = (low.length ? '<div class="lg-tl">Lowering the score</div>' + low.map(() => '<div class="lg-tip"><span class="lg-bang">!</span><span><b></b><span></span></span></div>').join('') : '')
+    + (good.length ? '<div class="lg-tl">Keep doing</div>' + good.map(() => `<div class="lg-tip"><span class="lg-ok">${ico('check')}</span><span class="gt"></span></div>`).join('') : '');
+  [...box.querySelectorAll('.lg-bang + span')].forEach((r, i) => { r.querySelector('b').textContent = low[i].what; r.querySelector('span').textContent = low[i].fix; });
+  [...box.querySelectorAll('.gt')].forEach((r, i) => { r.textContent = good[i]; });
+}
 function renderHealth(score, n){
   const cs = getComputedStyle(document.documentElement), c = (v, d) => cs.getPropertyValue(v).trim() || d, mark = $('#hMark');
   const qh = $('#qHomeScore');
