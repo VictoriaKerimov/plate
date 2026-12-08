@@ -487,7 +487,7 @@ function drawPlan(el){
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),
-    h('p', { class: 'smart', text: 'Your calorie goal is calculated for you and kept up to date. On active days, workout calories past your usual allowance are added.' }),
+    h('p', { class: 'smart', text: 'Your calorie goal is calculated for you and kept up to date. If a workout burns more than your daily goal, the extra is added.' }),
     !S.key && !S.hadKey ? h('p', { class: 'hint', text: 'No AI key yet, so photo and describe logging are off for now. Add one anytime in settings.' }) : null,
     h('p', { class: 'hint', text: 'All of this can be changed anytime in settings.' }));
 }

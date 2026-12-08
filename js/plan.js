@@ -1,6 +1,6 @@
 /* ---------- Smart plan and cheat days (spec 11b) ----------
    The smart plan works out the calorie goal from the person's body, activity and goal (planCalories in setup.js),
-   keeps it current when a weight is logged, and includes the workout allowance. Cheat days are picked per month in a
+   keeps it current when a weight is logged, and adds workout calories by the workout mode. Cheat days are picked per month in a
    calendar; on one the goal is higher (or there is none), the pet is excited, and the plan skips that day. */
 (function(){
 const P = () => profile || {};
@@ -21,7 +21,7 @@ if (profile && !profile.smartV){
 
 /* The Goal page (spec 11b) splits the old Smart plan switch in two: where the calorie goal comes from
    (calSrc 'calc' = Calculated, 'own' = My own number, with calOwnAt the day it was typed) and the workout mode
-   (workMode 'smart' = only calories past the allowance are added, 'all' = every calorie burned is added). */
+   (workMode 'smart' = only calories burned past the baseline goal are added, 'all' = every calorie burned is added). */
 if (profile && !profile.goalV){
   profile.calSrc = profile.addBurn === false ? 'own' : 'calc';
   if (profile.calSrc === 'own' && !profile.calOwnAt) profile.calOwnAt = Date.now();
@@ -32,9 +32,6 @@ if (profile && !profile.goalV){
 /* ---------- calculated goal ---------- */
 const smartOn = () => P().calSrc !== 'own';   // the goal is Calculated (kept up to date)
 const workMode = () => P().workMode === 'all' ? 'all' : 'smart';
-/* Workout allowance: the calories the activity and training answers expect burned that day. Until workouts and the
-   day's planned workout exist (phase 4) no logged burn is planned for, so the allowance is 0. */
-const workAllowance = () => 0;
 /* The body used for the plan: setup's answers with the latest logged weight. */
 function planBody(){
   const b = Object.assign({}, P().body || {}), w = window.lastWeight && lastWeight();
@@ -133,7 +130,7 @@ function cheatWords(){
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
   const base = num(P().calGoal) || 2000, burn = (d.workouts || []).reduce((a, w) => a + num(w.kcal), 0);
-  const fromBurn = workMode() === 'all' ? burn : Math.max(0, burn - workAllowance(k)), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
+  const fromBurn = workMode() === 'all' ? burn : Math.max(0, burn - base), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
   const cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
   return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
 }

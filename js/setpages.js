@@ -249,7 +249,7 @@ function recalcPlan(){
 }
 /* Goal page (spec 11b): the goal widget (Calories with its source line, Workout mode, today's numbers), Recalculate
    now while the goal is Calculated, and a note on what else the goal depends on. */
-const MODES = { smart: ['Smart', 'Only calories burned past your allowance are added'], all: ['Add all calories burned', 'Every calorie you burn is added to your goal'] };
+const MODES = { smart: ['Smart', 'Only calories burned past your daily goal are added'], all: ['Add all calories burned', 'Every calorie you burn is added to your goal'] };
 function srcLine(){
   if (smartOn()) return `Calculated from your plan · ${planWords()}`;
   const t = num(P().calOwnAt);
@@ -348,7 +348,7 @@ function calPopup(){
 function workPopup(){
   let m = workMode();
   sheet('Workout mode', el => {
-    el.append(tiles([['smart', 'smart', 'Smart', 'Your goal already includes an allowance for your usual workouts. Only calories burned past that are added. Nothing is ever taken away.'],
+    el.append(tiles([['smart', 'smart', 'Smart', 'If you burn more than your daily goal, only the extra is added. For example, with a goal of 1,000 and 1,200 burned, your goal becomes 1,200. Nothing is ever taken away.'],
       ['all', 'fire', 'Add all calories burned', 'Every calorie burned in a logged workout is added to that day’s goal.']], () => m, v => { m = v; }, true),
       h('p', { class: 'gp-warn', text: 'Workout calorie numbers are estimates, so this can overstate how much you can eat.' }));
   }, () => { profile.workMode = m; save(); }, 'Save', null, true);
@@ -407,9 +407,9 @@ function fastSheet(){
 function waterPage(c){
   const m = mainCupOf(P()), ex = extraCupsOf(P());
   c.append(card('',
+    row('flag', 'Daily goal', { value: volText(P().waterGoal || 64), tap: waterGoalSheet }),   // goal first (spec 11b)
     row('bottle', 'Main container', { value: `${m.name}, ${volText(m.oz)}`, tap: () => cupSheet('Main container', 'main') }),
-    row('cup', 'Secondary containers', { value: ex.length ? String(ex.length) : 'None', tap: () => cupSheet('Secondary containers', 'extra') }),
-    row('flag', 'Daily goal', { value: volText(P().waterGoal || 64), tap: waterGoalSheet })));
+    row('cup', 'Secondary containers', { value: ex.length ? String(ex.length) : 'None', tap: () => cupSheet('Secondary containers', 'extra') })));
 }
 function cupSheet(title, part){
   sheet(title, (el, err) => {
