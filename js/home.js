@@ -117,7 +117,7 @@ function renderHome(x){
   /* Food quality */
   const sc = dayScore(d);
   ring($('#qRing'), sc / 100, sc ? String(sc) : '');
-  $('#qNum').textContent = sc ? `${sc} ${sc < 35 ? 'Low' : sc < 65 ? 'Okay' : sc < 85 ? 'Good' : 'Great'}` : 'No score yet';
+  $('#qNum').textContent = sc ? `${sc} ${scoreWord(sc)}` : 'No score yet';
   $('#qSub').textContent = sc ? 'Today’s food quality' : 'Log something to see a score';
   const low = scoreLowerers(d), ql = $('#qList');
   ql.hidden = !sc || !low.length;
@@ -137,30 +137,7 @@ function renderHome(x){
 }
 window.renderHome = renderHome;
 
-/* ---- Food quality: the 3 things lowering today's score most ----
-   The score is each rated food's health (1 to 100) weighted by its calories (dayScore). A food costs the points it
-   keeps the score below 85 ("Great"): weight share x (85 - health). Ranked by cost, only those costing a point or
-   more. Each gets one gentle fix that respects the person's allergies, diet style and food simplicity. */
-const QF = [
-  { k: /\b(soda|cola|coke|pepsi|sprite|lemonade|sweet tea|energy drink|juice|slushie|frappuccino|milkshake)\b/i, fix: () => 'water or sparkling water would help' },
-  { k: /\b(fried|fries|tenders?|nuggets?|chips|tots|onion rings|wings|corn dog|mozzarella sticks)\b/i, fix: (c) => c.plain ? 'something plain and baked would help' : 'a grilled or baked version would help' },
-  { k: /\b(cookies?|cake|cupcake|brownie|candy|ice cream|donut|doughnut|chocolate|pastry|pie|muffin|cinnamon roll|dessert|sundae|fudge)\b/i, fix: (c) => c.plain ? 'a piece of fruit would help' : 'fruit with your sweet would help' },
-  { k: /\b(bacon|sausage|hot dog|pepperoni|salami|ham|bologna|jerky)\b/i, fix: (c) => c.vegan ? 'beans or tofu would help' : c.noEgg ? 'grilled chicken would help' : 'eggs or grilled chicken would help' },
-  { k: /\b(pizza|white bread|bagel|pasta|mac and cheese|ramen|croissant|pancakes?|waffles?|white rice|noodles)\b/i, fix: (c) => c.noGluten ? 'brown rice would help' : c.plain ? 'plain brown rice would help' : 'a whole grain version would help' }
-];
-function scoreLowerers(d){
-  const rated = ((d && d.entries) || []).filter(e => num(e.health) > 0); if (!rated.length) return [];
-  const W = rated.reduce((a, e) => a + Math.max(num(e.kcal), 25), 0);
-  const f = (profile && profile.food) || {}, al = (f.allergies || []).map(a => a.toLowerCase());
-  const ctx = { plain: num(f.simplicity) > 0 && num(f.simplicity) <= 2, vegan: f.diet === 'vegan', noEgg: f.diet === 'vegan' || al.includes('eggs'), noGluten: al.includes('gluten') };
-  const byName = {};
-  rated.forEach(e => { const n = (e.name || 'A food').trim(), c = Math.max(num(e.kcal), 25) / W * Math.max(0, 85 - num(e.health)); (byName[n.toLowerCase()] ||= { name: n, cost: 0 }).cost += c; });
-  return Object.values(byName).filter(x => x.cost >= 1).sort((a, b) => b.cost - a.cost).slice(0, 3).map(x => {
-    const q = QF.find(q => q.k.test(x.name));
-    return { what: `${x.name.length > 28 ? x.name.slice(0, 27) + '…' : x.name}: `, fix: q ? q.fix(ctx) : (ctx.plain ? 'a plain fruit or vegetable on the side would help' : 'adding a fruit or vegetable would help') };
-  });
-}
-window.scoreLowerers = scoreLowerers;
+/* Food quality lines come from js/rating.js (scoreLowerers), shared with Data and the Logged summary. */
 $('#qList').onclick = () => showDataSection('quality');
 
 /* ---- Fasting card (spec: Fasting card look) ----

@@ -71,9 +71,10 @@ function render(){
   $('#hi').textContent = profile.name ? `Hi, ${profile.name}` : 'Today';
   renderStreak();
   renderFavs();
-  const rated = d.entries.filter(e => num(e.health) > 0);
-  let hs = 0, hw = 0; rated.forEach(e => { const w = Math.max(num(e.kcal), 25); hs += num(e.health) * w; hw += w; });
-  renderHealth(hw ? Math.round(hs / hw) : 0, rated.length);
+  /* Food quality (spec 8e): every food is rated locally, so the score shows whatever way it was logged */
+  const score = dayScore(d);
+  renderHealth(score, score ? 1 : 0);
+  renderQualityTips(d, sum, G);
   $('#date').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
   /* A "No goal" cheat day: calories and macros without targets (spec 11b). */
   $('#left').textContent = G.nogoal ? `${Math.round(sum.kcal)}` : `${Math.round(sum.kcal)}/${Math.round(goal)}`;
