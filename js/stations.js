@@ -1,42 +1,28 @@
 /* ---------- Phase 2: Build-your-own stations ----------
-   Each hall has stations (salad bar, yogurt bowl, ...). A station opens an ingredient checklist with
-   editable amounts and live totals. Starting numbers are typical values per unit (estimates);
-   the person can add, rename and edit stations and ingredients (saved on the device, plate.stations).
-   Foods from the menu feed's matching station are offered under "More from today's menu". */
+   Each hall has stations (Salad bar, Yogurt and fruit, Stir fry, Mexican). A station's checklist is filled only from
+   that hall's menu feed for the chosen meal, with a Sides group of every side; nothing is made up. Tap an ingredient
+   to set its amount with the ruler. People can add, rename and edit stations and add their own items (plate.stations). */
 (function(){
-/* name, unit, default amount, then kcal, protein, carbs, fat for ONE unit */
-const I = (name, unit, qty, kcal, p, c, f) => ({ name, unit, qty, kcal, p, c, f });
-const SALAD = [
-  I('Romaine', 'oz', 2, 5, .3, 1, .1), I('Spinach', 'oz', 1, 7, .8, 1.1, .1), I('Cherry tomatoes', 'oz', 1, 5, .2, 1.1, .1),
-  I('Cucumber', 'oz', 1, 4, .2, .9, 0), I('Carrots', 'oz', 1, 12, .3, 2.8, .1), I('Bell pepper', 'oz', 1, 6, .3, 1.3, .1),
-  I('Red onion', 'oz', .5, 11, .3, 2.6, 0), I('Corn', 'oz', 1, 24, .9, 5.3, .4), I('Black beans', 'oz', 1, 37, 2.5, 6.7, .1),
-  I('Chickpeas', 'oz', 1, 46, 2.5, 7.7, .7), I('Hard-boiled egg', 'each', 1, 78, 6.3, .6, 5.3), I('Grilled chicken', 'oz', 3, 47, 8.8, 0, 1),
-  I('Tofu', 'oz', 2, 22, 2.4, .5, 1.3), I('Shredded cheese', 'oz', .5, 113, 7, .4, 9.3), I('Feta', 'oz', .5, 75, 4, 1.2, 6),
-  I('Croutons', 'oz', .5, 120, 3.4, 20, 2.9), I('Sunflower seeds', 'tbsp', 1, 51, 1.8, 1.7, 4.5),
-  I('Ranch dressing', 'tbsp', 2, 65, .1, .9, 6.7), I('Balsamic vinaigrette', 'tbsp', 2, 45, 0, 3, 3.5), I('Caesar dressing', 'tbsp', 2, 78, .3, .5, 8.5),
-  I('Olive oil', 'tbsp', 1, 119, 0, 0, 13.5)];
-const YOGURT = [
-  I('Vanilla Greek yogurt', 'oz', 6, 25, 2.5, 3, .4), I('Plain yogurt', 'oz', 6, 17, 1, 2, .5), I('Granola', 'oz', 1, 130, 3, 18, 5.5),
-  I('Strawberries', 'oz', 1, 9, .2, 2.2, .1), I('Blueberries', 'oz', 1, 16, .2, 4.1, .1), I('Banana', 'oz', 2, 25, .3, 6.5, .1),
-  I('Honey', 'tbsp', 1, 64, .1, 17, 0), I('Peanut butter', 'tbsp', 1, 94, 4, 3, 8), I('Chocolate chips', 'tbsp', 1, 70, 1, 9, 4),
-  I('Chia seeds', 'tbsp', 1, 58, 2, 5, 3.7), I('Coconut flakes', 'tbsp', 1, 35, .3, 1.5, 3.3)];
-const STIR = [
-  I('White rice', 'cup', 1, 205, 4.3, 45, .4), I('Brown rice', 'cup', 1, 218, 4.5, 46, 1.6), I('Lo mein noodles', 'cup', 1, 220, 8, 40, 3),
-  I('Chicken', 'oz', 3, 47, 8.8, 0, 1), I('Beef', 'oz', 3, 60, 7.5, 0, 3.3), I('Shrimp', 'oz', 3, 28, 6.8, 0, .3), I('Tofu', 'oz', 3, 22, 2.4, .5, 1.3),
-  I('Broccoli', 'oz', 2, 10, .8, 2, .1), I('Mixed vegetables', 'oz', 2, 12, .6, 2.5, .1), I('Mushrooms', 'oz', 1, 6, .9, .9, .1), I('Bean sprouts', 'oz', 1, 9, .9, 1.7, .1),
-  I('Teriyaki sauce', 'tbsp', 2, 16, 1, 2.8, 0), I('Soy sauce', 'tbsp', 1, 9, 1.3, .8, 0), I('Sweet chili sauce', 'tbsp', 1, 40, 0, 10, 0), I('Cooking oil', 'tsp', 2, 40, 0, 0, 4.5)];
-const MEX = [
-  I('Flour tortilla', 'each', 1, 146, 3.9, 24.6, 3.6), I('Corn tortilla', 'each', 2, 52, 1.4, 10.7, .7), I('Cilantro lime rice', 'cup', .5, 210, 4, 44, 2.5),
-  I('Black beans', 'cup', .5, 227, 15, 41, .9), I('Pinto beans', 'cup', .5, 245, 15, 45, 1.1), I('Chicken', 'oz', 3, 47, 8.8, 0, 1), I('Ground beef', 'oz', 3, 70, 6, .5, 5),
-  I('Peppers and onions', 'oz', 2, 9, .3, 2, 0), I('Shredded cheese', 'oz', .5, 113, 7, .4, 9.3), I('Lettuce', 'oz', 1, 5, .3, 1, .1),
-  I('Salsa', 'tbsp', 2, 4, .2, 1, 0), I('Sour cream', 'tbsp', 1, 24, .3, .6, 2.3), I('Guacamole', 'tbsp', 2, 25, .3, 1.3, 2.2), I('Hot sauce', 'tsp', 1, 1, 0, .1, 0)];
-const S = (id, name, ing, feed) => ({ id, name, ing, feed: feed || [] });
+/* Built-in stations carry no ingredient list: they are filled from the hall's menu feed for the chosen meal
+   (spec 8, "Stations are built from today's real menu"). st.ing holds only items the person added themselves. */
+const S = (id, name, kind) => ({ id, name, kind, ing: [] });
+const SALAD_FEED = { 'the-y': 'Salad Bar', 'south-campus': 'Salad Bar', '251-north': 'Harvest Greens' };
 const DEF = {
-  'the-y': [S('salad', 'Salad bar', SALAD, ['Salad Bar']), S('yogurt', 'Yogurt bowl', YOGURT), S('stirfry', 'Stir fry', STIR, ['Woks']), S('mexican', 'Mexican', MEX)],
-  'south-campus': [S('salad', 'Salad bar', SALAD, ['Salad Bar']), S('yogurt', 'Yogurt bowl', YOGURT)],
-  '251-north': [S('salad', 'Salad bar', SALAD, ['Harvest Greens']), S('yogurt', 'Yogurt bowl', YOGURT)]
+  'the-y': [S('salad', 'Salad bar', 'salad'), S('yogurt', 'Yogurt and fruit', 'yogurt'), S('stirfry', 'Stir fry', 'woks'), S('mexican', 'Mexican', 'mexican')],
+  'south-campus': [S('salad', 'Salad bar', 'salad'), S('yogurt', 'Yogurt and fruit', 'yogurt')],
+  '251-north': [S('salad', 'Salad bar', 'salad'), S('yogurt', 'Yogurt and fruit', 'yogurt')]
 };
 const clone = x => JSON.parse(JSON.stringify(x));
+/* One-time move from the old made-up lists: the built-in stations drop their invented ingredients. */
+(function migrate(){
+  if (store.get('plate.stationsV', 0) >= 2) return;
+  const all = store.get('plate.stations', null);
+  if (all) Object.keys(all).forEach(h => {
+    all[h] = (all[h] || []).map(st => { const d = (DEF[h] || []).find(x => x.id === st.id); return d ? { ...clone(d), name: st.name === 'Yogurt bowl' ? d.name : st.name } : st; });
+  });
+  if (all) store.set('plate.stations', all);
+  store.set('plate.stationsV', 2);
+})();
 const saved = () => store.get('plate.stations', {});
 const stationsOf = h => saved()[h] || clone(DEF[h] || []);
 function saveStations(h, list){ const all = saved(); all[h] = list; store.set('plate.stations', all); }
@@ -44,21 +30,52 @@ const r1 = x => Math.round(x * 10) / 10;
 /* "Chopped Romaine" and "romaine" are the same ingredient: drop prep words and plurals. */
 const PREP = /\b(chopped|diced|sliced|shredded|fresh|grated|plain|crumbled|steamed|roasted|cooked|raw)\b/g;
 const norm = n => String(n || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(PREP, ' ').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/(es|s)$/, '') : w).join(' ');
-/* Station ingredients stay inside their station: true for a menu item that belongs to one of this hall's
-   stations, by the feed's station name or by matching an ingredient name. Anything unclassified stays in the menu. */
-window.inStation = h => {
-  const st = stationsOf(h), feeds = new Set(st.flatMap(s => s.feed || [])), names = new Set(st.flatMap(s => s.ing.map(i => norm(i.name))));
-  return i => feeds.has(i.station) || names.has(norm(i.name));
-};
 
-/* Station ingredients as foods (one usual unit each), for the recipe and Add ingredient pickers. */
-window.stationFoods = h => stationsOf(h).flatMap(st => st.ing.map(i => ({ name: i.name, serving: `1 ${i.unit}`, cal: i.kcal, p: i.p, c: i.c, f: i.f, fiber: 0, sugar: 0, sodium: 0, station: st.name })));
+/* ---- sorting the menu feed into stations, by station name and item name ---- */
+const SIDE = /(sides|extras)\s*$/i;
+const BREAKFASTY = /breakfast|sides|extras/i;
+const YOGURT_RX = /\b(yogh?urts?|granola|cereals?|muesli|honey|almonds?|walnuts?|pecans?|peanuts?|cashews?|nuts|seeds?|chia|flax|raisins?|craisins?|cran ?raisins?|coconut|berr(y|ies)|blueberr(y|ies)|strawberr(y|ies)|raspberr(y|ies)|blackberr(y|ies)|bananas?|apples?|oranges?|grapes?|pineapples?|melons?|cantaloupe|honeydew|watermelon|peach(es)?|pears?|mangos?|mangoes|kiwis?|fruits?|mandarins?|cherr(y|ies)|apricots?|dates|prunes|clementines?)\b/i;
+const NOT_YOGURT = /\b(filling|pie|crisp|cake|cobbler|juice|smoothie|lassi|bread|muffins?|pancakes?|waffles?|toast|bagels?|chips?|cookies?|roasted|fried|glazed|sriracha|chicken|pork|beef|turkey|salad|slaw|potato(es)?|sprouts|rice|beans?|soup|sauce|dressing|vinaigrette|vinegar|salsa|chutney|bbq|wings?|tofu|crusted|tomato(es)?|cucumbers?|marinated|pickled|onions?|peppers?)\b/i;
+const MEX_RX = /\b(guacamole|pico de gallo|salsas?|queso|sour cream|shredded (cheddar|cheese|jack|monterey|mexican)|jack che+d+ar|cheddar jack|shredded lettuce|diced tomato(es)?|tomatoes,? diced|jalape[nñ]os?|cilantro|tortillas?|tortilla chips?|black beans|pinto beans|refried beans|mexican rice|cilantro rice|cilantro lime rice|spanish rice)\b|^(diced |chopped |sliced |pickled )?(red |white )?onions?$/i;
+const isYogurt = i => YOGURT_RX.test(i.name) && !NOT_YOGURT.test(i.name);
+/* which built-in kind an item belongs to at this hall (or ''), and whether it is a side */
+function kindOf(h, i){
+  const st = String(i.station || '');
+  if (st === SALAD_FEED[h]) return isYogurt(i) ? 'yogurt' : 'salad';
+  if (BREAKFASTY.test(st) && isYogurt(i)) return 'yogurt';
+  if (h === 'the-y' && st === 'Woks') return 'woks';
+  return '';
+}
+const isSide = i => SIDE.test(String(i.station || ''));
+const isMex = (h, i) => h === 'the-y' && isSide(i) && MEX_RX.test(i.name.trim());
+const menuMeal = ml => ml === 'Breakfast' || ml === 'Lunch' || ml === 'Dinner' ? ml : (m => m === 'Snack' ? 'Dinner' : m)(mealFor(new Date()));
+const NUTR = ['cal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'];
+const partOf = i => ({ name: i.name, serving: i.serving || '1 serving', key: `${i.name}|${i.serving || ''}`, amt: 1, on: false, per: Object.fromEntries(NUTR.map(k => [k, num(i[k])])) });
+/* The menu items of one station for one meal: { main: [...], sides: [...] }, each item once. */
+function fill(h, st, items){
+  const seen = new Set(), uniq = items.filter(i => { const k = `${i.name}|${i.serving}`; if (seen.has(k) || /\bBAR\b/i.test(i.serving || '')) return false; seen.add(k); return true; });
+  let main = [];
+  if (st.kind === 'mexican') main = uniq.filter(i => isMex(h, i));
+  else if (st.kind) main = uniq.filter(i => kindOf(h, i) === st.kind);
+  else if ((st.feed || []).length) main = uniq.filter(i => st.feed.includes(i.station));
+  const inMain = new Set(main);
+  const sides = uniq.filter(i => isSide(i) && !inMain.has(i));
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  return { main: main.sort(byName), sides: sides.sort(byName) };
+}
+/* Station items and sides stay inside the stations: hidden from the hall's general list and main search. */
+window.inStation = h => {
+  const st = stationsOf(h), feeds = new Set(st.flatMap(s => s.feed || [])), names = new Set(st.filter(s => !s.kind).flatMap(s => (s.ing || []).map(i => norm(i.name))));
+  return i => isSide(i) || !!kindOf(h, i) || feeds.has(i.station) || names.has(norm(i.name));
+};
+/* How many menu items a station has for a meal (for its row on the hall page). */
+const countFor = (h, st, menu, ml) => menu ? fill(h, st, ((menu.meals || {})[menuMeal(ml)] || [])).main.length + (st.kind ? 0 : (st.ing || []).length) : (st.ing || []).length;
 
 /* ---- the "Build your own" section on a hall page ---- */
 window.stationsSection = (h, q) => {
   const list = stationsOf(h).filter(s => !q || s.name.toLowerCase().includes(q));
   if (q && !list.length && !'my recipes'.includes(q)) return null;
-  const { el } = dhApi;
+  const { el } = dhApi, menu = dhApi.menu ? dhApi.menu() : null;
   const wrap = el('section', 'st-sec');
   wrap.append(el('h3', 'st-h', 'Build your own'));
   const grid = el('div', 'st-grid');
@@ -71,7 +88,8 @@ window.stationsSection = (h, q) => {
   }
   list.forEach(s => {
     const b = el('button', 'st-chip'); b.type = 'button';
-    b.append(el('strong', '', s.name), el('small', '', `${s.ing.length} ingredient${s.ing.length === 1 ? '' : 's'}`));
+    const n = countFor(h, s, menu, null);
+    b.append(el('strong', '', s.name), el('small', '', n ? `${n} item${n === 1 ? '' : 's'}` : 'Not on today’s menu'));
     b.onclick = () => openStation(h, s.id, false);
     grid.append(b);
   });
@@ -86,53 +104,42 @@ window.stationsSection = (h, q) => {
 
 /* ---- the station sheet: checklist (use) or editor (edit) ---- */
 const dlg = $('#stDlg');
-let cur = null;   // { h, id, st, rows: [{ ...ingredient, on, amt }], extras: [...], edit }
+let cur = null;   // { h, id, st, edit, rows (own items, per unit, for the editor), main, own, added, sides, name, typed }
+const ownPart = i => ({ name: i.name, serving: `1 ${i.unit || 'serving'}`, key: 'own|' + i.name, amt: num(i.qty) || 1, on: false, per: { cal: num(i.kcal), p: num(i.p), c: num(i.c), f: num(i.f), fiber: 0, sugar: 0, sodium: 0 } });
+const chosenMeal = () => (document.querySelector('input[name=stMeal]:checked') || {}).value || mealFor(new Date());
+async function refill(){
+  const id = cur.id, m = await loadMenu(cur.h);
+  if (!cur || cur.id !== id) return;
+  const items = ((m && m.meals) || {})[menuMeal(chosenMeal())] || [];
+  const was = new Map([...cur.main, ...cur.sides].map(p => [p.key, p]));
+  const keep = i => { const p = partOf(i), o = was.get(p.key); return o ? o : p; };   // ticks and amounts survive a meal switch
+  const f = fill(cur.h, cur.st, items);
+  cur.main = f.main.map(keep); cur.sides = f.sides.map(keep); cur.loaded = true;
+  if (!cur.edit) draw();
+}
 async function openStation(h, id, edit, fresh){
   const st = fresh || stationsOf(h).find(s => s.id === id); if (!st) return;
   id = st.id;
-  cur = { h, id, st: clone(st), edit, rows: st.ing.map(i => ({ ...i, on: false, amt: i.qty })), extras: [] };
+  cur = { h, id, st: clone(st), edit, rows: (st.ing || []).map(i => ({ ...i })), main: [], sides: [], added: [], own: (st.ing || []).map(ownPart), name: '', typed: false, loaded: false };
   const ml = mealFor(new Date());
   document.querySelectorAll('input[name=stMeal]').forEach(r => r.checked = r.value === ml);
   draw(); dlg.showModal();
-  /* foods the menu feed lists under this station today */
-  if ((st.feed || []).length){
-    const m = await loadMenu(h); if (!m || !cur || cur.id !== id) return;
-    const have = new Set(cur.rows.map(r => norm(r.name))), seen = new Set();
-    Object.values(m.meals || {}).forEach(l => l.forEach(i => {
-      const k = norm(i.name);
-      if (!st.feed.includes(i.station) || have.has(k) || seen.has(k) || /\bBAR\b/i.test(i.serving || '')) return; seen.add(k);
-      const b = parseServing(i.serving), q = b && !b.unit.startsWith('×') ? b.qty : 1, u = b && !b.unit.startsWith('×') ? b.unit : (i.serving || 'serving');
-      cur.extras.push({ name: i.name, unit: u, qty: q, kcal: num(i.cal) / q, p: num(i.p) / q, c: num(i.c) / q, f: num(i.f) / q, on: false, amt: q, feed: true });
-    }));
-    cur.extras.sort((a, b) => a.name.localeCompare(b.name));
-    if (!cur.edit) draw();
-  }
+  refill();
 }
-const picked = () => cur.rows.concat(cur.extras).filter(r => r.on && num(r.amt) > 0);
+document.querySelectorAll('input[name=stMeal]').forEach(r => r.addEventListener('change', () => { if (cur && !cur.edit) refill(); }));
+const allParts = () => cur.main.concat(cur.own, cur.added, cur.sides);
+const picked = () => allParts().filter(r => r.on && num(r.amt) > 0);
+const autoName = () => ingName(picked().map(r => r.name)) || cur.st.name;
 function totals(){
-  return picked().reduce((t, r) => { const a = num(r.amt); t.kcal += r.kcal * a; t.p += r.p * a; t.c += r.c * a; t.f += r.f * a; return t; }, { kcal: 0, p: 0, c: 0, f: 0 });
+  return picked().reduce((t, r) => { const a = num(r.amt); NUTR.forEach(k => { t[k] += num(r.per[k]) * a; }); return t; }, Object.fromEntries(NUTR.map(k => [k, 0])));
 }
 function drawTotals(){
   const t = totals();
   $('#stToRecipe').hidden = !picked().length;   // Save as recipe once the person has built something
-  $('#stKcal').innerHTML = `${Math.round(t.kcal).toLocaleString()}<small> kcal</small>`;
+  $('#stKcal').innerHTML = `${Math.round(t.cal).toLocaleString()}<small> kcal</small>`;
   $('#stMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
   $('#stLog').disabled = !picked().length;
-}
-function useRow(r){
-  const { el } = dhApi;
-  const row = el('div', 'st-row' + (r.on ? ' on' : ''));
-  const lb = el('label', 'st-check'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = r.on;
-  const kc = el('span', 'st-kc');
-  const setKc = () => { kc.textContent = r.on ? `${Math.round(r.kcal * num(r.amt))}` : `${Math.round(r.kcal * r.qty)}`; };
-  cb.onchange = () => { r.on = cb.checked; row.classList.toggle('on', r.on); setKc(); drawTotals(); };
-  lb.append(cb, el('i'), el('span', 'st-nm', r.name));
-  const amt = document.createElement('input'); amt.type = 'number'; amt.inputMode = 'decimal'; amt.min = '0'; amt.step = '0.5'; amt.value = r1(r.amt); amt.className = 'st-amt';
-  amt.setAttribute('aria-label', `Amount of ${r.name} in ${r.unit}`);
-  amt.oninput = () => { r.amt = num(amt.value); if (!r.on && r.amt > 0){ r.on = true; cb.checked = true; row.classList.add('on'); } setKc(); drawTotals(); };
-  setKc();
-  row.append(lb, amt, el('span', 'st-u', r.unit), kc);
-  return row;
+  const ni = $('#stNameIn'); if (ni && !cur.typed){ ni.value = picked().length ? autoName() : ''; }
 }
 function editRow(r, i){
   const { el } = dhApi;
@@ -158,21 +165,37 @@ function draw(){
   if (cur.edit){
     $('#stRename').value = cur.st.name;
     $('#stReset').hidden = !(DEF[cur.h] || []).some(s => s.id === cur.id);
+    if (cur.st.kind) box.append(el('p', 'hint st-tip', 'Today’s menu fills this station. Items you add here show up too.'));
     cur.rows.forEach((r, i) => box.append(editRow(r, i)));
-    if (!cur.rows.length) box.append(el('p', 'dh-empty', 'No ingredients yet. Add one below.'));
+    if (!cur.rows.length && !cur.st.kind) box.append(el('p', 'dh-empty', 'No ingredients yet. Add one below.'));
     return;
   }
-  box.append(el('p', 'hint st-tip', 'Tick what you added and change the amounts. Numbers are estimates.'));
-  const card = el('div', 'dh-card'); cur.rows.forEach(r => card.append(useRow(r))); box.append(card);
-  if (cur.extras.length){
-    const det = el('details', 'dh-meal st-more'), sum = el('summary');
-    sum.append(el('span', '', 'More from today’s menu'), el('small', '', String(cur.extras.length)));
-    const c2 = el('div', 'dh-card'); cur.extras.forEach(r => c2.append(useRow(r)));
-    det.append(sum, c2); box.append(det);
+  /* the food's name: made from the ticked ingredients until the person types their own */
+  const ni = document.createElement('input'); ni.type = 'text'; ni.id = 'stNameIn'; ni.className = 'st-namein'; ni.maxLength = 80;
+  ni.placeholder = 'Tick what you took'; ni.setAttribute('aria-label', 'Name'); ni.value = cur.typed ? cur.name : (picked().length ? autoName() : '');
+  ni.oninput = () => { cur.typed = !!ni.value.trim(); cur.name = ni.value; };
+  box.append(ni);
+  const group = (title, parts, removable) => {
+    if (!parts.length) return;
+    if (title) box.append(el('p', 'st-group', title));
+    const card = el('div', 'dh-card');
+    parts.forEach(p => card.append(ingRow(p, { onChange: drawTotals, onRemove: removable ? x => { cur.added = cur.added.filter(y => y !== x); draw(); } : null })));
+    box.append(card);
+  };
+  if (cur.st.kind || (cur.st.feed || []).length){
+    if (!cur.loaded) box.append(el('p', 'st-none', 'Loading today’s menu…'));
+    else if (!cur.main.length) box.append(el('p', 'st-none', 'Not on today’s menu'));
   }
+  group('', cur.main);
+  group(cur.st.kind ? 'Your items' : '', cur.own);
+  group('Added', cur.added, true);
+  const add = el('button', 'btn wide st-adding', 'Add ingredient'); add.type = 'button';
+  add.onclick = () => openIngPicker({ hall: cur.h, meal: menuMeal(chosenMeal()), onPick: i => { const p = partOf(i); p.on = true; cur.added.push(p); draw(); } });
+  box.append(add);
+  group('Sides', cur.sides);
   drawTotals();
 }
-$('#stEdit').onclick = () => { cur.edit = true; cur.rows.forEach(r => { r.on = false; }); draw(); };
+$('#stEdit').onclick = () => { cur.edit = true; draw(); };
 $('#stAddIng').onclick = () => { cur.rows.push({ name: '', unit: 'oz', qty: 1, kcal: 0, p: 0, c: 0, f: 0, on: false, amt: 1 }); draw(); const n = $('#stList').querySelectorAll('.st-en'); if (n.length) n[n.length - 1].focus(); };
 $('#stSave').onclick = () => {
   const all = stationsOf(cur.h), i = all.findIndex(s => s.id === cur.id);
@@ -180,11 +203,11 @@ $('#stSave').onclick = () => {
     ing: cur.rows.filter(r => r.name.trim()).map(r => ({ name: r.name.trim().slice(0, 60), unit: (r.unit || '').trim().slice(0, 20) || 'serving', qty: num(r.qty) || 1, kcal: num(r.kcal), p: num(r.p), c: num(r.c), f: num(r.f) })) };
   if (i >= 0) all[i] = st; else all.push(st);
   saveStations(cur.h, all);
-  cur.st = clone(st); cur.rows = st.ing.map(x => ({ ...x, on: false, amt: x.qty })); cur.edit = false; draw(); dhApi.redraw();
+  cur.st = clone(st); cur.rows = st.ing.map(x => ({ ...x })); cur.own = st.ing.map(ownPart); cur.edit = false; draw(); refill(); dhApi.redraw();
 };
 $('#stReset').onclick = () => {
   const d = (DEF[cur.h] || []).find(s => s.id === cur.id); if (!d) return;
-  cur.st = clone(d); cur.rows = d.ing.map(x => ({ ...x, on: false, amt: x.qty })); $('#stRename').value = d.name; draw();
+  cur.st = clone(d); cur.rows = []; $('#stRename').value = d.name; draw();
 };
 $('#stDelete').onclick = () => {
   saveStations(cur.h, stationsOf(cur.h).filter(s => s.id !== cur.id));
@@ -192,16 +215,18 @@ $('#stDelete').onclick = () => {
 };
 /* Save as recipe: the ticked rows become a recipe's parts (amounts in the ingredient's own unit). */
 $('#stToRecipe').onclick = () => {
-  const parts = picked().map(r => ({ name: r.name, serving: `1 ${r.unit}`, key: 'st|' + r.name, amt: num(r.amt), on: true, per: { cal: r.kcal, p: r.p, c: r.c, f: r.f, fiber: 0, sugar: 0, sodium: 0 } }));
-  dlg.close(); if (window.openRecipeBuilder) openRecipeBuilder(parts, cur.st.name);
+  const parts = picked().map(r => ({ ...clone(r), on: true }));
+  dlg.close(); if (window.openRecipeBuilder) openRecipeBuilder(parts, cur.typed && cur.name.trim() ? cur.name.trim() : autoName());
 };
 $('#stLog').onclick = () => {
   const rows = picked(); if (!rows.length) return;
-  const ing = rows.map(r => { const a = num(r.amt); return { name: r.name, qty: r1(a), unit: r.unit, kcal: r.kcal * a, p: r.p * a, c: r.c * a, f: r.f * a, fiber: 0, sugar: 0, sodium: 0 }; });
-  const meal = (document.querySelector('input[name=stMeal]:checked') || {}).value || mealFor(new Date());
-  const t = ingTotals(ing);
-  const e = { id: Date.now(), name: cur.st.name, ...t, kcal: Math.round(t.kcal), meal, hall: cur.h, src: 'station' };
-  if (ing.length > 1) e.ing = ing; else { e.simple = true; e.name = `${cur.st.name}: ${ing[0].name}`; }
+  const ing = rows.map(r => { const a = num(r.amt), b = parseServing(r.serving), w = b && !b.unit.startsWith('×');
+    return { name: r.name, qty: w ? r1(a * b.qty) : r1(a), unit: w ? b.unit : 'serving', kcal: r.per.cal * a, p: r.per.p * a, c: r.per.c * a, f: r.per.f * a, fiber: num(r.per.fiber) * a, sugar: num(r.per.sugar) * a, sodium: num(r.per.sodium) * a }; });
+  const meal = chosenMeal();
+  const t = ingTotals(ing), own = cur.typed && cur.name.trim();
+  const e = { id: Date.now(), name: (own || autoName()).slice(0, 80), ...t, kcal: Math.round(t.kcal), meal, hall: cur.h, src: 'station' };
+  if (own) e.ownName = true; else e.autoName = true;
+  if (ing.length > 1) e.ing = ing; else { e.simple = true; const b = parseServing(rows[0].serving); if (b && !b.unit.startsWith('×')){ e.base = b; e.portion = +num(rows[0].amt).toFixed(2); } }
   dlg.close(); dhApi.logOne(e);
 };
 })();

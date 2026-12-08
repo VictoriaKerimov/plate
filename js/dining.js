@@ -101,8 +101,8 @@ function drawList(){
   if (window.stationsSection){ const sec = stationsSection(hall, q); if (sec){ list.append(sec); any = true; } }
   /* Foods the person added themselves show in every hall, under their meal and station.
      Older ones saved before meals and stations existed keep their own "Added by you" section. */
-  const mineAll = (window.myFoods ? myFoods() : []).filter(i => !q || i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q));
-  const mine = mineAll.filter(i => !i.meal);
+  const mineAll = (window.myFoods ? myFoods() : []).filter(i => (!Array.isArray(i.halls) || i.halls.includes(hall)) && (!q || i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q)));
+  const mine = mineAll.filter(i => !i.meal && !(i.meals || []).length);
   if (mine.length){
     any = true;
     const det = el('details', 'dh-meal'); det.open = true;
@@ -112,7 +112,7 @@ function drawList(){
   }
   MEAL3.forEach(ml => {
     const items = (q ? lists[ml].filter(i => i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q)) : lists[ml]).slice();
-    mineAll.filter(i => i.meal === ml).forEach(f => {
+    mineAll.filter(i => (Array.isArray(i.meals) && i.meals.length ? i.meals : [i.meal]).includes(ml)).forEach(f => {
       let at = -1; items.forEach((x, j) => { if ((x.station || '') === f.station) at = j; });
       at < 0 ? items.push(f) : items.splice(at + 1, 0, f);
     });
@@ -194,6 +194,7 @@ function drawServing(){
   $('#svSaveRow').hidden = !dish || (!changed && !sv.fromSaved);
   $('#svToRecipe').hidden = !dish || !changed;
   $('#svLog').disabled = !onParts().length;
+  if (sv.mode === 'build') $('#svRName').placeholder = ingName(onParts().map(x => x.name)) || 'Pick foods below';
   $('#svRSave').disabled = !onParts().length;
   dlgSv.querySelector('.sv-step').hidden = !bp;
 }
@@ -210,23 +211,8 @@ function showMode(){
 }
 function drawParts(){
   const box = $('#svParts'); box.innerHTML = '';
-  sv.parts.forEach((x, i) => {
-    const row = el('div', 'st-row' + (x.on ? ' on' : ''));
-    const lb = el('label', 'st-check'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = x.on;
-    cb.setAttribute('aria-label', `Include ${x.name}`);
-    const kc = el('span', 'st-kc');
-    const setKc = () => { kc.textContent = String(Math.round(x.per.cal * num(x.amt))); };
-    cb.onchange = () => { x.on = cb.checked; drawServing(); };
-    lb.append(cb, el('i'), el('span', 'st-nm', x.name));
-    const amt = document.createElement('input'); amt.type = 'number'; amt.inputMode = 'decimal'; amt.min = '0'; amt.step = '0.25'; amt.className = 'st-amt';
-    amt.value = +num(x.amt).toFixed(2); amt.setAttribute('aria-label', `Servings of ${x.name}`);
-    amt.onchange = () => { x.amt = Math.max(0, Math.min(20, num(amt.value))); if (x.amt > 0) x.on = true; drawServing(); };
-    amt.oninput = () => { x.amt = Math.max(0, num(amt.value)); setKc(); const t = svTotals(); $('#svKcal').innerHTML = `${Math.round(t.cal).toLocaleString()}<small> kcal</small>`; };
-    setKc();
-    row.append(lb, amt, el('span', 'st-u', `× ${x.serving}`), kc);
-    if (!x.base){ const del = el('button', 'st-del', '×'); del.type = 'button'; del.setAttribute('aria-label', `Remove ${x.name}`); del.onclick = () => { sv.parts.splice(i, 1); drawServing(); }; row.append(del); } else row.append(el('span'));
-    box.append(row);
-  });
+  /* tap an ingredient to set its amount with the ruler (js/ingredients.js); x removes an added one */
+  sv.parts.forEach(x => box.append(ingRow(x, { onChange: drawServing, onRemove: x.base ? null : p => { sv.parts = sv.parts.filter(y => y !== p); drawServing(); } })));
 }
 const STEPS = [.25, .5, .75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 $('#svMinus').onclick = () => { const bp = basePart(); if (!bp) return; const i = STEPS.findIndex(x => x >= bp.amt); bp.amt = STEPS[Math.max(0, i - 1)]; bp.on = true; drawServing(); };
@@ -242,7 +228,9 @@ function composedEntry(meal){
     return { name: x.name, qty: b ? +(a * b.qty).toFixed(2) : +a.toFixed(2), unit: b ? b.unit : 'serving', kcal: x.per.cal * a, p: x.per.p * a, c: x.per.c * a, f: x.per.f * a, fiber: x.per.fiber * a, sugar: x.per.sugar * a, sodium: x.per.sodium * a };
   });
   const t = ingTotals(ing);
-  return { id: Date.now(), name: String(sv.m.name).slice(0, 80), ...t, kcal: Math.round(t.kcal), ing, meal, hall: sv.h, src: sv.m.mine ? 'mine' : 'menu', composed: true };
+  /* a menu dish keeps its dish name, a recipe its own name; anything else is named from its ingredients */
+  const nm = sv.mode === 'dish' || sv.mode === 'recipe' ? String(sv.m.name) : ingName(onParts().map(x => x.name));
+  return { id: Date.now(), name: nm.slice(0, 80), ...t, kcal: Math.round(t.kcal), ing, meal, hall: sv.h, src: sv.m.mine ? 'mine' : 'menu', composed: sv.mode === 'dish', ...(sv.mode === 'dish' || sv.mode === 'recipe' ? { ownName: true } : { autoName: true }) };
 }
 $('#svLog').onclick = () => {
   const meal = (document.querySelector('input[name=svMeal]:checked') || {}).value || mealFor(new Date());
@@ -256,31 +244,11 @@ $('#svLog').onclick = () => {
   $('#svDlg').close(); logOne(e);
 };
 
-/* ---- Add ingredient: this hall's other items (station parts included), foods added by you, or Add food ---- */
-function pickItems(){
-  const seen = new Set(), out = [];
-  const add = i => { const k = mkey(i); if (seen.has(k) || /\bBAR\b/i.test(i.serving || '')) return; seen.add(k); out.push(i); };
-  (window.myFoods ? myFoods() : []).forEach(add);
-  MEAL3.forEach(ml => (((menuData && menuData.meals) || {})[ml] || []).forEach(add));
-  if (window.stationFoods) stationFoods(sv ? sv.h : hall).forEach(add);   // station ingredients, per their usual unit
-  return out;
-}
-function drawPick(){
-  const q = $('#pkSearch').value.trim().toLowerCase(), box = $('#pkList'); box.innerHTML = '';
-  const items = pickItems().filter(i => !q || i.name.toLowerCase().includes(q) || String(i.station || '').toLowerCase().includes(q)).slice(0, 120);
-  if (!items.length){ box.append(el('p', 'dh-empty', q ? `Nothing matches “${$('#pkSearch').value.trim()}”.` : 'No items on this menu.')); return; }
-  items.forEach(i => {
-    const row = el('button', 'dh-row pk-row'); row.type = 'button';
-    const info = el('div', 'dh-info'); info.append(el('strong', '', i.name), el('small', '', [i.serving || '1 serving', i.station || (i.mine ? 'Added by you' : '')].filter(Boolean).join(' · ')));
-    const kc = el('span', 'dh-kc', `${Math.round(num(i.cal))}`); kc.append(el('small', '', ' kcal'));
-    row.append(info, kc);
-    row.onclick = () => { sv.parts.push(partOf(i, 1)); $('#pkDlg').close(); drawServing(); };
-    box.append(row);
-  });
-}
-$('#svAddIng').onclick = () => { $('#pkSearch').value = ''; drawPick(); $('#pkDlg').showModal(); };
-$('#pkSearch').addEventListener('input', drawPick);
-$('#pkNew').onclick = () => { $('#pkDlg').close(); if (window.openAddFood) openAddFood(); };
+/* ---- Add ingredient: the shared full-height picker (js/ingredients.js) ---- */
+$('#svAddIng').onclick = () => {
+  const ml = (document.querySelector('input[name=svMeal]:checked') || {}).value;
+  openIngPicker({ hall: sv.h, meal: ml === 'Snack' ? openMeal() : ml, onPick: i => { sv.parts.push(partOf(i, 1)); drawServing(); } });
+};
 
 /* ---- My recipes: built from any of a hall's foods, saved on the device (plate.recipes) ----
    { id, name, hall, all (show in all halls), parts } — parts are the same as a composed dish's. */
@@ -315,8 +283,8 @@ $('#svRDel').onclick = () => {
   dlgSv.close(); toast('Recipe deleted'); drawRecipes(); if (view === 'hall' && menuData) drawList();
 };
 $('#svRSave').onclick = () => {
-  const name = $('#svRName').value.trim().slice(0, 50);
-  if (!name){ $('#svRName').focus(); return toast('Give the recipe a name'); }
+  const name = ($('#svRName').value.trim() || ingName(onParts().map(x => x.name))).slice(0, 50);   // named from its ingredients unless typed
+  if (!name){ $('#svRName').focus(); return toast('Add an ingredient first'); }
   const parts = sv.parts.filter(x => num(x.amt) > 0).map(x => { const y = { ...x }; delete y.base; return y; });
   if (!parts.length) return;
   const l = recipes(), i = l.findIndex(r => r.id === sv.rid), r = { id: sv.rid || 'r' + Date.now(), name, hall: sv.h, all: $('#svRAll').checked, parts };
@@ -354,6 +322,8 @@ function drawRecipes(){
 function openRecipes(){ drawRecipes(); $('#rcDlg').showModal(); }
 window.openRecipes = openRecipes;
 window.recipeCount = h => recipesFor(h).length;
+/* recipes as one-serving foods, for the Add ingredient picker */
+window.recipeFoods = h => recipesFor(h).map(r => { const t = Object.fromEntries(NUTR.map(k => [k, 0])); r.parts.filter(x => x.on && num(x.amt) > 0).forEach(x => NUTR.forEach(k => { t[k] += num(x.per[k]) * num(x.amt); })); return { name: r.name, serving: '1 serving', station: 'My recipe', ...t }; });
 $('#rcNew').onclick = () => openBuilder([], '');
 
 /* Log and stay on the page, so several foods from one meal are quick to add. */
@@ -421,5 +391,5 @@ dlg.addEventListener('close', () => {
   const v = visit; visit = [];
   if (v.length && window.showLogged) showLogged(v);
 });
-window.dhApi = { stations: () => [...new Set(Object.values((menuData && menuData.meals) || {}).flat().map(i => i.station).filter(Boolean))], hall: () => hall, logOne, toast, redraw: () => { if (view === 'hall' && menuData) drawList(); }, short, el };
+window.dhApi = { menu: () => menuData, stations: () => [...new Set(Object.values((menuData && menuData.meals) || {}).flat().map(i => i.station).filter(Boolean))], hall: () => hall, logOne, toast, redraw: () => { if (view === 'hall' && menuData) drawList(); }, short, el };
 })();

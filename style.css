@@ -1761,3 +1761,38 @@ html,body{overflow-x:hidden;max-width:100%}
 .nu-sheet{overflow-y:auto}
 .nu-sheet #nuDone{margin-top:16px}
 .mi-tag:has(#miTag:empty){display:none}
+
+/* ---------- Ingredients (spec 8, "Foods made of several ingredients") ---------- */
+/* Add ingredient picker: a full-height sheet sized to the visual viewport, search pinned at the top, only the list scrolls */
+html.pk-lock,html.pk-lock body{overflow:hidden}
+dialog.sheet.pk{position:fixed;inset:var(--pktop,0px) 0 auto 0;margin:0 auto;height:var(--pkh,100dvh);max-height:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 20px 0}
+dialog.sheet.pk:not([open]){display:none}
+dialog.sheet.pk[open]{animation:none}
+.pk-top{flex:0 0 auto}
+.pk-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#pkSearch{font-size:17px}
+/* ingredient amount sheet */
+.ia .edhead h2{min-width:0;overflow-wrap:anywhere}
+.ia-pen{flex:0 0 auto}
+.ia-sum{text-align:center;margin:0 0 12px;color:var(--muted);font-size:15px}
+.ia-sum b{color:var(--text);font-size:17px}
+.ia-units{margin-bottom:10px}
+.ia #iaRuler{margin-bottom:14px}
+/* ingredient rows: tick at the left, tap the rest to set the amount */
+.ig-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:56px;border-top:1px solid #eee9fa}
+.ig-row:first-child{border-top:none}
+.ig-row .st-check{min-width:48px;justify-content:center}
+.ig-amt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;background:none;border:none;padding:6px 0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ig-amt b{font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.ig-amt small{font-size:14px;color:#6f6890}
+.ig-row .st-kc{flex:0 0 auto}
+.ig-row.off .ig-amt b{color:#8a84a3}
+.ig-row .st-del{width:36px}
+.st-namein{width:100%;font-size:17px;font-weight:700;margin:4px 0 10px}
+.st-group{margin:14px 0 6px;font-size:14px;font-weight:700;color:#8a84a3}
+.st-none{margin:6px 0;color:var(--muted)}
+
+/* Add food: Halls and Meals are multi-select chips */
+.af-multi input{position:absolute;opacity:0}
+.af-multi span{white-space:nowrap}
+#afHalls span{font-size:15px;padding-left:6px;padding-right:6px}

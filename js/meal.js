@@ -313,7 +313,8 @@ function openEdit(id, pending, after, k){
   const src = e.src === 'usda' ? 'usda' : e.src === 'off' ? 'off' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : e.est ? 'ai' : 'other';
   const it = { e, name: e.name, unit, g, qty, q0: qty, per, units, alts: [], own: false, swapped: false, src, fid: e.fid, cat: e.cat, favId: e.favId };
   const at = new Date(e.at || (e.id > 1e12 ? e.id : Date.now()));
-  cur = { d: { ...draftOf(it), item: null }, mode: 'nat', logged: { e, k: k || dayKey(), pending: pending || null, after: after || null, ing: comp ? e.ing.map(x => ({ ...x })) : null } };
+  cur = { d: { ...draftOf(it), item: null }, mode: 'nat', logged: { e, k: k || dayKey(), pending: pending || null, after: after || null, ing: comp ? e.ing.map(x => ({ ...x })) : null,
+    auto: comp && !e.ownName && !e.composed && e.src !== 'recipe' && (!!e.autoName || e.name === ingName(e.ing.map(g => g.name))) } };
   const loc = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString();
   $('#miDate').value = loc.slice(0, 10); $('#miTime').value = loc.slice(11, 16);
   const meal = typeof mealOf === 'function' ? mealOf(e) : (e.meal || mealFor(at));
@@ -334,10 +335,11 @@ function drawIng(){
     const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mi-ingb';
     const q = num(g.qty) * f;
     bt.innerHTML = `<b>${esc(g.name || 'Ingredient')}</b><small>${q > 0 ? esc(`${fmt(Math.round(q * 100) / 100)} ${g.unit ? plural(g.unit, q) : ''}`.trim()) + ' · ' : ''}${Math.round(num(g.kcal) * f)} kcal</small>`;
+    /* tap: the ingredient's amount on the ruler (its pencil opens the Nutrition editor) */
     bt.onclick = () => {
-      const now = {}; KS.forEach(k => { now[k] = num(g[k]) * f; });
-      const put = v => { KS.forEach(k => { g[k] = num(v[k]) / f; }); reIng(); };
-      openNutrition(now, put, put);
+      const q0 = num(g.qty), base = {}; KS.forEach(k => { base[k] = num(g[k]) * f; });
+      const part = { name: g.name || 'Ingredient', serving: `${+(q0 * f).toFixed(2) || 1} ${g.unit || 'serving'}`, per: base, amt: 1 };
+      openIngAmount(part, p => { KS.forEach(k => { g[k] = num(p.per[k]) * num(p.amt) / f; }); if (q0 > 0) g.qty = +(q0 * num(p.amt)).toFixed(2); reIng(); });
     };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'mi-ingx'; x.innerHTML = ico('close'); x.setAttribute('aria-label', 'Remove ' + (g.name || 'ingredient'));
     x.onclick = () => { if (list.length < 2) return; list.splice(i, 1); reIng(); };
@@ -345,14 +347,19 @@ function drawIng(){
     row.append(bt, x); box.append(row);
   });
 }
-function reIng(){ const t = ingSum(cur.logged.ing); KS.forEach(k => { cur.d.per[k] = t[k]; }); drawNums(); drawIng(); }
+function reIng(){
+  const L = cur.logged, t = ingSum(L.ing); KS.forEach(k => { cur.d.per[k] = t[k]; });
+  /* a food named from its ingredients keeps following them until the person types a name */
+  if (L.auto){ cur.d.name = ingName(L.ing.map(g => g.name)) || cur.d.name; $('#miName').textContent = cur.d.name; }
+  drawNums(); drawIng();
+}
 $('#miName').onclick = () => {
   if (!cur || !cur.logged) return;
   const h = $('#miName'), inp = document.createElement('input');
   inp.type = 'text'; inp.maxLength = 80; inp.className = 'mi-namein'; inp.value = cur.d.name; inp.setAttribute('aria-label', 'Food name');
   h.hidden = true; h.after(inp); inp.focus(); inp.select();
   let fin = false;
-  const done = () => { if (fin) return; fin = true; const v = inp.value.trim(); if (v && cur) cur.d.name = v.slice(0, 80); inp.remove(); h.hidden = false; if (cur) h.textContent = cur.d.name; };
+  const done = () => { if (fin) return; fin = true; const v = inp.value.trim(); if (v && cur && v !== cur.d.name){ cur.d.name = v.slice(0, 80); cur.logged.auto = false; cur.logged.named = true; } inp.remove(); h.hidden = false; if (cur) h.textContent = cur.d.name; };
   inp.onblur = done; inp.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); done(); } };
 };
 function readWhenLogged(){
@@ -365,6 +372,7 @@ function saveLogged(){
   const inp = miD.querySelector('.mi-namein'); if (inp) inp.blur();
   const L = cur.logged, d = cur.d, e = L.e;
   e.name = d.name;
+  if (L.named){ e.ownName = true; delete e.autoName; }
   KS.forEach(x => { e[x] = x === 'kcal' || x === 'sodium' ? Math.round(val(d, x)) : Math.round(val(d, x) * 10) / 10; });
   if (L.ing && !d.own && !d.swapped){
     const f = d.qty || 1;
