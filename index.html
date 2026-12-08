@@ -384,18 +384,33 @@
 </dialog>
 
 <dialog id="pkDlg" class="sheet pk" aria-labelledby="pkTitle">
-  <div class="edhead"><h2 id="pkTitle">Add ingredient</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <div class="dh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pkSearch" placeholder="Search this hall" aria-label="Search this hall" autocomplete="off" enterkeyhint="search"></div>
-  <div class="dh-card" id="pkList"></div>
-  <button type="button" class="linkbtn pk-add" id="pkNew">Not here? Add food</button>
+  <div class="pk-top">
+    <div class="edhead"><h2 id="pkTitle">Add ingredient</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+    <div class="dh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="pkSearch" placeholder="Search this hall and all foods" aria-label="Search foods" autocomplete="off" enterkeyhint="search"></div>
+  </div>
+  <div class="pk-scroll">
+    <div class="dh-card" id="pkList"></div>
+    <button type="button" class="linkbtn pk-add" id="pkNew">Not here? Add food</button>
+  </div>
+</dialog>
+
+<dialog id="iaDlg" class="sheet ia" aria-labelledby="iaName">
+  <div class="ms-grab" data-grab aria-hidden="true"></div>
+  <div class="edhead"><h2 id="iaName"></h2><button type="button" class="icon ia-pen" id="iaPencil" aria-label="Edit this ingredient's nutrition"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pencil"/></svg></button></div>
+  <p class="ia-sum"><b id="iaKcal"></b> <span id="iaMac"></span></p>
+  <div class="seg ia-units" id="iaUnits" role="radiogroup" aria-label="Unit"></div>
+  <div id="iaRuler"></div>
+  <button type="button" class="btn primary wide" id="iaDone">Done</button>
 </dialog>
 
 <dialog id="afDlg" class="sheet af" aria-labelledby="afTitle">
   <div class="edhead"><h2 id="afTitle">Add food</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <p class="hint af-lead">Saved on this phone and shown in all three halls.</p>
+  <p class="hint af-lead">Saved on this phone and shown in the halls and meals you tick.</p>
   <div id="afWhere">
-    <p class="lbl mealq">Meal</p>
-    <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="afMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="afMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="afMeal" value="Dinner"><span>Dinner</span></label></div>
+    <p class="lbl mealq">Halls</p>
+    <div class="seg af-multi" id="afHalls" role="group" aria-label="Halls"><label><input type="checkbox" name="afHall" value="the-y"><span>The Y</span></label><label><input type="checkbox" name="afHall" value="south-campus"><span>South Campus</span></label><label><input type="checkbox" name="afHall" value="251-north"><span>251 North</span></label></div>
+    <p class="lbl mealq">Meals</p>
+    <div class="seg mealseg af-multi" id="afMeals" role="group" aria-label="Meals"><label><input type="checkbox" name="afMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="checkbox" name="afMeal" value="Lunch"><span>Lunch</span></label><label><input type="checkbox" name="afMeal" value="Dinner"><span>Dinner</span></label></div>
     <div class="field"><label for="afStation">Station or section</label><select id="afStation"></select></div>
     <p class="lbl mealq">How often</p>
     <div class="seg" role="radiogroup" aria-label="How often"><label><input type="radio" name="afOften" value="daily" checked><span>Every day</span></label><label><input type="radio" name="afOften" value="today"><span>Just today</span></label></div>
@@ -604,6 +619,7 @@
 <script src="js/fooddb.js"></script>
 <script src="js/where.js"></script>
 <script src="js/nutrition.js"></script>
+<script src="js/ingredients.js"></script>
 <script src="js/meal.js"></script>
 <script src="js/capture.js"></script>
 <script src="js/barcode.js"></script>
