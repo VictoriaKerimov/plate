@@ -1,5 +1,5 @@
 /* ---------- Settings (spec 11b): one scrolling page of cards ----------
-   Pet, Goals, Activity, Eating preferences, UMD dining, Application, About you, Support, Other. Each row: a 40px
+   Goals, Activity, Eating preferences, UMD dining, Application, About you, Support, Other. Each row: a 40px
    lavender circle with its cartoon icon, the bold label, then its value, a switch or nothing, and a chevron when it
    opens something. Rows that need more than a switch open a bottom sheet (#sxEdit) or, for longer ones, a page that
    slides in from the right. Everything saves at once. Sheets that are also setup questions draw the setup flow's own
@@ -167,7 +167,6 @@ const timeText = t => { const m = hhmm(t); if (!m) return ''; const d = new Date
 const provName = p => p === 'anthropic' ? 'Claude' : 'Gemini';
 const lastW = () => window.lastWeight && lastWeight();
 const SEXES = [['m', 'Male'], ['f', 'Female']];
-const PERS = [['cheerful', 'Cheerful'], ['chill', 'Chill'], ['sassy', 'Sassy']];
 const kgText = lb => `${(lb * 0.4536).toFixed(2).replace(/\.?0+$/, '')} kg`;
 const paceWords = g => {
   if (!g || !g.type || g.type === 'maintain' || !(g.pace > 0)) return 'Maintain';
@@ -183,47 +182,10 @@ function mainPage(c){
     b.onclick = () => calendarSheet();
     c.append(b);
   }
-  c.append(petCard(), goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
+  c.append(goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
     h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
-}
-
-/* 1. Pet card: the person's own pet, excited, on the Home scene's colours; name top-left, pencil top-right,
-   four dress-up buttons along the bottom (coming later). */
-function petCard(){
-  const pet = P().pet || {}, name = pet.name || (window.PET_NAMES && PET_NAMES[pet.species]) || 'Your pet';
-  const pen = h('button', { type: 'button', class: 'sx-pen', 'aria-label': `Edit ${name}`, html: ico('pencil') });
-  pen.onclick = petSheet;
-  const dress = h('div', { class: 'sx-dress' }, ...[['color', 'Color'], ['hat', 'Hat'], ['costume', 'Costume'], ['background', 'Background']].map(([k, n]) => {
-    const b = h('button', { type: 'button', class: 'sx-dbtn', 'aria-label': n, html: ico(k) });
-    b.onclick = () => toast('Coming later'); return b;
-  }));
-  /* The full Home scene (sky, hills, ground; day or night) behind the pet. */
-  const bg = ($('#sceneBg') || {}).innerHTML || '';
-  return h('div', { class: 'sx-petcard', 'data-card': 'pet' },
-    h('div', { class: 'sx-petbg', html: `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bg.replace(/skyg/g, 'sxskyg')}</svg>` }),
-    h('div', { class: 'sx-petart', html: window.petSVG ? petSVG(pet.species || 'fox', 'excited', name) : '' }),
-    h('span', { class: 'sx-petname', text: name }), pen, dress);
-}
-function petSheet(){
-  const pet = (profile.pet ||= { species: 'fox', name: '', personality: 'cheerful' });
-  const after = () => { save(); if (window.petRefresh) petRefresh(); };
-  const back = () => { setTimeout(draw); };
-  const draw = () => sheet(pet.name || PET_NAMES[pet.species] || 'Your pet', el => {
-    el.append(h('div', { class: 'sx-card flat' },
-      row('paw', 'Animal', { value: PET_NAMES[pet.species] || '', tap: () => sheet('Animal', e2 => {
-        const grid = h('div', { class: 'petgrid', role: 'radiogroup', 'aria-label': 'Animal' });
-        const g = () => { grid.innerHTML = ''; PET_KEYS.forEach(k => {
-          const b = h('button', { type: 'button', class: 'petpick' + (pet.species === k ? ' on' : ''), role: 'radio', 'aria-checked': String(pet.species === k), 'aria-label': PET_NAMES[k] },
-            h('div', { class: 'art', html: petSVG(k, pet.species === k ? 'excited' : 'happy') }), h('span', { text: PET_NAMES[k] }));
-          b.onclick = () => { pet.species = k; g(); after(); }; grid.append(b); }); };
-        g(); e2.append(grid);
-      }, back) }),
-      row('name', 'Name', { value: pet.name || '', tap: () => sheet('Name', e2 => e2.append(textIn(pet.name, 20, v => { pet.name = v.trim().slice(0, 20) || PET_NAMES[pet.species] || ''; after(); }, { 'aria-label': 'Pet name' })), back) }),
-      row('smile', 'Personality', { value: pick(PERS, pet.personality || 'cheerful'), tap: () => sheet('Personality', e2 => e2.append(chips(PERS, () => pet.personality || 'cheerful', v => { if (v){ pet.personality = v; after(); } }, { label: 'Personality' })), back) })));
-  });
-  draw();
 }
 
 /* 2. Goals */

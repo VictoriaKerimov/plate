@@ -31,6 +31,7 @@ function makeLayout(o){
   function renderList(){
     const st = state(); o.list.innerHTML = '';
     st.order.forEach(k => {
+      if (sec(k).hasAttribute('data-soon')) return;   // not built yet: not on the page, so not in the list
       const r = document.createElement('div'); r.className = 'lrowi'; r.dataset.k = k;
       const nm = name(k), note = o.notes && o.notes[k];
       r.innerHTML = `<span class="lgrip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span><span class="lname"><b></b>${note ? '<small></small>' : ''}</span>`

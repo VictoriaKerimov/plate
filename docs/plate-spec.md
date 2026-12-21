@@ -2,6 +2,22 @@
 
 This file is kept up to date automatically from the design chat. Read it at the start of every session. When the app and this spec disagree, make the app match the spec for the phases that are unlocked. Do not start a later phase until the owner asks for it. Where this file says "follow-up", it means a change that is already folded into the sections below.
 
+## Look refresh, Dec 21 (read this first: it wins over anything below that disagrees)
+
+The owner asked for a simpler app that looks like a real product: **no background scene, no animal, just the data.**
+
+- **No scene.** The sky, hills, house, day and night colours and the shop button are gone. Every tab has the same plain light page colour behind white cards.
+- **No pets anywhere.** Home, Log food, the dining hall picker, the Logged summary, Settings, setup and the celebrations have no animal, no speech bubble and no petting. Setup does not ask for one. Section 6, the pet parts of sections 4, 5, 8, 8d and 11, the Settings pet card (section 11b) and the pet copy (section 13) are **on hold: do not build or restore them unless the owner asks.** The drawing code stays in `js/pets.js` (and sunrise times in `js/sun.js`), not loaded, and a pet someone already picked stays saved on their phone.
+- **Home header.** "Today" and the date at the left; the streak (opens the calendar in Data) and the settings gear (with the cheat day dot) at the right. It scrolls away with the page. The cards follow, in the same order as before.
+- **Log food** (the Calories "+") is a bottom sheet with the same four choices. Closing one of them still returns to it.
+- **Logged summary** has no hero. The star that saves the meal sits in the My meal card, beside Edit.
+- **Celebrations** keep the flame, the check and confetti; a fast ended early shows the stopwatch.
+- **Setup** goes straight from one section to the next.
+- **Unfinished sections** (Trends, Awards, History) are hidden in Data until they are built.
+- **One look, in `theme.css`.** Colours, type (Nunito, in `fonts/`), buttons, fields, card depth and motion live there, loaded after `style.css`. Use its variables instead of new colour codes. One violet accent; Protein pink, Carbs amber and Fat teal everywhere, including the C, F and P chips.
+- **Small control icons** (close, back, more, swap, pencil) in `img/icons/sprite.svg` are plain line icons that take the text colour. The other cartoon icons are unchanged.
+- **Motion.** Sheets slide up and slide away again when closed. Everything respects reduced motion.
+
 # Plate redesign: full build prompt
 
 Paste this whole file into Claude Code (or any coding assistant) as the starting brief. Build one phase at a time. After each phase the app must still run, and I will review it before you start the next one.

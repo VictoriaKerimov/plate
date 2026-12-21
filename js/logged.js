@@ -12,8 +12,7 @@
 const D = $('#lgDlg'), SC = $('#lgScroll'), SH = $('#lgSh'), MENU = $('#lgMenu');
 const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => Math.round(n).toLocaleString();
-const LINES = ['Yum!', 'Good choice!', 'Tasty!', 'Nice one!', 'Mmm!'];
-const MAC = [['c', 'Carbs', '#f5c542'], ['f', 'Fat', '#5b9bf0'], ['p', 'Protein', '#4cc28a'], ['fiber', 'Fiber', 'var(--neutral)']];
+const MAC = [['c', 'Carbs', 'var(--rc)'], ['f', 'Fat', 'var(--rf)'], ['p', 'Protein', 'var(--rp)'], ['fiber', 'Fiber', 'var(--neutral)']];
 const NK = ['kcal', 'c', 'f', 'p', 'fiber'];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let cur = null, fastAt = 0, timers = [], raf = 0;   // cur = { ids, dk }
@@ -55,7 +54,6 @@ function draw(first){
   $('#lgTitle').textContent = titleOf(es); $('#lgWhen').textContent = whenOf(at);
 
   /* hero: the first food large, up to two more smaller */
-  $('#lgPics').innerHTML = es.slice(0, 3).map((e, i) => pic(e, i ? `lg-p lg-p${i}` : 'lg-p lg-p0')).join('');
   starState();
 
   /* Daily progress */
@@ -125,18 +123,13 @@ function showLogged(entries){
   if (fastAt) $('#lgFastTxt').textContent = `You fasted ${durTxt(fastAt - f.start)} before this meal.`;
   $('#lgDone').hidden = !!fastAt; $('#lgFastBtns').hidden = !fastAt;
 
-  /* motion: cards slide up 60ms apart, then the number and bars grow together; the pet's reaction starts once the
-     page has finished sliding in (petOnce then waits two frames and ~300ms more, spec). */
+  /* motion: cards slide up 60ms apart, then the number and bars grow together. */
   D.classList.toggle('still', reduce());
   D.style.transform = ''; SC.scrollTop = 0;
   const cards = [...D.querySelectorAll('.lg-in')].filter(c => !c.hidden);
   cards.forEach(c => c.classList.remove('go'));
-  $('#lgPet').innerHTML = ''; $('#lgBubBox').classList.remove('on');
   if (!D.open) D.showModal();
   if (window.fx) fx.chime();
-  const line = LINES[Math.floor(Math.random() * LINES.length)];
-  const pet = () => { if (D.open && window.petOnce) petOnce($('#lgPet'), $('#lgBubBox'), $('#lgBub'), line); };
-  timers.push(setTimeout(pet, reduce() ? 0 : 400));   // the page slide is 380ms
   const go = () => {
     cards.forEach((c, i) => timers.push(setTimeout(() => c.classList.add('go'), reduce() ? 0 : 80 + i * 60)));
     timers.push(setTimeout(() => grow(r.kcal, r.bars), reduce() ? 0 : 80 + cards.length * 60 + 250));

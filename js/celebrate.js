@@ -5,10 +5,6 @@
 (function(){
 const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur = null;
-function petOf(mood){
-  const p = (typeof profile !== 'undefined' && profile && profile.pet) || {};
-  return typeof petSVG === 'function' ? petSVG(p.species || 'fox', mood, p.name || 'Your pet') : '';
-}
 function show(cls, html, after){
   if (cur) cur.remove();
   const el = document.createElement('div');
@@ -43,7 +39,7 @@ function streakCheck(){
 }
 function playStreak(from, to){
   const embers = [0, 1, 2, 3, 4, 5].map(i => `<i style="--x:${(i - 2.5) * 22}px;--d:${(i % 3) * .25}s"></i>`).join('');
-  show('celeb-streak', `<div class="celeb-row"><div class="celeb-fire">${ico('fire')}<div class="celeb-embers" aria-hidden="true">${embers}</div></div><div class="celeb-pet">${petOf('excited')}</div></div>
+  show('celeb-streak', `<div class="celeb-row"><div class="celeb-fire">${ico('fire')}<div class="celeb-embers" aria-hidden="true">${embers}</div></div></div>
     <p class="celeb-big"><b class="celeb-n">${reduce() ? to : from}</b> day streak!</p>`, el => {
     const b = el.querySelector('.celeb-n'), t0 = performance.now() + 350, dur = 900;
     const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / dur)); b.textContent = Math.round(from + (to - from) * k); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
@@ -61,10 +57,10 @@ function fastEnded(x){
   if (done){
     const cols = ['#7a5cff', '#ffc94d', '#5db7f2', '#ff7b6b', '#5cc08a'];
     const conf = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}vw;--r:${Math.round(Math.random() * 360)}deg;--d:${(Math.random() * .6).toFixed(2)}s;background:${cols[i % cols.length]}"></i>`).join('');
-    show('celeb-fast done', `<div class="celeb-conf" aria-hidden="true">${conf}</div><div class="celeb-row"><div class="celeb-check">${ico('check')}</div><div class="celeb-pet">${petOf('excited')}</div></div>
+    show('celeb-fast done', `<div class="celeb-conf" aria-hidden="true">${conf}</div><div class="celeb-row"><div class="celeb-check">${ico('check')}</div></div>
       <p class="celeb-big">Fast complete!</p><p class="celeb-sub">${txt}</p>`);
   } else {
-    show('celeb-fast calm', `<div class="celeb-row"><div class="celeb-pet solo">${petOf(typeof isCheatDay === 'function' && isCheatDay(dayKey()) ? 'happy' : 'gentle')}</div></div><p class="celeb-big">Nice work, ${txt}</p>`);
+    show('celeb-fast calm', `<div class="celeb-row"><div class="celeb-check">${ico('fasting')}</div></div><p class="celeb-big">Nice work, ${txt}</p>`);
   }
 }
 window.onFastEnded = fastEnded;

@@ -65,7 +65,6 @@ $('#dhStar').onclick = () => {
 
 async function drawHalls(){
   const box = $('#dhHallBoxes'); box.innerHTML = '';
-  drawPet();
   for (const [id, name] of DH){
     const b = el('button', 'dh-box'); b.type = 'button';
     const t = el('strong', '', name), s = el('small', '', ' ');
@@ -78,11 +77,6 @@ async function drawHalls(){
   }
 }
 
-/* A small decorative copy of the person's pet saying "Hi!" (no petting). Fixed size so the page never jumps. */
-function drawPet(){
-  const p = (profile && profile.pet) || {};
-  $('#dhPetArt').innerHTML = typeof petSVG === 'function' ? petSVG(p.species, 'happy', p.name ? `${p.name} says hi` : 'Your pet says hi') : '';
-}
 let menuData = null;
 async function drawHall(){
   const h = hall, list = $('#dhList'), note = $('#dhNote');
