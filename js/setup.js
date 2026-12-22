@@ -147,7 +147,6 @@ function snackPlans(f){
   sp = Object.assign({ on: true, perDay: 1, kcal: 200 }, sp);
   return { snackPlan: sp, dessertPlan: undefined, snacks: sp.on ? 'sometimes' : 'never', dessert: sp.on ? 'sometimes' : 'never' };
 }
-const snackWords = f => snackPlans(f).snackPlan.on ? 'On' : 'Off';
 /* The switch, then Per day and Calories each while it is on. `put` runs after every change. */
 function snackUI(f, put){
   const sp = f.snackPlan = snackPlans(f).snackPlan; delete f.dessertPlan;

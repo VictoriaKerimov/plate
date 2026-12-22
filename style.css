@@ -1353,11 +1353,7 @@ dialog.lgx.still .lg-in{opacity:1;transform:none;transition:none}
 .sx-planrow span{color:var(--ink2);font-weight:600}
 .sx-planrow b{font-size:20px;font-weight:800}
 .sx-planweeks{margin:8px 2px 0;color:var(--ink2);font-weight:600}
-.sx-addrow{display:flex;gap:8px}
-.sx-addrow input{flex:1 1 auto;min-width:0}
 .sx-content > input[type=search]{width:100%;box-sizing:border-box}
-.sx-del{flex:0 0 44px;width:44px;height:44px;border:none;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
-.sx-del svg.ic{display:block;width:22px;height:22px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
 .cal-month{margin:0;font-size:20px;font-weight:800}
 .cal-nav{width:40px;height:40px;border-radius:50%;border:none;background:var(--soft);display:grid;place-items:center;padding:0;cursor:pointer}
@@ -1391,7 +1387,7 @@ dialog.lgx.still .lg-in{opacity:1;transform:none;transition:none}
 .rl-sp{flex:0 0 auto;display:block;height:1px}
 dialog.sheet{overscroll-behavior:contain}
 .ms-grab,dialog.sheet .edhead{touch-action:none}
-/* Icon circles: nothing may offset the icon (spec 2c) */.sx-ic,.cal-nav,.sx-del,.dt-ic{padding:0;margin:0;border:0;box-sizing:border-box}
+/* Icon circles: nothing may offset the icon (spec 2c) */.sx-ic,.cal-nav,.dt-ic{padding:0;margin:0;border:0;box-sizing:border-box}
 /* Diet sheet: 3 by 2 grid of tiles */
 .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dtile{min-width:0;height:96px;border-radius:18px;background:#fff;border:2px solid #e6e0fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 4px;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
