@@ -1,6 +1,7 @@
 # Sync server
 
-The small server that lets Plate and Yum! share data. It runs on Cloudflare's free plan and stores one encrypted
+The small server that lets the calorie tracker (Yum! - Calorie Tracker, this repo) and the meal planner (Yum!,
+repo `meal-planner`) share data. It runs on Cloudflare's free plan and stores one encrypted
 document per app. It can't read them: the key is made from the sync code, which stays on your phones.
 
 ## Set it up (about 5 minutes, no typing commands)
@@ -12,11 +13,12 @@ document per app. It can't read them: the key is made from the sync code, which 
 
 3. Connect your GitHub account when it asks. Cloudflare puts its own copy of this folder in a new repository.
 4. Leave every setting as it is and click **Create and deploy**. It also makes the database.
-5. Copy the address it shows, which looks like `https://plate-sync.your-name.workers.dev`. Opening it should show
-   `{"ok":true,"service":"plate-sync"}`.
-6. Put that address in `SYNC_URL` in Plate's `js/config.js` and in Yum!'s `src/plate.ts`.
+5. Copy the address it shows, which looks like `https://yum-sync.your-name.workers.dev`. Opening it should show
+   `{"ok":true,"service":"yum-sync"}`.
+6. Put that address in `SYNC_URL` in this repo's `js/config.js` and in the meal planner repo's `src/plate.ts`.
 
-Then open **Settings > Connect Yum!** in Plate, make a sync code, and enter it in **Settings > Connect Plate** in Yum!.
+Then open **Settings > Connect meal planner** in the calorie tracker, make a sync code, and enter it in the meal
+planner under **Settings > Connect Calorie Tracker**.
 
 The address isn't a secret. The sync code is.
 

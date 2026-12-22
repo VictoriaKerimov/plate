@@ -824,7 +824,8 @@ These are not features for the user to see, except export/import and one setting
 Plate stays its own app and shares data with Yum!, the owner's meal planner (repo `meal-planner`). A workout app will join the same way later. This is the second exception to "no backend until phase 6".
 
 - **Server:** a Cloudflare Worker with a D1 database in `server/`. Its address is `SYNC_URL` in `js/config.js`; while that is empty, syncing is off and hidden.
-- **Sync code:** made in either app and entered in the other (Settings > Other > Connect Yum!). It makes the room id and the encryption key. Documents are encrypted on the phone, so the server cannot read them. The code is never exported.
+- **Sync code:** made in either app and entered in the other (Settings > Other > Connect meal planner). It makes the room id and the encryption key. Documents are encrypted on the phone, so the server cannot read them. The code is never exported.
 - **One document per app:** every app writes only its own document and reads the others', so nothing is overwritten. A new app picks a new name and needs no server change.
 - **Plate shares:** calorie and macro goals, diet, allergies, disliked foods, and which planned meals were logged. **Yum! shares:** planned meals with their nutrition.
+- **Names on screen:** this app is "Yum! - Calorie Tracker" and the planner is "Yum!", so inside the apps the other one is always called **the meal planner** or **Calorie Tracker**, never just "Yum!" or "Plate".
 - **In Plate:** the Meals tab lists today's planned meals. **Log** adds one to the food log; logged ones show a check. Never on Home, and never a reminder or warning about a meal that wasn't logged.

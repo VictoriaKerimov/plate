@@ -37,7 +37,7 @@ function makeTable(db) {
 
 async function handle(request, db) {
   const { pathname } = new URL(request.url);
-  if (pathname === '/') return reply(200, { ok: true, service: 'plate-sync' });
+  if (pathname === '/') return reply(200, { ok: true, service: 'yum-sync' });
 
   const path = /^\/v1\/docs(?:\/([a-z][a-z0-9-]{0,19}))?$/.exec(pathname);
   if (!path) return reply(404, { error: 'Not found' });

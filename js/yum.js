@@ -82,8 +82,8 @@ function status(){
   if (!connected()) return '';
   if (failed) return "Couldn't reach the sync server. It will try again by itself.";
   if (!conn().at) return 'Connecting…';
-  if (!store.get(PLAN, null)) return 'Waiting for Yum! Enter this code in Yum! > Settings.';
-  return `Yum! is connected. Last synced ${new Date(conn().at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
+  if (!store.get(PLAN, null)) return 'Waiting for your meal planner. Enter this code in its Settings, under Connect Calorie Tracker.';
+  return `Your meal planner is connected. Last synced ${new Date(conn().at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
 }
 
 /* ---------- Today's planned meals (Meals tab) ---------- */
@@ -107,7 +107,7 @@ function logPlanned(m){
 }
 function planRow(m){
   const known = m.kcal != null;
-  const line = known ? `${m.slot} · ${Math.round(num(m.kcal)).toLocaleString()} kcal${m.est ? ' · estimated' : ''}` : `${m.slot} · add its ingredients in Yum! to log it`;
+  const line = known ? `${m.slot} · ${Math.round(num(m.kcal)).toLocaleString()} kcal${m.est ? ' · estimated' : ''}` : `${m.slot} · add its ingredients in the meal planner to log it`;
   const macros = known ? h('small', { text: `P ${Math.round(num(m.p))} g · C ${Math.round(num(m.c))} g · F ${Math.round(num(m.f))} g` }) : null;
   let end = null;
   if (m.logged) end = h('span', { class: 'yum-done', role: 'img', 'aria-label': 'Logged', html: ico('check') });
@@ -119,7 +119,7 @@ function renderPlan(){
   box.hidden = !connected(); box.innerHTML = '';
   if (box.hidden) return;
   const list = todaysMeals();
-  box.append(h('p', { class: 'yum-lbl', text: "Today's plan from Yum!" }));
+  box.append(h('p', { class: 'yum-lbl', text: "Today's meal plan" }));
   if (list.length) list.forEach(m => box.append(planRow(m)));
   else box.append(h('p', { class: 'hint', text: store.get(PLAN, null) ? 'Nothing planned for today.' : status() }));
 }

@@ -186,7 +186,7 @@ function mainPage(c){
   c.append(petCard(), goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect Yum!, an encrypted copy of what the two apps share leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
 }
 
 /* 1. Pet card: the person's own pet, excited, on the Home scene's colours; name top-left, pencil top-right,
@@ -683,22 +683,22 @@ function otherCard(){
     row('sparkle', 'AI and API key', { value: provName(aiProv()), tap: aiSheet }),
     row('export', 'Export', { value: last ? new Date(last).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Never', tap: exportData }),
     row('import', 'Import', { tap: () => { $('#sxImport').value = ''; $('#sxImport').click(); } }),
-    window.yumApi && yumApi.available() ? row('shortcut', 'Connect Yum!', { value: yumApi.connected() ? 'On' : 'Off', tap: syncSheet }) : null,
+    window.yumApi && yumApi.available() ? row('shortcut', 'Connect meal planner', { value: yumApi.connected() ? 'On' : 'Off', tap: syncSheet }) : null,
     row('data', 'Share anonymous usage count', { toggle: { get: () => P().shareUsage !== false, set: v => { profile.shareUsage = v; save(); } } }),
     row('book', 'Nutrition advice sources', { tap: () => open('Nutrition advice sources', 'book', sourcesPage) }),
     row('info', 'App version', { value: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '' }),
     del);
 }
-/* Connect Yum! (spec 16): make a sync code here or type the one Yum! made; once connected, show it and Disconnect. */
+/* Connect the Yum! meal planner (spec 16): make a sync code here or type the one Yum! made; once connected, show it and Disconnect. */
 function syncSheet(){
   let typed = '';
-  sheet('Connect Yum!', el => {
+  sheet('Connect meal planner', el => {
     const draw = () => {
       el.innerHTML = '';
       if (!yumApi.connected()){
         const make = h('button', { type: 'button', class: 'sync-btn', text: 'Make a sync code' });
         make.onclick = () => { typed = ''; yumApi.connect(Sync.newCode()).then(() => { if (el.isConnected && ED.open) draw(); }); draw(); };
-        el.append(make, label('Or enter the code from Yum!', textIn('', 60, v => { typed = v; }, { autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Sync code from Yum!' })));
+        el.append(make, label('Or enter the code from the meal planner', textIn('', 60, v => { typed = v; }, { autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Sync code from the meal planner' })));
         return;
       }
       const copy = h('button', { type: 'button', class: 'sync-btn', text: 'Copy code' });
@@ -746,7 +746,7 @@ function sourcesPage(c){
   c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect Yum!, an encrypted copy of what the two apps share leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
 }
 
 /* ---------- Export and import (spec 15) ---------- */
