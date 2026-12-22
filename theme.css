@@ -119,19 +119,20 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .lf-opts>:nth-child(1){background:var(--sky)}.lf-opts>:nth-child(2){background:var(--lilac)}.lf-opts>:nth-child(3){background:var(--mint)}.lf-opts>:nth-child(4){background:var(--butter)}
 .lf-opts>*::after{border-color:var(--ink2)}
 
-/* ---------- Bottom bar ---------- */
-.tabbar::before{border:none;box-shadow:var(--float)}
-.tb svg.ic{opacity:.5;transition:opacity .2s,transform .2s var(--ease)}
-.tb.on svg.ic{opacity:1}
-.tb:active svg.ic{transform:scale(.88)}
-.tb-ind{background:var(--soft)}
-.tb-ind.ready{transition:transform .32s var(--slide)}
-html .plus{background:var(--brand);color:#fff;box-shadow:-4px -4px 20px rgba(107,78,230,.25)}
-html .plus svg.ic{display:none}
-html .plus .pday{display:block;width:28px;height:28px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
-.plus:active .pday{transform:scale(.88)}
-.plus .pday{transition:transform .15s}
-.pgdots i{background:color-mix(in srgb,var(--onmuted) 40%,transparent)}
+/* ---------- Bottom bar: the same as Yum!'s (.nav in its src/styles.css) ----------
+   A floating pill with line icons. The open tab is a lilac pill with its name, and the violet button in the middle
+   opens the quick menu. */
+.tabbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:min(428px,calc(100% - 32px));height:64px;padding:0 8px;background:#fff;border:1.5px solid var(--hair);border-radius:32px;box-shadow:0 8px 24px rgba(42,31,77,.12);transform:translateX(-50%)}
+.tb,.tb-add{display:flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0;border:none;border-radius:24px;background:none;color:var(--ink);font:700 14px var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .24s var(--slide),padding .24s var(--slide),transform .15s}
+.tb svg,.tb-add svg{display:block;flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb span{max-width:0;margin-left:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .24s var(--slide),margin .24s var(--slide),opacity .2s}
+.tb.on{padding:0 14px;background:var(--lilac)}
+.tb.on span{max-width:80px;margin-left:6px;opacity:1}
+.tb-add{width:48px;background:var(--brand);color:#fff}
+.tb-add svg{width:24px;height:24px;stroke-width:2.4}
+.tb:active,.tb-add:active{transform:scale(.94)}
+@media (max-width:350px){.tabbar{width:calc(100% - 20px);padding:0 6px}.tb,.tb-add{min-width:44px}.tb{font-size:13px}.tb.on{padding:0 8px}.tb.on span{margin-left:4px}.tb-add{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){.tb,.tb span,.tb-add{transition:none}}
 main>header{padding-bottom:4px}
 main>header h1{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
 main>header #date{font-size:16px;font-weight:600;margin-top:2px}

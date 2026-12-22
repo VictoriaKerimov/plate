@@ -185,18 +185,8 @@ label.sw{display:block;position:relative;flex:0 0 auto;width:50px;height:30px;ma
 .cmp .seg span{font-size:13px;padding:8px 6px}
 .seg.col{flex-direction:column}
 .cmp .hint{margin:4px 0}
-/* ---------- Tab bar: Meals, Workouts, Home (centre), Data, corner + ---------- */
-main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .tab{display:grid;gap:14px;min-width:0}
 .tab[hidden]{display:none}
-.tabbar{--slot:calc(min(100vw,460px) / 5);position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);align-items:stretch;max-width:460px;margin:0 auto;padding:0 0 env(safe-area-inset-bottom);background:color-mix(in srgb,var(--s1) 94%,transparent);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.tb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;background:none;border:none;color:var(--muted);font-size:13px;font-weight:500;padding:8px 0 6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tb.on{color:var(--accent)}
-.plus{--side:calc(var(--slot) + env(safe-area-inset-bottom) * .5);position:absolute;right:0;bottom:0;width:var(--side);height:var(--side);border:none;padding:0;background:var(--accent);color:var(--on);border-top-left-radius:100%;cursor:pointer;box-shadow:-2px -2px 14px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent}
-.plus svg{position:absolute;right:calc(var(--slot) * .2);bottom:calc(var(--slot) * .18 + env(safe-area-inset-bottom) * .35);width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
-.plus:active{filter:brightness(.92)}
-@media (min-width:461px){.tabbar{border:1px solid var(--line);border-bottom:none;border-radius:20px 20px 0 0}}
 dialog.full{width:100%;max-width:460px;height:100%;max-height:100%;border-radius:0;border:none;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 @media (min-width:461px){dialog.full{height:calc(100% - 24px);max-height:calc(100% - 24px);margin:auto;border-radius:24px;border:1px solid var(--line)}}
 .soon h2{font-size:17px}
@@ -362,7 +352,7 @@ input[type=datetime-local],input[type=time]{width:100%;background:var(--s2);bord
 .seg span{border-radius:16px;min-height:44px;display:flex;align-items:center;justify-content:center}
 .schip{border-radius:18px;min-height:48px}
 .chip{min-height:44px;display:inline-flex;align-items:center}
-.rec,.linkbtn{min-height:44px;font-size:15px}.tb span{font-size:13px}
+.rec,.linkbtn{min-height:44px;font-size:15px}
 .streak{font-size:15px;min-height:36px}
 
 /* dialogs: popups fade in, sheets slide up from the bottom */
@@ -378,43 +368,10 @@ dialog.sheet[open]{animation:sheetup .22s var(--ease)}
 /* Data opens straight on its sections */
 body[data-tab=data] main>header{display:none}
 
-/* ---------- Bottom bar: four tabs inside one pill, then the corner + ---------- */
-.tabbar{--side:calc(var(--slot) + env(safe-area-inset-bottom) * .5);grid-template-columns:repeat(5,1fr);padding:8px 0 calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(to bottom,transparent,var(--bg) 35%);border-top:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-/* The page fades out under the page dots, so cards and links never show through behind them. */
-.tabbar::after{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:44px;background:linear-gradient(to bottom,transparent,var(--bg) 65%);pointer-events:none;z-index:1}
-.tabbar::before{content:"";position:absolute;left:6px;right:calc(var(--slot) + 2px);top:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border-radius:999px;background:var(--s1);border:1px solid color-mix(in srgb,var(--muted) 35%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
-.tb{z-index:1;min-height:64px;gap:2px;padding:6px 0 5px;color:var(--muted);font-weight:600}
-.tb{min-height:64px;padding:0;-webkit-tap-highlight-color:transparent}
-.tb svg{width:28px;height:28px;overflow:visible;stroke-width:2;transition:color .2s}
-.tb.on{color:var(--on)}
-/* The Meals icon uses a 24-unit viewBox (the others 28), so a thinner stroke draws the same 2px line. */
-.tb[data-go=meals] svg{stroke-width:1.72}
-.tb-ind{position:absolute;left:0;top:16px;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:var(--accent);z-index:0;pointer-events:none}
-.tb-ind.ready{transition:transform .22s var(--ease)}
 .tab.in-r{animation:tabr .22s var(--ease)}.tab.in-l{animation:tabl .22s var(--ease)}
 @keyframes tabr{from{transform:translateX(48px);opacity:.3}}@keyframes tabl{from{transform:translateX(-48px);opacity:.3}}
 main{overflow-x:clip;position:relative}
-.plus{border-top-left-radius:100%;width:var(--side);height:var(--side)}
-@media (min-width:461px){.tabbar{border:none;border-radius:0}}
-main{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
-/* Page dots: one per tab, centred just above the pill, showing the pages can be swiped. */
-.pgdots{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);display:flex;z-index:2;padding:0 6px;border-radius:99px;transition:opacity .15s}
-.pgdots{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.pgdots button{touch-action:none;width:14px;height:24px;padding:0;border:none;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pgdots i{display:block;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 55%,transparent);transition:background .2s,transform .2s}
-/* The accent dot is one element that slides between the grey dots (and follows the finger while scrubbing). */
-.pgdots{position:absolute}
-.pgcur{position:absolute;left:0;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--accent);pointer-events:none;transition:transform .2s var(--ease)}
-.pgcur.live{transition:none}
-.tab.peek{position:absolute;left:var(--mainpad,16px);right:var(--mainpad,16px);pointer-events:none}
-.scrubbing main{position:relative}
-.scrubbing .tab{animation:none!important}
-.scrubbing .tb-ind{transition:none}
-body:has(dialog[open]) .pgdots{opacity:0;pointer-events:none}
-/* Scrub mode: dots grow a little and get a soft highlight; the page can't scroll. */
-.pgdots{transition:opacity .15s,transform .15s,box-shadow .15s}
-.scrubbing .pgdots{transform:translateX(-50%) scale(1.35);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
-body.scrubbing{touch-action:none}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 
 /* ---------- Home ---------- */
 #tabHome{gap:12px}
@@ -509,7 +466,7 @@ dialog.popmenu::backdrop{background:rgba(10,6,25,.3)}
 #cardMenuItems button:disabled{opacity:.45;cursor:default}
 
 /* ---------- the + quick menu ---------- */
-dialog.qmenu{position:fixed;margin:0;inset:auto max(12px,calc((100vw - 460px) / 2 + 12px)) calc(min(100vw,460px) / 5 + env(safe-area-inset-bottom) * .5 + 16px) auto;width:min(340px,calc(100% - 24px));padding:12px;border:none;border-radius:var(--r);background:#1c1733;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5);transform-origin:bottom right}
+dialog.qmenu{position:fixed;margin:0 auto;inset:auto 0 calc(90px + env(safe-area-inset-bottom)) 0;width:min(340px,calc(100% - 24px));padding:12px;border:none;border-radius:var(--r);background:#1c1733;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5);transform-origin:bottom center}
 dialog.qmenu[open]{animation:qmin .2s var(--ease)}
 @keyframes qmin{from{opacity:0;transform:scale(.9) translateY(10px)}}
 .qm-rows{display:grid;gap:6px}
@@ -743,9 +700,6 @@ dialog.dh[data-view=halls] .dh-halls{flex:1;min-height:0}
 /* Fixed-size box in the empty space under the halls; it sits below them, never over them. */
 /* One fade layer behind the bar and the dots, pinned to the very bottom of the screen (covers the home indicator). */
 html{background:var(--bg)}
-.bfade{position:fixed;left:0;right:0;bottom:0;z-index:4;height:calc(124px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 0%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 42%,var(--bg) 70%);pointer-events:none}
-.tabbar{background:none}
-.tabbar::after{display:none}
 
 /* Water: Goal and container side by side on one line */
 #waterGoal{display:flex;gap:14px;min-width:0;white-space:nowrap;overflow:hidden}
@@ -781,7 +735,7 @@ html{background:var(--bg)}
 /* Bottom row: no pills or backgrounds, just icons and text with a soft shadow. */
 .homefoot{margin:18px 0 0}
 /* No white at the top or bottom: sky colour above, page colour below. */
-.home-toast{bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:6}
+.home-toast{bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:6}
 /* Water: over-goal chip and the sheet's lowering controls */
 .wover{margin:10px 0 0;border:1px solid #ddd3f5;background:var(--soft);color:#4b3f8a;border-radius:999px;min-height:36px;padding:0 14px;font:700 14px var(--font);cursor:pointer}
 .wover[hidden]{display:none}
@@ -851,9 +805,6 @@ body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}
    One page colour for every tab, the bottom fade and the strip above pinned headers, so no edge ever shows. */
 :root{--page:var(--bg);--ontext:var(--ink);--onmuted:#3b3166}
 html,body{background:var(--page)}
-.tabbar{background:linear-gradient(to bottom,transparent,var(--page) 35%)}
-.tabbar::after{background:linear-gradient(to bottom,transparent,var(--page) 65%)}
-.bfade{background:linear-gradient(to bottom,color-mix(in srgb,var(--page) 0%,transparent),color-mix(in srgb,var(--page) 92%,transparent) 42%,var(--page) 70%)}
 main>header,main>header h1{color:var(--ontext)}
 main>header #date,.homefoot,.homefoot a{color:var(--onmuted)}
 #dataSecs .dsec-bar:not(.pinned) h2{color:var(--ontext)}
@@ -863,8 +814,6 @@ main>header #date,.homefoot,.homefoot a{color:var(--onmuted)}
 @media (max-width:360px){.fs-pen{width:30px;margin-left:0}}
 /* ---- Cartoon icon set (spec 2c): img/icons/sprite.svg, drawn as is (never recoloured). One box size per place. ---- */
 svg.ic{display:block;width:24px;height:24px;fill:none!important;stroke:none!important;overflow:visible;flex:0 0 auto}
-.tb svg.ic{width:28px;height:28px}
-.plus svg.ic{width:30px;height:30px}
 .hbtns .icon svg.ic,.icon svg.ic{width:24px;height:24px}
 .cplus{background:var(--fill)}
 .cplus svg.ic,.swapbtn svg.ic,.cmenu svg.ic{width:24px;height:24px}
@@ -900,8 +849,6 @@ svg.ic{display:block;width:24px;height:24px;fill:none!important;stroke:none!impo
 #dataSecs .dsec-body>.card{background:none;border:none;border-radius:0;padding:0;box-shadow:none}
 #dataSecs .hero{background:none}
 /* The cartoon icons have dark outlines, so the tab pill is white (with its faint grey outline) to keep them readable. */
-.tabbar::before{background:#fff;border-color:#dcd8e6}
-.tb-ind{background:var(--soft)}
 /* Food quality: up to 3 things lowering the score */
 .qlist{display:grid;gap:8px;width:100%;margin:14px 0 0;padding:12px 14px;border:none;border-radius:18px;background:var(--fill);text-align:left;cursor:pointer;color:var(--ink);font:500 15px/1.35 var(--font)}
 .qlist[hidden]{display:none}
@@ -1177,7 +1124,6 @@ dialog.ma[open]{display:flex;flex-direction:column;animation:maIn .25s var(--eas
 
 /* ---- Change order uses the very same swap icon as the Calories flip (24px) ---- */
 .chgorder svg.ic{width:24px;height:24px}
-.plus .pday{display:none}
 
 /* ---------- Settings (spec 11b): one scrolling page of cards, always light ---------- */
 dialog.setx{--sxbg:var(--fill);background:var(--sxbg);color:var(--ink);padding:0;overflow:hidden}
