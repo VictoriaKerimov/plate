@@ -190,12 +190,11 @@ function mainPage(c){
 
 /* 2. Goals */
 function goalsCard(){
-  const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW(), night = fs.daily || {}, nightOn = fastOn() && night.on;
+  const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW();
   return card('Goals', h('span', { 'data-card': 'goals', class: 'sx-anchor' }),
     row('target', 'Goal', { value: `${fmt(P().calGoal || 2000)} kcal`, tap: () => open('Goal', 'target', goalPage) }),
     row('macros', 'Macros', { value: `${g.c}/${g.p}/${g.f} g`, tap: macroSheet }),
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
-    row('moon', 'Eating window', { value: nightOn ? [timeText(night.start), timeText(night.end)] : 'Off', tap: nightSheet }),
     row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
     row('water', 'Water', { value: volText(P().waterGoal || 64), tap: () => open('Water', 'water', waterPage) }),
     row('weight', 'Weight', { value: w ? massText(w.lb) : 'None', tap: () => window.openWeight && openWeight() }));
@@ -352,6 +351,35 @@ function macroSheet(){
     el.append(rec);
   });
 }
+/* The eating window inside the Fasting sheet: a fast starts and ends by itself every night (spec 5). */
+function eatingWindow(changed){
+  const saved = fastSettings().daily || {};
+  let on = !!saved.on, start = saved.start || '21:00', end = saved.end || '07:00';
+  const skipBox = h('div', { class: 'sx-card flat' });
+  const drawSkip = () => {
+    skipBox.innerHTML = '';
+    skipBox.hidden = !dailyWin();
+    if (dailyWin()) skipBox.append(row('skip', 'Skip tonight', { toggle: { get: skippedTonight, set: v => skipTonight(!v) } }));
+  };
+  const put = () => {
+    saveFastSettings({ daily: dailyPatch(fastSettings().daily, on && start && end && start !== end, start, end) });
+    drawSkip();
+    changed();
+  };
+  const timeIn = (value, set, id) => {
+    const input = h('input', { type: 'time', id });
+    input.value = value;
+    input.oninput = () => { set(input.value); put(); };
+    return input;
+  };
+  const times = h('div', { class: 'tdrow' },
+    h('div', { class: 'field' }, h('label', { for: 'sxFrom', text: 'Fast starts' }), timeIn(start, v => { start = v; }, 'sxFrom')),
+    h('div', { class: 'field' }, h('label', { for: 'sxTo', text: 'Fast ends' }), timeIn(end, v => { end = v; }, 'sxTo')));
+  times.hidden = !on;
+  const box = h('div', {}, sw('Eating window', '', () => on, v => { on = v; times.hidden = !v; put(); }), times, skipBox);
+  drawSkip();
+  return { box, drawSkip };
+}
 function fastSheet(){
   sheet('Fasting', (el, err) => {
     let mode = FAST_CHIPS.includes(fastHours()) ? fastHours() : 'custom';
@@ -363,8 +391,12 @@ function fastSheet(){
     }, { label: 'Fast length' })), custom);
     len.hidden = !fastOn();
     const del = row('trash', 'Delete current fast', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to delete this fast', () => { deleteFast(); delBox.hidden = true; }) });
-    const delBox = h('div', { class: 'sx-card flat' }, del); delBox.hidden = !(fastOn() && curFast());
-    el.append(sw('Intermittent fasting', '', () => fastOn(), v => { saveFastSettings({ on: v }); if (v) setShown('fast', true); len.hidden = !v; delBox.hidden = !v || !curFast(); }), len, delBox);
+    const delBox = h('div', { class: 'sx-card flat' }, del);
+    const drawDel = () => { delBox.hidden = !(fastOn() && curFast()); };
+    const night = eatingWindow(drawDel);
+    night.box.hidden = !fastOn();
+    drawDel();
+    el.append(sw('Intermittent fasting', '', () => fastOn(), v => { saveFastSettings({ on: v }); if (v) setShown('fast', true); len.hidden = night.box.hidden = !v; night.drawSkip(); drawDel(); }), len, night.box, delBox);
   });
 }
 /* Water page: main container, secondary containers and daily goal (the setup flow's container editor). */
@@ -474,24 +506,6 @@ function calendarSheet(back){
     setTimeout(() => $('#sxEditDone').after(none));
   }, () => { commit(false); if (back) setTimeout(back); }, 'Save');
 }
-/* The daily night window (spec 5). It belongs to fasting, so switching it on also turns fasting on. */
-function nightSheet(){
-  sheet('Eating window', el => {
-    const dw = fastSettings().daily || {};
-    let on = fastOn() && !!dw.on, a = dw.start || '21:00', b = dw.end || '07:00';
-    const skipBox = h('div', { class: 'sx-card flat' });
-    const drawSkip = () => { skipBox.innerHTML = ''; skipBox.hidden = !dailyWin(); if (dailyWin()) skipBox.append(row('skip', 'Skip tonight', { toggle: { get: skippedTonight, set: v => skipTonight(!v) } })); };
-    const put = () => { saveFastSettings(Object.assign(on ? { on: true } : {}, { daily: dailyPatch(fastSettings().daily, on && a && b && a !== b, a, b) })); if (on) setShown('fast', true); drawSkip(); };
-    const tIn = (v, set, id) => { const i = h('input', { type: 'time', id }); i.value = v; i.oninput = () => { set(i.value); put(); }; return i; };
-    const times = h('div', { class: 'tdrow' },
-      h('div', { class: 'field' }, h('label', { for: 'sxFrom', text: 'Starts at' }), tIn(a, v => { a = v; }, 'sxFrom')),
-      h('div', { class: 'field' }, h('label', { for: 'sxTo', text: 'Ends at' }), tIn(b, v => { b = v; }, 'sxTo')));
-    times.hidden = !on;
-    el.append(sw('Daily night window', '', () => on, v => { on = v; times.hidden = !v; put(); }), times, skipBox);
-    drawSkip();
-  });
-}
-
 /* 5. UMD dining: with Campus dining "None", only that row shows. */
 const hallShort = id => { const n = (HALLS.find(x => x.id === id) || {}).name || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 function diningCard(){
