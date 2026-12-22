@@ -143,7 +143,7 @@ function foodRow(i){
     s.classList.toggle('on', now); s.innerHTML = STAR(now); s.setAttribute('aria-pressed', String(now));
     s.setAttribute('aria-label', now ? `Remove ${i.name} from favorites` : `Add ${i.name} to favorites`);
   });
-  row.append(star, info, kc);
+  row.append(star, FoodPics.node({ name: i.name }, 'mi-sm'), info, kc);
   row.onclick = () => openServing(i, hall);
   row.onkeydown = ev => { if (ev.key === 'Enter') openServing(i, hall); };
   return row;
@@ -308,7 +308,7 @@ function drawRecipes(){
       saveFavs(); if (typeof renderFavs === 'function') renderFavs();
       b.classList.toggle('on', !was); b.innerHTML = STAR(!was); b.setAttribute('aria-pressed', String(!was));
     });
-    row.append(star, info, kc);
+    row.append(star, FoodPics.node({ name: r.name }, 'mi-sm'), info, kc);
     row.onclick = () => openRecipe(r); row.onkeydown = ev => { if (ev.key === 'Enter') openRecipe(r); };
     box.append(row);
   });
@@ -357,7 +357,7 @@ function drawFavs(){
       logOne(copy);
     };
     row.onclick = go; row.onkeydown = ev => { if (ev.key === 'Enter') go(); };
-    row.append(star, info, kc); card.append(row);
+    row.append(star, FoodPics.node(f, 'mi-sm'), info, kc); card.append(row);
   });
   box.append(card);
 }

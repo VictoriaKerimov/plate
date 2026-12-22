@@ -1,0 +1,482 @@
+# Food pictures: which Wikipedia article's photo stands for which foods. Read by scripts/build_food_pictures.py.
+# slug | Wikipedia article (or File:name for a chosen photo) | words in a food's name, separated by ;
+# A leading * marks a finished dish: it wins over a plain ingredient named in the same food ("mushroom soup" is a soup).
+# File: names are mostly the photos the Yum! meal planner already uses, so both apps show the same food the same way.
+apple | Apple | apple
+apple-juice | Apple juice | *apple juice; *apple cider
+apple-pie | Apple pie | *apple pie
+applesauce | Apple sauce | *applesauce; *apple sauce
+apricot | Apricot | apricot
+artichoke | Artichoke | artichoke
+asparagus | File:Asparagus-Bundle.jpg | asparagus
+avocado | File:Avocado Hass - single and halved.jpg | avocado
+guacamole | Guacamole | *guacamole
+bacon | File:Made20bacon.png | bacon
+bagel | Bagel | *bagel
+baguette | Baguette | baguette; french bread; italian bread
+baked-beans | Baked beans | *baked bean
+baked-potato | File:BakedPotatoWithButter.jpg | *baked potato
+banana | File:Bananas.jpg | banana
+banana-bread | Banana bread | *banana bread; *banana nut bread
+barbecue-sauce | Barbecue sauce | *barbecue sauce; *bbq sauce
+barley | File:Barley grains.jpg | barley
+basil | Basil | basil
+beans-black | Black turtle bean | black bean; black turtle bean
+beans-kidney | Kidney bean | kidney bean; red bean; bean; habichela; habichuela
+beans-pinto | Pinto bean | pinto bean
+beans-white | Navy bean | white bean; navy bean; great northern bean; cannellini bean
+beans-lima | Lima bean | lima bean; butter bean
+beans-green | Green bean | green bean; snap bean; string bean
+beans-refried | Refried beans | *refried bean
+black-eyed-peas | Black-eyed pea | blackeyed pea; black eyed pea; cowpea
+bean-sprouts | Mung bean sprout | bean sprout; mung bean; sprout
+beef | Beef | beef; bison; buffalo; veal; venison; deer; elk
+beef-stew | Beef bourguignon | *beef stew; *stew; *goulash; *pot roast
+beef-stroganoff | Beef Stroganoff | *stroganoff
+brisket | Brisket | brisket; corned beef; pastrami
+beer | Beer | *beer; *ale; *lager
+beet | Beetroot | beet
+bell-pepper | Bell pepper | bell pepper; sweet pepper; red pepper; green pepper; pepper; peppers and onions; pepper banana; banana pepper
+biryani | Biryani | *biryani
+biscuit | Biscuit (bread) | *biscuit
+blackberry | Blackberry | blackberry; boysenberry
+blueberry | Blueberry | blueberry
+blueberry-muffin | Muffin | *muffin; *blueberry muffin
+bok-choy | Bok choy | bok choy; pak choi; chinese cabbage
+bologna | Bologna sausage | bologna; luncheon meat; lunch meat; mortadella
+bratwurst | Bratwurst | bratwurst; knockwurst
+bread-white | White bread | white bread; bread; texas toast; loaf
+bread-wheat | Whole wheat bread | wheat bread; whole wheat bread; whole grain bread; multigrain bread; brown bread
+bread-pita | Pita | *pita; *pita bread
+bread-naan | Naan | *naan
+bread-rye | Rye bread | rye bread; pumpernickel; rye; pumpernickel bread
+bread-sourdough | Sourdough | sourdough; sourdough bread; ciabatta
+bread-roll | Bread roll | *roll; *bun; *dinner roll; *kaiser roll
+bread-toast | Toast (food) | *toast
+bread-garlic | Garlic bread | *garlic bread; *garlic toast; *cheesy bread
+breadstick | File:Grissini.jpg | *breadstick
+bread-stuffing | File:Stuffed turkey.jpg | *stuffing
+broccoli | File:Broccoli and cross section edit.jpg | broccoli; broccolini
+broth | Broth | *broth; *bouillon; *consomme; stock
+brownie | File:Chocolatebrownie.JPG | *brownie; *blondie
+brussels-sprouts | File:Brussels sprout closeup.jpg | brussel sprout; brussels sprout; brussels sprouts
+bulgur | Bulgur | bulgur; cracked wheat; wheat berries; farro; freekeh
+burrito | File:Burrito.JPG | *burrito; *chimichanga
+burrito-bowl | File:Burrito Bowl.jpg | *burrito bowl; *rice bowl
+butter | Butter | butter; margarine; ghee; spread
+buttermilk | Buttermilk | buttermilk
+butternut-squash | Butternut squash | butternut squash; winter squash; acorn squash
+cabbage | Cabbage | cabbage; red cabbage
+cake | Cake | *cake; *layer cake; *yellow cake
+cake-chocolate | Chocolate cake | *chocolate cake
+cake-carrot | Carrot cake | *carrot cake
+cake-cheese | File:Baked cheesecake with raspberries and blueberries.jpg | *cheesecake
+cake-coffee | Streuselkuchen | *coffee cake; *coffeecake
+cake-cup | Cupcake | *cupcake; *cake or cupcake
+cake-pound | Pound cake | *pound cake; *loaf cake
+cake-shortcake | File:Strawberry Shortcake (13917733299).jpg | *shortcake
+candy | Candy | candy; candies; taffy; m and m; hard candy
+gummy | Gummy bear | *gummy; *gumdrop; *gummy bear; *jelly bean; *fruit snack; *sour patch
+marshmallow | Marshmallow | marshmallow; marshmallow cream; marshmallow creme
+cantaloupe | File:Cantaloupe Melon cross section.png | cantaloupe; melon; muskmelon
+carrot | Carrot | carrot
+cashew | File:CashewSnack.jpg | cashew; cashew nut
+cauliflower | File:Chou-fleur 02.jpg | cauliflower
+celery | Celery | celery
+cereal | Breakfast cereal | *cereal; *cheerios; *bran flakes; *cornflakes; *special k; *coco puff; *cocoa puff; *cinnamon toast crunch; *raisin bran; *chex; *shredded wheat; *puffin; *pebble
+cereal-corn-flakes | Corn flakes | *corn flakes; *frosted flakes
+granola | Granola | *granola; *muesli
+granola-bar | File:Granola bar.jpg | *granola bar; *nutrition bar; *protein bar; *breakfast bar; *cereal bar; *energy bar; *bar
+cheese | Cheese | cheese; colby; provolone; gouda; muenster; monterey jack; mexican cheese; shredded cheese
+cheese-american | American cheese | american cheese; process cheese; cheese food; cheese spread
+cheese-cheddar | Cheddar cheese | cheddar; cheddar cheese
+cheese-cottage | File:Cottagecheese200px.jpg | cottage cheese; ricotta
+cheese-cream | Cream cheese | cream cheese; *cream cheese
+cheese-feta | Feta | feta; feta cheese; queso fresco; cotija
+cheese-goat | Goat cheese | goat cheese
+cheese-blue | Blue cheese | blue cheese; roquefort; gorgonzola
+cheese-mozzarella | Mozzarella | mozzarella; mozzarella cheese
+cheese-parmesan | Parmesan | parmesan; parmesan cheese; asiago; romano
+cheese-swiss | Swiss cheese (North America) | swiss cheese
+queso | Chile con queso | *queso; *cheese sauce; *cheese dip
+cheeseburger | File:Cheeseburger.jpg | *cheeseburger; *double cheeseburger
+hamburger | File:RedDot Burger.jpg | *hamburger; *burger; *slider; *whopper; *big mac
+patty-beef | Patty | ground beef; beef patty; patty; hamburger patty; ground turkey; ground pork
+cheesesteak | Cheesesteak | *cheesesteak; *cheese steak; *philly
+veggie-burger | Veggie burger | *veggie burger; *black bean burger; *veggie patty; *vegetarian burger; *garden burger; *beyond burger; *impossible burger; *bean chipotle burger
+cherry | Cherry | cherry; cherries
+chestnut | File:Chestnuts roasted.jpg | chestnut
+chia | File:Semillas de Chía.jpg | chia; chia seed; flaxseed; flax seed
+chicken | Roast chicken | chicken; rotisserie chicken; roast chicken; chicken leg; cornish game hen; chicken light meat; chicken dark meat; *chicken or turkey cake
+chicken-breast | File:Rosemary chicken.jpg | chicken breast; grilled chicken; chicken fillet
+chicken-thigh | Barbecue chicken | chicken thigh; chicken drumstick; barbecue chicken; bbq chicken
+chicken-fried | Fried chicken | *fried chicken; *crispy chicken; *popeyes; *kfc
+chicken-nuggets | Chicken nugget | *chicken nugget; *popcorn chicken; *nugget
+chicken-tenders | File:Crispy Chicken Strips - FotoosVanRobin.jpg | *chicken tender; *chicken finger; *chicken strip; *chicken tenders or strips; *tender
+chicken-wings | File:Buffalo wings-01.jpg | *chicken wing; *wing; *buffalo wing; *boneless wing
+chicken-sandwich | Chicken sandwich | *chicken sandwich; *chicken fillet sandwich
+chicken-parm | Chicken parmesan | *chicken parmesan; *chicken parmigiana; *chicken parm; *chicken cutlet; *schnitzel
+chicken-tikka | Chicken tikka masala | *tikka masala; *chicken tikka; *butter chicken; *masala
+chicken-curry | File:Philippine Chicken curry (cropped).jpg | *chicken curry; *curry; *vindaloo; *korma
+chicken-teriyaki | Teriyaki | *teriyaki; *chicken teriyaki
+chicken-orange | Orange chicken | *orange chicken; *general tso; *sesame chicken; *sweet and sour chicken; *sweet and sour pork
+chicken-kung-pao | Kung Pao chicken | *kung pao; *szechuan chicken
+chickpea | Chickpea | chickpea; garbanzo; garbanzo bean
+hummus | Hummus | *hummus
+falafel | Falafel | *falafel
+chili | File:Bowl of chili.jpg | chili; *chili con carne; *chili with beans; *beef chili; *turkey chili
+chili-pepper | Chili pepper | chili pepper; chile pepper; hot pepper; serrano; habanero; poblano; chili powder; chili oil
+jalapeno | Jalapeño | jalapeno; jalapeno pepper
+chocolate | Chocolate | chocolate; dark chocolate; milk chocolate; chocolate candy
+chocolate-bar | Chocolate bar | *chocolate bar; *candy bar; *snickers; *twix; *kit kat; *milky way; *3 musketeer; *mar snackfood
+chocolate-milk | Chocolate milk | *chocolate milk
+hot-chocolate | Hot chocolate | *hot chocolate; *cocoa; *hot cocoa
+churro | Churro | *churro
+cilantro | File:A scene of Coriander leaves.JPG | cilantro; coriander
+cinnamon-roll | Cinnamon roll | *cinnamon roll; *cinnamon bun; *sticky bun; *honey bun; *sweet roll
+cinnamon | Cinnamon | cinnamon
+clam | File:Clams simmering in white wine sauce.jpg | clam
+clam-chowder | Clam chowder | *clam chowder; *chowder; *cream soup; *bisque; *cream of chicken soup; *cream of potato soup; *clam chowder soup; *chowder soup
+coconut | File:Coconuts - single and cracked open.jpg | coconut; coconut meat
+coconut-milk | Coconut milk | coconut milk; coconut cream; coconut water
+cod | File:Baked fillet with asparagous.JPG | cod; haddock; pollock; whitefish; tilapia; halibut; flounder; catfish; fish
+coffee | Coffee | *coffee
+espresso | Espresso | *espresso; *americano
+latte | Latte | *latte; *cappuccino; *macchiato; *mocha; *flat white
+iced-coffee | Iced coffee | *iced coffee; *cold brew; *frappuccino; *frozen coffee drink; *frozen mocha coffee drink
+coleslaw | File:2015-12-20 Spitzkohlsalat mit Möhren anagoria.JPG | *coleslaw; *slaw; *cole slaw
+collards | Collard (plant) | collard; collard green; turnip green; mustard green; chard; swiss chard; greens
+cookie | Cookie | *cookie
+cookie-chocolate-chip | File:Choco chip cookie.png | *chocolate chip cookie
+cookie-oatmeal | Oatmeal raisin cookie | *oatmeal cookie; *oatmeal raisin cookie
+cookie-sandwich | Oreo | *oreo; *sandwich cookie; *chocolate sandwich cookie
+cookie-sugar | Sugar cookie | *sugar cookie; *shortbread; *snickerdoodle
+corn | File:CookedCornOnTheCob.JPG | corn; sweet corn; corn on the cob
+corn-dog | Corn dog | *corn dog
+cornbread | Cornbread | *cornbread; *corn bread; *corn muffin; *hush puppy
+couscous | Couscous | couscous
+crab | Crab meat | crab; imitation crab; surimi; crab cake
+cracker | Cracker (food) | *cracker; *cracker saltine; *saltine; *matzo; *ritz
+graham-cracker | Graham cracker | *graham cracker
+goldfish | Goldfish (cracker) | *goldfish; *cheese cracker; *cheez it
+cranberry | File:Cranberries20101210.jpg | cranberry
+cranberry-juice | Cranberry juice | *cranberry juice; *cranberry juice cocktail
+cranberry-sauce | Cranberry sauce | *cranberry sauce
+cream | Cream | cream; half and half; coffee creamer; creamer; heavy cream
+whipped-cream | Whipped cream | *whipped cream; *whipped topping
+crepe | Crêpe | *crepe; *blintz
+croissant | Croissant | *croissant
+crouton | Crouton | crouton
+cucumber | Cucumber | cucumber
+danish | Danish pastry | *danish; *danish pastry; *pastry; *strudel; *turnover
+date | File:Mazafati dates - whole, halved and seed.jpg | date; medjool date
+donut | File:Glazed-Donut.jpg | *doughnut; *donut; *beignet
+duck | Duck as food | duck; goose
+dumpling | Dumpling | *dumpling; *potsticker; *wonton; *gyoza; *dim sum
+pierogi | Pierogi | *pierogi
+edamame | Edamame | edamame; soybean
+egg | Egg as food | egg; whole egg; egg duck; egg goose; quail egg
+egg-boiled | Boiled egg | *boiled egg; *hard boiled egg; *hard cooked egg
+egg-fried | Fried egg | *fried egg; *over easy egg; *over hard egg; *over hard fried egg; *sunny side up
+egg-scrambled | File:Scrambed eggs.jpg | *scrambled egg; *liquid egg; *egg substitute
+egg-omelette | File:FoodOmelete.jpg | *omelet; *omelette; *egg omelet; *egg omelet or scrambled egg
+egg-white | Egg white | egg white; egg yolk
+egg-poached | Poached egg | *poached egg
+egg-benedict | Eggs Benedict | *egg benedict; *eggs benedict
+egg-salad | File:Egg salad 01.jpg | *egg salad
+egg-sandwich | Breakfast sandwich | *egg sandwich; *breakfast sandwich; *mcmuffin; *egg cheese; *bagel sandwich; *egg sandwich on bagel
+egg-roll | Egg roll | *egg roll; *spring roll; *lumpia
+quiche | File:Frittata02.jpg | *quiche; *frittata
+eggplant | Eggplant | eggplant
+eggplant-parm | Parmigiana | *eggplant parmesan; *eggplant parmigiana
+empanada | Empanada | *empanada; *hot pocket; *calzone; *stromboli
+enchilada | Enchilada | *enchilada
+energy-drink | Energy drink | *energy drink; *red bull; *monster; *celsius
+english-muffin | English muffin | *english muffin
+fajita | Fajita | *fajita
+fig | File:Fig cut open.jpg | fig
+fish-chips | Fish and chips | *fish and chips; *fried fish; *battered fish; *beer battered cod
+fish-sticks | Fish finger | *fish stick; *fish finger
+fish-sandwich | File:Fish finger sandwich.jpg | *fish sandwich; *filet o fish
+flour | Flour | flour; cornmeal; cornstarch; baking powder; baking soda; starch
+french-fries | File:French Fries.JPG | *french fry; *french fries; *fries; *potato french fries; *waffle fries; *steak fries; *curly fries
+french-toast | File:FrenchToast.JPG | *french toast
+fried-rice | Fried rice | *fried rice
+frosting | Icing (food) | *frosting; *icing; frostings
+fruit-salad | File:Fruktsallad (Fruit salad).jpg | *fruit salad; *fruit cup; *fruit cocktail; fruit; mixed fruit; mixed berries; berries; *fruit medley
+fudge | Fudge | *fudge
+garlic | File:Garlic bulbs and cloves.jpg | garlic
+gelatin | Gelatin dessert | *gelatin; *jello; *gelatin dessert
+ginger | File:Ginger cross section.jpg | ginger
+grape | Grape | grape
+grapefruit | Grapefruit | grapefruit
+grape-juice | Grape juice | *grape juice
+gravy | Gravy | *gravy
+grilled-cheese | Grilled cheese | *grilled cheese; *cheese sandwich; *grilled cheese sandwich; *panini; *melt
+grits | Grits | *grits; *polenta; *cornmeal mush; *cream of wheat; *farina; *malt o meal; *cream of rice
+gyro | Gyros | *gyro; *shawarma; *doner; *kebab
+ham | Ham | ham; prosciutto; pancetta
+ham-sandwich | File:Ham sandwich1.jpg | *ham sandwich; *ham and cheese sandwich
+hash-browns | File:Flickr lifeontheedge 3672951574--Home fried potatoes.jpg | *hash brown; *hashbrown; *home fries; *breakfast potato; *potato pancake; *latke
+hazelnut | Hazelnut | hazelnut; filbert
+honey | Honey | honey; agave
+honeydew | Honeydew (melon) | honeydew; honeydew melon
+hot-dog | Hot dog | *hot dog; *frankfurter; *frank; *wiener; *chili dog; *chili hot dog; *hot dog sandwich
+hot-sauce | Hot sauce | *hot sauce; *sriracha; *buffalo sauce; tabasco; *hot chile sauce; *chili sauce
+ice-cream | Ice cream | *ice cream; *gelato; *breyers
+ice-cream-cone | Ice cream cone | *ice cream cone; *soft serve; *frozen yogurt; *frozen yogurt cone
+ice-cream-sandwich | Ice cream sandwich | *ice cream sandwich; *ice cream bar; *klondike; *dessert bar
+ice-cream-sundae | Sundae | *sundae; *ice cream sundae
+popsicle | Ice pop | *popsicle; *ice pop; *fruit bar; *sorbet; *sherbet; *italian ice; *juice bar
+jam | Fruit preserves | jam; jelly; preserves; marmalade; fruit spread
+juice | Juice | *juice; *fruit juice; *fruit drink; *fruit punch; *fruit flavored drink; *fruit juice drink; *kool aid; *nectar
+kale | Kale | kale
+ketchup | Ketchup | *ketchup; *catsup
+kimchi | Kimchi | kimchi; sauerkraut
+kiwi | File:Kiwifruit cross section.jpg | kiwi; kiwifruit
+lamb | Lamb and mutton | lamb; mutton; goat
+lasagna | Lasagna | *lasagna; *manicotti; *baked ziti
+leek | File:Leek on white background - 0947.jpg | leek
+lemon | File:Meyer Lemon.jpg | lemon
+lemonade | Lemonade | *lemonade; *limeade
+lentil | Lentil | lentil; dal; split pea; daal
+lentil-soup | Lentil soup | *lentil soup; *bean soup; *split pea soup; *pea soup; *black bean soup
+lettuce | Lettuce | lettuce; romaine; iceberg; mixed greens; spring mix; field greens; arugula; arugula lettuce; rocket
+lime | Lime (fruit) | lime
+lobster | File:Lobster claw, knuckle, and tail meat.jpg | lobster; crayfish
+lo-mein | Lo mein | *lo mein; *chow mein; *yakisoba; *stir fry noodle; *chow mein noodle; *lo mein noodle
+macadamia | File:Macadamia nuts, with one cracked and exposing the nut.jpg | macadamia; macadamia nut
+mac-and-cheese | File:Original Mac n Cheese .jpg | *macaroni and cheese; *mac and cheese; *mac cheese; *macaroni cheese; *macaroni bake
+pasta-salad | File:Pasta salad closeup.JPG | *pasta salad; *macaroni salad; *macaroni or pasta salad
+mango | Mango | mango
+maple-syrup | Maple syrup | *syrup; *maple syrup; *pancake syrup; molasses
+mashed-potato | Mashed potato | *mashed potato; *mashed sweet potato; *whipped potato
+mayonnaise | Mayonnaise | *mayonnaise; *mayo; *aioli; *tartar sauce
+meatball | Meatball | *meatball
+meatloaf | File:MeatloafWithSauce.jpg | *meatloaf; *meat loaf; *salisbury steak
+milk | Milk | milk; whole milk; skim milk; reduced fat milk; 2% milk; 1% milk; lowfat milk
+milk-almond | Almond milk | almond milk; oat milk; rice milk; cashew milk; oatmilk
+milk-soy | Soy milk | soymilk; soy milk
+milkshake | Milkshake | *milkshake; *milk shake; *shake; *protein shake; *strawberry milk
+protein-powder | File:Whey powder.jpg | *protein powder; *whey protein; *nutritional powder mix; *whey
+mint | File:Mint-leaves-2007.jpg | mint; parsley; dill; oregano; thyme; rosemary; herb
+miso-soup | Miso soup | *miso soup
+mushroom | Edible mushroom | mushroom; portabella; shiitake; mushroom oyster; oyster mushroom
+mussel | Mussel | mussel
+mustard | Mustard (condiment) | mustard; honey mustard
+nachos | File:Nachos-cheese.jpg | *nacho
+noodles | File:Egg noodles.JPG | *noodle; ramen noodle; egg noodle; rice noodle; udon; soba
+nuts-mixed | Mixed nuts | mixed nut; nut; seed; seeds
+almond | Almond | almond
+almond-butter | Nut butter | almond butter; cashew butter; sunflower butter; nut butter; tahini; sesame butter
+oatmeal | File:Oatmeal (1).jpg | *oatmeal; *porridge; *oat; *quaker
+octopus | Fried calamari | *calamari; squid; octopus
+oil | Cooking oil | oil; vegetable oil; canola oil; shortening; lard
+olive-oil | Olive oil | olive oil
+okra | Okra | okra
+olive | Olive | olive; black olive; green olive; kalamata
+onion | Onion | onion; shallot
+onion-green | Scallion | green onion; scallion; chive
+onion-rings | Onion ring | *onion ring
+onion-soup | French onion soup | *onion soup
+orange | Orange (fruit) | orange; clementine; tangerine; mandarin; mandarin orange
+orange-juice | Orange juice | *orange juice
+oyster | Oyster | oyster
+pad-thai | Pad thai | *pad thai; *pad thai noodle
+paella | Paella | *paella; *jambalaya
+pancake | File:Foodiesfeed.com pouring-honey-on-pancakes-with-walnuts.jpg | *pancake; *griddle cake; *hotcake; *flapjack
+papaya | File:Papaya - longitudinal section.jpg | papaya; guava
+passionfruit | File:Passion fruits - whole and halved.jpg | passion fruit; dragon fruit
+pasta | Pasta | *pasta; penne; rigatoni; rotini; macaroni; cavatappi; ziti; fusilli; farfalle; orzo; *macaroni or noodle
+pasta-alfredo | Fettuccine Alfredo | *alfredo; *fettuccine alfredo; *alfredo sauce; *fettuccine; *linguine
+pasta-bolognese | File:Tagliatelle al ragù (image modified).jpg | *bolognese; *spaghetti with meat sauce; *meat sauce; *ragu
+pasta-carbonara | Carbonara | *carbonara
+spaghetti | Spaghetti | *spaghetti; *pasta with tomato sauce
+spaghetti-meatballs | Spaghetti and meatballs | *spaghetti and meatball; *spaghetti with meatball
+ravioli | Ravioli | *ravioli; *stuffed shell; *gnocchi
+tortellini | Tortellini | *tortellini
+pea | File:Peas in pods - Studio.jpg | pea; green pea; peas and carrot; snowpea; snap pea; snow pea
+mixed-vegetables | File:Mixed vegetables.jpg | mixed vegetable; vegetable medley; vegetable; veggies; classic mixed vegetable; vegetable blend; california blend
+peach | File:White peach and cross section edit.jpg | peach; nectarine
+peanut | File:Roasted Peanuts with shell.jpg | peanut
+peanut-butter | File:2020-03-24 20 57 22 An open jar of Skippy Creamy Peanut Butter in the Dulles section of Sterling, Loudoun County, Virginia.jpg | peanut butter
+pbj | File:Peanut-Butter-Jelly-Sandwich.jpg | *peanut butter and jelly sandwich; *peanut butter sandwich; *uncrustable; *pb and j
+pear | Pear | pear
+pecan | File:Pecans.jpg | pecan
+pepperoni | File:Salami aka.jpg | pepperoni
+pesto | Pesto | pesto; *pesto sauce
+pho | Pho | *pho
+pickle | File:Bread and butter pickles.jpg | pickle; relish; pickled cucumber
+pie | Pie | *pie; *cobbler; *apple crisp; *fruit crisp; *tart; *crumble
+pie-pumpkin | Pumpkin pie | *pumpkin pie; *sweet potato pie
+pie-pecan | Pecan pie | *pecan pie
+pie-pot | Pot pie | *pot pie; *chicken pot pie; *shepherd's pie; *shepherds pie
+pineapple | Pineapple | pineapple
+pistachio | Pistachio | pistachio; pistachio nut
+pizza | Pizza | *pizza; *cheese pizza; *flatbread
+pizza-pepperoni | File:Pepperoni Pizza (29204589095).jpg | *pepperoni pizza; *sausage pizza; *meat lovers pizza
+plantain | File:Fryingplantains10-28-06b.jpg | plantain; tostone
+plum | Plum | plum
+pomegranate | Pomegranate | pomegranate
+popcorn | File:Popcorn up close salted and air popped.jpg | *popcorn
+pork | Pork | pork; pork shoulder; pork leg; carnitas
+pork-chop | File:Pork chops 167541218.jpg | pork chop; pork loin; pork tenderloin; pork cutlet
+pork-pulled | Pulled pork | *pulled pork; *bbq pork; *barbecue pork; *pulled chicken
+pork-ribs | Pork ribs | *rib; *sparerib; *bbq rib; *pork rib; *baby back rib
+potato | Potato | potato; red potato; aloo
+potato-chips | Potato chip | *potato chip; *chip; *pringles; *lays; *potato stick
+potato-fried | File:Potato wedges at Mensa Paderborn (11956794164).jpg | roasted potato; potato wedge; roast potato; red skin potato
+potato-salad | Potato salad | *potato salad
+potato-gratin | Gratin | *au gratin potato; *scalloped potato; *potato au gratin
+tater-tots | Tater tots | *tater tot; *potato tot; *tot; *potato puff
+poutine | Poutine | *poutine
+pretzel | Pretzel | *pretzel
+prune | Prune | prune; dried plum
+pudding | Pudding | *pudding; puddings; *custard; *flan; *mousse
+pudding-rice | Rice pudding | *rice pudding
+pudding-bread | Bread pudding | *bread pudding
+pumpkin | Pumpkin | pumpkin
+pumpkin-seeds | Pumpkin seed | pumpkin seed; pepita; sunflower seed; sunflower seed kernel; sesame seed
+quesadilla | Quesadilla | *quesadilla
+quinoa | File:Quinoa cuit.JPG | quinoa
+radish | Radish | radish; turnip; jicama
+raisin | Raisin | raisin; currant; craisin; dried cranberry
+ramen | Ramen | *ramen; *ramen bowl; *ramen noodle soup; *noodle bowl
+ranch | Ranch dressing | ranch; *ranch dressing; *blue cheese dressing; *caesar dressing; *creamy dressing
+raspberry | Raspberry | raspberry
+rice | File:Meshi 001.jpg | rice; white rice; jasmine rice; basmati rice; steamed rice; *rice pilaf; rice pilaf
+rice-brown | Brown rice | brown rice; wild rice
+rice-beans | Rice and beans | *rice and bean; *beans and rice; *red beans and rice
+rice-cake | Puffed rice cakes | *rice cake; *puffed rice
+rice-spanish | Spanish rice | *spanish rice; *mexican rice; *yellow rice; *cilantro rice; *saffron rice
+risotto | Risotto | *risotto
+rice-krispies | File:RKTsquares.jpg | *rice krispies treat; *rice krispie treat; *crispy treat
+salad | Salad | *salad; *garden salad; *side salad; *greek salad; *chef salad
+salad-caesar | File:Caesar salad (2).jpg | *caesar salad
+salad-chicken | File:Chicken Salad Chick Classic Carol scoop, Jan 2020.jpg | *chicken salad; *chicken or turkey salad
+salad-cobb | File:Cobb salad, 15 October 2010.jpg | *cobb salad
+salad-taco | Taco salad | *taco salad; *taco or tostada salad
+salad-tuna | Tuna salad | *tuna salad
+salad-caprese | Caprese salad | *caprese; *caprese salad
+salad-dressing | File:Salad Dressing-2 (23044326320).jpg | *salad dressing; *dressing; *vinaigrette; *italian dressing; vinegar; balsamic; italian creamy; ff italian
+salami | Salami | salami; soppressata
+salmon | Salmon as food | salmon; trout
+salmon-smoked | Smoked salmon | *smoked salmon; *lox
+salsa | Salsa (sauce) | *salsa; *pico de gallo; *enchilada sauce; *salsa roja; *salsa verde
+salt | Salt | salt; seasoning; spice
+sandwich | Sandwich | *sandwich
+sandwich-blt | File:Mmm... BLT for me! (5487341380).jpg | *blt; *bacon sandwich; *bacon lettuce tomato sandwich
+sandwich-club | File:Club sandwich at Café Picnic.jpg | *club sandwich; *turkey sandwich; *turkey club
+sandwich-sub | Submarine sandwich | *sub; *submarine sandwich; *hoagie; *subway; *italian sub; *hero
+sandwich-reuben | Reuben sandwich | *reuben; *reuben sandwich; *pastrami sandwich
+sandwich-sloppy-joe | File:Sloppy Joe "homemade".jpg | *sloppy joe
+sandwich-roast-beef | Roast beef sandwich | *roast beef sandwich
+roast-beef | Roast beef | *roast beef; beef round; beef roast
+sardine | File:2006 sardines can open.jpg | sardine; anchovy; herring; mackerel
+sausage | Sausage | sausage; kielbasa; chorizo; andouille; italian sausage; linguica; liverwurst; vienna sausage
+sausage-patty | Breakfast sausage | *sausage patty; *sausage link; *breakfast sausage; *turkey sausage; *pork sausage link patty
+scallop | File:Large scallops.jpg | scallop
+scone | Scone | *scone
+seaweed | Nori | seaweed; nori
+shrimp | Shrimp and prawn as food | shrimp; prawn; *shrimp cocktail
+shrimp-fried | Fried shrimp | *fried shrimp; *popcorn shrimp; *breaded shrimp
+smoothie | File:Kiwi Smoothie.jpg | *smoothie; *acai
+smoothie-bowl | Açaí na tigela | *acai bowl; *smoothie bowl
+soda | Soft drink | *soda; *soft drink; *cola; *coke; *coca cola; *pepsi; *sprite; *root beer; *ginger ale; carbonated beverage
+soup | Soup | *soup
+soup-chicken-noodle | File:Chicken Noodle Soup.jpg | *chicken noodle soup; *chicken soup; *chicken broth soup; *turkey noodle soup
+soup-minestrone | Minestrone | *minestrone; *vegetable soup; *italian wedding soup
+soup-tomato | Tomato soup | *tomato soup; *tomato bisque
+soup-pumpkin | Squash soup | *squash soup; *carrot soup; *pumpkin soup
+soup-mushroom | File:Cream mushroom soup 3.jpg | *cream of mushroom soup; *mushroom soup
+soup-broccoli | Cream of broccoli soup | *broccoli cheddar soup; *cream of broccoli soup; *broccoli soup; *broccoli cheese soup; *cheese soup
+sour-cream | Sour cream | sour cream; creme fraiche
+soy-sauce | Soy sauce | *soy sauce; *teriyaki sauce; *fish sauce; *hoisin sauce; *worcestershire sauce; *stir fry sauce; tamari
+spinach | File:Spinach leaves.jpg | spinach
+spinach-dip | Spinach dip | *spinach dip; *dip
+sports-drink | File:Gatorade 185838.jpg | *sports drink; *gatorade; *powerade; *electrolyte
+steak | Steak | *steak; sirloin; ribeye; rib eye; flank steak; beef loin; beef rib eye steak; filet mignon; carne asada
+stir-fry | Stir frying | *stir fry; *stir fried; *chop suey; *beef and broccoli; *chicken and broccoli
+strawberry | Strawberry | strawberry
+stuffed-pepper | Stuffed peppers | *stuffed pepper; *stuffed cabbage
+sugar | Sugar | sugar; sweetener; sugar substitute
+sushi | Sushi | *sushi; *sushi roll; *sashimi; *california roll; *poke; *nigiri
+sweet-potato | File:Ipomoea batatas 006.JPG | sweet potato; yam; *baked sweet potato; *roasted sweet potato
+sweet-potato-fries | File:Sweet Potato Fries.jpg | *sweet potato fry; *sweet potato fries; *sweet potato tot
+taco | Taco | *taco; *taquito; *tostada; *taco bell; *gordita; *flauta; *birria; *fish taco
+tamale | Tamale | *tamale; *pupusa
+tea | Tea | *tea; *green tea; *black tea; *chai
+tea-iced | Iced tea | *iced tea; *sweet tea; *kombucha
+tea-bubble | Bubble tea | *bubble tea; *boba; *milk tea
+tempeh | Tempeh | tempeh; seitan
+tilapia-fillet | File:Pan-fried Red Snapper Fillet.jpg | fish fillet; salmon fillet; baked fish; tilapia fillet
+tiramisu | Tiramisu | *tiramisu
+tofu | Tofu | tofu
+tomato | Tomato | tomato
+tomato-cherry | Cherry tomato | cherry tomato; grape tomato
+tomato-juice | Tomato juice | *tomato juice; *vegetable juice; *v8; *bloody mary
+tomato-sauce | Tomato sauce | *tomato sauce; *marinara; *marinara sauce; *spaghetti sauce; *pasta sauce; *pizza sauce; tomato paste; *tomato products sauce
+tortilla | Flour tortilla | *tortilla; *flour tortilla; roti; *lavash
+tortilla-corn | Corn tortilla | *corn tortilla
+tortilla-chips | Tortilla chip | *tortilla chip; *corn chip; *doritos; *crisp tortilla; *tostitos; *fritos; *corn nut; *tortilla strip; *corntortilla strip
+trail-mix | Trail mix | *trail mix; *snack mix; *chex mix; *party mix
+tuna | File:Tuna steak.JPG | tuna
+tuna-sandwich | Tuna fish sandwich | *tuna sandwich; *tuna melt; *tuna salad sandwich
+turkey | Turkey as food | turkey; turkey breast; deli turkey; turkey meat; light meat turkey
+tzatziki | Tzatziki | *tzatziki; *raita
+waffle | Waffle | *waffle
+walnut | Walnut | walnut
+water | File:Drinking water.jpg | *water; *sparkling water; *seltzer; coconut water
+watermelon | File:Watermelon cubes BNC.jpg | watermelon
+wine | Wine | wine; champagne; sangria
+cocktail | Cocktail | *cocktail; *margarita; *martini; *mojito; *daiquiri; *whiskey; *vodka; *rum; *gin; *liqueur; *pina colada; *distilled
+yogurt | Yogurt | yogurt; plain yogurt; vegan yogurt; kefir
+yogurt-greek | Strained yogurt | greek yogurt
+yogurt-parfait | File:Parfait samples by pinguino in Osaka, Japan.jpg | *parfait; *yogurt parfait; *yogurt bowl
+zucchini | Zucchini | zucchini; summer squash; squash
+avocado-toast | File:Avocado toast at Voyager Espresso (33134505776).jpg | *avocado toast
+pudding-banana | File:Banana pudding, homemade.jpg | *banana pudding
+veggie-platter | File:Veggie platter.jpg | *veggie platter; *vegetable platter; *crudite; *veggie stick
+mozzarella-sticks | File:CRW 6201 (525569465).jpg | *mozzarella stick; *cheese stick; *fried mozzarella
+breakfast-burrito | File:New Mexican breakfast burrito.jpg | *breakfast burrito; *egg burrito
+buckwheat | File:Гречневая каша.jpg | buckwheat; kasha
+chicken-rice | File:Jiroufan.jpg | *chicken and rice; *chicken rice
+wrap | File:Smoked chicken and avocado wrap.jpg | *wrap; *chicken wrap; *turkey wrap
+sauce | Sauce | sauce; brown sauce; jerk sauce
+chocolate-syrup | Chocolate syrup | *chocolate syrup; *chocolate sauce; *fudge sauce; *hot fudge sauce; *hot fudge
+caramel | Caramel | caramel; *caramel sauce; butterscotch
+sweet-sour-sauce | Sweet and sour pork | *sweet sour sauce; *sweet and sour sauce; *orange sauce; *plum sauce; *duck sauce; *sauce plum
+hollandaise | Hollandaise sauce | *hollandaise; *hollandaise sauce
+sprinkles | Sprinkles | *sprinkle
+chocolate-chips | Chocolate chip | *chocolate chip
+bamboo-shoots | File:Boldhamii Shoots Sliced.PNG | bamboo shoot
+water-chestnuts | File:Wasserkastanien.jpg | *water chestnut; *waterchestnut
+fennel | File:Fenouil.jpg | fennel
+parsnip | File:Parsnip with honey and mustard.JPG | parsnip
+rutabaga | Rutabaga | rutabaga
+cassava | File:PeeledCassava.jpg | cassava; yuca
+persimmon | Persimmon | persimmon
+rhubarb | Rhubarb | rhubarb
+taro | File:Taro root and crossection of taro root.jpg | taro
+starfruit | Carambola | carambola; starfruit; star fruit
+capers | File:Capers jar.jpg | caper
+baklava | Baklava | *baklava
+brazil-nuts | File:Bowl of Brazil nuts..jpg | brazilnut; brazil nut
+pine-nuts | Pine nut | pine nut
+millet | Millet | millet; sorghum
+congee | Congee | *congee
+arepa | Arepa | *arepa
+bibimbap | Bibimbap | *bibimbap
+bruschetta | Bruschetta | *bruschetta
+watercress | Watercress | watercress; cress
+succotash | Succotash | *succotash
+dosa | Dosa (food) | *dosa
+samosa | Samosa | *samosa
+kohlrabi | Kohlrabi | kohlrabi
+cactus | Nopal | nopale; nopal; cactus
+ice-cubes | Shaved ice | *snow cone; *shaved ice
+gooseberry | Gooseberry | gooseberry
+bitter-melon | File:Bittermelonfruit.jpg | balsam pear; bitter melon
+lemongrass | File:Prepared lemon grass.JPG | lemon grass; lemongrass
+salad-spinach | File:Classic spinach salad.jpg | *spinach salad
+spinach-creamed | Creamed spinach | *creamed spinach; *spinach creamed

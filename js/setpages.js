@@ -696,6 +696,17 @@ function aiSheet(){
     drawKey();
   });
 }
+/* The licences ask for the photographer, the licence, a link and a note that the photo was changed. */
+function pictureCredits(){
+  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener', text });
+  const credit = picture => {
+    const name = picture.id.replace(/-/g, ' ');
+    const licence = picture.licUrl ? link(picture.licUrl, picture.lic) : picture.lic;
+    return h('div', { class: 'sx-src' }, link(picture.page, name.charAt(0).toUpperCase() + name.slice(1)), h('span', {}, `${picture.by}, `, licence));
+  };
+  return h('details', { class: 'sx-card sx-credits' }, h('summary', { text: 'Food picture credits' }),
+    h('p', { text: 'Each photo was cropped to a square and made smaller.' }), ...FoodPics.credits().map(credit));
+}
 function sourcesPage(c){
   const src = [
     ['Calorie needs', 'Mifflin-St Jeor equation (Mifflin and others, 1990)'],
@@ -703,9 +714,10 @@ function sourcesPage(c){
     ['Healthy eating', 'Dietary Guidelines for Americans, 2020 to 2025'],
     ['Food numbers', 'USDA FoodData Central'],
     ['Dining hall foods', 'UMD Dining nutrition labels'],
-    ['Barcode data', 'Open Food Facts (openfoodfacts.org), open database licence']
+    ['Barcode data', 'Open Food Facts (openfoodfacts.org), open database licence'],
+    ['Food pictures', 'Wikipedia and Wikimedia Commons, credited below']
   ];
-  c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))),
+  c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))), pictureCredits(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
     h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));

@@ -12,11 +12,8 @@ const wtU = () => (profile && profile.units === 'metric') ? 'g' : 'oz';
 const fmt = v => String(+(+v).toFixed(2));
 const plural = (u, n) => (n === 1 || /s$|^(oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-/* picture slot (spec 8c): the food's own photo, then its category's, then the lavender placeholder */
-const pic = (big, it) => {
-  const src = it && window.FoodDB ? FoodDB.picture(it.fid, it.cat) : '';
-  return `<div class="mi-pic${big ? ' mi-big' : ''}">${src ? `<img src="${src}" alt="">` : ico('dining')}</div>`;
-};
+/* picture slot (spec 8c): the food's photo by name, or the placeholder (js/foodpics.js) */
+const pic = (big, it) => FoodPics.html(it, big ? 'mi-big' : '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const weightOf = (g, q) => g > 0 ? (wtU() === 'g' ? `${Math.round(q * g)} g` : `${fmt(Math.round(q * g / OZ_G * 10) / 10)} oz`) : '';
 /* "1 breast (4.9 oz) · 211 kcal"; the bracket only when it says something new ("4 oz · 146 kcal", never "4 oz (4 oz)") */
@@ -457,7 +454,7 @@ function altRow(a, chosen, onPick){
 }
 function drawAdjust(){
   const box = $('#maList'), d = ad.d; box.innerHTML = '';
-  box.append(altRow({ name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: val(d, 'kcal'), fid: d.fid, cat: d.cat }, true, () => maD.close()));
+  box.append(altRow({ name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: val(d, 'kcal'), fid: d.fid, cat: d.cat, src: d.src }, true, () => maD.close()));
   ad.rows.forEach(a => box.append(altRow(a, false, () => pick(a))));
   if (ad.aiBusy) for (let n = 0; n < 3; n++){ const s = document.createElement('div'); s.className = 'ma-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; box.append(s); }
   const q = $('#maQ').value.trim();

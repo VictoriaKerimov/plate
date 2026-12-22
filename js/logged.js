@@ -21,10 +21,7 @@ let cur = null, fastAt = 0, timers = [], raf = 0;   // cur = { ids, dk }
 const list = () => cur ? ((days[cur.dk] || { entries: [] }).entries || []).filter(e => cur.ids.includes(e.id)) : [];
 const atOf = es => { const ts = es.map(e => num(e.at) || num(e.id)).filter(t => t > 1e12 && t < 1e13); return ts.length ? Math.max(...ts) : Date.now(); };
 
-function pic(e, cls){
-  const src = window.FoodDB && e.fid ? FoodDB.picture(e.fid, e.cat) : '';
-  return `<div class="mi-pic${cls ? ' ' + cls : ''}">${src ? `<img src="${src}" alt="">` : ico('dining')}</div>`;
-}
+const pic = (e, cls) => FoodPics.html(e, cls);
 function amount(e){
   if (e.base && e.base.unit){ const q = +(num(e.portion) || 1) * (num(e.base.qty) || 1); return `${+q.toFixed(2)} ${e.base.unit}`; }
   return e.amount || '';

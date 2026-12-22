@@ -57,7 +57,7 @@ function entryRow(e, k){
   row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-label', `Edit ${e.name}, ${Math.round(num(e.kcal))} kcal`);
   row.onkeydown = ev => { if (ev.key === 'Enter') openEdit(e.id, null, null, k); };
   row.onclick = () => openEdit(e.id, null, null, k);
-  row.append(info, kc, chev); return row;
+  row.append(FoodPics.node(e, 'mi-sm'), info, kc, chev); return row;
 }
 
 /* One-tap meal picker in the log sheet. The hidden #meal input keeps the value the rest of the code reads. */
