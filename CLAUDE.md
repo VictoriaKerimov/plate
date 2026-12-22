@@ -1,4 +1,4 @@
-# Plate
+# Yum! - Calorie Tracker (repo and storage keys still say "plate")
 
 Static, mobile-first web app (installed as a home-screen web app on iPhone). No backend until phase 6, data stays on the device. The only exceptions are the anonymous active-user counter in section 15 of the spec and syncing with the owner's other apps (section 16), which the owner asked for on Dec 21, 2026.
 

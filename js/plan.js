@@ -105,7 +105,7 @@ function paceCheck(){
   if (Math.abs(real - plan) <= Math.abs(plan) / 2) return;
   /* Losing too slowly or gaining too fast: a little less. Losing too fast or gaining too slowly: a little more. */
   const less = real > plan, kcal = Math.min(100, Math.round(Math.abs(real - plan) * 500 / 10) * 10) * (less ? -1 : 1);
-  ask('Want me to adjust your plan?', `Your weight is changing ${less ? 'a bit slower' : 'a bit faster'} than planned. Plate can ${less ? 'lower' : 'raise'} your daily calories by ${Math.abs(kcal)} kcal.`,
+  ask('Want me to adjust your plan?', `Your weight is changing ${less ? 'a bit slower' : 'a bit faster'} than planned. Yum! can ${less ? 'lower' : 'raise'} your daily calories by ${Math.abs(kcal)} kcal.`,
     ['Adjust', () => { profile.planAdj = num(P().planAdj) + kcal; planRecalc(); store.set('plate.profile', profile); render(); toast('Plan updated'); }], ['Keep as is', () => {}]);
 }
 

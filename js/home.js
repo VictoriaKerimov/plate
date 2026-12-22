@@ -1,4 +1,4 @@
-/* ---------- Home: pet scene, week strip, card stack, sheets and the + quick menu ---------- */
+/* ---------- Home: card stack, sheets and the + quick menu ---------- */
 (function(){
 const NS = 'http://www.w3.org/2000/svg';
 const fmt = n => Math.round(n).toLocaleString();
@@ -28,34 +28,6 @@ function ring(box, frac, text){
   svg.querySelector('.rg-x').textContent = text || '';
 }
 
-/* ---- pet scene ---- */
-function drawScene(){
-  const night = isNight();
-  document.getElementById('scene').classList.toggle('night', night);
-  const sky = night ? ['#1b1640', '#3a2f72'] : ['#cbbdff', '#efe9ff'];
-  const stars = night ? [[40, 40], [90, 70], [150, 30], [250, 55], [330, 35], [370, 80], [200, 90], [60, 110]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.4 : 2}" fill="#fff" opacity=".8"/>`).join('') : '';
-  const orb = night ? '<circle cx="330" cy="70" r="20" fill="#f3efff"/><circle cx="340" cy="63" r="18" fill="#3a2f72"/>' : '<circle cx="330" cy="72" r="22" fill="#fff6d6"/>';
-  const clouds = night ? '' : '<g fill="#fff" opacity=".85"><ellipse cx="80" cy="70" rx="30" ry="10"/><ellipse cx="100" cy="62" rx="20" ry="10"/><ellipse cx="230" cy="48" rx="24" ry="8"/></g>';
-  const hill1 = night ? '#4b3f8a' : '#b6a4f5', hill2 = night ? '#3a3070' : '#9d88ee', house = night ? '#5b4f9c' : '#f4f0ff', roof = night ? '#2a2358' : '#7f6ad9', win = night ? '#ffe9a6' : '#cbbdff';
-  /* The full-screen background continues the sky's top colour upward and the front hill's colour downward. */
-  document.documentElement.style.setProperty('--sky-top', sky[0]); document.documentElement.style.setProperty('--ground', hill2);
-  document.documentElement.classList.toggle('night', night);   // text that sits straight on the ground colour (see --ontext)
-  document.getElementById('sceneBg').innerHTML =
-    `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>`
-    + `<rect width="400" height="320" fill="url(#skyg)"/>${stars}${orb}${clouds}`
-    + `<path d="M0 220C70 180 150 190 220 215S350 200 400 185V320H0z" fill="${hill1}"/>`
-    + `<g transform="translate(262 170)"><rect x="0" y="22" width="46" height="34" rx="4" fill="${house}"/><path d="M-6 26L23 0L52 26z" fill="${roof}"/><rect x="9" y="32" width="10" height="10" rx="2" fill="${win}"/><rect x="27" y="36" width="10" height="20" rx="2" fill="${roof}"/></g>`
-    + `<path d="M0 250C90 225 170 240 250 260S360 255 400 240V320H0z" fill="${hill2}"/>`;
-}
-/* Under the name: a moon and "Fasting" only while a fast is running, otherwise nothing (no mood text). */
-function drawStatus(){
-  const st = $('#sceneStatus');
-  if (typeof fastRunning === 'function' && fastRunning()) st.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Fasting';
-  else st.textContent = '';
-}
-$('#sceneSet').onclick = () => $('#openSettings').click();
-$('#sceneStreak').onclick = () => $('#streakBtn').click();
-$('#sceneToday').onclick = () => showDataSection('log');
 function homeToast(t){
   /* Shown in whatever is on top (Settings, a sheet), since anything under an open dialog can't be seen. */
   const n = $('#homeToast'), top = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
@@ -63,21 +35,6 @@ function homeToast(t){
   n.textContent = t; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
   clearTimeout(homeToast.t); homeToast.t = setTimeout(() => { n.hidden = true; }, 2200);
 }
-$('#sceneShop').onclick = () => homeToast('Shop coming soon');
-
-/* ---- the scene stays put while the cards scroll up over it ---- */
-function sizeScene(){
-  const sc = $('#scene'); if (!sc || !sc.offsetHeight) return;
-  const sp = $('#sceneSpace'), top = sp.getBoundingClientRect().top + scrollY;   // first card overlaps the scene by 8px (12px grid gap after the spacer)
-  document.documentElement.style.setProperty('--scene-space', Math.max(0, sc.offsetHeight - 8 - 12 - top) + 'px');
-}
-/* The scene's colours fade into the page colour with the scroll position: none at 0, fully faded by 280px. */
-let fadeQ = false;
-const CSS_SCROLL = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
-function fadeScene(){ fadeQ = false; if (CSS_SCROLL) return; const f = $('#sceneFade'); if (f) f.style.opacity = Math.max(0, Math.min(1, scrollY / 280)).toFixed(3); }
-/* Pure CSS (scroll-driven animation) where supported; this passive listener is only the fallback. */
-if (!CSS_SCROLL) addEventListener('scroll', () => { if (!fadeQ){ fadeQ = true; requestAnimationFrame(fadeScene); } }, { passive: true });
-addEventListener('resize', () => { sizeScene(); fadeScene(); });
 
 /* Home always shows today: no week strip or month picker (spec). Past days are in Data > Streak calendar. */
 function selectDay(){ activeDay = null; render(); }
@@ -93,9 +50,6 @@ $('#calSwap').onclick = () => { calMode = calMode === 'eaten' ? 'left' : 'eaten'
 function renderHome(x){
   if (!profile) return;
   const { d, sum, goal, left, T } = x, G = x.G || {};
-  $('#sceneName').textContent = profile.name ? `Hi, ${profile.name}` : 'Hi';
-  const n = streakCount(); $('#sceneStreakN').textContent = n; $('#sceneStreak').classList.toggle('zero', !n); $('#sceneStreak').setAttribute('aria-label', `${n} day streak. Open calendar.`);
-  sizeScene(); fadeScene();
   $('#tabHome').classList.toggle('viewonly', isFuture());
 
   /* Calories */
@@ -112,7 +66,7 @@ function renderHome(x){
   $('#calNote').textContent = note; $('#calNote').hidden = !note;
   /* Cheat day reminder: a red dot on the Settings gear while this month's days are not picked. */
   const dot = typeof cheatNeedsPick === 'function' && cheatNeedsPick();
-  $('#sceneSet').classList.toggle('dot', dot); $('#sceneSet').setAttribute('aria-label', dot ? 'Settings. Pick your cheat days.' : 'Settings');
+  $('#openSettings').classList.toggle('dot', dot); $('#openSettings').setAttribute('aria-label', dot ? 'Settings. Pick your cheat days.' : 'Settings');
 
   /* Food quality */
   const sc = dayScore(d);
@@ -132,7 +86,6 @@ function renderHome(x){
   $('#weightSub').textContent = w ? (tgt && Math.abs(w.lb - tgt) <= 1 ? 'At goal' : `Logged ${new Date(w.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}`) : 'Tap + to log your weight';
 
   renderFastCard();
-  drawStatus();
   if (typeof streakCheck === 'function') streakCheck();
 }
 window.renderHome = renderHome;
@@ -309,8 +262,6 @@ $('#wtLog').onclick = () => {
 function openLogPage(){
   if (isFuture()) selectDay(dayKey());
   $('#lfDlg').showModal();
-  /* The pet is happy here even during a night fast, and gets petted once each time the page opens (spec). */
-  if (typeof petOnce === 'function') petOnce($('#lfPet'), $('#lfBubBox'), $('#lfBub'));
 }
 /* The options open on top of this page, so their close button comes back here (no replay of the petting).
    Logging food from Scan food or Describe finishes on Home (js/log.js commitLog). */
@@ -356,6 +307,4 @@ homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#ho
 window.homeLayout = homeL;
 /* Change order (bottom of Home): Settings > Widgets > Change order. */
 $('#changeOrder').onclick = () => openSettingsAt('order');
-
-drawScene(); setInterval(drawScene, 300000);
 })();

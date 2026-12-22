@@ -1,8 +1,12 @@
 {
-  "name": "Plate",
-  "short_name": "Plate",
+  "name": "Yum! - Calorie Tracker",
+  "short_name": "Yum! Calories",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#151129",
-  "theme_color": "#151129"
+  "background_color": "#faf8ff",
+  "theme_color": "#faf8ff",
+  "icons": [
+    { "src": "img/app-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
 }

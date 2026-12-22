@@ -1,5 +1,5 @@
 /* ---------- Settings (spec 11b): one scrolling page of cards ----------
-   Pet, Goals, Activity, Eating preferences, UMD dining, Application, About you, Support, Other. Each row: a 40px
+   Goals, Activity, Eating preferences, UMD dining, Application, About you, Support, Other. Each row: a 40px
    lavender circle with its cartoon icon, the bold label, then its value, a switch or nothing, and a chevron when it
    opens something. Rows that need more than a switch open a bottom sheet (#sxEdit) or, for longer ones, a page that
    slides in from the right. Everything saves at once. Sheets that are also setup questions draw the setup flow's own
@@ -167,7 +167,6 @@ const timeText = t => { const m = hhmm(t); if (!m) return ''; const d = new Date
 const provName = p => p === 'anthropic' ? 'Claude' : 'Gemini';
 const lastW = () => window.lastWeight && lastWeight();
 const SEXES = [['m', 'Male'], ['f', 'Female']];
-const PERS = [['cheerful', 'Cheerful'], ['chill', 'Chill'], ['sassy', 'Sassy']];
 const kgText = lb => `${(lb * 0.4536).toFixed(2).replace(/\.?0+$/, '')} kg`;
 const paceWords = g => {
   if (!g || !g.type || g.type === 'maintain' || !(g.pace > 0)) return 'Maintain';
@@ -183,47 +182,10 @@ function mainPage(c){
     b.onclick = () => calendarSheet();
     c.append(b);
   }
-  c.append(petCard(), goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
+  c.append(goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
-}
-
-/* 1. Pet card: the person's own pet, excited, on the Home scene's colours; name top-left, pencil top-right,
-   four dress-up buttons along the bottom (coming later). */
-function petCard(){
-  const pet = P().pet || {}, name = pet.name || (window.PET_NAMES && PET_NAMES[pet.species]) || 'Your pet';
-  const pen = h('button', { type: 'button', class: 'sx-pen', 'aria-label': `Edit ${name}`, html: ico('pencil') });
-  pen.onclick = petSheet;
-  const dress = h('div', { class: 'sx-dress' }, ...[['color', 'Color'], ['hat', 'Hat'], ['costume', 'Costume'], ['background', 'Background']].map(([k, n]) => {
-    const b = h('button', { type: 'button', class: 'sx-dbtn', 'aria-label': n, html: ico(k) });
-    b.onclick = () => toast('Coming later'); return b;
-  }));
-  /* The full Home scene (sky, hills, ground; day or night) behind the pet. */
-  const bg = ($('#sceneBg') || {}).innerHTML || '';
-  return h('div', { class: 'sx-petcard', 'data-card': 'pet' },
-    h('div', { class: 'sx-petbg', html: `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${bg.replace(/skyg/g, 'sxskyg')}</svg>` }),
-    h('div', { class: 'sx-petart', html: window.petSVG ? petSVG(pet.species || 'fox', 'excited', name) : '' }),
-    h('span', { class: 'sx-petname', text: name }), pen, dress);
-}
-function petSheet(){
-  const pet = (profile.pet ||= { species: 'fox', name: '', personality: 'cheerful' });
-  const after = () => { save(); if (window.petRefresh) petRefresh(); };
-  const back = () => { setTimeout(draw); };
-  const draw = () => sheet(pet.name || PET_NAMES[pet.species] || 'Your pet', el => {
-    el.append(h('div', { class: 'sx-card flat' },
-      row('paw', 'Animal', { value: PET_NAMES[pet.species] || '', tap: () => sheet('Animal', e2 => {
-        const grid = h('div', { class: 'petgrid', role: 'radiogroup', 'aria-label': 'Animal' });
-        const g = () => { grid.innerHTML = ''; PET_KEYS.forEach(k => {
-          const b = h('button', { type: 'button', class: 'petpick' + (pet.species === k ? ' on' : ''), role: 'radio', 'aria-checked': String(pet.species === k), 'aria-label': PET_NAMES[k] },
-            h('div', { class: 'art', html: petSVG(k, pet.species === k ? 'excited' : 'happy') }), h('span', { text: PET_NAMES[k] }));
-          b.onclick = () => { pet.species = k; g(); after(); }; grid.append(b); }); };
-        g(); e2.append(grid);
-      }, back) }),
-      row('name', 'Name', { value: pet.name || '', tap: () => sheet('Name', e2 => e2.append(textIn(pet.name, 20, v => { pet.name = v.trim().slice(0, 20) || PET_NAMES[pet.species] || ''; after(); }, { 'aria-label': 'Pet name' })), back) }),
-      row('smile', 'Personality', { value: pick(PERS, pet.personality || 'cheerful'), tap: () => sheet('Personality', e2 => e2.append(chips(PERS, () => pet.personality || 'cheerful', v => { if (v){ pet.personality = v; after(); } }, { label: 'Personality' })), back) })));
-  });
-  draw();
+    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
 }
 
 /* 2. Goals */
@@ -360,7 +322,7 @@ function macroSheet(){
     const goal = P().calGoal || 2000, cur = macroGoals(goal);
     profile.macros ||= {}; profile.macroPct ||= {};
     const MAX = { p: 400, c: 800, f: 300, fiber: 100, sugar: 300 }, KCAL = { p: 4, c: 4, f: 9 };
-    const COL = { p: 'var(--rp)', c: 'var(--rc)', f: 'var(--rf)', fiber: 'var(--neutral)', sugar: 'var(--neutral)' };
+    const COL = { p: 'var(--rp)', c: 'var(--rc)', f: 'var(--rf)', fiber: 'var(--rfi)', sugar: 'var(--neutral)' };
     [['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat'], ['fiber', 'Fiber'], ['sugar', 'Sugar']].forEach(([k, name]) => {
       let v = Math.min(MAX[k], Math.round(cur[k] / 5) * 5);
       const r = h('input', { type: 'range', class: 'msl', min: 0, max: MAX[k], step: 5, 'aria-label': `${name} in grams` });
@@ -746,19 +708,19 @@ function sourcesPage(c){
   c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
 }
 
 /* ---------- Export and import (spec 15) ---------- */
 /* The sync code is a secret and belongs to this phone, so it is never exported and an import leaves it alone. */
 const SYNC_KEYS = ['plate.sync', 'plate.yum'];
 const plateKeys = () => Object.keys(localStorage).filter(k => k.startsWith('plate.'));
-/* One JSON file of everything Plate keeps on this phone, without the API keys, through the share/save sheet. */
+/* One JSON file of everything the app keeps on this phone, without the API keys, through the share/save sheet. */
 async function exportData(){
   const data = {};
   plateKeys().filter(k => !SYNC_KEYS.includes(k)).forEach(k => { data[k] = localStorage.getItem(k); });
   if (data['plate.profile']){ try { const p = JSON.parse(data['plate.profile']); p.keyG = ''; p.keyA = ''; data['plate.profile'] = JSON.stringify(p); } catch {} }
-  const name = `plate-backup-${dayKey()}.json`, blob = new Blob([JSON.stringify({ app: 'plate', version: 1, at: Date.now(), data }, null, 1)], { type: 'application/json' });
+  const name = `yum-calories-backup-${dayKey()}.json`, blob = new Blob([JSON.stringify({ app: 'plate', version: 1, at: Date.now(), data }, null, 1)], { type: 'application/json' });
   const done = () => { store.set('plate.lastExport', Date.now()); refresh(); };
   const file = window.File ? new File([blob], name, { type: 'application/json' }) : null;
   if (file && navigator.canShare && navigator.canShare({ files: [file] })){
@@ -773,7 +735,7 @@ $('#sxImport').onchange = async e => {
   const ok = j && j.app === 'plate' && j.data && typeof j.data === 'object' && typeof j.data['plate.profile'] === 'string';
   const parse = k => { try { return JSON.parse(j.data[k] || 'null'); } catch { return null; } };
   sheet('Import', el => {
-    if (!ok){ el.append(h('p', { class: 'lead', text: 'This file isn’t a Plate backup.' })); return; }
+    if (!ok){ el.append(h('p', { class: 'lead', text: 'This file isn’t a backup from this app.' })); return; }
     const dayList = Object.values(parse('plate.days') || {}).filter(d => d && (d.entries || []).length);
     const foods = dayList.reduce((a, d) => a + d.entries.length, 0), fv = (parse('plate.favs') || []).length;
     el.append(h('p', { class: 'lead', text: `${dayList.length} days, ${foods} foods and ${fv} favorites. This replaces everything on this phone.` }));

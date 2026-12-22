@@ -1,0 +1,278 @@
+/* =====================================================================
+   The app's look, in the colours of Yum! (the meal planner: src/theme.ts and src/styles.css there). Loaded after style.css, which holds each screen's layout; this file holds the shared colours,
+   type, depth, controls and motion, so a change here changes every screen.
+   ===================================================================== */
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-ext.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+:root{
+  --font:Nunito,ui-rounded,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --ink:#2a1f4d;--ink2:#5e5578;--ink3:#a79ccb;      /* text: main, secondary, faint marks */
+  --hair:#e4def5;--fill:#f1eef9;--knob:#d9d1f2;      /* dividers, quiet fills, off switches */
+  --brand:#6b4ee6;--brand-ink:#4b32b8;--soft:#ece6ff; /* one accent, its text shade, its tint */
+  --paper:#faf8ff;                                    /* page colour of light pages */
+  /* pastel blocks and the text colour that goes on each */
+  --mint:#d5f5e3;--mint-ink:#1e5e3d;--butter:#ffeb99;--butter-ink:#6b5300;--pink:#ffddea;--pink-ink:#8e1f4c;--sky:#dcebff;--sky-ink:#1d4a94;--lilac:#ece6ff;--lilac-ink:#4b32b8;
+  --rfi:#4f8be8;--neutral:#b9ace8;                    /* fibre; sugar and sodium (protein, carbs, fat are in js/config.js) */
+  --r:26px;
+  --lift:0 0 0 1.5px var(--hair);                      /* cards have a thin lilac edge, not a shadow */
+  --float:0 2px 6px rgba(42,31,77,.08),0 14px 36px rgba(42,31,77,.16);
+  --slide:cubic-bezier(.32,.72,0,1);
+  --onmuted:var(--ink2);
+}
+body{-webkit-font-smoothing:antialiased;font-weight:600}
+h1,h2,h3{letter-spacing:-.015em}
+strong,b{font-weight:800}
+
+/* ---------- Focus: a ring for keyboards only; a focused field gets a coloured edge ---------- */
+html:not(.kbd) :focus-visible{outline:none!important}
+html:not(.kbd) .seg input:focus-visible+span,html:not(.kbd) .sw input:focus-visible+span,html:not(.kbd) .st-check input:focus-visible+i{outline:none}
+textarea:focus,input:not([type=range]):not([type=checkbox]):not([type=radio]):focus{border-color:var(--brand)}
+
+/* ---------- Buttons and fields ---------- */
+.btn{border-radius:999px;border-color:transparent;background:var(--fill);color:var(--ink);font-weight:800;min-height:50px}
+.btn.primary,#msDlg .btn.primary,#miDlg .btn.primary,#msTimeDlg .btn.primary{background:var(--brand);color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(107,78,230,.25)}
+.btn.primary:disabled{box-shadow:none}
+.sfoot .btn,.sheet .btn.wide,.ms-log,.lg-foot .btn,#miDlg .mi-ai,#miDlg .mi-done{min-height:54px;border-radius:999px;font-weight:800;font-size:17px}
+.btn.ghost{box-shadow:none}
+textarea,input[type=text],input[type=number],input[type=password],input[type=search],input[type=date],input[type=time],select{background:var(--fill);border:1.5px solid transparent}
+::placeholder{color:#7b7296;opacity:1}
+select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e5578' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") right 12px center/20px no-repeat}
+.icon,.sheet .edhead .icon,.dh-head .icon,.ma-head .icon{border:none;background:var(--fill);color:var(--ink)}
+.rec,.linkbtn,.st-edit{color:var(--brand-ink);font-weight:800;text-decoration:none}
+.foot a{text-decoration:none;font-weight:700}
+/* small labels: one style everywhere */
+.lbl,.field>label,.field>.lbl,.mealq,.sbody .lbl,.sbody .field>label,.cupedit .lbl,.mi-logged .lbl,.af .three label,.tdrow label{color:var(--ink2);font-size:14px;font-weight:700}
+.clbl,#dataSecs .dsec-bar h2,#dataSecs .dsec-bar:not(.pinned) h2,.sx-clbl,.lg-ch span,.lg-tl,.st-group,.dh-st{color:var(--ink2);font-weight:700;letter-spacing:0;text-transform:none}
+.mealq{margin:16px 0 8px}
+
+/* One pick out of a few: a quiet track with the picked one raised */
+.seg:not(.col):not(.af-multi){gap:2px;padding:4px;border-radius:18px;background:var(--fill)}
+.seg:not(.col):not(.af-multi) label{min-width:0}
+.seg:not(.col):not(.af-multi) span,.mi-units label span{border:none;background:none;border-radius:14px;min-height:40px;padding:6px 2px;color:var(--ink2);font-weight:700;font-size:15px;transition:background .2s,color .2s,box-shadow .2s}
+.seg:not(.col):not(.af-multi) input:checked+span,.mi-units input:checked+span{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(42,31,77,.1),0 3px 10px rgba(42,31,77,.1)}
+#dhFavs .seg,.lgx .seg{background:var(--soft)}
+/* Several picks: tinted chips */
+.af-multi span,.schip,.chip,.sbody .schip{border:1.5px solid transparent;background:var(--fill);font-weight:700;color:var(--ink)}
+.af-multi input:checked+span,.schip.on,.sbody .schip.on{background:var(--soft);border-color:var(--brand);color:var(--brand-ink);font-weight:800}
+.schip.on small{color:var(--brand-ink)}
+.schip{border-radius:999px;padding:10px 18px}
+.schips.col .schip{border-radius:20px}
+.setup .schip,.setup input:not([type=range]),.setup textarea,.setup select{background-color:#fff}
+.setup .rl{box-shadow:var(--lift)}
+.setup input:not([type=range]):not(:focus),.setup textarea:not(:focus),.setup select:not(:focus){border-color:var(--hair)}
+.setup .schip.on{background:var(--soft)}
+.sw span,.sx-row .sw span,.rl-card .sw span{background:var(--knob)}
+.sw span::after,.sw input:checked+span::after{background:#fff;box-shadow:0 1px 3px rgba(42,31,77,.25)}
+
+/* ---------- Cards ---------- */
+.hcards,#dataSecs{gap:14px}
+.hcards>.dsec>.hcard::before,#dataSecs>.dsec::before,#tabWork .card,.lg-card,.sx-card:not(.flat),.dh-card,.dh-box,.st-chip:not(.st-add),.plan,.keycard{box-shadow:var(--lift)}
+.sheet .dh-card,.sheet .sx-card{box-shadow:none}
+.sheet .dh-card{padding:0}
+.hcard .bignum{font-weight:800;letter-spacing:-.03em}
+.hcard .bignum small{letter-spacing:0;font-weight:700}
+.cplus{color:var(--brand)}
+.hcard .cplus,.hcards .hcard>.cplus{width:56px;height:56px;top:12px;right:16px;background:var(--soft)}
+.cplus svg.cpl{width:26px;height:26px;stroke:var(--brand);stroke-width:4}
+/* Logging food is the main thing the app does, so its button is the only solid one */
+.hcards .hcard>#calPlus{background:var(--brand);box-shadow:0 6px 16px rgba(107,78,230,.25)}
+#calPlus svg.cpl{stroke:#fff}.swapbtn,.cmenu,.fs-pen,.ms-pen,.gp-pen,.sx-chev,.flog-c,.ms-chev{color:var(--ink2)}
+.swapbtn svg.ic,.cmenu svg.ic{width:20px;height:20px}
+.cfoot{font-weight:700}
+.mb i{height:8px;background:var(--hair)}
+.mb b{transition:width .6s var(--ease)}
+.minibars{gap:10px;margin-top:16px}
+.mb span{font-weight:700;color:var(--ink)}
+.mb small{font-weight:700}
+.rg-t{stroke:var(--hair)}.hcard .rg-a{stroke:var(--brand)}
+.rg-a{transition:stroke-dashoffset .6s var(--ease)}
+.qlist{background:var(--fill);border-radius:20px;padding:14px 16px;font-weight:600}
+.fs-btn.start{background:var(--brand);box-shadow:0 6px 16px rgba(107,78,230,.25)}
+.fs-btn.start span{color:#fff}
+.fs-btn span{font-size:17px;letter-spacing:.02em;font-stretch:normal}
+.fs-trk{stroke:var(--hair)}
+#hc-fast .fs-timer{font-weight:800}
+#hc-fast .fs-ready{color:var(--ink);font-size:clamp(26px,7.4vw,32px)}
+/* Water: glass you can see through, filling with blue */
+.cup-o{stroke:#a9c8f5;stroke-width:1.3}
+.cup.full .cup-o{stroke:#4f8be8}
+.cup-w{fill:#6fa3ef}.cup-b{fill:rgba(255,255,255,.75)}
+.wover{border:none;background:#fff;color:var(--sky-ink)}
+/* numbers and notes people read are never the faint shade */
+.st-kc,.pr-y span,.pr-honest,.sx-later,.rl-band span{color:var(--ink2)}
+.pr-dl{fill:var(--ink2)}
+/* page text that sits straight on the page colour */
+.homefoot a{color:var(--onmuted)}
+.chgorder{box-shadow:var(--lift);font-size:15px;min-height:46px}
+.chgorder svg.ic{width:18px;height:18px;color:var(--ink2)}
+
+
+/* Each Home card has its own pastel, like the blocks on Yum!'s Home. Calories stays white: its bars need it. */
+#hc-water{--cbg:var(--sky);--muted:var(--sky-ink);--ink2:var(--sky-ink)}
+#hc-fast{--cbg:var(--lilac);--muted:var(--lilac-ink);--ink2:var(--lilac-ink)}
+#hc-quality{--cbg:var(--mint);--muted:var(--mint-ink);--ink2:var(--mint-ink)}
+#hc-weight{--cbg:var(--pink);--muted:var(--pink-ink);--ink2:var(--pink-ink)}
+#hc-water,#hc-fast,#hc-quality,#hc-weight{--hair:rgba(255,255,255,.85);--fill:rgba(255,255,255,.65)}
+.hcards>.dsec>#hc-water::before,.hcards>.dsec>#hc-fast::before,.hcards>.dsec>#hc-quality::before,.hcards>.dsec>#hc-weight::before{box-shadow:none}
+.hcards #hc-water>.cplus,.hcards #hc-weight>.cplus{background:#fff}
+/* The ways to log food keep one pastel each, wherever they show */
+.lf-opts>:nth-child(1){background:var(--sky)}.lf-opts>:nth-child(2){background:var(--lilac)}.lf-opts>:nth-child(3){background:var(--mint)}.lf-opts>:nth-child(4){background:var(--butter)}
+.lf-opts>*::after{border-color:var(--ink2)}
+
+/* ---------- Bottom bar: the same as Yum!'s (.nav in its src/styles.css) ----------
+   A floating pill with line icons. The open tab is a lilac pill with its name, and the violet button in the middle
+   opens the quick menu. */
+.tabbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:min(428px,calc(100% - 32px));height:64px;padding:0 8px;background:#fff;border:1.5px solid var(--hair);border-radius:32px;box-shadow:0 8px 24px rgba(42,31,77,.12);transform:translateX(-50%)}
+.tb,.tb-add{display:flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0;border:none;border-radius:24px;background:none;color:var(--ink);font:700 14px var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .24s var(--slide),padding .24s var(--slide),transform .15s}
+.tb svg,.tb-add svg{display:block;flex:0 0 auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb span{max-width:0;margin-left:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .24s var(--slide),margin .24s var(--slide),opacity .2s}
+.tb.on{padding:0 14px;background:var(--lilac)}
+.tb.on span{max-width:80px;margin-left:6px;opacity:1}
+.tb-add{width:48px;background:var(--brand);color:#fff}
+.tb-add svg{width:24px;height:24px;stroke-width:2.4}
+.tb:active,.tb-add:active{transform:scale(.94)}
+@media (max-width:350px){.tabbar{width:calc(100% - 20px);padding:0 6px}.tb,.tb-add{min-width:44px}.tb{font-size:13px}.tb.on{padding:0 8px}.tb.on span{margin-left:4px}.tb-add{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){.tb,.tb span,.tb-add{transition:none}}
+main>header{padding-bottom:4px}
+main>header h1{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+main>header #date{font-size:16px;font-weight:600;margin-top:2px}
+.hbtns{align-items:center}
+main>header .streak{min-height:48px;padding:0 16px 0 12px;font-size:17px}
+main>header .icon{width:48px;height:48px;position:relative}
+main>header .icon svg.ic{width:28px;height:28px}
+/* Cheat days not picked yet this month: a dot, on the gear only */
+#openSettings.dot::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px #fff}
+main>header .icon,main>header .streak{background:#fff;border:none;box-shadow:var(--lift)}
+.streak{color:var(--ink);font-weight:800}
+
+/* the pinned headers' corner masks also cover the cards' edge line, which sits just outside the card */
+.pinband::before,.pinband::after{width:calc(var(--r) + 2px)}
+.pinband::before{left:calc(50% - min(50vw,230px) + 14px)}
+.pinband::after{right:calc(50% - min(50vw,230px) + 14px)}
+
+/* ---------- Data ---------- */
+#left{font-size:clamp(30px,9vw,38px);font-weight:800;letter-spacing:-.03em}
+.leftsub{color:var(--ink2);font-weight:700}
+.ringwrap circle{stroke-width:9.5}
+.track-c{stroke:var(--hair)}
+.mi span{color:var(--ink);font-weight:700}
+.mi b{font-weight:800}
+.dsec[data-soon]{display:none}
+.meal{border-color:var(--hair)}
+.meal-n{font-weight:800}
+.meal-m,.flog small{color:var(--ink2);font-weight:600}
+.chev{border-color:var(--ink3)}
+.entry .kc{color:var(--ink);font-weight:800}
+.meal-b .entry{border-color:var(--hair)}
+.cgrid button{font-weight:700}
+.cgrid button.logged{background:var(--fill);border-color:transparent}
+.cgrid button.today{border:2px solid var(--brand)}
+.cgrid button.sel{background:var(--brand);color:#fff;font-weight:800}
+.cgrid button.sel::after{background:#fff}
+.calnav h2{font-weight:800}
+.calnav .icon{color:var(--ink)}
+.hline{background:linear-gradient(90deg,#f29ab8,#ffd84d 45%,#6fcf9b)}
+
+/* ---------- Workouts and Meals ---------- */
+#tabWork{gap:16px;margin-top:4px}
+#tabWork .wtop h2{font-size:20px;font-weight:800}
+.epage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:7vh 16px 0;color:var(--ontext)}
+.epage h2{font-size:26px;font-weight:800;line-height:1.15;margin:18px 0 8px;text-wrap:balance}
+.epage p{margin:0 0 22px;max-width:320px;color:var(--onmuted);font-size:16px;text-wrap:pretty}
+html.nodining .epage .btn{display:none}
+/* Today's meals from Yum!. With them showing, the "will live here" text would be wrong, so only its button stays. */
+.yum{margin-top:4px;box-shadow:var(--lift)}
+.yum-row+.yum-row{border-color:var(--hair)}
+.yum:not([hidden])+.epage{padding-top:12px}
+.yum:not([hidden])+.epage :is(h2,p){display:none}
+
+/* ---------- Quick menu: the same white card as the rest ---------- */
+dialog.qmenu{background:#fff;color:var(--ink);box-shadow:var(--float);padding:10px}
+.qm-rows{gap:0}
+.qm-row{background:none;border-radius:0;padding:8px 8px 8px 12px;position:relative}
+.qm-row+.qm-row::before{content:"";position:absolute;left:12px;right:8px;top:0;height:1px;background:var(--hair)}
+.qm-row strong{font-size:17px;font-weight:800}
+.qm-row small{font-size:14px;color:var(--ink2);font-weight:600}
+.qm-ic,.qm-ic.qm-word:not(.end){background:var(--fill);color:var(--ink)}
+.qm-word.end{background:var(--soft);color:var(--brand-ink)}
+.qm-btns{gap:8px;margin-top:8px}
+.qm-btns button{background:var(--fill);color:var(--ink);border-radius:20px;font-weight:800;gap:4px;padding:10px 6px}
+.qm-btns .qm-ic{background:none;height:40px}
+.qm-scan{margin-top:8px;border-radius:22px;background:var(--brand);color:#fff}
+.qm-scan small{color:#ece6ff}
+.qm-scan strong{font-size:18px}
+.qm-cam{width:52px;height:52px}
+.qm-btns button:active,.qm-row .qm-ic:active,.qm-scan:active{filter:brightness(.96)}
+
+/* ---------- Pages: log food, dining hall, settings, logged ---------- */
+dialog.dh,dialog.setup{background:var(--paper)}
+dialog.setx{--sxbg:var(--paper)}
+.dh-head{background:var(--paper)}.dh-head .icon,.dh-addbtn,.setup .shead .icon,.sx-head .sx-back{background:#fff;border:none;color:var(--ink);box-shadow:var(--lift)}
+.dh-title,.sx-title h2{font-weight:800;letter-spacing:-.02em}
+.dh-search input{background:#fff;border:1.5px solid transparent;box-shadow:var(--lift)}
+.sheet .dh-search input{background:var(--fill);box-shadow:none}
+.dh-chev{background:var(--fill)}
+.dh-chev svg{stroke:var(--ink2)}
+.dh-row,.ig-row,.st-row{border-color:var(--hair)}
+.st-chip strong,.dh-info strong{font-weight:800}
+.st-add{border-color:var(--knob);color:var(--ink2)}
+.lf-opts{gap:10px}
+.lf-opt{font-weight:800;font-size:18px;min-height:68px;border-radius:22px;background:var(--fill);box-shadow:none}
+.lf-opt svg.ic{width:36px;height:36px}
+.lf-opt::after{content:"";width:9px;height:9px;margin-left:auto;border:solid var(--ink3);border-width:2.4px 2.4px 0 0;border-radius:1px;transform:rotate(45deg)}
+.sx-ic{background:var(--fill)}
+.sx-ic-title{background:#fff;box-shadow:var(--lift)}
+.sx-row{font-weight:700}
+.sx-val{color:var(--ink2)}
+.sx-bar .sx-btitle{font-weight:800}
+.sx-card:not(.flat){overflow:hidden}
+.sx-chev svg.ic{width:14px;height:14px}
+.lg-rb{box-shadow:var(--lift)}
+.ms-title,.where-h,.sheet .edhead h2,.sheet>h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.sheet>h2.fs-q{font-size:20px}
+.af-modes{margin-top:12px}
+.gp-tiles+*{margin-top:14px}
+.mi-pic,.ms-add,.gp-tic,.dt-ic{background:var(--fill)}
+.ms-add{background:var(--soft)}
+.ms-trash,.mi-del{background:var(--pink)}
+.ms-pen{background:none}
+.rl,.mi-amt,.msl-card{background:var(--fill)}
+.rl-pm,.mi-pm{color:var(--brand);box-shadow:var(--lift)}
+.keypad button{background:var(--fill);font-weight:700}
+.dtile,.gp-tile{border:2px solid var(--hair)}
+.dtile.on{background:var(--soft);border-color:var(--brand);color:var(--brand-ink)}
+.stitle{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.strack{background:var(--hair)}
+.swelcome{display:block;margin:12vh 0 22px;border-radius:22px;box-shadow:var(--float)}
+.calnav .icon svg.ic,#suBack svg.ic{width:18px;height:18px}
+#calNext svg.ic{transform:scaleX(-1)}
+
+/* ---------- Motion: sheets and pages leave the way they came ----------
+   Opening plays an animation. Closing needs the dialog to stay painted while it slides off, which
+   "allow-discrete" does with no JavaScript; browsers without it simply close at once, as before. */
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pagein{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dim{from{opacity:0}}
+dialog::backdrop{background:rgba(42,31,77,.4)}
+dialog[open]::backdrop{animation:dim .28s ease}
+dialog.sheet[open]{animation:sheetup .38s var(--slide)}
+dialog.full[open]:not(.lgx):not(.ma),dialog.desc[open]{animation:pagein .28s var(--ease)}
+dialog.lgx[open]{animation:lgup .42s var(--slide)}
+dialog.ma[open]{animation:maIn .36s var(--slide)}
+.sx-page{transition:transform .36s var(--slide)}
+@supports (transition-behavior:allow-discrete){
+  dialog{transition:opacity .2s ease,transform .28s var(--slide),display .28s allow-discrete,overlay .28s allow-discrete}
+  dialog::backdrop{transition:opacity .28s ease,display .28s allow-discrete,overlay .28s allow-discrete}
+  dialog:not([open]){pointer-events:none;opacity:0}
+  dialog:not([open])::backdrop{opacity:0}
+  dialog.sheet:not([open]),dialog.lgx:not([open]){opacity:1;transform:translateY(100%)}
+  dialog.ma:not([open]){opacity:1;transform:translateX(100%)}
+  dialog.full:not([open]):not(.lgx):not(.ma),dialog.desc:not([open]){transform:translateY(28px)}
+  dialog.qmenu:not([open]){transform:scale(.92) translateY(8px)}
+}
+.hcard,.btn,.lf-opt,.dh-box,.st-chip,.icon,.cplus,.fs-btn{-webkit-tap-highlight-color:transparent;transition:transform .18s var(--ease)}
+.hcard:active{transform:none}
+.icon:active,.ms-pen:active,.gp-pen:active{transform:scale(.92)}
+.meal-b:not([hidden]) .entry{animation:rowin .26s var(--ease) both}
+@keyframes rowin{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none!important}dialog[open],dialog[open]::backdrop,.meal-b .entry{animation:none!important}}

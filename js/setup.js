@@ -2,10 +2,6 @@
    Only "About you" is required. Every other section can be skipped, and anything left blank
    falls back to the middle case. Everything here can be changed later in settings. */
 
-const petKeys = () => PET_KEYS;
-const petName = k => PET_NAMES[k] || k;
-const randPet = (not = []) => { const l = petKeys().filter(k => !not.includes(k)); return l[Math.floor(Math.random() * l.length)] || 'fox'; };
-const petArt = (species, mood = 'happy') => petSVG(species, mood);
 
 /* ---------- Plan math ---------- */
 const ACTIVITY = {
@@ -59,20 +55,19 @@ function splitFor(days, goal){
 }
 
 /* ---------- Draft state ---------- */
-let S = null, setupMode = 'full', pageIx = 0, keyStep = 0, keyState = '', keyPets = [], popTimer = null;
+let S = null, setupMode = 'full', pageIx = 0, keyStep = 0, keyState = '';
 const SECTIONS = [
   { name: 'About you' },
-  { name: 'Goal', line: 'Okay, now about your goal.' },
-  { name: 'Activity', line: 'Next up: how much you move.' },
-  { name: 'Training', line: 'Now, how you like to train.' },
-  { name: 'Food', line: 'Last part: food!' }
+  { name: 'Goal' },
+  { name: 'Activity' },
+  { name: 'Training' },
+  { name: 'Food' }
 ];
 function draftFrom(p){
   p = p || {};
   const b = p.body || {};
   return {
     name: p.name || '', body: { age: b.age || '', ft: b.ft || '', inch: b.inch ?? '', lb: b.lb || '', sex: b.sex || '' },
-    pet: Object.assign({ species: '', name: '', personality: 'cheerful' }, p.pet || {}),
     key: '', keyProv: p.provider || 'gemini', hadKey: !!(p && (p.keyG || p.keyA)),
     goal: Object.assign({ type: '', target: '', pace: 0.5 }, p.goal || {}),
     activity: Object.assign({ level: '', perWeek: null }, p.activity || {}),
@@ -213,10 +208,9 @@ function paceRuler(b, type, pace, set){
 /* ---------- Pages ---------- */
 const PAGES = [
   { id: 'welcome', sec: -1, draw(el){
-      const sp = randPet();
-      add(el, h('div', { class: 'spet wave' }, h('div', { class: 'sbub', text: 'Hi! Welcome to Plate.' }), h('div', { class: 'art', html: petArt(sp, 'excited') })),
-        h('h2', { class: 'stitle', text: 'Let’s set things up' }),
-        h('p', { class: 'lead', text: 'A few quick questions so your goals fit you. Only the first part is required, the rest you can skip. Everything stays on this phone and can be changed later in settings.' }));
+      add(el, h('img', { class: 'swelcome', src: 'img/app-180.png', alt: '', width: 88, height: 88 }),
+        h('h2', { class: 'stitle', text: 'Yum! - Calorie Tracker' }),
+        h('p', { class: 'lead', text: 'Let’s set things up. A few quick questions so your goals fit you. Only the first part is required, the rest you can skip. Everything stays on this phone and can be changed later in settings.' }));
     }, cta: 'Let’s go' },
 
   { id: 'about', sec: 0, draw(el){
@@ -242,28 +236,6 @@ const PAGES = [
       if (!b.sex) return 'Pick the sex to use in the formula.';
     } },
 
-  { id: 'pet', sec: 0, draw(el){
-      const p = S.pet, grid = h('div', { class: 'petgrid', role: 'radiogroup', 'aria-label': 'Pick a pet' });
-      const nameIn = h('input', { type: 'text', id: 'suPetName', maxlength: 20, autocomplete: 'off' });
-      const drawGrid = () => {
-        grid.innerHTML = '';
-        petKeys().forEach(k => {
-          const b = h('button', { type: 'button', class: 'petpick' + (p.species === k ? ' on' : ''), role: 'radio', 'aria-checked': String(p.species === k), 'aria-label': petName(k) },
-            h('div', { class: 'art', html: petArt(k, p.species === k ? 'excited' : 'happy') }), h('span', { text: petName(k) }));
-          b.onclick = () => { p.species = k; nameIn.placeholder = petName(k); drawGrid(); };
-          grid.append(b);
-        });
-      };
-      drawGrid();
-      nameIn.value = p.name; nameIn.placeholder = p.species ? petName(p.species) : 'Name your pet'; nameIn.oninput = () => { p.name = nameIn.value; };
-      add(el, h('h2', { class: 'stitle', text: 'Pick your pet' }),
-        h('p', { class: 'lead', text: 'Your pet keeps you company on the home screen. Tap it later for a surprise.' }),
-        grid,
-        h('div', { class: 'field' }, h('label', { for: 'suPetName', text: 'Name your pet' }), nameIn),
-        field('Personality', chips([['cheerful', 'Cheerful'], ['chill', 'Chill'], ['sassy', 'Sassy']], () => p.personality, v => { p.personality = v || 'cheerful'; }, { label: 'Personality' })));
-    },
-    check(){ if (!S.pet.species) return 'Tap a pet to pick it.'; } },
-
   { id: 'key', sec: 0, draw: drawKey, check: checkKey, cta: () => keyStep < 3 ? 'Next' : (keyState === 'ok' || (S.hadKey && !S.key.trim()) ? 'Continue' : 'Check key') },
 
   { id: 'goal', sec: 1, draw(el){
@@ -271,7 +243,7 @@ const PAGES = [
       const drawBox = () => {
         box.innerHTML = '';
         if (g.type !== 'lose' && g.type !== 'gain'){
-          add(box, h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Plate uses maintain.' })); return;
+          add(box, h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Yum! uses maintain.' })); return;
         }
         const lose = g.type === 'lose', act = S.activity.level ? S.activity : { level: 'moderate' };
         if (!(num(g.pace) > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
@@ -291,7 +263,7 @@ const PAGES = [
         chips([['lose', 'Lose weight'], ['maintain', 'Maintain'], ['gain', 'Gain weight']], () => g.type, v => { g.type = v; drawBox(); }, { label: 'Goal' }),
         box,
         h('h3', { class: 'sect', text: 'Your water container' }),
-        h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Optional. Pick what you usually drink from. If you skip this, Plate uses a 16 oz bottle.' }),
+        h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Optional. Pick what you usually drink from. If you skip this, Yum! uses a 16 oz bottle.' }),
         cupBox);
       drawBox(); cupEditor(cupBox, S.cups);
     },
@@ -300,7 +272,7 @@ const PAGES = [
       if (g.type === 'lose' && g.target !== ''){
         if (!(t < b.lb)) return 'For losing weight, the target should be below your current weight.';
         const min = minHealthyLb(b);
-        if (t < min) return `Plate can’t set a target below ${min} lb, the low end of the healthy range for your height.`;
+        if (t < min) return `Yum! can’t set a target below ${min} lb, the low end of the healthy range for your height.`;
       }
       if (g.type === 'gain' && g.target !== '' && !(t > b.lb && t <= 700)) return 'For gaining weight, the target should be above your current weight.';
       const cups = cleanCups(S.cups, waterRecOz(+b.lb)); if (cups.err) return cups.err;
@@ -345,7 +317,7 @@ const PAGES = [
           field('Dining hall plan', visitsUI(() => f.visits, v => { f.visits = v; })));
       };
       add(el, h('h2', { class: 'stitle', text: 'Food' }),
-        h('p', { class: 'lead', text: 'Plate can use dining hall menus to fill in calories for you.' }),
+        h('p', { class: 'lead', text: 'Yum! can use dining hall menus to fill in calories for you.' }),
         field('Campus dining', chips([['umd', 'UMD'], ['', 'None']], () => f.school, v => { f.school = v; if (!v) f.hall = ''; drawBox(); }, { label: 'Campus dining' })),
         box);
       drawBox();
@@ -389,11 +361,11 @@ const PAGES = [
   { id: 'food4', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
       add(el, h('h2', { class: 'stitle', text: 'How you like to eat' }),
-        h('p', { class: 'lead', text: 'Plain food is great. Plate plans around what feels easy for you and won’t push you toward fancier food.' }),
+        h('p', { class: 'lead', text: 'Plain food is great. Yum! plans around what feels easy for you and won’t push you toward fancier food.' }),
         ...scaleUI(f, () => {}));
     } },
 
-  { id: 'done', sec: 5, draw: drawPlan, cta: 'Start using Plate' }
+  { id: 'done', sec: 5, draw: drawPlan, cta: 'Start using Yum!' }
 ];
 
 /* ---------- API key cards ---------- */
@@ -404,12 +376,10 @@ const KEY_STEPS = [
   { title: 'Paste it here', body: '' }
 ];
 function drawKey(el){
-  if (keyPets.length !== 4){ keyPets = []; for (let i = 0; i < 4; i++) keyPets.push(randPet(keyPets)); }
   const st = KEY_STEPS[keyStep];
   add(el, h('h2', { class: 'stitle', text: 'Connect the AI' }),
-    h('p', { class: 'lead', text: 'Plate uses AI to read food photos and descriptions. It needs your own free key from Google. Takes about two minutes.' }));
+    h('p', { class: 'lead', text: 'Yum! uses AI to read food photos and descriptions. It needs your own free key from Google. Takes about two minutes.' }));
   const card = h('div', { class: 'keycard' },
-    h('div', { class: 'keypet' }, h('div', { class: 'art', html: petArt(keyPets[keyStep], keyStep === 3 && keyState === 'ok' ? 'excited' : 'happy') })),
     h('div', { class: 'keybody' }, h('small', { class: 'kstep', text: `Step ${keyStep + 1} of 4` }), h('h3', { text: st.title }), st.body ? h('p', { text: st.body }) : null));
   if (keyStep === 0) card.querySelector('.keybody').append(h('a', { class: 'btn primary klink', href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener noreferrer', text: 'Open Google AI Studio' }));
   if (keyStep === 3){
@@ -462,7 +432,6 @@ function checkKey(){
     keyBusy = false; $('#suNext').disabled = false;
     keyState = r.state; S.keyProv = r.prov; showKeyMsg(); syncCta();
     if (r.state === 'ok'){
-      const art = document.querySelector('.keypet .art'); if (art) art.innerHTML = petArt(keyPets[3], 'excited');
       setTimeout(() => { if (PAGES[pageIx].id === 'key' && keyState === 'ok') go(1); }, 900);
     }
   });
@@ -480,10 +449,9 @@ function drawPlan(el){
   const { d, pl, water, macros } = planNow(), g = d.goal;
   const goalLine = g.type === 'lose' ? `To lose about ${g.pace} lb a week${g.target ? `, toward ${g.target} lb` : ''}.` : g.type === 'gain' ? `To gain about ${g.pace} lb a week${g.target ? `, toward ${g.target} lb` : ''}.` : 'To keep your weight steady.';
   const days = d.training.days.length || d.activity.perWeek;
-  add(el, h('div', { class: 'spet' }, h('div', { class: 'sbub', text: S.pet.name.trim() ? `${S.pet.name.trim()} says: looking good!` : 'Looking good!' }), h('div', { class: 'art', html: petArt(S.pet.species || 'fox', 'proud') })),
-    h('h2', { class: 'stitle', text: 'Here’s your plan' }),
+  add(el, h('h2', { class: 'stitle', text: 'Here’s your plan' }),
     h('div', { class: 'plan' },
-      h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Plate keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
+      h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Yum! keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),
@@ -518,24 +486,13 @@ function drawPage(){
   drawProgress(); syncCta();
   el.scrollTop = 0; $('#setupDlg').scrollTop = 0;
 }
-function popPet(line, then){
-  clearTimeout(popTimer);
-  const pop = $('#suPop'); pop.innerHTML = '';
-  pop.append(h('div', { class: 'spet' }, h('div', { class: 'sbub', text: line }), h('div', { class: 'art', html: petArt(randPet(), 'excited') })));
-  pop.hidden = false; requestAnimationFrame(() => pop.classList.add('in'));
-  const fin = () => { clearTimeout(popTimer); pop.onclick = null; pop.classList.remove('in'); pop.hidden = true; then(); };
-  pop.onclick = fin; popTimer = setTimeout(fin, 1500);
-}
 function go(dir){
   const list = visible(), cur = list.indexOf(PAGES[pageIx]), nxt = list[cur + dir];
   if (setupMode === 'key' && dir > 0) return finishKeyOnly();
   if (!nxt){ if (dir > 0) finishSetup(); else if (setupMode === 'key') $('#setupDlg').close(); return; }
-  const from = PAGES[pageIx]; pageIx = PAGES.indexOf(nxt);
+  pageIx = PAGES.indexOf(nxt);
   if (nxt.id === 'key' && dir < 0) keyStep = 3;
-  if (dir > 0 && nxt.sec > from.sec && nxt.sec >= 1 && from.sec >= 0){
-    const line = nxt.sec <= 4 ? SECTIONS[nxt.sec].line : 'All done! Here’s your plan.';
-    drawProgress(); popPet(line, drawPage);
-  } else drawPage();
+  drawPage();
 }
 function next(){
   const p = PAGES[pageIx], err = p.check && p.check();
@@ -564,13 +521,11 @@ function finishSetup(){
     keyG: prov === 'gemini' && key ? key : (base.keyG || ''), keyA: prov === 'anthropic' && key ? key : (base.keyA || ''),
     modelG: base.modelG || '', modelA: base.modelA || '',
     calSrc: 'calc', calOwnAt: null, workMode: base.workMode || 'smart', goalV: 1, smartV: 1, planAdj: 0, confirmLog: base.confirmLog !== false,
-    pet: { species: S.pet.species, name: (S.pet.name.trim() || petName(S.pet.species)).slice(0, 20), personality: S.pet.personality || 'cheerful' },
     goal: d.goal, activity: d.activity, training: d.training, food: d.food, mainCup: cons.main, containers: cons.extra, setupDone: true
   });
   store.set('plate.profile', profile);
   $('#setupDlg').close();
   menus = {}; fillWhere(); applyTheme(profile.theme, profile.light); render();
-  if (typeof petRefresh === 'function') petRefresh();
 }
 function finishKeyOnly(){
   const key = S.key.trim(); if (!key){ $('#setupDlg').close(); return; }
@@ -583,7 +538,7 @@ function finishKeyOnly(){
 }
 
 function openSetup(mode = 'full'){
-  setupMode = mode; S = draftFrom(profile); keyStep = 0; keyState = ''; keyPets = [];
+  setupMode = mode; S = draftFrom(profile); keyStep = 0; keyState = '';
   if (mode === 'key'){ keyStep = 0; pageIx = PAGES.findIndex(p => p.id === 'key'); }
   else pageIx = 0;
   if (!profile) applyTheme('lavender');
@@ -592,16 +547,15 @@ function openSetup(mode = 'full'){
 }
 
 /* ---------- DOM shell ---------- */
-document.body.append(h('dialog', { id: 'setupDlg', class: 'setup', 'aria-label': 'Set up Plate' },
+document.body.append(h('dialog', { id: 'setupDlg', class: 'setup', 'aria-label': 'Set up Yum! - Calorie Tracker' },
   h('div', { class: 'shead' },
-    h('button', { type: 'button', class: 'icon', id: 'suBack', 'aria-label': 'Back', text: '‹' }),
+    h('button', { type: 'button', class: 'icon', id: 'suBack', 'aria-label': 'Back', html: ico('back') }),
     h('div', { class: 'sprog', id: 'suProg', role: 'progressbar', 'aria-label': 'Setup progress', 'aria-valuemin': 0, 'aria-valuemax': 100 },
       h('small', { id: 'suSec' }), h('div', { class: 'strack' }, h('i', { id: 'suFill' }), h('div', { id: 'suTicks' }))),
     h('button', { type: 'button', class: 'rec', id: 'suSkip', text: 'Skip' }),
     h('button', { type: 'button', class: 'icon', id: 'suClose', 'aria-label': 'Close setup', html: ico('close') })),
   h('div', { class: 'sbody', id: 'suBody' }),
-  h('div', { class: 'sfoot' }, h('p', { class: 'hint err', id: 'suErr', role: 'alert' }), h('button', { type: 'button', class: 'btn primary', id: 'suNext', text: 'Continue' })),
-  h('div', { class: 'spop', id: 'suPop', hidden: true })));
+  h('div', { class: 'sfoot' }, h('p', { class: 'hint err', id: 'suErr', role: 'alert' }), h('button', { type: 'button', class: 'btn primary', id: 'suNext', text: 'Continue' }))));
 $('#suNext').onclick = next;
 $('#suBack').onclick = () => { if (PAGES[pageIx].id === 'key' && keyStep > 0 && setupMode === 'key'){ keyStep--; drawPage(); } else if (setupMode === 'key') $('#setupDlg').close(); else go(-1); };
 $('#suSkip').onclick = skipSection;

@@ -3,41 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#151129">
+<meta name="theme-color" content="#faf8ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plate">
+<meta name="apple-mobile-web-app-title" content="Yum! Calories">
+<link rel="apple-touch-icon" href="img/app-180.png">
+<link rel="icon" href="img/app-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Plate</title>
+<title>Yum! - Calorie Tracker</title>
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <main>
   <header>
-    <div><div class="hirow"><h1 id="hi">Today</h1><button class="streak" id="streakBtn" aria-label="Open calendar"></button></div><p id="date"></p></div>
-    <div class="hbtns"><button class="icon" id="openSettings" aria-label="Settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-gear"/></svg>
+    <div><h1 id="hi">Today</h1><p id="date"></p></div>
+    <div class="hbtns"><button class="streak" id="streakBtn" aria-label="Open calendar"></button><button class="icon" id="openSettings" aria-label="Settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-gear"/></svg>
     </button></div>
   </header>
 
   <section class="tab" id="tabHome" data-tab="home">
-    <div class="scene" id="scene">
-      <svg class="scene-bg" id="sceneBg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-      <div class="scene-fade" id="sceneFade" aria-hidden="true"></div>
-      <div class="scene-top">
-        <div class="scene-who"><h1 id="sceneName">Hi</h1><p class="scene-status" id="sceneStatus"></p></div>
-        <div class="hbtns"><button class="icon glass" id="sceneSet" aria-label="Settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-gear"/></svg></button></div>
-      </div>
-      <div class="bubwrap"><div class="bub" aria-live="polite"><span id="petBub"></span></div></div>
-      <div class="pet" id="pet" role="button" tabindex="0"></div>
-      <div class="scene-bot">
-        <button type="button" class="sbtn" id="sceneToday" aria-label="Today. Show today's food log."><span class="sico"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-calendar"/></svg></span><span>Today</span></button>
-        <div class="sright">
-          <button type="button" class="sbtn" id="sceneStreak" aria-label="Streak. Open calendar."><span class="sico"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-fire"/></svg></span><b id="sceneStreakN">0</b></button>
-          <button type="button" class="sbtn" id="sceneShop" aria-label="Shop"><span class="sico"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-shop"/></svg></span></button>
-        </div>
-      </div>
-    </div>
-    <div class="scene-space" id="sceneSpace" aria-hidden="true"></div>
     <button type="button" class="checknote" id="dhCheckNote" hidden><span></span></button>
     <div class="hcards dsecs" id="homeCards">
       <section class="dsec" data-sec="cal">
@@ -132,9 +118,9 @@
         <div class="dsec-body">
         <div class="card calcard">
           <div class="calnav">
-            <button class="icon" id="calPrev" aria-label="Previous month">‹</button>
+            <button class="icon" id="calPrev" aria-label="Previous month"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-back"/></svg></button>
             <h2 id="calTitle"></h2>
-            <button class="icon" id="calNext" aria-label="Next month">›</button>
+            <button class="icon" id="calNext" aria-label="Next month"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-back"/></svg></button>
           </div>
           <div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
           <div class="cgrid" id="calGrid"></div>
@@ -142,19 +128,19 @@
         </div>
         </div>
       </section>
-      <section class="dsec" data-sec="trends">
+      <section class="dsec" data-sec="trends" data-soon>
         <div class="dsec-bar"><h2>Trends</h2></div>
         <div class="dsec-body">
         <div class="card soon"><p class="hint">Charts of your week and month. Coming soon.</p></div>
         </div>
       </section>
-      <section class="dsec" data-sec="awards">
+      <section class="dsec" data-sec="awards" data-soon>
         <div class="dsec-bar"><h2>Awards</h2></div>
         <div class="dsec-body">
         <div class="card soon"><p class="hint">Badges you earn along the way. Coming soon.</p></div>
         </div>
       </section>
-      <section class="dsec" data-sec="history">
+      <section class="dsec" data-sec="history" data-soon>
         <div class="dsec-bar"><h2>History and favourites</h2></div>
         <div class="dsec-body">
         <div class="card soon"><p class="hint">Past meals and your saved favourites. Coming soon.</p></div>
@@ -165,7 +151,7 @@
 
   <section class="tab" id="tabWork" data-tab="work" hidden>
     <section class="card work">
-      <div class="wtop"><h2>Workouts</h2><span id="burnText"></span></div>
+      <div class="wtop"><h2>Log a workout</h2><span id="burnText"></span></div>
       <input type="text" id="wName" placeholder="e.g. 30 min easy run" aria-label="Workout">
       <div class="lrow" style="margin-top:10px">
         <input type="number" id="wCal" inputmode="numeric" placeholder="Calories (optional)" aria-label="Calories burned, optional">
@@ -179,26 +165,23 @@
 
   <section class="tab" id="tabMeals" data-tab="meals" hidden>
     <section class="card yum" id="yumPlan" aria-label="Planned meals from the meal planner" hidden></section>
-    <section class="card soon">
-      <h2>Meals</h2>
-      <p class="hint">Meal planning, your pantry and dining hall suggestions will live here. Coming soon.</p>
+    <section class="epage">
+      <h2>Your meal plan will live here</h2>
+      <p>Planning, your pantry and dining hall picks are on the way. For now you can see what the halls are serving today.</p>
+      <button type="button" class="btn primary" id="mealsDining">See dining menus</button>
     </section>
   </section>
 
 </main>
 
-<div class="bfade" aria-hidden="true"></div>
 <p class="dh-toast home-toast" id="homeToast" role="status" hidden></p>
 <div class="pinband" id="pinBand" aria-hidden="true"></div>
 <nav class="tabbar" aria-label="Main">
-  <span class="tb-ind" aria-hidden="true"></span>
-  <div class="pgdots" role="group" aria-label="Pages"><span class="pgcur" aria-hidden="true"></span><button type="button" data-go="meals" aria-label="Meals page"><i></i></button><button type="button" data-go="work" aria-label="Workouts page"><i></i></button><button type="button" data-go="home" aria-label="Home page" class="on" aria-current="page"><i></i></button><button type="button" data-go="data" aria-label="Data page"><i></i></button></div>
-  <button class="tb" data-go="meals" aria-label="Meals"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-meals"/></svg></button>
-  <button class="tb" data-go="work" aria-label="Workouts"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-workout"/></svg></button>
-  <button class="tb on" data-go="home" aria-label="Home" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-home"/></svg></button>
-  <button class="tb" data-go="data" aria-label="Data"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-data"/></svg></button>
-  <span class="tb-slot" aria-hidden="true"></span>
-  <button class="plus" id="plusBtn" aria-label="Quick add"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-plus"/></svg><svg class="pday" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 2v26M2 15h26"/></svg></button>
+  <button class="tb on" data-go="home" aria-label="Home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span aria-hidden="true">Home</span></button>
+  <button class="tb" data-go="meals" aria-label="Meals"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14h-2.500V8c0-3 1-5 2.500-5z"/></svg><span aria-hidden="true">Meals</span></button>
+  <button class="tb-add" id="plusBtn" aria-label="Quick add"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="tb" data-go="work" aria-label="Workouts"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12h8M6.500 6.500v11M17.500 6.500v11M3.500 9v6M20.500 9v6"/></svg><span aria-hidden="true">Workouts</span></button>
+  <button class="tb" data-go="data" aria-label="Data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span aria-hidden="true">Data</span></button>
 </nav>
 
 <dialog id="logDlg" class="full">
@@ -263,17 +246,17 @@
 <dialog id="locGuideDlg" class="sheet" aria-label="Make a location shortcut">
   <div class="edhead"><h2>Make a location shortcut</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <ol class="loc-guide">
-    <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it, for example “Plate location”.</li>
+    <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it, for example “Yum location”.</li>
     <li>Add <b>Get Current Location</b>.</li>
     <li>Add <b>Text</b>. In it put the <b>Latitude</b> of Current Location, then a comma, then its <b>Longitude</b> (tap the Current Location variable and pick each one). It should look like <code>38.9869,-76.9426</code>.</li>
     <li>Add <b>Copy to Clipboard</b> with that Text. Don’t add an Open App step.</li>
-    <li>Type the same name in Plate, in “Location shortcut”.</li>
+    <li>Type the same name in this app, in “Location shortcut”.</li>
   </ol>
-  <p class="hint">Plate runs it when you tap the location pill (press and hold the pill to pick a hall instead). Your location is compared with the dining halls on this phone and then forgotten.</p>
-  <p class="hint">When the shortcut finishes, go back by tapping the small “&lt; Plate” at the top-left of the screen, or swipe up to the app switcher.</p>
+  <p class="hint">Yum! runs it when you tap the location pill (press and hold the pill to pick a hall instead). Your location is compared with the dining halls on this phone and then forgotten.</p>
+  <p class="hint">When the shortcut finishes, go back by tapping the small “&lt; Yum! Calories” at the top-left of the screen, or swipe up to the app switcher.</p>
 </dialog>
 <div class="loc-banner" id="locPaste" hidden><button type="button" class="loc-go" id="locPasteGo"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pin"/></svg><span>Tap to paste your location</span></button><button type="button" class="loc-x" id="locPasteX" aria-label="Dismiss"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-<div class="loc-banner loc-safari" id="locSafari" role="status" hidden><span>Open Plate from your Home Screen to finish</span></div>
+<div class="loc-banner loc-safari" id="locSafari" role="status" hidden><span>Open Yum! Calories from your Home Screen to finish</span></div>
 
 <!-- Meal summary (spec: the AI result screens for Describe and Scan food), js/meal.js -->
 <dialog id="msDlg" class="sheet ms" aria-label="My meal">
@@ -339,7 +322,6 @@
   <h2 class="dh-title" id="dhTitle">Dining hall</h2>
   <div class="dh-halls" id="dhHalls">
     <div class="dh-boxes" id="dhHallBoxes"></div>
-    <div class="dh-pet" aria-hidden="false"><div class="dh-bub">Hi!</div><div class="dh-petart" id="dhPetArt"></div></div>
   </div>
   <div id="dhHall" hidden>
     <div class="dh-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="dhSearch" placeholder="Search this menu" aria-label="Search this menu" autocomplete="off" enterkeyhint="search"></div>
@@ -463,10 +445,8 @@
   </div>
 </dialog>
 
-<dialog id="lfDlg" class="full lf" aria-label="Log food">
-  <div class="lf-head"><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <div class="lf-bubwrap"><div class="bub lf-bub" id="lfBubBox" aria-live="polite"><span id="lfBub"></span></div></div>
-  <div class="lf-pet" id="lfPet" aria-hidden="true"></div>
+<dialog id="lfDlg" class="sheet lf" aria-label="Log food">
+  <div class="edhead"><h2>Log food</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <div class="lf-opts">
     <button type="button" class="lf-opt" id="lfScan"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-camera"/></svg><span>Scan food</span></button>
     <button type="button" class="lf-opt" id="lfDescribe"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg><span>Describe</span></button>
@@ -562,18 +542,13 @@
     </div>
   </div>
   <div class="lg-scroll" id="lgScroll">
-    <div class="lg-hero">
-      <div class="lg-disc" id="lgPics"></div>
-      <div class="lg-petwrap"><div class="bub lg-bub" id="lgBubBox" aria-live="polite"><span id="lgBub"></span></div><div class="lg-pet" id="lgPet" aria-hidden="true"></div></div>
-      <button type="button" class="lg-star" id="lgStar" aria-pressed="false" aria-label="Save this meal to Favorites"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button>
-    </div>
     <div class="lg-card lg-in">
       <div class="lg-ch"><span>Daily progress</span><button type="button" class="lg-pill" id="lgGoalEdit">Edit</button></div>
       <div class="lg-kr"><svg class="ic lg-fire" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-fire"/></svg><b class="lg-kc">+<span id="lgKcal">0</span> kcal</b><small id="lgOf"></small></div>
       <i class="lg-bar14" id="lgCalBar"><b></b></i>
       <div id="lgMacs"></div>
     </div>
-    <div class="lg-card lg-in"><div class="lg-ch"><span>My meal</span><button type="button" class="lg-pill" id="lgMealEdit">Edit</button></div><div id="lgFoods"></div></div>
+    <div class="lg-card lg-in"><div class="lg-ch"><span>My meal</span><button type="button" class="lg-star" id="lgStar" aria-pressed="false" aria-label="Save this meal to Favorites"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-star"/></svg></button><button type="button" class="lg-pill" id="lgMealEdit">Edit</button></div><div id="lgFoods"></div></div>
     <div class="lg-card lg-in" id="lgQual"><div class="lg-ch"><span>Food quality</span></div><div class="lg-qw" id="lgQWord"></div><div class="lg-seg" id="lgSeg"><i></i><i></i><i></i><i></i><i></i><span class="lg-qm" id="lgQMark"></span></div></div>
     <div class="lg-card lg-in" id="lgTips"><div class="lg-ch"><span>Nutrition tips</span></div><div id="lgTipsBody"></div></div>
   </div>
@@ -614,7 +589,6 @@
 <script src="js/predict.js"></script>
 <script src="js/setpages.js"></script>
 <script src="js/geo.js"></script>
-<script src="js/sun.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/edit.js"></script>
 <script src="js/fooddb.js"></script>
@@ -629,7 +603,6 @@
 <script src="js/stations.js"></script>
 <script src="js/dhcheck.js"></script>
 <script src="js/foodlog.js"></script>
-<script src="js/pets.js"></script>
 <script src="js/celebrate.js"></script>
 <script src="js/logged.js"></script>
 <script src="js/tabs.js"></script>

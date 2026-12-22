@@ -62,10 +62,10 @@ async function hallForLog(){
 }
 
 const ERR = {
-  blocked: 'Location is blocked for Plate. On your iPhone open Settings > Privacy & Security > Location Services > Safari Websites and choose While Using the App, with Precise Location on.',
+  blocked: 'Location is blocked for this app. On your iPhone open Settings > Privacy & Security > Location Services > Safari Websites and choose While Using the App, with Precise Location on.',
   timeout: 'Couldn’t get your location right now.',
   rough: 'Your location is too rough to tell which hall you’re at. Pick one below.',
-  off: 'Guessing from location is off in Plate’s settings.',
+  off: 'Guessing from location is off in Settings.',
   none: 'This browser can’t share location.'
 };
 function drawSheet(){
@@ -96,8 +96,8 @@ document.querySelectorAll('[data-where]').forEach(b => {
 
 /* ---- the Shortcut backup ----
    Runs shortcuts://run-shortcut?name=... and nothing else: no x-callback and no web address to come back to (a link
-   always opens a separate Safari copy of Plate, never the Home Screen app). The shortcut copies "lat,lng"; the person
-   comes back by the "< Plate" link or the app switcher, and one tap on the banner pastes it. */
+   always opens a separate Safari copy of the app, never the Home Screen app). The shortcut copies "lat,lng"; the person
+   comes back by the "< Yum! Calories" link or the app switcher, and one tap on the banner pastes it. */
 function runShortcut(){
   const name = scName(); if (!name) return;
   const desc = $('#descDlg'), cam = $('#camDlg');

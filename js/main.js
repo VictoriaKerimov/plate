@@ -11,6 +11,10 @@
 })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) guessHall(); });
 
+/* Focus rings show only while someone is using a keyboard, so a tap or an opening sheet never leaves one behind. */
+addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kbd'); });
+addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'));
+
 /* A new day starts at 0. A home-screen app can sit in the background for days, so re-check the date whenever it
    comes back (visibilitychange, pageshow, focus) and at the next local midnight while open, and re-render Home. */
 let shownDay = dayKey();
@@ -18,7 +22,7 @@ function checkNewDay(){
   if (!profile) return;
   const k = dayKey();
   if (k !== shownDay || activeDay){ shownDay = k; activeDay = null; }
-  render(); if (typeof drawScene === 'function') drawScene();
+  render();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDay(); });
 addEventListener('pageshow', checkNewDay);

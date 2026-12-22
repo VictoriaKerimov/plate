@@ -58,6 +58,10 @@ function applyTheme(id){
   document.querySelector('meta[name=theme-color]').content = v.bg;
 }
 
+/* The header of the Workouts and Meals tabs names the tab (Home says Today, Data opens on its sections). */
+const TAB_TITLES = { work: 'Workouts', meals: 'Meals' };
+function drawHeader(){ $('#hi').textContent = TAB_TITLES[document.body.dataset.tab] || 'Today'; }
+
 /* ---------- Render ---------- */
 function render(){
   if (typeof syncDailyFast === 'function') syncDailyFast();
@@ -68,7 +72,7 @@ function render(){
   const goal = G.goal, left = G.nogoal ? 0 : goal - sum.kcal;
   document.documentElement.classList.toggle('nodining', !asks());   // Campus dining None: no dining hall pages or buttons
 
-  $('#hi').textContent = profile.name ? `Hi, ${profile.name}` : 'Today';
+  drawHeader();
   renderStreak();
   renderFavs();
   /* Food quality (spec 8e): every food is rated locally, so the score shows whatever way it was logged */
@@ -77,11 +81,10 @@ function render(){
   renderQualityTips(d, sum, G);
   $('#date').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
   /* A "No goal" cheat day: calories and macros without targets (spec 11b). */
-  $('#left').textContent = G.nogoal ? `${Math.round(sum.kcal)}` : `${Math.round(sum.kcal)}/${Math.round(goal)}`;
+  $('#left').textContent = G.nogoal ? Math.round(sum.kcal).toLocaleString() : `${Math.round(sum.kcal).toLocaleString()}/${Math.round(goal).toLocaleString()}`;
   $('#left').classList.toggle('over', left < 0);
   $('#left').setAttribute('aria-label', G.nogoal ? `${Math.round(sum.kcal)} calories eaten, cheat day` : `${Math.round(sum.kcal)} of ${Math.round(goal)} calories eaten`);
   $('#leftSub').textContent = G.nogoal ? 'Cheat day' : left < 0 ? `${Math.abs(Math.round(left)).toLocaleString()} over today` : `${Math.round(left).toLocaleString()} left`;
-  if (typeof renderPet === 'function' && isViewingToday()) renderPet({ kcal: sum.kcal, goal: G.nogoal ? 0 : goal, p: sum.p, tp: G.nogoal ? 0 : macroGoals(goal).p });
 
   const setRing = (id, r, frac) => { const el = $(id), C = 2 * Math.PI * r; el.style.strokeDasharray = C; el.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(frac, 1))); };
   setRing('#ring', 72, G.nogoal ? 0 : sum.kcal / goal);
@@ -90,7 +93,7 @@ function render(){
   const fr = (a, b) => G.nogoal ? 0 : a / b;
   setRing('#ringP', 59, fr(sum.p, tp)); setRing('#ringC', 46, fr(sum.c, tc)); setRing('#ringF', 33, fr(sum.f, tf));
   const tfi = T.fiber, tsu = T.sugar;
-  $('#mlist').innerHTML = [['Protein','p',tp,'g','var(--rp)'],['Carbs','c',tc,'g','var(--rc)'],['Fat','f',tf,'g','var(--rf)'],['Fiber','fiber',tfi,'g','var(--neutral)'],['Sugar','sugar',tsu,'g','var(--neutral)']]
+  $('#mlist').innerHTML = [['Protein','p',tp,'g','var(--rp)'],['Carbs','c',tc,'g','var(--rc)'],['Fat','f',tf,'g','var(--rf)'],['Fiber','fiber',tfi,'g','var(--rfi)'],['Sugar','sugar',tsu,'g','var(--neutral)']]
     .map(([n,k,t,u,c]) => `<div class="mi"><i style="background:${c}"></i><span>${n}</span><b>${Math.round(sum[k])}<small>${G.nogoal ? u : '/' + t + u}</small></b></div>`).join('');
 
   renderWater(d);

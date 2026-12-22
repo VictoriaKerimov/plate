@@ -2,7 +2,7 @@
 const THEMES = {
   lavender: { name: 'Lavender',
     vars:  { bg:'#151129', s1:'#201a3b', s2:'#2b2450', line:'#3a3263', text:'#f5f2ff', muted:'#a9a2cc', accent:'#b7a2ff', accent2:'#d8cbff', on:'#1a1033', rp:'#ff9ec7', rc:'#ffd28a', rf:'#7fe0c3', m3:'#ff8a8a', water:'#8fb8ff', hr:'#ff9aae', hy:'#ffd60a', hg:'#8ce6b2' },
-    light: { bg:'#f6f3ff', s1:'#ffffff', s2:'#efe9ff', line:'#ddd3f5', text:'#241b3d', muted:'#6d6490', accent:'#7a5cff', accent2:'#5b3fd1', on:'#ffffff', rp:'#e0568f', rc:'#d98a14', rf:'#1fa384', m3:'#d93b3b', water:'#3b7de0', hr:'#f4929e', hy:'#ffc400', hg:'#7ed8a4' } },
+    light: { bg:'#faf8ff', s1:'#ffffff', s2:'#f1eef9', line:'#e4def5', text:'#2a1f4d', muted:'#5e5578', accent:'#6b4ee6', accent2:'#4b32b8', on:'#ffffff', rp:'#3bb273', rc:'#f5c518', rf:'#e0558c', m3:'#d63845', water:'#4f8be8', hr:'#f29ab8', hy:'#ffd84d', hg:'#6fcf9b' } },
   blue: { name: 'Blue',
     vars:  { bg:'#121212', s1:'#1b1b1d', s2:'#262628', line:'#363639', text:'#f0f0f2', muted:'#9a9aa2', accent:'#6fa8ff', accent2:'#b9d3ff', on:'#0a1730', rp:'#ff9fb2', rc:'#ffd68a', rf:'#7fe6d0', m3:'#ff8a8a', water:'#66d9ef', hr:'#ff9aae', hy:'#ffd60a', hg:'#86e8c6' },
     light: { bg:'#f0f5ff', s1:'#ffffff', s2:'#e2ecff', line:'#cddcf5', text:'#0f2040', muted:'#5b7197', accent:'#2f6fe0', accent2:'#1f55b8', on:'#ffffff', rp:'#e0456b', rc:'#d98a0f', rf:'#14a58a', m3:'#d93b3b', water:'#0f9fc4', hr:'#f4929e', hy:'#ffc400', hg:'#76d8bc' } },
@@ -15,7 +15,7 @@ const THEMES = {
 };
 /* lat/lng are used by "Guess dining hall from location". Leave null to skip a hall.
    Get them from Google Maps: long-press the hall entrance and copy the numbers at the top. */
-const APP_VERSION = '0.48';
+const APP_VERSION = '0.50';
 /* The sync server's address (see server/README.md). Empty: syncing with other apps is off and hidden. */
 const SYNC_URL = '';
 const SCHOOLS = {
