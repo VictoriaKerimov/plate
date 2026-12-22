@@ -1,5 +1,5 @@
-# plate
-Plate is a calorie tracker that runs as a home-screen web app. Your data stays on your phone.
+# Yum! - Calorie Tracker
+Yum! - Calorie Tracker (called Plate until December 2026, which is why the repository and the saved data still use that name) runs as a home-screen web app. Your data stays on your phone. It shares its colours with the [Yum! meal planner](https://github.com/VictoriaKerimov/meal-planner).
 
 ## What leaves the phone
 - **AI requests** (Describe, Scan food) go to the AI service you set up, with your own key.

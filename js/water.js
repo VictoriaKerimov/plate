@@ -101,7 +101,7 @@ const CUP_BODY = {
 };
 const CUP_EXTRA = { bottle: '<path d="M9.5 5.5h5" class="cup-o"/>', mug: '<path d="M16.5 10h2a2.8 2.8 0 0 1 0 5.6h-2" class="cup-o"/>', glass: '<path d="M7.6 8h8.8" class="cup-o thin"/>', cup: '' };
 const cupKind = c => (c && CUP_BODY[c.type] ? c.type : 'bottle');
-const cupIcon = (type, id) => `<svg viewBox="0 0 24 28" aria-hidden="true"><defs><clipPath id="${id}"><path d="${CUP_BODY[type]}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="0" y="0" width="24" height="28" class="cup-w"/></g><path d="${CUP_BODY[type]}" class="cup-o"/>${CUP_EXTRA[type]}</svg>`;
+const cupIcon = (type, id) => `<svg viewBox="0 0 24 28" aria-hidden="true"><defs><clipPath id="${id}"><path d="${CUP_BODY[type]}"/></clipPath></defs><path d="${CUP_BODY[type]}" class="cup-b"/><g clip-path="url(#${id})"><rect x="0" y="0" width="24" height="28" class="cup-w"/></g><path d="${CUP_BODY[type]}" class="cup-o"/>${CUP_EXTRA[type]}</svg>`;
 
 /* Home water card. The icons are kept between renders so the water can rise and fall with an animation. */
 function renderWater(d){

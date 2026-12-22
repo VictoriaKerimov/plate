@@ -185,7 +185,7 @@ function mainPage(c){
   c.append(goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
 }
 
 /* 2. Goals */
@@ -322,7 +322,7 @@ function macroSheet(){
     const goal = P().calGoal || 2000, cur = macroGoals(goal);
     profile.macros ||= {}; profile.macroPct ||= {};
     const MAX = { p: 400, c: 800, f: 300, fiber: 100, sugar: 300 }, KCAL = { p: 4, c: 4, f: 9 };
-    const COL = { p: 'var(--rp)', c: 'var(--rc)', f: 'var(--rf)', fiber: 'var(--neutral)', sugar: 'var(--neutral)' };
+    const COL = { p: 'var(--rp)', c: 'var(--rc)', f: 'var(--rf)', fiber: 'var(--rfi)', sugar: 'var(--neutral)' };
     [['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat'], ['fiber', 'Fiber'], ['sugar', 'Sugar']].forEach(([k, name]) => {
       let v = Math.min(MAX[k], Math.round(cur[k] / 5) * 5);
       const r = h('input', { type: 'range', class: 'msl', min: 0, max: MAX[k], step: 5, 'aria-label': `${name} in grams` });
@@ -674,17 +674,17 @@ function sourcesPage(c){
   c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
 }
 
 /* ---------- Export and import (spec 15) ---------- */
 const plateKeys = () => Object.keys(localStorage).filter(k => k.startsWith('plate.'));
-/* One JSON file of everything Plate keeps on this phone, without the API keys, through the share/save sheet. */
+/* One JSON file of everything the app keeps on this phone, without the API keys, through the share/save sheet. */
 async function exportData(){
   const data = {};
   plateKeys().forEach(k => { data[k] = localStorage.getItem(k); });
   if (data['plate.profile']){ try { const p = JSON.parse(data['plate.profile']); p.keyG = ''; p.keyA = ''; data['plate.profile'] = JSON.stringify(p); } catch {} }
-  const name = `plate-backup-${dayKey()}.json`, blob = new Blob([JSON.stringify({ app: 'plate', version: 1, at: Date.now(), data }, null, 1)], { type: 'application/json' });
+  const name = `yum-calories-backup-${dayKey()}.json`, blob = new Blob([JSON.stringify({ app: 'plate', version: 1, at: Date.now(), data }, null, 1)], { type: 'application/json' });
   const done = () => { store.set('plate.lastExport', Date.now()); refresh(); };
   const file = window.File ? new File([blob], name, { type: 'application/json' }) : null;
   if (file && navigator.canShare && navigator.canShare({ files: [file] })){
@@ -699,7 +699,7 @@ $('#sxImport').onchange = async e => {
   const ok = j && j.app === 'plate' && j.data && typeof j.data === 'object' && typeof j.data['plate.profile'] === 'string';
   const parse = k => { try { return JSON.parse(j.data[k] || 'null'); } catch { return null; } };
   sheet('Import', el => {
-    if (!ok){ el.append(h('p', { class: 'lead', text: 'This file isn’t a Plate backup.' })); return; }
+    if (!ok){ el.append(h('p', { class: 'lead', text: 'This file isn’t a backup from this app.' })); return; }
     const dayList = Object.values(parse('plate.days') || {}).filter(d => d && (d.entries || []).length);
     const foods = dayList.reduce((a, d) => a + d.entries.length, 0), fv = (parse('plate.favs') || []).length;
     el.append(h('p', { class: 'lead', text: `${dayList.length} days, ${foods} foods and ${fv} favorites. This replaces everything on this phone.` }));

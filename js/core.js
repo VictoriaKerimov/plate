@@ -93,7 +93,7 @@ function render(){
   const fr = (a, b) => G.nogoal ? 0 : a / b;
   setRing('#ringP', 59, fr(sum.p, tp)); setRing('#ringC', 46, fr(sum.c, tc)); setRing('#ringF', 33, fr(sum.f, tf));
   const tfi = T.fiber, tsu = T.sugar;
-  $('#mlist').innerHTML = [['Protein','p',tp,'g','var(--rp)'],['Carbs','c',tc,'g','var(--rc)'],['Fat','f',tf,'g','var(--rf)'],['Fiber','fiber',tfi,'g','var(--neutral)'],['Sugar','sugar',tsu,'g','var(--neutral)']]
+  $('#mlist').innerHTML = [['Protein','p',tp,'g','var(--rp)'],['Carbs','c',tc,'g','var(--rc)'],['Fat','f',tf,'g','var(--rf)'],['Fiber','fiber',tfi,'g','var(--rfi)'],['Sugar','sugar',tsu,'g','var(--neutral)']]
     .map(([n,k,t,u,c]) => `<div class="mi"><i style="background:${c}"></i><span>${n}</span><b>${Math.round(sum[k])}<small>${G.nogoal ? u : '/' + t + u}</small></b></div>`).join('');
 
   renderWater(d);

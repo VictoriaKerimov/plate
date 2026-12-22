@@ -55,7 +55,7 @@ function fastEnded(x){
   const len = x.end - x.start, m = Math.max(0, Math.floor(len / 6e4)), txt = `${Math.floor(m / 60)}h ${m % 60}m`;
   const done = !(x.goal > 0) || len >= x.goal * 36e5 - 3e4;
   if (done){
-    const cols = ['#7a5cff', '#ffc94d', '#5db7f2', '#ff7b6b', '#5cc08a'];
+    const cols = ['#6b4ee6', '#ffd84d', '#4f8be8', '#e0558c', '#3bb273'];
     const conf = Array.from({ length: 28 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}vw;--r:${Math.round(Math.random() * 360)}deg;--d:${(Math.random() * .6).toFixed(2)}s;background:${cols[i % cols.length]}"></i>`).join('');
     show('celeb-fast done', `<div class="celeb-conf" aria-hidden="true">${conf}</div><div class="celeb-row"><div class="celeb-check">${ico('check')}</div></div>
       <p class="celeb-big">Fast complete!</p><p class="celeb-sub">${txt}</p>`);

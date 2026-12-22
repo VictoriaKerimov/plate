@@ -12,7 +12,7 @@
 const D = $('#lgDlg'), SC = $('#lgScroll'), SH = $('#lgSh'), MENU = $('#lgMenu');
 const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = n => Math.round(n).toLocaleString();
-const MAC = [['c', 'Carbs', 'var(--rc)'], ['f', 'Fat', 'var(--rf)'], ['p', 'Protein', 'var(--rp)'], ['fiber', 'Fiber', 'var(--neutral)']];
+const MAC = [['c', 'Carbs', 'var(--rc)'], ['f', 'Fat', 'var(--rf)'], ['p', 'Protein', 'var(--rp)'], ['fiber', 'Fiber', 'var(--rfi)']];
 const NK = ['kcal', 'c', 'f', 'p', 'fiber'];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let cur = null, fastAt = 0, timers = [], raf = 0;   // cur = { ids, dk }

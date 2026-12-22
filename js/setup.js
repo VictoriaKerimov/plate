@@ -209,8 +209,8 @@ function paceRuler(b, type, pace, set){
 const PAGES = [
   { id: 'welcome', sec: -1, draw(el){
       add(el, h('img', { class: 'swelcome', src: 'img/app-180.png', alt: '', width: 88, height: 88 }),
-        h('h2', { class: 'stitle', text: 'Let’s set things up' }),
-        h('p', { class: 'lead', text: 'A few quick questions so your goals fit you. Only the first part is required, the rest you can skip. Everything stays on this phone and can be changed later in settings.' }));
+        h('h2', { class: 'stitle', text: 'Yum! - Calorie Tracker' }),
+        h('p', { class: 'lead', text: 'Let’s set things up. A few quick questions so your goals fit you. Only the first part is required, the rest you can skip. Everything stays on this phone and can be changed later in settings.' }));
     }, cta: 'Let’s go' },
 
   { id: 'about', sec: 0, draw(el){
@@ -243,7 +243,7 @@ const PAGES = [
       const drawBox = () => {
         box.innerHTML = '';
         if (g.type !== 'lose' && g.type !== 'gain'){
-          add(box, h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Plate uses maintain.' })); return;
+          add(box, h('p', { class: 'hint', text: 'Maintain keeps your weight steady. Leave this blank and Yum! uses maintain.' })); return;
         }
         const lose = g.type === 'lose', act = S.activity.level ? S.activity : { level: 'moderate' };
         if (!(num(g.pace) > 0) || g.pace > maxPace(b, g.type)) g.pace = Math.min(0.5, maxPace(b, g.type));
@@ -263,7 +263,7 @@ const PAGES = [
         chips([['lose', 'Lose weight'], ['maintain', 'Maintain'], ['gain', 'Gain weight']], () => g.type, v => { g.type = v; drawBox(); }, { label: 'Goal' }),
         box,
         h('h3', { class: 'sect', text: 'Your water container' }),
-        h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Optional. Pick what you usually drink from. If you skip this, Plate uses a 16 oz bottle.' }),
+        h('p', { class: 'hint', style: 'margin:0 0 8px', text: 'Optional. Pick what you usually drink from. If you skip this, Yum! uses a 16 oz bottle.' }),
         cupBox);
       drawBox(); cupEditor(cupBox, S.cups);
     },
@@ -272,7 +272,7 @@ const PAGES = [
       if (g.type === 'lose' && g.target !== ''){
         if (!(t < b.lb)) return 'For losing weight, the target should be below your current weight.';
         const min = minHealthyLb(b);
-        if (t < min) return `Plate can’t set a target below ${min} lb, the low end of the healthy range for your height.`;
+        if (t < min) return `Yum! can’t set a target below ${min} lb, the low end of the healthy range for your height.`;
       }
       if (g.type === 'gain' && g.target !== '' && !(t > b.lb && t <= 700)) return 'For gaining weight, the target should be above your current weight.';
       const cups = cleanCups(S.cups, waterRecOz(+b.lb)); if (cups.err) return cups.err;
@@ -317,7 +317,7 @@ const PAGES = [
           field('Dining hall plan', visitsUI(() => f.visits, v => { f.visits = v; })));
       };
       add(el, h('h2', { class: 'stitle', text: 'Food' }),
-        h('p', { class: 'lead', text: 'Plate can use dining hall menus to fill in calories for you.' }),
+        h('p', { class: 'lead', text: 'Yum! can use dining hall menus to fill in calories for you.' }),
         field('Campus dining', chips([['umd', 'UMD'], ['', 'None']], () => f.school, v => { f.school = v; if (!v) f.hall = ''; drawBox(); }, { label: 'Campus dining' })),
         box);
       drawBox();
@@ -361,11 +361,11 @@ const PAGES = [
   { id: 'food4', sec: 4, show: () => !unlimited(), draw(el){
       const f = S.food;
       add(el, h('h2', { class: 'stitle', text: 'How you like to eat' }),
-        h('p', { class: 'lead', text: 'Plain food is great. Plate plans around what feels easy for you and won’t push you toward fancier food.' }),
+        h('p', { class: 'lead', text: 'Plain food is great. Yum! plans around what feels easy for you and won’t push you toward fancier food.' }),
         ...scaleUI(f, () => {}));
     } },
 
-  { id: 'done', sec: 5, draw: drawPlan, cta: 'Start using Plate' }
+  { id: 'done', sec: 5, draw: drawPlan, cta: 'Start using Yum!' }
 ];
 
 /* ---------- API key cards ---------- */
@@ -378,7 +378,7 @@ const KEY_STEPS = [
 function drawKey(el){
   const st = KEY_STEPS[keyStep];
   add(el, h('h2', { class: 'stitle', text: 'Connect the AI' }),
-    h('p', { class: 'lead', text: 'Plate uses AI to read food photos and descriptions. It needs your own free key from Google. Takes about two minutes.' }));
+    h('p', { class: 'lead', text: 'Yum! uses AI to read food photos and descriptions. It needs your own free key from Google. Takes about two minutes.' }));
   const card = h('div', { class: 'keycard' },
     h('div', { class: 'keybody' }, h('small', { class: 'kstep', text: `Step ${keyStep + 1} of 4` }), h('h3', { text: st.title }), st.body ? h('p', { text: st.body }) : null));
   if (keyStep === 0) card.querySelector('.keybody').append(h('a', { class: 'btn primary klink', href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener noreferrer', text: 'Open Google AI Studio' }));
@@ -451,7 +451,7 @@ function drawPlan(el){
   const days = d.training.days.length || d.activity.perWeek;
   add(el, h('h2', { class: 'stitle', text: 'Here’s your plan' }),
     h('div', { class: 'plan' },
-      h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Plate keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
+      h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Yum! keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),
@@ -547,7 +547,7 @@ function openSetup(mode = 'full'){
 }
 
 /* ---------- DOM shell ---------- */
-document.body.append(h('dialog', { id: 'setupDlg', class: 'setup', 'aria-label': 'Set up Plate' },
+document.body.append(h('dialog', { id: 'setupDlg', class: 'setup', 'aria-label': 'Set up Yum! - Calorie Tracker' },
   h('div', { class: 'shead' },
     h('button', { type: 'button', class: 'icon', id: 'suBack', 'aria-label': 'Back', html: ico('back') }),
     h('div', { class: 'sprog', id: 'suProg', role: 'progressbar', 'aria-label': 'Setup progress', 'aria-valuemin': 0, 'aria-valuemax': 100 },

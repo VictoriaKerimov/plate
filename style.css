@@ -448,6 +448,7 @@ body.scrubbing{touch-action:none}
 .cup{min-height:44px;border:none;background:none;padding:2px;cursor:pointer;border-radius:12px;transition:transform .12s}
 .cup:active{transform:scale(.9)}
 .cup svg{width:100%;max-width:30px;height:auto;display:block;margin:0 auto}
+.cup-b{fill:none}
 .cup-w{fill:var(--water);transition:transform .35s var(--ease)}
 .cup-o.thin{stroke-width:1.1;opacity:.7}
 .cup-o{fill:none;stroke:#b7add6;stroke-width:1.6;stroke-linejoin:round}
@@ -787,7 +788,7 @@ html{background:var(--bg)}
 :root{--pin:calc(env(safe-area-inset-top) + 12px);--strip:56px}
 .hcards>.dsec{position:relative;z-index:1}
 .hcards>.dsec>.hcard{--ext:calc(var(--strip) + 36px);background:none;isolation:isolate;margin-bottom:calc(-1 * var(--ext))}
-.hcards>.dsec>.hcard::before{content:"";position:absolute;inset:0 0 var(--ext);background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
+.hcards>.dsec>.hcard::before{content:"";position:absolute;inset:0 0 var(--ext);background:var(--cbg,#fff);border-radius:var(--r);z-index:-1;pointer-events:none}
 .hcards>.dsec>.hcard::after{content:"";display:block;height:var(--ext);pointer-events:none}
 .hcards .chead{position:sticky;top:var(--pin);z-index:2;min-height:var(--strip);margin:-20px -20px 4px;padding:12px 20px 0;align-items:flex-start;background:#fff;border-radius:var(--r);will-change:opacity}
 .hcards .chead .clbl{line-height:44px}
@@ -872,7 +873,7 @@ svg.ic{display:block;width:24px;height:24px;fill:none!important;stroke:none!impo
 /* ---- Pinned headers keep rounded corners (spec): the strip is drawn by ::after (white, rounded); while pinned,
    ::before paints the page colour behind its top corners so the card body sliding under it never squares them. ---- */
 .hcards .chead,#dataSecs .dsec-bar{background:none!important;box-shadow:none!important}
-.hcards .chead::after,#dataSecs .dsec-bar::after{content:"";position:absolute;inset:0;background:#fff;border-radius:var(--r);z-index:-1;pointer-events:none}
+.hcards .chead::after,#dataSecs .dsec-bar::after{content:"";position:absolute;inset:0;background:var(--cbg,#fff);border-radius:var(--r);z-index:-1;pointer-events:none}
 /* ---- White cards on Data, Workouts and Meals (spec: one card component, cards stay white on the purple) ---- */
 #dataSecs>.dsec,#tabWork .card,#tabMeals .card{--text:var(--ink);--muted:var(--ink2);--s1:#fff;--s2:var(--fill);--line:var(--hair);--accent2:var(--brand-ink);--on:#1a1033;color:var(--text)}
 #tabWork .card,#tabMeals .card{background:#fff;border:none}
@@ -985,7 +986,7 @@ dialog.desc .desc-send,dialog.desc .desc-err{position:absolute}
    corner, so they never bite into a card that has not reached the pin line). Each card fades as one element with a CSS
    scroll-driven animation whose range js/pin.js measures once per layout change. */
 .hcards>.dsec>.hcard,#dataSecs>.dsec{will-change:auto;clip-path:none}
-.hcards .chead,#dataSecs .dsec-bar{z-index:2;background:#fff!important;border-radius:var(--r)}
+.hcards .chead,#dataSecs .dsec-bar{z-index:2;background:var(--cbg,#fff)!important;border-radius:var(--r)}
 .hcards .chead::after,#dataSecs .dsec-bar::after{display:none}
 .hcards .hcard>.cplus,#hc-fast .fs-ctl{z-index:3;will-change:auto}
 @keyframes pinfade{from{opacity:1}to{opacity:0}}

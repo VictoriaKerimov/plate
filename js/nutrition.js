@@ -9,7 +9,7 @@ document.body.append(dlg);
 
 const ROWS = [
   ['p', 'Protein', 'var(--rp)', 'g'], ['c', 'Carbs', 'var(--rc)', 'g'], ['f', 'Fat', 'var(--rf)', 'g'],
-  ['fiber', 'Fiber', 'var(--neutral)', 'g'], ['sugar', 'Sugar', 'var(--neutral)', 'g'], ['sodium', 'Sodium', 'var(--neutral)', 'mg']
+  ['fiber', 'Fiber', 'var(--rfi)', 'g'], ['sugar', 'Sugar', 'var(--neutral)', 'g'], ['sodium', 'Sodium', 'var(--neutral)', 'mg']
 ];
 let vals = null, onDone = null, onLive = null;
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f3fa">
+<meta name="theme-color" content="#faf8ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plate">
+<meta name="apple-mobile-web-app-title" content="Yum! Calories">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <link rel="icon" href="img/app-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Plate</title>
+<title>Yum! - Calorie Tracker</title>
 <link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="theme.css">
@@ -249,17 +249,17 @@
 <dialog id="locGuideDlg" class="sheet" aria-label="Make a location shortcut">
   <div class="edhead"><h2>Make a location shortcut</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
   <ol class="loc-guide">
-    <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it, for example “Plate location”.</li>
+    <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name it, for example “Yum location”.</li>
     <li>Add <b>Get Current Location</b>.</li>
     <li>Add <b>Text</b>. In it put the <b>Latitude</b> of Current Location, then a comma, then its <b>Longitude</b> (tap the Current Location variable and pick each one). It should look like <code>38.9869,-76.9426</code>.</li>
     <li>Add <b>Copy to Clipboard</b> with that Text. Don’t add an Open App step.</li>
-    <li>Type the same name in Plate, in “Location shortcut”.</li>
+    <li>Type the same name in this app, in “Location shortcut”.</li>
   </ol>
-  <p class="hint">Plate runs it when you tap the location pill (press and hold the pill to pick a hall instead). Your location is compared with the dining halls on this phone and then forgotten.</p>
-  <p class="hint">When the shortcut finishes, go back by tapping the small “&lt; Plate” at the top-left of the screen, or swipe up to the app switcher.</p>
+  <p class="hint">Yum! runs it when you tap the location pill (press and hold the pill to pick a hall instead). Your location is compared with the dining halls on this phone and then forgotten.</p>
+  <p class="hint">When the shortcut finishes, go back by tapping the small “&lt; Yum! Calories” at the top-left of the screen, or swipe up to the app switcher.</p>
 </dialog>
 <div class="loc-banner" id="locPaste" hidden><button type="button" class="loc-go" id="locPasteGo"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-pin"/></svg><span>Tap to paste your location</span></button><button type="button" class="loc-x" id="locPasteX" aria-label="Dismiss"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-<div class="loc-banner loc-safari" id="locSafari" role="status" hidden><span>Open Plate from your Home Screen to finish</span></div>
+<div class="loc-banner loc-safari" id="locSafari" role="status" hidden><span>Open Yum! Calories from your Home Screen to finish</span></div>
 
 <!-- Meal summary (spec: the AI result screens for Describe and Scan food), js/meal.js -->
 <dialog id="msDlg" class="sheet ms" aria-label="My meal">
