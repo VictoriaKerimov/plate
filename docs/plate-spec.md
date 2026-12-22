@@ -157,7 +157,7 @@ All UI icons come from one cartoon set, saved in `docs/assets/icons/`: `sprite.s
 | Pulse line on a purple square | `activity` | Settings: Activity level |
 | Clipboard with checks | `training` | Settings: Training plan |
 | Thermometer | `thermo` | Settings: Warm-up and cool-down |
-| Ticket | `ticket` | Settings: Dining hall plan |
+| Ticket | `ticket` | Not used now (was Settings: Dining hall plan) |
 | Open book | `book` | Settings: My recipes, Nutrition advice sources |
 | Bookmark | `bookmark` | Settings: Saved versions |
 | Info circle | `info` | Settings: App version |
@@ -636,7 +636,7 @@ Settings is **one scrolling page of cards**, not a list of buttons that open oth
 
 **Macros sheet (colour-coded sliders, not rulers).** A bottom sheet titled **Macros** with one **slider card** per macro, in this order: **Protein, Carbs, Fat, Fiber, Sugar**. Each card has a small coloured dot and the name at the left, the value in big bold type at the right ("150 g", tap it to type), and under that a large slider. **The colours match the Home rings exactly (use the same colour variables):** Protein pink (`--rp`), Carbs amber (`--rc`), Fat teal (`--rf`); Fiber and Sugar neutral grey-lavender, as their grey dots elsewhere. The slider is a 14px-tall rounded track, the part up to the thumb filled in the macro's colour and the rest a pale grey; the thumb is a 36px white circle with a 3px border in the macro's colour and a soft shadow, with a 52px-tall touch area, so it is easy to grab. Each slider runs 0 to a sensible maximum (Protein 400 g, Carbs 800 g, Fat 300 g, Fiber 100 g, Sugar 300 g) in steps of 5 g, with a light tick haptic per step, and a grey line under the track shows that macro's share of the calorie goal, for example "30% of calories" (not for Fiber and Sugar). Moving one slider never moves another. Grams set here stay as set; **Use the recommended split** (a text button at the bottom) clears them back to the recommended percentages. **The sheet must scroll:** sliders use `touch-action: pan-y` (the browser default for a range input; never `none` or `pan-x` alone) so a vertical drag that starts on a slider scrolls the sheet and a horizontal drag moves the slider, and the sheet keeps `overflow-y: auto` with the Done button always reachable below the cards. Check on a real iPhone that all five cards and the button can be scrolled to with a finger that starts on a slider.
 
-**Ruler input in Settings.** Use the ruler input (section 2b) for every number, in Settings and in the setup screens they share: **Calorie goal** (800 to 6,000 kcal, step 1), **Water daily goal** (step 1 oz or 10 ml) and **container sizes** (step 1 oz or 5 ml), **Weight** and **Target weight** (step 0.1 lb or 0.1 kg), **Pace** (step 0.05 lb or 0.05 kg per week), **Age** (step 1), **Height** (step 0.25 in or 0.5 cm), **Meals per day** (1 to 6), **Dining hall plan visits per week** (1 to 21), **Custom fast length** (1 to 48 hours), **Snacks and dessert** amounts and counts, **Cheat day extra calories** and the **Complexity** and **Simplicity** scales. Choices that are words (sex, goal, diet, personality, animal) stay as chips or lists.
+**Ruler input in Settings.** Use the ruler input (section 2b) for every number, in Settings and in the setup screens they share: **Calorie goal** (800 to 6,000 kcal, step 1), **Water daily goal** (step 1 oz or 10 ml) and **container sizes** (step 1 oz or 5 ml), **Weight** and **Target weight** (step 0.1 lb or 0.1 kg), **Pace** (step 0.05 lb or 0.05 kg per week), **Age** (step 1), **Height** (step 0.25 in or 0.5 cm), **Meals per day** (1 to 6), **Dining hall plan visits per week** (1 to 21, setup only), **Custom fast length** (1 to 48 hours), **Snacks and dessert** amounts and counts, **Cheat day extra calories** and the **Complexity** and **Simplicity** scales. Choices that are words (sex, goal, diet, personality, animal) stay as chips or lists.
 
 **3. Activity card.**
 
@@ -678,13 +678,12 @@ It shows from the 1st of each month (and straight away if the switch is turned o
 
 **Complexity and simplicity sheet.** One bottom sheet titled **Complexity and simplicity** with two stacked cards. The first, with the `chef` icon, is **Complexity** (ruler input, 1 to 5, words 1 Minimal, 2 Easy, 3 Some effort, 4 Involved, 5 Elaborate). The second, with the `quick` icon, is **Simplicity** (ruler input, 1 to 4, words **1 One flavour profile, 2 A couple, 3 Several, 4 Many**; a short grey line under it says "How many flavours a dish has"). Make them large: each ruler card is full sheet width with the value at about 44px bold, the ruler at least 72px tall and the minus and plus buttons 48px, since the earlier slider was far too small. Both are the same screens as the setup questions.
 
-**5. UMD dining card.** Shown always. **Campus dining** is a plain **switch** (on means UMD dining; on by default if the person chose UMD in setup). When it is **off**, every other row in this card is hidden and the dining hall pages and the location pill are hidden everywhere.
+**5. UMD dining card.** Shown always. The owner removed the **Dining hall plan** row on Dec 22; do not put it back. **Campus dining** is a plain **switch** (on means UMD dining; on by default if the person chose UMD in setup). When it is **off**, every other row in this card is hidden and the dining hall pages and the location pill are hidden everywhere.
 
 | Row | Icon | Value | Opens |
 |---|---|---|---|
 | Campus dining | `dining` | a switch | nothing |
 | Default hall | `home` | The Y, South Campus or 251 North | a three-choice sheet (this is the hall the app assumes when location cannot be used) |
-| Dining hall plan | `ticket` | "Unlimited" or "5 per week" | a sheet: Unlimited, or a number of visits per week (used by the Meals tab planner later) |
 | Guess hall from location | `pin` | a switch, on by default | nothing (see section 8, location button) |
 | Location shortcut | `shortcut` | the Shortcut's name, empty means off | a sheet with one text field and a **How to make it** row that opens the numbered guide from section 8 |
 | My recipes | `book` | the number of saved recipes | the My recipes list (the same one as the hall pages' "Build your own" > My recipes), with delete |

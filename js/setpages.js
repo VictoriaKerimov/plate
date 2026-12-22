@@ -545,14 +545,13 @@ function nightSheet(){
 /* 5. UMD dining: with Campus dining "None", only that row shows. */
 const hallShort = id => { const n = (HALLS.find(x => x.id === id) || {}).name || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 function diningCard(){
-  const umd = !!schoolOf(P()), halls = (SCHOOLS.umd || {}).halls || [], visits = food().visits;
+  const umd = !!schoolOf(P()), halls = (SCHOOLS.umd || {}).halls || [];
   /* Campus dining is a plain switch; off hides the other rows, the dining hall pages and the location pill. */
   const rows = [row('dining', 'Campus dining', { toggle: { get: () => !!schoolOf(P()), set: v => {
     profile.school = v ? 'umd' : ''; if (!v) profile.defWhere = ''; save(); menus = {}; fillWhere(); if (window.whereApi) whereApi.paint();
   } } })];
   if (umd) rows.push(
     row('home', 'Default hall', { value: hallShort(P().defWhere) || 'None', tap: () => sheet('Default hall', el => el.append(chips(halls.map(x => [x.id, hallShort(x.id)]), () => P().defWhere || '', v => { profile.defWhere = v; save(); fillWhere(); }, { col: true, label: 'Default hall' }))) }),
-    row('ticket', 'Dining hall plan', { value: visits === 'unlimited' ? 'Unlimited' : visits ? `${visits} per week` : 'Not set', tap: () => sheet('Dining hall plan', el => el.append(visitsUI(() => food().visits, v => { food().visits = v; save(); }))) }),
     row('pin', 'Guess hall from location', { toggle: { get: () => P().geo !== false, set: (v, inp) => {
       profile.geo = v; save();
       if (v && navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, e => { if (e && e.code === 1){ profile.geo = false; inp.checked = false; save(); } }, { enableHighAccuracy: false, timeout: 8000 });
