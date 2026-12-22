@@ -50,14 +50,6 @@ const volText = oz => isMetric() ? `${Math.round(num(oz) * 29.5735 / 10) * 10} m
 const massNum = lb => isMetric() ? +(num(lb) * 0.45359237).toFixed(1) : num(lb);
 const massText = lb => `${massNum(lb)} ${isMetric() ? 'kg' : 'lb'}`;
 
-/* Always light (spec 11b): there is no dark mode, whatever an older profile saved. */
-function applyTheme(id){
-  const light = true, t = THEMES[id] || THEMES.lavender, v = t.light || t.vars;
-  for (const [k, val] of Object.entries(v)) document.documentElement.style.setProperty('--' + k, val);
-  document.documentElement.style.colorScheme = light ? 'light' : 'dark';
-  document.querySelector('meta[name=theme-color]').content = v.bg;
-}
-
 /* The header of the Workouts and Meals tabs names the tab (Home says Today, Data opens on its sections). */
 const TAB_TITLES = { work: 'Workouts', meals: 'Meals' };
 function drawHeader(){ $('#hi').textContent = TAB_TITLES[document.body.dataset.tab] || 'Today'; }

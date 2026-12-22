@@ -553,18 +553,34 @@ function versionsPage(c){
 /* 6. Application */
 function appCard(){
   return card('Application',
-    row('sun', 'Theme', { value: 'Light', tap: themeSheet }),
+    row('sun', 'Theme', { value: themeOf(P().theme).name, tap: themeSheet }),
     row('widgets', 'Home layout', { tap: () => open('Home layout', 'widgets', layoutPage) }),
     row('ruler', 'Measurement system', { value: metric() ? 'Metric' : 'US', tap: () => sheet('Measurement system', el => el.append(chips([['us', 'US (oz, lb, ft and in)'], ['metric', 'Metric (ml, kg, cm)']], () => metric() ? 'metric' : 'us', v => { if (v){ profile.units = v; save(); } }, { col: true, label: 'Measurement system' }))) }),
     row('sound', 'Sound effects', { toggle: { get: () => P().sound !== false, set: v => { profile.sound = v; save(); } } }),
     row('haptics', 'Haptics', { toggle: { get: () => P().haptics !== false, set: v => { profile.haptics = v; save(); } } }));
 }
-/* The app always stays light; Dark and Auto come later. */
+/* Each tile is painted in its own theme's colours. A tap switches the whole app at once. */
 function themeSheet(){
   sheet('Theme', el => {
-    const opt = (n, on, later) => h('div', { class: 'sx-opt' + (later ? ' later' : ''), 'aria-disabled': later ? 'true' : null },
-      h('span', { class: 'sx-lbl', text: n }), on ? h('span', { class: 'sx-check', html: ico('check') }) : later ? h('span', { class: 'sx-later', text: 'Later' }) : null);
-    el.append(h('div', { class: 'sx-card flat' }, opt('Light', true), opt('Dark', false, true), opt('Auto', false, true)));
+    const tiles = [];
+    const mark = () => tiles.forEach(([tile, id]) => {
+      const on = themeOf(P().theme).id === id;
+      tile.classList.toggle('on', on);
+      tile.setAttribute('aria-checked', String(on));
+    });
+    const tileFor = t => {
+      const tile = h('button', { type: 'button', class: 'th-tile', role: 'radio', style: `background:${t.paper};color:${t.ink}` },
+        h('span', { class: 'th-dots', 'aria-hidden': 'true' }, ...t.swatch.map(c => h('i', { style: `background:${c}` }))),
+        h('b', { text: t.name }));
+      tile.onclick = () => { profile.theme = t.id; save(); applyTheme(t.id); mark(); if (window.fx) fx.tick(); };
+      tiles.push([tile, t.id]);
+      return tile;
+    };
+    for (const [label, dark] of [['Light', false], ['Dark', true]]){
+      el.append(h('p', { class: 'th-head', text: label }),
+        h('div', { class: 'th-grid', role: 'radiogroup', 'aria-label': label + ' themes' }, ...THEMES.filter(t => t.dark === dark).map(tileFor)));
+    }
+    mark();
   });
 }
 function layoutPage(c){

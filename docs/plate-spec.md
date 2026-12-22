@@ -17,8 +17,9 @@ The owner asked for a simpler app that looks like a real product: **no backgroun
 - **Celebrations** keep the flame, the check and confetti; a fast ended early shows the stopwatch.
 - **Setup** goes straight from one section to the next.
 - **Unfinished sections** (Trends, Awards, History) are hidden in Data until they are built.
-- **One look, in `theme.css`.** Colours, type (Nunito, in `fonts/`), buttons, fields, card depth and motion live there, loaded after `style.css`. Use its variables instead of new colour codes. 
+- **One look, in `theme.css`.** Colours, type (Nunito, in `fonts/`), buttons, fields, card depth and motion live there, loaded after `style.css`. Use its variables instead of new colour codes.
 - **Colours match Yum!, the owner's meal planner** (its `src/theme.ts` and `src/styles.css`). Violet `#6b4ee6`, ink `#2a1f4d`, page `#faf8ff`, cards with a thin lilac edge instead of a shadow, no orange. **Each nutrient has the same colour in both apps:** Protein green `#3bb273`, Carbs yellow `#f5c518`, Fat pink `#e0558c`, Fiber blue `#4f8be8`, Sugar and Sodium lilac `#b9ace8`; this replaces every macro colour named below. On Home, Calories is white, Water sky, Fasting lilac, Food quality mint and Weight pink; the pinned header keeps its card's colour. The Log food choices are sky, lilac, mint and butter.
+- **Themes (Dec 22, at the owner's request; this replaces "always light" everywhere below).** Settings > Theme has 16 themes, named after foods with the colour made clear. **Light:** Taro purple (the look described here, and the default), Strawberry milk, Blueberry milk, Matcha green, Cherry red, Cocoa brown, Cookies and cream, Neon candy. **Dark:** Blackberry purple, Blueberry navy, Mint green, Black cherry, Raspberry pink, Dark chocolate, Licorice black, Neon lime. The sheet shows one tile per theme in that theme's own colours, grouped Light and Dark, in two columns with the same order in both groups (left: purple, blue, red, black; right: pink, green, brown, neon); a tap changes the whole app at once. Colours are in `themes.css`, the list is in `js/themes.js`. A theme only sets colour variables, never layout, and each nutrient keeps its hue (green, yellow, pink, blue, lilac) in every theme. The colours named in the rest of this section are Taro purple's. The camera and the celebrations look the same in every theme. The app does not follow the phone's own dark mode.
 - **Small control icons** (close, back, more, swap, pencil) in `img/icons/sprite.svg` are plain line icons that take the text colour. The other cartoon icons are unchanged.
 - **Motion.** Sheets slide up and slide away again when closed. Everything respects reduced motion.
 
@@ -608,7 +609,7 @@ All meal prep lives here only.
 
 Settings is **one scrolling page of cards**, not a list of buttons that open other pages. It replaces the earlier section-button and Widgets design completely (remove the Widgets pages, the per-section pages and the profile card). Rows that need more than a switch open a small bottom sheet or, for longer ones, a page that slides in from the right.
 
-**Always light.** Settings (and every screen) stays in **light mode**. There is no dark mode to build. The Home scene's day and night art keeps following the time of day exactly as it does now; the Theme row below is a separate thing and does not touch it.
+**Themes.** Every screen follows the theme picked in the Theme row (see Themes at the top of this file).
 
 **The page.**
 - A round **back arrow** at the top left and a round **X** (`close` icon) at the top right, both about 44px, white circles on the grey page. Both do the same thing: return to wherever Settings was opened from (usually Home, at the same scroll position). The title **Settings** is centred between them. Swiping from the left edge also goes back. The page background is a very light grey-lavender (about `#eeedf5`), the title bar is on it, and the cards are white. Pages and sheets that open from a row have only their own back arrow (or drag handle), no X.
@@ -689,7 +690,7 @@ Favorites is **not** in this card; it stays reachable from the star in the Dinin
 
 | Row | Icon | Value | Opens |
 |---|---|---|---|
-| Theme | `sun` | "Light" | a small sheet with three choices: **Light** (selected, check), **Dark** and **Auto**, where Dark and Auto are greyed out with the word "Later". Tapping a greyed one does nothing. The app always stays light |
+| Theme | `sun` | the theme's name | a sheet with a tile per theme, grouped **Light** and **Dark** (see Themes at the top of this file). A tap applies it at once |
 | Home layout | `widgets` | nothing | a page (below) |
 | Measurement system | `ruler` | "US" or "Metric" | a two-choice sheet: **US** (oz, lb, ft and in) or **Metric** (ml, kg, cm). It changes every amount, weight, height and container size shown in the app, and stored values are converted. Default US |
 | Sound effects | `sound` | a switch, on by default | nothing |

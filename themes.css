@@ -1,0 +1,164 @@
+/* The themes in Settings > Theme. Each one sets the colour variables that theme.css and style.css use; Taro purple is the
+   set in theme.css itself. js/themes.js lists them and says which are dark. To add one, copy a block here and add it there. */
+
+/* Every dark theme */
+html[data-mode=dark]{
+  --m3:#ff8a8a;--dim:rgba(0,0,0,.6);--tick:#6d6d80;--placeholder:var(--ink2);--seg-on:var(--soft);
+  --danger:#e8604f;--danger-ink:#ff9d90;--danger-soft:#4a201d;
+  --brand-line:var(--brand-ink);--sw-dot:var(--on-brand);--fast-dot-edge:var(--fast-card);
+  --tint-hair:rgba(255,255,255,.15);--tint-fill:rgba(255,255,255,.09);--tint-plus:rgba(255,255,255,.14);--cup-glass:rgba(255,255,255,.07);
+}
+
+/* Strawberry milk */
+html[data-theme=strawberry-milk]{
+  --paper:#fff7fa;--ink:#4b4068;--dim:rgba(75,64,104,.4);--ink2:#6e638a;--ink3:#b9aecb;--hair:#f8e6ef;--fill:#fdf1f6;--knob:#f3d9e6;
+  --brand:#ffc6dc;--brand-ink:#a2486f;--on-brand:#7a2f52;--soft:#ffe8f1;--glow:rgba(255,170,205,.35);
+  --mint:#e9f7ff;--mint-ink:#44709b;--butter:#fff4f8;--butter-ink:#94456a;--pink:#ffe6f0;--pink-ink:#94456a;--sky:#e4f2ff;--sky-ink:#44709b;--lilac:#ffe8f1;--lilac-ink:#94456a;
+  --rp:#93d9b4;--rc:#f8dd80;--rf:#f4a6c6;--rfi:#a9ccf8;--neutral:#d6cbf3;
+  --water-card:#e4f2ff;--water-ink:#44709b;--fast-card:#ffe6f0;--fast-ink:#94456a;--quality-card:#e4f2ff;--quality-ink:#44709b;--weight-card:#ffe6f0;--weight-ink:#94456a;
+  --cup-line:#c3dcf6;--cup-edge:#93c2f2;--cup-water:#b4d7fa;
+  --brand-line:var(--brand-ink);--ring:#f7aecb;--cal-ring:#a6cff7;--quality-ring:#a6cff7;
+}
+
+/* Blueberry milk */
+html[data-theme=blueberry-milk]{
+  --paper:#e6f2ff;--ink:#3d4a73;--dim:rgba(61,74,115,.4);--ink2:#5c6a92;--ink3:#b9aecb;--hair:#e3edf9;--fill:#f1f7fe;--knob:#cfe0f3;--onmuted:#55658f;
+  --brand:#ffc6dc;--brand-ink:#a2486f;--on-brand:#7a2f52;--soft:#ffe8f1;--glow:rgba(255,170,205,.4);
+  --mint:#e9f7ff;--mint-ink:#44709b;--butter:#fff4f8;--butter-ink:#94456a;--pink:#ffe6f0;--pink-ink:#94456a;--sky:#e4f2ff;--sky-ink:#44709b;--lilac:#ffe8f1;--lilac-ink:#94456a;
+  --rp:#93d9b4;--rc:#f8dd80;--rf:#f4a6c6;--rfi:#a9ccf8;--neutral:#d6cbf3;
+  --water-card:#ffffff;--water-ink:#44709b;--fast-card:#ffe3ee;--fast-ink:#94456a;--quality-card:#ffffff;--quality-ink:#5c6a92;--weight-card:#ffe3ee;--weight-ink:#94456a;
+  --cup-line:#c3dcf6;--cup-edge:#93c2f2;--cup-water:#b4d7fa;
+  --brand-line:var(--brand-ink);--ring:#f7aecb;--cal-ring:#a6cff7;--water-hair:var(--hair);--water-fill:var(--fill);--quality-hair:var(--hair);--quality-fill:var(--fill);--water-plus:var(--soft);
+}
+
+/* Matcha green */
+html[data-theme=matcha-green]{
+  --paper:#eef3e6;--ink:#20301f;--dim:rgba(32,48,31,.4);--ink2:#4f6049;--ink3:#98a88e;--hair:#dce5d0;--fill:#f0f4e9;--knob:#c5d2b6;
+  --brand:#3f6b3a;--brand-ink:#335930;--soft:#dbe8cc;--glow:rgba(63,107,58,.28);
+  --mint:#cfe3c4;--mint-ink:#2b4f28;--butter:#f7eebc;--butter-ink:#5d5010;--pink:#f3dfe0;--pink-ink:#7b3540;--sky:#d3e6e2;--sky-ink:#1f5250;--lilac:#dbe8cc;--lilac-ink:#335930;
+  --water-card:#d3e6e2;--water-ink:#1f5250;--fast-card:#c6dcb8;--fast-ink:#2b4f28;--quality-card:#f7eebc;--quality-ink:#5d5010;--weight-card:#f3dfe0;--weight-ink:#7b3540;
+  --cup-line:#8fbab4;--cup-edge:#3f8d88;--cup-water:#6db3ac;
+}
+
+/* Cherry red */
+html[data-theme=cherry-red]{
+  --paper:#fff6f3;--ink:#3d0f19;--dim:rgba(61,15,25,.4);--ink2:#7a4650;--ink3:#c49aa1;--hair:#f5dcdc;--fill:#fcecea;--knob:#ebc4c6;
+  --brand:#c21f3f;--brand-ink:#a0142f;--soft:#ffdcdf;--glow:rgba(194,31,63,.28);
+  --mint:#e0eed2;--mint-ink:#39571f;--butter:#fff0cf;--butter-ink:#6b4e08;--pink:#ffdcdf;--pink-ink:#a0142f;--sky:#ffe9e6;--sky-ink:#8c1b30;--lilac:#ffcfd5;--lilac-ink:#8c1b30;
+  --water-card:#ffdcdf;--water-ink:#8c1b30;--fast-card:#c21f3f;--fast-ink:#ffe3e6;--quality-card:#e0eed2;--quality-ink:#39571f;--weight-card:#fff0cf;--weight-ink:#6b4e08;
+  --cup-line:#dc9aa4;--cup-edge:#c21f3f;--cup-water:#e2637a;
+  --fast-text:#fff;--fast-ring:#fff;--fast-label:#fff;--fast-dot-edge:#c21f3f;--fast-hair:rgba(255,255,255,.28);--fast-fill:rgba(255,255,255,.16);
+}
+
+/* Cocoa brown */
+html[data-theme=cocoa-brown]{
+  --paper:#f3ebe2;--card:#fffcf8;--ink:#35231a;--dim:rgba(53,35,26,.4);--ink2:#6d5548;--ink3:#b09c8d;--hair:#e8dccf;--fill:#f5eee5;--knob:#d6c5b4;
+  --brand:#6b4431;--brand-ink:#5a3727;--soft:#ead9c8;--glow:rgba(107,68,49,.28);
+  --mint:#e1e6cf;--mint-ink:#45501f;--butter:#f5e6bf;--butter-ink:#624a0c;--pink:#f1d9d3;--pink-ink:#7c3a30;--sky:#dfe5e6;--sky-ink:#37525c;--lilac:#ead9c8;--lilac-ink:#5a3727;
+  --water-card:#dfe5e6;--water-ink:#37525c;--fast-card:#e2ccb7;--fast-ink:#5a3727;--quality-card:#e1e6cf;--quality-ink:#45501f;--weight-card:#f1d9d3;--weight-ink:#7c3a30;
+  --cup-line:#9fb2b9;--cup-edge:#5c7f8c;--cup-water:#87a6b1;
+}
+
+/* Cookies and cream */
+html[data-theme=cookies-and-cream]{
+  --paper:#f4f4f4;--ink:#111;--dim:rgba(17,17,17,.4);--ink2:#595959;--ink3:#a3a3a3;--hair:#e2e2e2;--fill:#f1f1f1;--knob:#cbcbcb;
+  --brand:#111;--brand-ink:#111;--soft:#e6e6e6;--glow:rgba(0,0,0,.2);
+  --mint:#f1f1f1;--mint-ink:#333;--butter:#f1f1f1;--butter-ink:#333;--pink:#f1f1f1;--pink-ink:#333;--sky:#f1f1f1;--sky-ink:#333;--lilac:#e6e6e6;--lilac-ink:#111;
+  --water-card:#fff;--water-ink:#595959;--fast-card:#111;--fast-ink:#c9c9c9;--quality-card:#fff;--quality-ink:#595959;--weight-card:#fff;--weight-ink:#595959;
+  --cup-line:#bdbdbd;--cup-edge:#111;--cup-water:#333;
+  --fast-text:#fff;--fast-ring:#fff;--fast-label:#fff;--fast-dot-edge:#111;--tint-hair:var(--hair);--tint-fill:var(--fill);--tint-plus:var(--soft);--fast-hair:rgba(255,255,255,.25);--fast-fill:rgba(255,255,255,.14);
+}
+
+/* Neon candy */
+html[data-theme=neon-candy]{
+  --paper:#ffffff;--ink:#111111;--dim:rgba(17,17,17,.4);--ink2:#4a4a4a;--ink3:#9a9a9a;--hair:#e4e4e4;--fill:#f3f3f3;--knob:#c9c9c9;
+  --brand:#111111;--brand-ink:#111111;--on-brand:#e2ff3d;--soft:#e2ff3d;--glow:rgba(0,0,0,.2);
+  --mint:#6bf59b;--mint-ink:#0b3d1e;--butter:#f3ff57;--butter-ink:#3a3d00;--pink:#ff9be0;--pink-ink:#4d0838;--sky:#6fe6ff;--sky-ink:#063b49;--lilac:#e2ff3d;--lilac-ink:#111;
+  --rfi:#2f7dff;
+  --water-card:#6fe6ff;--water-ink:#063b49;--fast-card:#ff9be0;--fast-ink:#4d0838;--quality-card:#6bf59b;--quality-ink:#0b3d1e;--weight-card:#f3ff57;--weight-ink:#3a3d00;
+  --cup-line:#0a5f80;--cup-edge:#0b4fb8;--cup-water:#1477ff;
+}
+
+/* Blackberry purple */
+html[data-theme=blackberry-purple]{
+  --paper:#17101f;--card:#241a31;--ink:#f7f0ff;--ink2:#c0b0d3;--ink3:#84739a;--hair:#3a2b4d;--fill:#30233f;--knob:#54406d;
+  --brand:#c79bff;--brand-ink:#dcc2ff;--on-brand:#24103a;--soft:#432c61;--glow:rgba(0,0,0,.35);
+  --mint:#3a2350;--mint-ink:#e0c2ff;--butter:#45304a;--butter-ink:#f6cdee;--pink:#4a2140;--pink-ink:#ffb5dd;--sky:#2c2a58;--sky-ink:#c3c6ff;--lilac:#432c61;--lilac-ink:#dcc2ff;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#2c2a58;--water-ink:#c3c6ff;--fast-card:#47296a;--fast-ink:#dfc6ff;--quality-card:#4a2140;--quality-ink:#ffb5dd;--weight-card:#33263f;--weight-ink:#d9c4ea;
+  --cup-line:#6c69ab;--cup-edge:#b1b4ff;--cup-water:#9296f0;
+}
+
+/* Blueberry navy */
+html[data-theme=blueberry-navy]{
+  --paper:#0e1730;--card:#18233f;--ink:#eef3ff;--ink2:#aab8d8;--ink3:#6f7ea3;--hair:#2a3759;--fill:#223052;--knob:#40517d;
+  --brand:#9dbcff;--brand-ink:#b9cfff;--on-brand:#0e1a3a;--soft:#2b3d6b;--glow:rgba(0,0,0,.35);
+  --mint:#1b3a43;--mint-ink:#a3e3dc;--butter:#3a3a3c;--butter-ink:#f6e3a1;--pink:#3b2a4c;--pink-ink:#e9bdf0;--sky:#1c3a63;--sky-ink:#acd4ff;--lilac:#2b3d6b;--lilac-ink:#c4d5ff;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#1c3a63;--water-ink:#acd4ff;--fast-card:#2e3266;--fast-ink:#c9ccff;--quality-card:#1b3f4a;--quality-ink:#a3e3dc;--weight-card:#3b2a4c;--weight-ink:#e9bdf0;
+  --cup-line:#5a83b5;--cup-edge:#8fc2fb;--cup-water:#74aef0;
+}
+
+/* Mint green */
+html[data-theme=mint-green]{
+  --paper:#0b1512;--card:#14231e;--ink:#ecfbf4;--ink2:#a6c6b9;--ink3:#6d8d81;--hair:#23392f;--fill:#1c2f28;--knob:#3b5c4e;
+  --brand:#8ff0c4;--brand-ink:#b0f5d6;--on-brand:#06291b;--soft:#1f4a3a;--glow:rgba(0,0,0,.35);
+  --mint:#1f4a3a;--mint-ink:#b0f5d6;--butter:#33301e;--butter-ink:#efe0a8;--pink:#3a2723;--pink-ink:#f1c4b5;--sky:#163c42;--sky-ink:#a5e6ee;--lilac:#1f4a3a;--lilac-ink:#b0f5d6;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#163c42;--water-ink:#a5e6ee;--fast-card:#1d5541;--fast-ink:#b9f7db;--quality-card:#33281f;--quality-ink:#ecd0b4;--weight-card:#1c2f28;--weight-ink:#a6d8c2;
+  --cup-line:#44808a;--cup-edge:#8fe3ee;--cup-water:#5fc4d2;
+}
+
+/* Black cherry */
+html[data-theme=black-cherry]{
+  --paper:#170b0f;--card:#26141a;--ink:#fff0f1;--ink2:#d0adb3;--ink3:#93707a;--hair:#40252d;--fill:#331c23;--knob:#5e3640;
+  --brand:#ff7088;--brand-ink:#ffa3b1;--on-brand:#33060f;--soft:#55202c;--glow:rgba(0,0,0,.35);
+  --mint:#33301f;--mint-ink:#dbe0a6;--butter:#40301f;--butter-ink:#f5d9a4;--pink:#55202c;--pink-ink:#ffb3be;--sky:#3d1d2c;--sky-ink:#ffb6cf;--lilac:#55202c;--lilac-ink:#ffb3be;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#3d1d2c;--water-ink:#ffb6cf;--fast-card:#8f1a33;--fast-ink:#ffd3d9;--quality-card:#33301f;--quality-ink:#dbe0a6;--weight-card:#40301f;--weight-ink:#f5d9a4;
+  --cup-line:#8c4a62;--cup-edge:#ff8fae;--cup-water:#e0607f;
+  --fast-ring:#fff;--fast-label:#fff;
+}
+
+/* Raspberry pink */
+html[data-theme=raspberry-pink]{
+  --paper:#1b0c16;--card:#2b1523;--ink:#fff0f8;--ink2:#d6aec5;--ink3:#99728a;--hair:#472538;--fill:#381c2d;--knob:#673a53;
+  --brand:#ff8cc8;--brand-ink:#ffb3da;--on-brand:#3f0a27;--soft:#5c2243;--glow:rgba(0,0,0,.35);
+  --mint:#3b2740;--mint-ink:#e6c3f0;--butter:#432c34;--butter-ink:#f8cfd9;--pink:#5c2243;--pink-ink:#ffb3da;--sky:#33264d;--sky-ink:#d3c5ff;--lilac:#5c2243;--lilac-ink:#ffb3da;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#33264d;--water-ink:#d3c5ff;--fast-card:#8c2160;--fast-ink:#ffd3e9;--quality-card:#432240;--quality-ink:#f3bdea;--weight-card:#4b2431;--weight-ink:#ffc1cf;
+  --cup-line:#76639f;--cup-edge:#c4b0ff;--cup-water:#a48df0;
+  --fast-ring:#fff;--fast-label:#fff;
+}
+
+/* Dark chocolate */
+html[data-theme=dark-chocolate]{
+  --paper:#17100c;--card:#261b15;--ink:#fbf1e8;--ink2:#cbb5a5;--ink3:#8f7969;--hair:#3e2e25;--fill:#32251d;--knob:#5c4638;
+  --brand:#e3bd95;--brand-ink:#efd2b3;--on-brand:#2f1c0e;--soft:#4d3627;--glow:rgba(0,0,0,.35);
+  --mint:#2f3522;--mint-ink:#d3dfad;--butter:#43351b;--butter-ink:#f2dca0;--pink:#48291f;--pink-ink:#f5c0ae;--sky:#27363b;--sky-ink:#b8d6de;--lilac:#4d3627;--lilac-ink:#efd2b3;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#27363b;--water-ink:#b8d6de;--fast-card:#573a28;--fast-ink:#f3d7bb;--quality-card:#2f3522;--quality-ink:#d3dfad;--weight-card:#48291f;--weight-ink:#f5c0ae;
+  --cup-line:#597a84;--cup-edge:#a3cbd6;--cup-water:#7fb0bd;
+}
+
+/* Licorice black */
+html[data-theme=licorice-black]{
+  --paper:#000000;--card:#161616;--ink:#ffffff;--ink2:#b8b8b8;--ink3:#7a7a7a;--hair:#303030;--fill:#242424;--knob:#4d4d4d;
+  --brand:#ffffff;--brand-ink:#ffffff;--on-brand:#111111;--soft:#383838;--glow:rgba(0,0,0,.35);
+  --mint:#242424;--mint-ink:#d6d6d6;--butter:#242424;--butter-ink:#d6d6d6;--pink:#242424;--pink-ink:#d6d6d6;--sky:#242424;--sky-ink:#d6d6d6;--lilac:#383838;--lilac-ink:#ffffff;
+  --rp:#6fd9a0;--rc:#f7d873;--rf:#f28bb8;--rfi:#7fb0ff;--neutral:#b5a9ea;
+  --water-card:#1d1d1d;--water-ink:#c4c4c4;--fast-card:#f2f2f2;--fast-ink:#555555;--quality-card:#1d1d1d;--quality-ink:#c4c4c4;--weight-card:#1d1d1d;--weight-ink:#c4c4c4;
+  --cup-line:#6b6b6b;--cup-edge:#ffffff;--cup-water:#d0d0d0;
+  --fast-text:#111;--fast-ring:#111;--fast-label:#111;--fast-hair:rgba(0,0,0,.14);--fast-fill:rgba(0,0,0,.07);
+}
+
+/* Neon lime */
+html[data-theme=neon-lime]{
+  --paper:#0a0a12;--card:#14141f;--ink:#f6f6ff;--ink2:#b4b4cc;--ink3:#77778f;--hair:#2c2c40;--fill:#20202e;--knob:#434359;
+  --brand:#d2ff3c;--brand-ink:#d2ff3c;--on-brand:#11140a;--soft:#2b3315;--glow:rgba(210,255,60,.28);
+  --mint:#0f2a1e;--mint-ink:#4dff9a;--butter:#2b2a10;--butter-ink:#fff04a;--pink:#321026;--pink-ink:#ff7ac6;--sky:#0c2833;--sky-ink:#4fe6ff;--lilac:#2b3315;--lilac-ink:#d2ff3c;
+  --rp:#2dff8a;--rc:#ffe62e;--rf:#ff4fa3;--rfi:#4da3ff;--neutral:#b69cff;
+  --water-card:#0b1b24;--water-ink:#4fe6ff;--fast-card:#220d2b;--fast-ink:#f57bff;--quality-card:#0b2118;--quality-ink:#4dff9a;--weight-card:#22220c;--weight-ink:#fff04a;
+  --cup-line:#2b7f92;--cup-edge:#4fe6ff;--cup-water:#22cfee;
+  --water-edge:0 0 0 1.5px #22cfee;--fast-edge:0 0 0 1.5px #e04df0;--quality-edge:0 0 0 1.5px #22d977;--weight-edge:0 0 0 1.5px #d9cc1f;--fast-ring:#f57bff;--fast-label:#f57bff;--fast-dot-edge:#fff;--quality-ring:#4dff9a;--water-plus:#4fe6ff;--weight-plus:#fff04a;--plus-line:#0a0a12;
+}
