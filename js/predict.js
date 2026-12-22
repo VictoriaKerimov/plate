@@ -8,7 +8,6 @@
    Drawn as plain SVG, no chart library. Workouts and cheat days are ignored. */
 (function(){
 const NS = 'http://www.w3.org/2000/svg', WK = 7 * 864e5, VIEW_WEEKS = 26, H = 200, PAD_T = 22, PAD_B = 26, YW = 44;
-const INK = '#2a1f4d';
 const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const sv = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };

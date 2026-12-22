@@ -524,7 +524,7 @@ function finishSetup(){
   });
   store.set('plate.profile', profile);
   $('#setupDlg').close();
-  menus = {}; fillWhere(); applyTheme(profile.theme, profile.light); render();
+  menus = {}; fillWhere(); applyTheme(profile.theme); render();
 }
 function finishKeyOnly(){
   const key = S.key.trim(); if (!key){ $('#setupDlg').close(); return; }
