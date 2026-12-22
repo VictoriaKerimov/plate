@@ -8,6 +8,8 @@ Yum! - Calorie Tracker (called Plate until December 2026, which is why the repos
 
 The barcode reader in `vendor/zxing.min.js` is [ZXing for JS](https://github.com/zxing-js/library) (Apache 2.0, see `vendor/ZXING-LICENSE`). Barcode nutrition data comes from Open Food Facts under the Open Database Licence.
 
+Food pictures come from Wikipedia and Wikimedia Commons. Each one keeps its own free licence, and the photographers are listed in the app under Settings > Nutrition advice sources and in `data/food-images.json`. To add or change one, edit `scripts/food_pictures.txt` and run `python3 scripts/build_food_pictures.py`.
+
 ## Tests
 ```bash
 node --test tests/*.test.js

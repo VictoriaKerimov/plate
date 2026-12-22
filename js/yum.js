@@ -112,7 +112,7 @@ function planRow(m){
   let end = null;
   if (m.logged) end = h('span', { class: 'yum-done', role: 'img', 'aria-label': 'Logged', html: ico('check') });
   else if (known){ end = h('button', { type: 'button', class: 'yum-log', text: 'Log', 'aria-label': `Log ${m.name}` }); end.onclick = () => { end.disabled = true; logPlanned(m); }; }
-  return h('div', { class: 'yum-row' }, h('span', { class: 'yum-ic', html: ico('dining') }), h('div', { class: 'yum-i' }, h('strong', { text: m.name }), h('small', { text: line }), macros), end);
+  return h('div', { class: 'yum-row' }, FoodPics.node({ name: m.name }, 'mi-sm'), h('div', { class: 'yum-i' }, h('strong', { text: m.name }), h('small', { text: line }), macros), end);
 }
 function renderPlan(){
   const box = $('#yumPlan'); if (!box) return;

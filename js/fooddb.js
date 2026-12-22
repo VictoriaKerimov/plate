@@ -2,8 +2,8 @@
    Loaded the first time a logging screen opens (never at app start), kept in the browser cache so it works offline,
    searched in memory. Numbers are per 100 g; portions are [n, unit, grams]. */
 (function(){
-const URL_ = 'data/foods.json.gz', IMG = 'data/food-images.json', CACHE = 'plate-food-db', AGE = 7 * 864e5;
-let foods = null, cats = [], loading = null, imgs = { ids: new Set(), cats: new Set() };
+const URL_ = 'data/foods.json.gz', CACHE = 'plate-food-db', AGE = 7 * 864e5;
+let foods = null, cats = [], loading = null;
 const STATE = new Set(['cooked', 'raw', 'fried', 'baked', 'roasted', 'boiled', 'grilled', 'steamed', 'toasted', 'scrambled', 'canned', 'dry', 'plain', 'fresh', 'regular']);
 const STOP = new Set(['and', 'with', 'or', 'of', 'the', 'a', 'in', 'without', 'nfs', 'ns']);
 const stem = w => w.length > 3 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
@@ -43,7 +43,6 @@ function load(){
   if (!loading) loading = (async () => {
     const doc = JSON.parse(await unzip(await getBytes(URL_)));
     index(doc);
-    try { const r = await fetch(IMG, { cache: 'no-cache' }); if (r.ok){ const j = await r.json(); imgs = { ids: new Set((j.ids || []).map(String)), cats: new Set(j.cats || []) }; } } catch {}
     return true;
   })().catch(err => { loading = null; throw err; });
   return loading;
@@ -91,12 +90,6 @@ function match(terms, name){
   return null;
 }
 const byId = id => foods ? foods.find(f => f.id === id) || null : null;
-/* the picture slot: its own photo, then its category's, then nothing (the placeholder) */
-function picture(fid, cat){
-  if (fid != null && imgs.ids.has(String(fid))) return `img/foods/${fid}.jpg`;
-  if (cat && imgs.cats.has(cat)) return `img/foods/category-${cat.replace(/\s+/g, '-')}.jpg`;
-  return '';
-}
 /* natural units for a database food: its USDA portions (no duplicate units, weight units left to the weight toggle) */
 const SIZES = /^(extra small|small|medium|large|extra large|jumbo|mini|regular)$/;
 function units(fd){
@@ -110,5 +103,5 @@ function units(fd){
   if (!out.length) out.push({ u: 'serving', g: 100 });
   return out;
 }
-window.FoodDB = { load, ready: () => !!foods, search, match, confident, byId, picture, units, count: () => foods ? foods.length : 0 };
+window.FoodDB = { load, ready: () => !!foods, search, match, confident, byId, units, count: () => foods ? foods.length : 0 };
 })();
