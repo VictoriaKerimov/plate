@@ -1,0 +1,8 @@
+{
+  "name": "yum-sync",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": false },
+  // Cloudflare creates this database during the first deploy, so there is no id to fill in.
+  "d1_databases": [{ "binding": "DB", "database_name": "yum-sync" }]
+}

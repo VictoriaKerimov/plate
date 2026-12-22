@@ -837,3 +837,14 @@ These are not features for the user to see, except export/import and one setting
 - **Owner stats page:** a URL on the Worker protected by a secret token (set as a Worker secret, never committed) that shows a simple page with: active users today, in the last 7 days and in the last 30 days (counting only devices with `logged` true), devices that opened the app in those same windows, total installs ever, a 30-day chart of daily active users, and week-1 retention (of devices first seen 7 to 14 days ago, how many logged something in their second week).
 - **Count me out:** a switch in Settings > Other labelled "Share anonymous usage count", on by default, with one line under it: "Only sends that this phone opened Plate today. No food or personal data." When off, nothing is sent. I will turn it off on my own phone so my use is not counted.
 - Mention the counter in the README and in the privacy note.
+
+## 16. Syncing with the owner's other apps (requested Dec 21, 2026)
+
+Plate stays its own app and shares data with Yum!, the owner's meal planner (repo `meal-planner`). A workout app will join the same way later. This is the second exception to "no backend until phase 6".
+
+- **Server:** a Cloudflare Worker with a D1 database in `server/`. Its address is `SYNC_URL` in `js/config.js`; while that is empty, syncing is off and hidden.
+- **Sync code:** made in either app and entered in the other (Settings > Other > Connect meal planner). It makes the room id and the encryption key. Documents are encrypted on the phone, so the server cannot read them. The code is never exported.
+- **One document per app:** every app writes only its own document and reads the others', so nothing is overwritten. A new app picks a new name and needs no server change.
+- **Plate shares:** calorie and macro goals, diet, allergies, disliked foods, and which planned meals were logged. **Yum! shares:** planned meals with their nutrition.
+- **Names on screen:** this app is "Yum! - Calorie Tracker" and the planner is "Yum!", so inside the apps the other one is always called **the meal planner** or **Calorie Tracker**, never just "Yum!" or "Plate".
+- **In Plate:** the Meals tab lists today's planned meals. **Log** adds one to the food log; logged ones show a check. Never on Home, and never a reminder or warning about a meal that wasn't logged.

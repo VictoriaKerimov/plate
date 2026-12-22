@@ -179,6 +179,11 @@ main>header .icon,main>header .streak{background:#fff;border:none;box-shadow:var
 .epage h2{font-size:26px;font-weight:800;line-height:1.15;margin:18px 0 8px;text-wrap:balance}
 .epage p{margin:0 0 22px;max-width:320px;color:var(--onmuted);font-size:16px;text-wrap:pretty}
 html.nodining .epage .btn{display:none}
+/* Today's meals from Yum!. With them showing, the "will live here" text would be wrong, so only its button stays. */
+.yum{margin-top:4px;box-shadow:var(--lift)}
+.yum-row+.yum-row{border-color:var(--hair)}
+.yum:not([hidden])+.epage{padding-top:12px}
+.yum:not([hidden])+.epage :is(h2,p){display:none}
 
 /* ---------- Quick menu: the same white card as the rest ---------- */
 dialog.qmenu{background:#fff;color:var(--ink);box-shadow:var(--float);padding:10px}

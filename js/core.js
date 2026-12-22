@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (store.onSet) store.onSet(k); }
 };
 let profile = store.get('plate.profile', null);
 let days = store.get('plate.days', {});
@@ -114,6 +114,7 @@ function render(){
   });
 
   if (typeof renderMealLog === 'function') renderMealLog($('#foodLog'), d.entries, dayKey());
+  if (window.yumApi) yumApi.render();
 }
 
 /* Water logging lives in js/water.js */
