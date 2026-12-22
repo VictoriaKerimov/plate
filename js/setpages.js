@@ -1,5 +1,5 @@
 /* ---------- Settings (spec 11b): one scrolling page of cards ----------
-   Goals, Activity, Eating preferences, UMD dining, Application, About you, Support, Other. Each row: a 40px
+   Goals, Activity, UMD dining, Application, About you, Support, Other. Each row: a 40px
    lavender circle with its cartoon icon, the bold label, then its value, a switch or nothing, and a chevron when it
    opens something. Rows that need more than a switch open a bottom sheet (#sxEdit) or, for longer ones, a page that
    slides in from the right. Everything saves at once. Sheets that are also setup questions draw the setup flow's own
@@ -182,7 +182,7 @@ function mainPage(c){
     b.onclick = () => calendarSheet();
     c.append(b);
   }
-  c.append(goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
+  c.append(goalsCard(), activityCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
     h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
@@ -190,11 +190,13 @@ function mainPage(c){
 
 /* 2. Goals */
 function goalsCard(){
-  const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW();
+  const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW(), night = fs.daily || {}, nightOn = fastOn() && night.on;
   return card('Goals', h('span', { 'data-card': 'goals', class: 'sx-anchor' }),
     row('target', 'Goal', { value: `${fmt(P().calGoal || 2000)} kcal`, tap: () => open('Goal', 'target', goalPage) }),
     row('macros', 'Macros', { value: `${g.c}/${g.p}/${g.f} g`, tap: macroSheet }),
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
+    row('moon', 'Eating window', { value: nightOn ? [timeText(night.start), timeText(night.end)] : 'Off', tap: nightSheet }),
+    row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
     row('water', 'Water', { value: volText(P().waterGoal || 64), tap: () => open('Water', 'water', waterPage) }),
     row('weight', 'Weight', { value: w ? massText(w.lb) : 'None', tap: () => window.openWeight && openWeight() }));
 }
@@ -409,58 +411,6 @@ function activityCard(){
     row('thermo', 'Warm-up and cool-down', { value: 'Coming later' }));
 }
 
-/* 4. Eating preferences (the Food quality card uses Diet, Allergies, Complexity and Simplicity) */
-function eatingCard(){
-  const f = food(), al = (f.allergies || []).length + (f.allergyOther ? 1 : 0), dw = (fastSettings().daily || {}), win = fastOn() && dw.on;
-  return card('Eating preferences', h('span', { 'data-card': 'eating', class: 'sx-anchor' }),
-    row('diet', 'Diet', { value: pick(DIETS, f.diet || '') === 'No preference' || !f.diet ? 'Balanced' : pick(DIETS, f.diet), tap: () => sheet('Diet', el => el.append(dietGrid(() => f.diet || '', v => { f.diet = v; save(); }))) }),
-    row('allergy', 'Allergies', { value: al ? String(al) : 'None', tap: () => sheet('Allergies', el => {
-      f.allergies ||= [];
-      el.append(chips(ALLERGENS.map(a => [a, a]), () => f.allergies, v => { f.allergies = v; save(); }, { multi: true, label: 'Allergies' }),
-        label('Other', textIn(f.allergyOther, 80, v => { f.allergyOther = v.trim().slice(0, 80); save(); }, { 'aria-label': 'Other allergies' })));
-    }) }),
-    row('dislike', 'Disliked foods', { value: dislikes().length ? String(dislikes().length) : 'None', tap: () => open('Disliked foods', 'dislike', dislikesPage) }),
-    row('meals', 'Meals per day', { value: String(f.meals || 3), tap: mealsSheet }),
-    row('snack', 'Snacks and dessert', { value: snackWords(f), tap: () => sheet('Snacks and dessert', el => el.append(h('div', { class: 'sx-card flat rl-card' }, ...snackUI(f, save)))) }),
-    row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
-    row('moon', 'Eating window', { value: win ? [timeText(dw.start), timeText(dw.end)] : 'Off', tap: nightSheet }),
-    row('chef', 'Complexity and simplicity', { value: `${f.complexity || 3} and ${Math.min(4, f.simplicity || 2)}`, tap: () => sheet('Complexity and simplicity', el => el.append(...scaleUI(f, save))) }));
-}
-function mealsSheet(){
-  sheet('Meals per day', el => {
-    const f = food();
-    el.append(rulerInput({ min: 1, max: 6, value: f.meals || 3, unit: v => v === 1 ? 'meal' : 'meals', label: 'Meals per day', big: true, onChange: v => { f.meals = v; save(); } }));
-  });
-}
-/* Disliked foods (spec 10 and 11b): one list on the device, plate.dislikes, shared with the Meals tab later. */
-const dislikes = () => store.get('plate.dislikes', []);
-function dislikesPage(c){
-  let q = '';
-  const list = h('div');
-  const draw = () => {
-    const all = dislikes(), shown = all.filter(x => !q || x.toLowerCase().includes(q.toLowerCase()));
-    list.innerHTML = '';
-    if (!all.length){ list.append(h('p', { class: 'sx-empty', text: 'No disliked foods yet' })); return; }
-    if (!shown.length){ list.append(h('p', { class: 'sx-empty', text: 'No matches' })); return; }
-    list.append(card('', ...shown.map(name => {
-      const del = h('button', { type: 'button', class: 'sx-del', 'aria-label': `Remove ${name}`, html: ico('trash') });
-      del.onclick = () => { store.set('plate.dislikes', dislikes().filter(x => x !== name)); draw(); };
-      return h('div', { class: 'sx-row still' }, circ('dislike'), h('span', { class: 'sx-lbl', text: name }), del);
-    })));
-  };
-  const search = h('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search disliked foods', autocomplete: 'off' });
-  search.oninput = () => { q = search.value.trim(); draw(); };
-  const addIn = h('input', { type: 'text', maxlength: 60, placeholder: 'Add a food', 'aria-label': 'Add a disliked food', autocomplete: 'off' });
-  const addB = h('button', { type: 'button', class: 'btn primary', text: 'Add' });
-  const add = () => {
-    const v = addIn.value.trim().slice(0, 60); if (!v) return;
-    const all = dislikes(); if (!all.some(x => x.toLowerCase() === v.toLowerCase())) all.push(v);
-    store.set('plate.dislikes', all); addIn.value = ''; draw(); if (window.fx) fx.tick();
-  };
-  addB.onclick = add; addIn.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } };
-  c.append(h('div', { class: 'sx-addrow' }, addIn, addB), search, list);
-  draw();
-}
 /* Cheat day sheet: the switch, what happens, the extra calories and the month calendar. */
 function cheatSheet(){
   const f = food();
@@ -545,13 +495,14 @@ function nightSheet(){
 /* 5. UMD dining: with Campus dining "None", only that row shows. */
 const hallShort = id => { const n = (HALLS.find(x => x.id === id) || {}).name || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 function diningCard(){
-  const umd = !!schoolOf(P()), halls = (SCHOOLS.umd || {}).halls || [];
+  const umd = !!schoolOf(P()), halls = (SCHOOLS.umd || {}).halls || [], visits = food().visits;
   /* Campus dining is a plain switch; off hides the other rows, the dining hall pages and the location pill. */
   const rows = [row('dining', 'Campus dining', { toggle: { get: () => !!schoolOf(P()), set: v => {
     profile.school = v ? 'umd' : ''; if (!v) profile.defWhere = ''; save(); menus = {}; fillWhere(); if (window.whereApi) whereApi.paint();
   } } })];
   if (umd) rows.push(
     row('home', 'Default hall', { value: hallShort(P().defWhere) || 'None', tap: () => sheet('Default hall', el => el.append(chips(halls.map(x => [x.id, hallShort(x.id)]), () => P().defWhere || '', v => { profile.defWhere = v; save(); fillWhere(); }, { col: true, label: 'Default hall' }))) }),
+    row('ticket', 'Dining hall plan', { value: visits === 'unlimited' ? 'Unlimited' : visits ? `${visits} per week` : 'Not set', tap: () => sheet('Dining hall plan', el => el.append(visitsUI(() => food().visits, v => { food().visits = v; save(); }))) }),
     row('pin', 'Guess hall from location', { toggle: { get: () => P().geo !== false, set: (v, inp) => {
       profile.geo = v; save();
       if (v && navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, e => { if (e && e.code === 1){ profile.geo = false; inp.checked = false; save(); } }, { enableHighAccuracy: false, timeout: 8000 });
@@ -768,15 +719,15 @@ function openSettings(){
   if (!D.open) D.showModal();
 }
 /* "..." on a Home card: Settings scrolled so the matching card is at the top and briefly highlighted.
-   Calories, Water, Fasting and Weight open at Goals; Food quality at Eating preferences. Change order opens its page. */
+   Calories opens the Goal page; Water, Fasting and Weight open at Goals. Change order opens its page. */
 function openSettingsAt(k){
   if (!profile) return;
   if (k === 'cal'){ stack = []; ST.innerHTML = ''; push(makePage('Goal', 'target', goalPage, true), false); if (!D.open) D.showModal(); return; }
   if (k === 'order'){ stack = []; ST.innerHTML = ''; push(makePage('Change order', 'swap', orderPage, true), false); if (!D.open) D.showModal(); return; }
   openSettings();
-  const p = stack[0], at = k === 'quality' ? 'eating' : 'goals';
+  const p = stack[0];
   p.direct = true;
-  const a = p.content.querySelector(`[data-card="${at}"]`); if (!a) return;
+  const a = p.content.querySelector('[data-card="goals"]'); if (!a) return;
   const box = a.closest('.sx-card');
   requestAnimationFrame(() => {
     p.scroll.scrollTop += box.getBoundingClientRect().top - p.scroll.getBoundingClientRect().top - 8;
