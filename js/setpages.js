@@ -186,7 +186,7 @@ function mainPage(c){
   c.append(petCard(), goalsCard(), activityCard(), eatingCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
 }
 
 /* 1. Pet card: the person's own pet, excited, on the Home scene's colours; name top-left, pencil top-right,
@@ -674,16 +674,50 @@ function supportCard(){
 function otherCard(){
   const last = store.get('plate.lastExport', 0);
   const del = row('trash', 'Delete all my data', { chev: false, cls: 'sx-act sx-danger', tap: r => confirmTap(r, 'Tap again to erase everything on this phone', () => {
-    plateKeys().forEach(k => localStorage.removeItem(k)); location.reload();
+    const wipe = () => { plateKeys().forEach(k => localStorage.removeItem(k)); location.reload(); };
+    /* Also remove what this phone shared; never let a slow connection hold up the delete. */
+    const left = window.yumApi ? yumApi.disconnect() : null;
+    if (left) Promise.race([left, new Promise(ok => setTimeout(ok, 3000))]).then(wipe); else wipe();
   }) });
   return card('Other',
     row('sparkle', 'AI and API key', { value: provName(aiProv()), tap: aiSheet }),
     row('export', 'Export', { value: last ? new Date(last).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Never', tap: exportData }),
     row('import', 'Import', { tap: () => { $('#sxImport').value = ''; $('#sxImport').click(); } }),
+    window.yumApi && yumApi.available() ? row('shortcut', 'Connect meal planner', { value: yumApi.connected() ? 'On' : 'Off', tap: syncSheet }) : null,
     row('data', 'Share anonymous usage count', { toggle: { get: () => P().shareUsage !== false, set: v => { profile.shareUsage = v; save(); } } }),
     row('book', 'Nutrition advice sources', { tap: () => open('Nutrition advice sources', 'book', sourcesPage) }),
     row('info', 'App version', { value: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '' }),
     del);
+}
+/* Connect the Yum! meal planner (spec 16): make a sync code here or type the one Yum! made; once connected, show it and Disconnect. */
+function syncSheet(){
+  let typed = '';
+  sheet('Connect meal planner', el => {
+    const draw = () => {
+      el.innerHTML = '';
+      if (!yumApi.connected()){
+        const make = h('button', { type: 'button', class: 'sync-btn', text: 'Make a sync code' });
+        make.onclick = () => { typed = ''; yumApi.connect(Sync.newCode()).then(() => { if (el.isConnected && ED.open) draw(); }); draw(); };
+        el.append(make, label('Or enter the code from the meal planner', textIn('', 60, v => { typed = v; }, { autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Sync code from the meal planner' })));
+        return;
+      }
+      const copy = h('button', { type: 'button', class: 'sync-btn', text: 'Copy code' });
+      copy.onclick = () => navigator.clipboard.writeText(yumApi.code()).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Press and hold the code to copy it'; });
+      el.append(h('p', { class: 'sync-code', text: yumApi.code() }), copy,
+        h('p', { class: 'hint', role: 'status', text: yumApi.status() }),
+        h('p', { class: 'hint', text: 'Anyone with this code can read what your apps share, so keep it private.' }),
+        h('div', { class: 'sx-card flat' }, row('close', 'Disconnect', { chev: false, cls: 'sx-act', tap: r => {
+          if (!r.classList.contains('confirm')){ r.classList.add('confirm'); r.querySelector('.sx-lbl').textContent = 'Tap again to disconnect'; return; }
+          yumApi.disconnect(); draw();
+        } })));
+    };
+    draw();
+    if (yumApi.connected()) yumApi.sync().then(() => { if (el.isConnected && ED.open && yumApi.connected()) draw(); });
+  }, () => {
+    if (yumApi.connected() || !typed.trim()) return;
+    if (!Sync.cleanCode(typed)) return 'That code doesn’t look right. It has 26 letters and numbers.';
+    yumApi.connect(typed).then(() => toast(yumApi.status()));
+  });
 }
 function aiSheet(){
   sheet('AI and API key', el => {
@@ -712,15 +746,17 @@ function sourcesPage(c){
   c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request and, when you scan one, the barcode number leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Plate keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
 }
 
 /* ---------- Export and import (spec 15) ---------- */
+/* The sync code is a secret and belongs to this phone, so it is never exported and an import leaves it alone. */
+const SYNC_KEYS = ['plate.sync', 'plate.yum'];
 const plateKeys = () => Object.keys(localStorage).filter(k => k.startsWith('plate.'));
 /* One JSON file of everything Plate keeps on this phone, without the API keys, through the share/save sheet. */
 async function exportData(){
   const data = {};
-  plateKeys().forEach(k => { data[k] = localStorage.getItem(k); });
+  plateKeys().filter(k => !SYNC_KEYS.includes(k)).forEach(k => { data[k] = localStorage.getItem(k); });
   if (data['plate.profile']){ try { const p = JSON.parse(data['plate.profile']); p.keyG = ''; p.keyA = ''; data['plate.profile'] = JSON.stringify(p); } catch {} }
   const name = `plate-backup-${dayKey()}.json`, blob = new Blob([JSON.stringify({ app: 'plate', version: 1, at: Date.now(), data }, null, 1)], { type: 'application/json' });
   const done = () => { store.set('plate.lastExport', Date.now()); refresh(); };
@@ -744,8 +780,8 @@ $('#sxImport').onchange = async e => {
   }, () => {
     if (!ok) return;
     const keep = { keyG: P().keyG || '', keyA: P().keyA || '' };
-    plateKeys().forEach(k => localStorage.removeItem(k));
-    Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith('plate.') && typeof v === 'string') localStorage.setItem(k, v); });
+    plateKeys().filter(k => !SYNC_KEYS.includes(k)).forEach(k => localStorage.removeItem(k));
+    Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith('plate.') && !SYNC_KEYS.includes(k) && typeof v === 'string') localStorage.setItem(k, v); });
     try { const p = JSON.parse(localStorage.getItem('plate.profile')); if (!p.keyG && !p.keyA) Object.assign(p, keep); localStorage.setItem('plate.profile', JSON.stringify(p)); } catch {}
     location.reload();
   }, ok ? 'Replace my data' : 'Done');
