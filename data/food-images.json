@@ -63,18 +63,6 @@
 "page": "https://commons.wikimedia.org/wiki/File:Artichoke_J1.jpg"
 },
 {
-"id": "arugula",
-"words": [
-"arugula",
-"rocket",
-"arugula lettuce"
-],
-"by": "Unknown author Unknown author",
-"lic": "CC0",
-"licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"page": "https://commons.wikimedia.org/wiki/File:Eruca_vesicaria_BM010755249.jpg"
-},
-{
 "id": "asparagus",
 "words": [
 "asparagus"
@@ -89,10 +77,10 @@
 "words": [
 "avocado"
 ],
-"by": "B.navez",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Persea_americana_fruit_2.JPG"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg"
 },
 {
 "id": "guacamole",
@@ -161,10 +149,10 @@
 "words": [
 "banana"
 ],
-"by": "TimothyPilgrim",
-"lic": "CC BY-SA 3.0",
-"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"page": "https://commons.wikimedia.org/wiki/File:Bananavarieties.jpg"
+"by": "Steve Hopson, www.stevehopson.com",
+"lic": "CC BY-SA 2.5",
+"licUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+"page": "https://commons.wikimedia.org/wiki/File:Bananas.jpg"
 },
 {
 "id": "banana-bread",
@@ -193,10 +181,10 @@
 "words": [
 "barley"
 ],
-"by": "Cliff from Arlington, Virginia, USA",
-"lic": "CC BY 2.0",
-"licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Barley_(Hordeum_vulgare)_-_United_States_National_Arboretum_-_24_May_2009.jpg"
+"by": "국립국어원",
+"lic": "CC BY-SA 2.0 kr",
+"licUrl": "https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Barley_grains.jpg"
 },
 {
 "id": "basil",
@@ -604,20 +592,20 @@
 "words": [
 "*breadstick"
 ],
-"by": "Takeaway",
-"lic": "CC BY-SA 4.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:2016_1129_Turin_Grissini.jpg"
+"by": "kochtopf",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Grissini.jpg"
 },
 {
 "id": "bread-stuffing",
 "words": [
 "*stuffing"
 ],
-"by": "Rick Kimpel",
-"lic": "CC BY-SA 2.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Stuffing_a_turkey.jpg"
+"by": "Brian Teutsch",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Stuffed_turkey.jpg"
 },
 {
 "id": "broccoli",
@@ -697,10 +685,10 @@
 "*burrito bowl",
 "*rice bowl"
 ],
-"by": "samuelfernandezrivera",
-"lic": "CC0",
-"licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"page": "https://commons.wikimedia.org/wiki/File:Burrito.JPG"
+"by": "乾隆帝",
+"lic": "CC BY-SA 3.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Burrito_Bowl.jpg"
 },
 {
 "id": "butter",
@@ -881,10 +869,10 @@
 "melon",
 "muskmelon"
 ],
-"by": "Rasbak at Dutch Wikipedia",
-"lic": "CC BY-SA 3.0",
-"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"page": "https://commons.wikimedia.org/wiki/File:Meloen_vrucht_met_bloem.jpg"
+"by": "Sangfroid",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Cantaloupe_Melon_cross_section.png"
 },
 {
 "id": "carrot",
@@ -902,10 +890,10 @@
 "cashew",
 "cashew nut"
 ],
-"by": "Abhishek Jacob",
+"by": "User Femto on en.wikipedia",
 "lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Cashew_apples.jpg"
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:CashewSnack.jpg"
 },
 {
 "id": "cauliflower",
@@ -982,10 +970,10 @@
 "*energy bar",
 "*bar"
 ],
-"by": "Arnold Gatilao from Oakland, CA, USA",
-"lic": "CC BY 2.0",
-"licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Granola,_yogurt,_fruit._(16696981528).jpg"
+"by": "en:User:Cburnett",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:Granola_bar.jpg"
 },
 {
 "id": "cheese",
@@ -1216,10 +1204,10 @@
 "words": [
 "chestnut"
 ],
-"by": "Vassil",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2taignier_120807_1.jpg"
+"by": "Achromatic",
+"lic": "CC BY 3.0",
+"licUrl": "https://creativecommons.org/licenses/by/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Chestnuts_roasted.jpg"
 },
 {
 "id": "chia",
@@ -1229,10 +1217,10 @@
 "flaxseed",
 "flax seed"
 ],
-"by": "Keegan Fields",
+"by": "Ashkananisi7",
 "lic": "CC BY-SA 4.0",
 "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Seed_of_chia_(Salvia_hispanica)Salvia_hispanica_group.jpg"
+"page": "https://commons.wikimedia.org/wiki/File:Chia_seed2.jpg"
 },
 {
 "id": "chicken",
@@ -1258,10 +1246,10 @@
 "grilled chicken",
 "chicken fillet"
 ],
-"by": "Tomás Castelazo",
+"by": "TreblRebl at English Wikipedia",
 "lic": "CC BY-SA 3.0",
 "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Chickens_in_market.jpg"
+"page": "https://commons.wikimedia.org/wiki/File:Rosemary_chicken.jpg"
 },
 {
 "id": "chicken-thigh",
@@ -1557,10 +1545,10 @@
 "cilantro",
 "coriander"
 ],
-"by": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Coriandrum_sativum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-193.jpg"
+"by": "Thamizhpparithi Maari",
+"lic": "CC BY-SA 3.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:A_scene_of_Coriander_leaves.JPG"
 },
 {
 "id": "cinnamon-roll",
@@ -1619,10 +1607,10 @@
 "coconut",
 "coconut meat"
 ],
-"by": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Coconuts_-_single_and_cracked_open.jpg"
 },
 {
 "id": "coconut-milk",
@@ -1649,10 +1637,10 @@
 "catfish",
 "fish"
 ],
-"by": "Sakurai Midori",
-"lic": "CC BY-SA 3.0",
-"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"page": "https://commons.wikimedia.org/wiki/File:Preserved_Codfish_Bodara.jpg"
+"by": "gran",
+"lic": "CC BY 3.0",
+"licUrl": "https://creativecommons.org/licenses/by/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Baked_fillet_with_asparagous.JPG"
 },
 {
 "id": "coffee",
@@ -1885,10 +1873,10 @@
 "words": [
 "cranberry"
 ],
-"by": "Photo by Keith Weller",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Cranberry_bog.jpg"
+"by": "Cjboffoli",
+"lic": "CC BY 3.0",
+"licUrl": "https://creativecommons.org/licenses/by/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cranberries20101210.jpg"
 },
 {
 "id": "cranberry-juice",
@@ -1997,10 +1985,10 @@
 "date",
 "medjool date"
 ],
-"by": "Nepenthes",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Dates005.jpg"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mazafati_dates_-_whole,_halved_and_seed.jpg"
 },
 {
 "id": "donut",
@@ -2287,10 +2275,10 @@
 "words": [
 "fig"
 ],
-"by": "Trew, C.J",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Ficus_carica_L,_1771.jpg"
+"by": "FrogsLegs71",
+"lic": "CC BY-SA 3.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Fig_cut_open.jpg"
 },
 {
 "id": "fish-chips",
@@ -2422,10 +2410,10 @@
 "words": [
 "garlic"
 ],
-"by": "Unknown",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Allium_sativum_Woodwill_1793.jpg"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg"
 },
 {
 "id": "gelatin",
@@ -2444,10 +2432,10 @@
 "words": [
 "ginger"
 ],
-"by": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Koeh-146-no_text.jpg"
+"by": "Sanjay Acharya ( Sanjay ach at en.wikipedia )",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:Ginger_cross_section.jpg"
 },
 {
 "id": "grape",
@@ -2768,10 +2756,10 @@
 "kiwi",
 "kiwifruit"
 ],
-"by": "Crowhurst et al.",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Actinidia_fruits.jpg"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kiwifruit_cross_section.jpg"
 },
 {
 "id": "lamb",
@@ -2812,10 +2800,10 @@
 "words": [
 "lemon"
 ],
-"by": "Elena Chochkova",
-"lic": "CC BY-SA 4.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:P1030323.JPG"
+"by": "Kiyochan50",
+"lic": "CC BY 3.0",
+"licUrl": "https://creativecommons.org/licenses/by/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:P2101990,lemon.jpg"
 },
 {
 "id": "lemonade",
@@ -2863,7 +2851,10 @@
 "iceberg",
 "mixed greens",
 "spring mix",
-"field greens"
+"field greens",
+"arugula",
+"arugula lettuce",
+"rocket"
 ],
 "by": "en:User:Geographer",
 "lic": "CC BY 1.0",
@@ -2886,10 +2877,10 @@
 "lobster",
 "crayfish"
 ],
-"by": "Bart Braun",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:KreeftbijDenOsse.jpg"
+"by": "Joy",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lobster_claw,_knuckle,_and_tail_meat.jpg"
 },
 {
 "id": "lo-mein",
@@ -2912,10 +2903,10 @@
 "macadamia",
 "macadamia nut"
 ],
-"by": "MorePix",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Macadamia_nuts_on_tree.JPG"
+"by": "sunnysun0804",
+"lic": "CC0",
+"licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Macadamia_nuts,_with_one_cracked_and_exposing_the_nut.jpg"
 },
 {
 "id": "mac-and-cheese",
@@ -3092,10 +3083,10 @@
 "rosemary",
 "herb"
 ],
-"by": "C T Johansson",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Mentha_spicata-IMG_6186.jpg"
+"by": "Kham Tran - www.khamtran.com",
+"lic": "CC BY 3.0",
+"licUrl": "https://creativecommons.org/licenses/by/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mint-leaves-2007.jpg"
 },
 {
 "id": "miso-soup",
@@ -3162,10 +3153,10 @@
 "udon",
 "soba"
 ],
-"by": "CEphoto, Uwe Aranas",
-"lic": "CC BY-SA 4.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Noodlemaker-01.jpg"
+"by": "NMajik at English Wikipedia",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Egg_noodles.JPG"
 },
 {
 "id": "nuts-mixed",
@@ -3395,10 +3386,10 @@
 "papaya",
 "guava"
 ],
-"by": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Carica_papaya_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-029.jpg"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Papaya_-_longitudinal_section.jpg"
 },
 {
 "id": "passionfruit",
@@ -3406,10 +3397,10 @@
 "passion fruit",
 "dragon fruit"
 ],
-"by": "Unknown author Unknown author",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Passiflora_edulis_forma_flavicarpa.jpg"
+"by": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Passion_fruits_-_whole_and_halved.jpg"
 },
 {
 "id": "pasta",
@@ -3522,10 +3513,10 @@
 "snap pea",
 "snow pea"
 ],
-"by": "Rasbak",
+"by": "Bill Ebbesen",
 "lic": "CC BY-SA 3.0",
-"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"page": "https://commons.wikimedia.org/wiki/File:Doperwt_rijserwt_peulen_Pisum_sativum.jpg"
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Peas_in_pods_-_Studio.jpg"
 },
 {
 "id": "mixed-vegetables",
@@ -3549,20 +3540,20 @@
 "peach",
 "nectarine"
 ],
-"by": "File:Illustration Prunus persica0.jpg : PLEASE COMPLETE AUTHOR INFORMATION deriv",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Illustration_Prunus_persica_clean_no_descr.jpg"
+"by": "Fir0002",
+"lic": "GFDL 1.2",
+"licUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+"page": "https://commons.wikimedia.org/wiki/File:White_peach_and_cross_section_edit.jpg"
 },
 {
 "id": "peanut",
 "words": [
 "peanut"
 ],
-"by": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Arachis_hypogaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-163.jpg"
+"by": "Sanjay Acharya",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Roasted_Peanuts_with_shell.jpg"
 },
 {
 "id": "peanut-butter",
@@ -3602,20 +3593,20 @@
 "words": [
 "pecan"
 ],
-"by": "Bruce Marlin",
-"lic": "CC BY 3.0",
-"licUrl": "https://creativecommons.org/licenses/by/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Carya_illinoinensis.jpg"
+"by": "Scott Bauer",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Pecans.jpg"
 },
 {
 "id": "pepperoni",
 "words": [
 "pepperoni"
 ],
-"by": "Jonathan Cutrer from San Angelo, United States",
-"lic": "CC BY 2.0",
-"licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Pepperoni_Pizza_(29204589095).jpg"
+"by": "André Karwath aka Aka",
+"lic": "CC BY-SA 2.5",
+"licUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+"page": "https://commons.wikimedia.org/wiki/File:Salami_aka.jpg"
 },
 {
 "id": "pesto",
@@ -3645,10 +3636,10 @@
 "relish",
 "pickled cucumber"
 ],
-"by": "Renee Comet (photographer)",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Pickle.jpg"
+"by": "Dvortygirl",
+"lic": "CC BY-SA 3.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Bread_and_butter_pickles.jpg"
 },
 {
 "id": "pie",
@@ -3739,10 +3730,10 @@
 "*sausage pizza",
 "*meat lovers pizza"
 ],
-"by": "igorovsyannykov",
-"lic": "CC0",
-"licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"
+"by": "Jonathan Cutrer from San Angelo, United States",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pepperoni_Pizza_(29204589095).jpg"
 },
 {
 "id": "plantain",
@@ -3750,10 +3741,10 @@
 "plantain",
 "tostone"
 ],
-"by": "J & E",
-"lic": "CC BY 2.0",
-"licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Mega_racimos_de_guineos.jpg"
+"by": "No machine-readable author provided. Dozenist assumed (based on copyright claims",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:Fryingplantains10-28-06b.jpg"
 },
 {
 "id": "plum",
@@ -3780,10 +3771,10 @@
 "words": [
 "*popcorn"
 ],
-"by": "Bill Ebbesen",
+"by": "HeatherLion at English Wikipedia",
 "lic": "CC BY-SA 3.0",
 "licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Popcorn_-_Studio_-_2011.jpg"
+"page": "https://commons.wikimedia.org/wiki/File:Popcorn_up_close_salted_and_air_popped.jpg"
 },
 {
 "id": "pork",
@@ -3872,10 +3863,10 @@
 "roast potato",
 "red skin potato"
 ],
-"by": "Scott Bauer, USDA ARS",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Patates.jpg"
+"by": "Luca Hammer from Paderborn, Germany",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Potato_wedges_at_Mensa_Paderborn_(11956794164).jpg"
 },
 {
 "id": "potato-salad",
@@ -4016,10 +4007,10 @@
 "words": [
 "quinoa"
 ],
-"by": "User:MarkusHagenlocher",
+"by": "Vi..Cult...",
 "lic": "CC BY-SA 3.0",
 "licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"page": "https://commons.wikimedia.org/wiki/File:Reismelde.jpg"
+"page": "https://commons.wikimedia.org/wiki/File:Quinoa_cuit.JPG"
 },
 {
 "id": "radish",
@@ -4164,10 +4155,10 @@
 "*rice krispie treat",
 "*crispy treat"
 ],
-"by": "Unknown author Unknown author",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Ricekrispiestreats_brand_logo.png"
+"by": "ImGz",
+"lic": "CC BY-SA 3.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:RKTsquares.jpg"
 },
 {
 "id": "salad",
@@ -4258,10 +4249,10 @@
 "italian creamy",
 "ff italian"
 ],
-"by": "GrammarFascist",
-"lic": "CC BY-SA 4.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Vinaigrette_dressing_with_a_chopped_salad.jpg"
+"by": "jules",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Salad_Dressing-2_(23044326320).jpg"
 },
 {
 "id": "salami",
@@ -4423,10 +4414,10 @@
 "herring",
 "mackerel"
 ],
-"by": "TANAKA Juuyoh (田中十洋)",
-"lic": "CC BY 2.0",
-"licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Sardines_-_%E9%B0%AF(%E3%81%84%E3%82%8F%E3%81%97).jpg"
+"by": "Rl",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:2006_sardines_can_open.jpg"
 },
 {
 "id": "sausage",
@@ -4464,10 +4455,10 @@
 "words": [
 "scallop"
 ],
-"by": "Rachael Norris and Marina Freudzon / Mayscallop at en.wikipedia",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Argopecten_irradians.jpg"
+"by": "SoHome Jacaranda Lilau",
+"lic": "CC BY-SA 3.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Large_scallops.jpg"
 },
 {
 "id": "scone",
@@ -4670,17 +4661,16 @@
 "words": [
 "spinach"
 ],
-"by": "Rasbak",
-"lic": "CC BY-SA 3.0",
-"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-"page": "https://commons.wikimedia.org/wiki/File:Spinacia_oleracea_Spinazie_bloeiend.jpg"
+"by": "Nillerdk",
+"lic": "CC BY 3.0",
+"licUrl": "https://creativecommons.org/licenses/by/3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Spinach_leaves.jpg"
 },
 {
 "id": "spinach-dip",
 "words": [
 "*spinach dip",
-"*dip",
-"*creamed spinach"
+"*dip"
 ],
 "by": "Janine from Mililani, Hawaii, United States",
 "lic": "CC BY 2.0",
@@ -4695,10 +4685,10 @@
 "*powerade",
 "*electrolyte"
 ],
-"by": "Gatorade",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Gatorade_logo.svg"
+"by": "SecretName101",
+"lic": "CC BY-SA 4.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Gatorade_185838.jpg"
 },
 {
 "id": "steak",
@@ -4889,10 +4879,10 @@
 "baked fish",
 "tilapia fillet"
 ],
-"by": "Brücke-Osteuropa",
-"lic": "CC0",
-"licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-"page": "https://commons.wikimedia.org/wiki/File:Pangasius_meat.jpg"
+"by": "Parkerman & Christie from San Diego, USA",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pan-fried_Red_Snapper_Fillet.jpg"
 },
 {
 "id": "tiramisu",
@@ -5024,10 +5014,10 @@
 "words": [
 "tuna"
 ],
-"by": "NOAA",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Tuna_assortment.png"
+"by": "No machine-readable author provided. Chensiyuan assumed (based on copyright clai",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:Tuna_steak.JPG"
 },
 {
 "id": "tuna-sandwich",
@@ -5094,20 +5084,20 @@
 "*seltzer",
 "coconut water"
 ],
-"by": "Josh Estey/AusAID",
-"lic": "CC BY 2.0",
-"licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Clean_water_for_a_village_in_West_Lombok_(10686572086).jpg"
+"by": "Photo taken by de:Benutzer:Alex Anlicker using a Nikon Coolpix 950.",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:Drinking_water.jpg"
 },
 {
 "id": "watermelon",
 "words": [
 "watermelon"
 ],
-"by": "Fred Hsu ( Wikipedia:User:Fred Hsu on en.wikipedia )",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Taiwan_2009_Tainan_City_Organic_Farm_Watermelon_FRD_7962.jpg"
+"by": "Prathyush Thomas",
+"lic": "GFDL 1.2",
+"licUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+"page": "https://commons.wikimedia.org/wiki/File:Watermelon_cubes_BNC.jpg"
 },
 {
 "id": "wine",
@@ -5368,10 +5358,10 @@
 "words": [
 "bamboo shoot"
 ],
-"by": "Haragayato",
-"lic": "CC BY-SA 2.5",
-"licUrl": "https://creativecommons.org/licenses/by-sa/2.5",
-"page": "https://commons.wikimedia.org/wiki/File:Bamboo_sprout2.JPG"
+"by": "Pdeitiker at English Wikipedia",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Boldhamii_Shoots_Sliced.PNG"
 },
 {
 "id": "water-chestnuts",
@@ -5379,30 +5369,30 @@
 "*water chestnut",
 "*waterchestnut"
 ],
-"by": "Francisco Manuel Blanco (O.S.A.)",
+"by": "Unknown",
 "lic": "Public domain",
 "licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Eleocharis_dulcis_Blanco1.15.jpg"
+"page": "https://commons.wikimedia.org/wiki/File:Wasserkastanien.jpg"
 },
 {
 "id": "fennel",
 "words": [
 "fennel"
 ],
-"by": "Alvesgaspar",
-"lic": "CC BY-SA 3.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Foeniculum_July_2011-1a.jpg"
+"by": "Arnaud 25",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Fenouil.jpg"
 },
 {
 "id": "parsnip",
 "words": [
 "parsnip"
 ],
-"by": "Didier Descouens",
+"by": "Natthager",
 "lic": "CC BY-SA 4.0",
 "licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Pastinaca_sativa_MHNT.BOT.2004.0.jpg"
+"page": "https://commons.wikimedia.org/wiki/File:PastinacaSativa_Mosbo6.jpg"
 },
 {
 "id": "rutabaga",
@@ -5420,10 +5410,10 @@
 "cassava",
 "yuca"
 ],
-"by": "Franz Eugen Köhler, Köhlers Medizinal-Pflanzen",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Manihot_esculenta_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-090.jpg"
+"by": "Taken by J. Stolfi, 2005",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:PeeledCassava.jpg"
 },
 {
 "id": "persimmon",
@@ -5450,10 +5440,10 @@
 "words": [
 "taro"
 ],
-"by": "amantedarmanin",
-"lic": "CC BY 4.0",
-"licUrl": "https://creativecommons.org/licenses/by/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Colocasia_esculenta_-_amantedarmanin_-_32648831.jpeg"
+"by": "Tim Evanson",
+"lic": "CC BY-SA 2.0",
+"licUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Taro_root_and_crossection_of_taro_root.jpg"
 },
 {
 "id": "starfruit",
@@ -5472,10 +5462,10 @@
 "words": [
 "caper"
 ],
-"by": "Otto Wilhelm Thomé (1840-1925)",
-"lic": "Public domain",
-"licUrl": "",
-"page": "https://commons.wikimedia.org/wiki/File:Illustration_Capparis_spinosa0.jpg"
+"by": "Whitebox at en.wikipedia",
+"lic": "CC BY-SA 3.0",
+"licUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"page": "https://commons.wikimedia.org/wiki/File:Capers_jar.jpg"
 },
 {
 "id": "baklava",
@@ -5493,10 +5483,10 @@
 "brazilnut",
 "brazil nut"
 ],
-"by": "Lior Golgher (upper left photo and upper middle photo), U.S. Department of Agric",
-"lic": "CC BY-SA 4.0",
-"licUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Bertholletia_excelsa_compose.jpg"
+"by": "nick fullerton from 'Vallejo, USA",
+"lic": "CC BY 2.0",
+"licUrl": "https://creativecommons.org/licenses/by/2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Bowl_of_Brazil_nuts..jpg"
 },
 {
 "id": "pine-nuts",
@@ -5649,10 +5639,10 @@
 "balsam pear",
 "bitter melon"
 ],
-"by": "amantedarmanin",
-"lic": "CC BY 4.0",
-"licUrl": "https://creativecommons.org/licenses/by/4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Momordica_charantia_charantia_-_amantedarmanin_-_133139850.jpeg"
+"by": "User Gsd97jks on en.wikipedia",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Bittermelonfruit.jpg"
 },
 {
 "id": "lemongrass",
@@ -5660,10 +5650,31 @@
 "lemon grass",
 "lemongrass"
 ],
-"by": "Unknown",
+"by": "No machine-readable author provided. Malcolm Morley~commonswiki assumed (based o",
+"lic": "Public domain",
+"licUrl": "",
+"page": "https://commons.wikimedia.org/wiki/File:Prepared_lemon_grass.JPG"
+},
+{
+"id": "salad-spinach",
+"words": [
+"*spinach salad"
+],
+"by": "Valereee",
+"lic": "CC0",
+"licUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+"page": "https://commons.wikimedia.org/wiki/File:Classic_spinach_salad.jpg"
+},
+{
+"id": "spinach-creamed",
+"words": [
+"*creamed spinach",
+"*spinach creamed"
+],
+"by": "Arnold Gatilao",
 "lic": "CC BY 2.0",
 "licUrl": "https://creativecommons.org/licenses/by/2.0",
-"page": "https://commons.wikimedia.org/wiki/File:YosriNov04Pokok_Serai.JPG"
+"page": "https://commons.wikimedia.org/wiki/File:Creamed_Spinach_with_Nueske%27s_Bacon.jpg"
 }
 ]
 }
