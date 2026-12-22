@@ -106,7 +106,7 @@ cheesesteak | Cheesesteak | *cheesesteak; *cheese steak; *philly
 veggie-burger | Veggie burger | *veggie burger; *black bean burger; *veggie patty; *vegetarian burger; *garden burger; *beyond burger; *impossible burger; *bean chipotle burger
 cherry | Cherry | cherry; cherries
 chestnut | File:Chestnuts roasted.jpg | chestnut
-chia | File:Chia seed2.jpg | chia; chia seed; flaxseed; flax seed
+chia | File:Semillas de Chía.jpg | chia; chia seed; flaxseed; flax seed
 chicken | Roast chicken | chicken; rotisserie chicken; roast chicken; chicken leg; cornish game hen; chicken light meat; chicken dark meat; *chicken or turkey cake
 chicken-breast | File:Rosemary chicken.jpg | chicken breast; grilled chicken; chicken fillet
 chicken-thigh | Barbecue chicken | chicken thigh; chicken drumstick; barbecue chicken; bbq chicken
@@ -237,7 +237,7 @@ kiwi | File:Kiwifruit cross section.jpg | kiwi; kiwifruit
 lamb | Lamb and mutton | lamb; mutton; goat
 lasagna | Lasagna | *lasagna; *manicotti; *baked ziti
 leek | File:Leek on white background - 0947.jpg | leek
-lemon | File:P2101990,lemon.jpg | lemon
+lemon | File:Meyer Lemon.jpg | lemon
 lemonade | Lemonade | *lemonade; *limeade
 lentil | Lentil | lentil; dal; split pea; daal
 lentil-soup | Lentil soup | *lentil soup; *bean soup; *split pea soup; *pea soup; *black bean soup
@@ -452,7 +452,7 @@ chocolate-chips | Chocolate chip | *chocolate chip
 bamboo-shoots | File:Boldhamii Shoots Sliced.PNG | bamboo shoot
 water-chestnuts | File:Wasserkastanien.jpg | *water chestnut; *waterchestnut
 fennel | File:Fenouil.jpg | fennel
-parsnip | File:PastinacaSativa Mosbo6.jpg | parsnip
+parsnip | File:Parsnip with honey and mustard.JPG | parsnip
 rutabaga | Rutabaga | rutabaga
 cassava | File:PeeledCassava.jpg | cassava; yuca
 persimmon | Persimmon | persimmon
