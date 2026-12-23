@@ -10,7 +10,7 @@ let ms = null, reqSeq = 0;      // { items, mult, when, meal, w, msg, src, text,
 let cur = null;     // the item sheet's draft { it, d, mode, edit }
 const wtU = () => (profile && profile.units === 'metric') ? 'g' : 'oz';
 const fmt = v => String(+(+v).toFixed(2));
-const plural = (u, n) => (n === 1 || /s$|^(oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
+const plural = (u, n) => (n === 1 || /s$|^(oz|fl oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* picture slot (spec 8c): the food's photo by name, or the placeholder (js/foodpics.js) */
 const pic = (big, it) => FoodPics.html(it, big ? 'mi-big' : '');
@@ -179,8 +179,12 @@ document.querySelectorAll('input[name=msMeal]').forEach(r => r.onchange = () => 
 
 /* ===== 2. Item sheet ===== */
 const draftOf = it => ({ ...it, per: { ...it.per }, units: (it.units || []).map(u => ({ ...u })), alts: it.alts.map(a => ({ ...a })), item: it });
+/* an amount given as a weight ("4 oz") opens on the weight unit */
+const byWeight = d => Portion.isWeight(d.unit) && d.g > 0;
+const modeOf = d => byWeight(d) ? 'wt' : 'nat';
 function openItem(it, d){
-  cur = { d: d || draftOf(it), mode: 'nat', edit: false };
+  const draft = d || draftOf(it);
+  cur = { d: draft, mode: modeOf(draft), edit: false };
   drawItem(); if (!miD.open) miD.showModal();
   requestAnimationFrame(() => setRuler(true));
 }
@@ -218,7 +222,7 @@ function drawItem(){
   drawIng();
   $('#miStar').classList.toggle('on', isFavD());
   const seg = $('#miUnits'); seg.innerHTML = '';
-  const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).slice().sort((a, b) => (b.u === d.unit) - (a.u === d.unit)).slice(0, 3);
+  const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).filter(x => !(x.g > 0 && Portion.isWeight(x.u))).sort((a, b) => (b.u === d.unit) - (a.u === d.unit)).slice(0, 3);
   const opts = nats.map(x => ['nat:' + x.u, cap(plural(x.u, 2)), x]); if (d.g > 0) opts.push(['wt', wtU() === 'g' ? 'Grams' : 'Ounces']);
   const curV = cur.mode === 'nat' ? 'nat:' + d.unit : cur.mode;
   opts.forEach(([v, t, x]) => {
@@ -240,7 +244,10 @@ function drawAmt(){
   const r = cur.mode === 'nat' ? 100 : wtU() === 'g' ? 1 : 10;
   $('#miVal').textContent = fmt(Math.round(v * r) / r);
   $('#miUnit').textContent = cur.mode === 'nat' ? plural(d.unit, +fmt(v)) : wtU();
-  $('#miEq').textContent = d.g > 0 ? '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${fmt(Math.round(d.qty * 100) / 100)} ${plural(d.unit, d.qty)}`) : '';
+  /* the same amount in the other unit; never the unit already shown above it */
+  const other = cur.mode === 'wt' && d.unit === wtU() ? (d.units || []).find(x => x.g > 0 && !Portion.isWeight(x.u)) : { u: d.unit, g: d.g };
+  const otherQty = other && d.g > 0 ? Math.round(d.qty * d.g / other.g * 100) / 100 : 0;
+  $('#miEq').textContent = !otherQty ? '' : '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${fmt(otherQty)} ${plural(other.u, otherQty)}`);
   drawNums();
 }
 function setAmt(v){
@@ -312,7 +319,7 @@ function openEdit(id, pending, after, k){
   const src = e.src === 'usda' ? 'usda' : e.src === 'off' ? 'off' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : e.est ? 'ai' : 'other';
   const it = { e, name: e.name, unit, g, qty, q0: qty, per, units, alts: [], own: false, swapped: false, src, fid: e.fid, cat: e.cat, favId: e.favId };
   const at = new Date(e.at || (e.id > 1e12 ? e.id : Date.now()));
-  cur = { d: { ...draftOf(it), item: null }, mode: 'nat', logged: { e, k: k || dayKey(), pending: pending || null, after: after || null, ing: comp ? e.ing.map(x => ({ ...x })) : null,
+  cur = { d: { ...draftOf(it), item: null }, mode: modeOf(it), logged: { e, k: k || dayKey(), pending: pending || null, after: after || null, ing: comp ? e.ing.map(x => ({ ...x })) : null,
     auto: comp && !e.ownName && !e.composed && e.src !== 'recipe' && (!!e.autoName || e.name === ingName(e.ing.map(g => g.name))) } };
   const loc = new Date(at.getTime() - at.getTimezoneOffset() * 60000).toISOString();
   $('#miDate').value = loc.slice(0, 10); $('#miTime').value = loc.slice(11, 16);
@@ -468,8 +475,11 @@ function drawAdjust(){
 }
 function pick(a){
   const d = ad.d, old = { name: d.name, unit: d.unit, g: d.g, qty: d.qty, kcal: Math.round(val(d, 'kcal')), p: +val(d, 'p').toFixed(1), c: +val(d, 'c').toFixed(1), f: +val(d, 'f').toFixed(1), src: d.src, fid: d.fid, cat: d.cat, units: d.units };
-  const q = a.qty > 0 ? a.qty : 1, units = a.units && a.units.length ? a.units : (a.g > 0 ? [{ u: a.unit, g: a.g }] : []);
-  const same = units.find(x => x.u === d.unit);
+  const q = a.qty > 0 ? a.qty : 1;
+  let units = a.units && a.units.length ? a.units : (a.g > 0 ? [{ u: a.unit, g: a.g }] : []);
+  let same = units.find(x => x.u === d.unit);
+  const sameG = !same && a.g > 0 ? Portion.unitGrams(units, d.unit) : 0;   // spoons, cups and weights carry over to any food
+  if (sameG > 0){ same = { u: d.unit, g: sameG }; units = [same, ...units]; }
   let qty = q, unit = a.unit, g = a.g;
   if (same && same.g > 0){ unit = same.u; g = same.g; qty = d.qty; }                                  // keep the amount when the unit exists
   else if (d.g > 0 && a.g > 0 && a.src === 'usda'){ qty = +(d.qty * d.g / a.g).toFixed(2) || q; }     // otherwise keep the weight
@@ -480,7 +490,7 @@ function pick(a){
   if (a.src === 'usda'){ d.e.src = 'usda'; d.e.fid = a.fid; d.e.cat = a.cat; delete d.e.est; } else { delete d.e.src; delete d.e.fid; d.e.est = a.src === 'ai'; }
   d.alts = [old, ...d.alts.filter(x => x.name !== a.name)].slice(0, 8);
   maD.close();
-  if (ad.from === 'item' && cur && miD.open){ cur.d = d; cur.mode = 'nat'; drawItem(); setRuler(true); }
+  if (ad.from === 'item' && cur && miD.open){ cur.d = d; cur.mode = modeOf(d); drawItem(); setRuler(true); }
   else openItem(d.item, d);
 }
 $('#maBack').onclick = () => maD.close();
