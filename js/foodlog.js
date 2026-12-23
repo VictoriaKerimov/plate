@@ -4,7 +4,7 @@ const OPEN_KEY = 'plate.mealOpen';
 function mealOpenState(){
   const s = store.get(OPEN_KEY, null);
   if (s && typeof s === 'object') return s;
-  return Object.fromEntries(MEALS.map(m => [m, m === mealFor(new Date())]));   // default: only the meal for now
+  return Object.fromEntries(MEALS.map(m => [m, m === mealForFoods([])]));   // default: only the meal for now
 }
 /* box: element to fill. entries: that day's foods. k: day key, used for editing and deleting. */
 /* Which dropdown a food goes in, without changing the stored value (e.g. "dessert" shows under Snack). */

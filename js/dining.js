@@ -58,8 +58,7 @@ function show(v){
 }
 $('#dhBack').onclick = () => { if (view === 'halls' || (view === 'favs' && back === 'close')) dlg.close(); else if (view === 'favs') { show(back); if (back === 'hall') drawHall(); } else show('halls'); };
 $('#dhStar').onclick = () => {
-  back = view; const ml = mealFor(new Date());
-  document.querySelectorAll('input[name=dfMeal]').forEach(r => r.checked = r.value === ml);
+  back = view; resetChips('dfMeal'); suggestChip('dfMeal', mealForFoods([]));
   drawFavs(); show('favs');
 };
 
@@ -168,8 +167,7 @@ function openServing(m, h){
   $('#svPer').textContent = `1 serving is ${m.serving || '1 serving'} · ${Math.round(num(m.cal))} kcal · ${short(h)}`;
   $('#svMine').hidden = !m.mine;
   $('#svSave').checked = !!saved;
-  const ml = mealFor(new Date());
-  document.querySelectorAll('input[name=svMeal]').forEach(r => r.checked = r.value === ml);
+  resetChips('svMeal');
   drawServing(); $('#svDlg').showModal();
 }
 const basePart = () => sv.parts.find(x => x.base);
@@ -188,6 +186,7 @@ function drawServing(){
   $('#svSaveRow').hidden = !dish || (!changed && !sv.fromSaved);
   $('#svToRecipe').hidden = !dish || !changed;
   $('#svLog').disabled = !onParts().length;
+  if (sv.mode !== 'build') suggestChip('svMeal', mealForFoods([svEntry('')]));
   if (sv.mode === 'build') $('#svRName').placeholder = ingName(onParts().map(x => x.name)) || 'Pick foods below';
   $('#svRSave').disabled = !onParts().length;
   dlgSv.querySelector('.sv-step').hidden = !bp;
@@ -226,22 +225,23 @@ function composedEntry(meal){
   const nm = sv.mode === 'dish' || sv.mode === 'recipe' ? String(sv.m.name) : ingName(onParts().map(x => x.name));
   return { id: Date.now(), name: nm.slice(0, 80), ...t, kcal: Math.round(t.kcal), ing, meal, hall: sv.h, src: sv.m.mine ? 'mine' : 'menu', composed: sv.mode === 'dish', ...(sv.mode === 'dish' || sv.mode === 'recipe' ? { ownName: true } : { autoName: true }) };
 }
+const svEntry = meal => sv.mode === 'dish' && plain() ? entryFrom(sv.m, sv.h, num(basePart().amt), meal) : composedEntry(meal);
 $('#svLog').onclick = () => {
-  const meal = (document.querySelector('input[name=svMeal]:checked') || {}).value || mealFor(new Date());
+  const meal = suggestChip('svMeal', mealForFoods([svEntry('')]));
   if (sv.mode === 'dish'){
     const all = dishMine(), k = mineKey(sv.h, sv.m);
     if (!$('#svSaveRow').hidden && $('#svSave').checked){ all[k] = sv.parts; store.set('plate.dishMine', all); }
     else if (all[k] && !$('#svSave').checked){ delete all[k]; store.set('plate.dishMine', all); }
   }
-  const e = sv.mode === 'dish' && plain() ? entryFrom(sv.m, sv.h, num(basePart().amt), meal) : composedEntry(meal);
+  const e = svEntry(meal);
   if (sv.mode === 'recipe'){ e.src = 'recipe'; e.recipeId = sv.rid; }   // recipes skip the AI sanity check
   $('#svDlg').close(); logOne(e);
 };
 
 /* ---- Add ingredient: the shared full-height picker (js/ingredients.js) ---- */
 $('#svAddIng').onclick = () => {
-  const ml = (document.querySelector('input[name=svMeal]:checked') || {}).value;
-  openIngPicker({ hall: sv.h, meal: ml === 'Snack' ? openMeal() : ml, onPick: i => { sv.parts.push(partOf(i, 1)); drawServing(); } });
+  const ml = chipPicked.svMeal;   // a tapped meal chooses the menu, otherwise the one being served now
+  openIngPicker({ hall: sv.h, meal: !ml || ml === 'Snack' ? openMeal() : ml, onPick: i => { sv.parts.push(partOf(i, 1)); drawServing(); } });
 };
 
 /* ---- My recipes: built from any of a hall's foods, saved on the device (plate.recipes) ----
@@ -254,7 +254,7 @@ function openRecipe(r){
   sv = { mode: 'recipe', rid: r.id, m: { name: r.name }, h: hall || r.hall, parts: JSON.parse(JSON.stringify(r.parts)) };
   $('#svName').textContent = r.name;
   $('#svPer').textContent = `Your recipe · ${r.all ? 'All halls' : short(r.hall)}`;
-  const ml = mealFor(new Date()); document.querySelectorAll('input[name=svMeal]').forEach(x => x.checked = x.value === ml);
+  resetChips('svMeal');
   showMode(); drawServing(); if (!dlgSv.open) dlgSv.showModal();
 }
 /* The builder: a name, foods from this hall with amounts and live totals, "Show in all halls", Save. */
@@ -340,7 +340,6 @@ function toast(t){
 /* ---- Favorites: dining hall stars plus the app's existing favourites ---- */
 function drawFavs(){
   const box = $('#dhFavList'); box.innerHTML = '';
-  const ml = mealFor(new Date());
   if (!favs.length){ box.append(el('p', 'dh-empty', 'No favorites yet. Tap the star next to a food to save it here.')); return; }
   const card = el('div', 'dh-card');
   favs.slice().reverse().forEach(f => {
@@ -350,7 +349,7 @@ function drawFavs(){
     const kc = el('span', 'dh-kc', `${Math.round(num(f.kcal))}`); kc.append(el('small', '', ' kcal'));
     const star = starBtn(true, `Remove ${f.name} from favorites`, () => { favs = favs.filter(x => x.id !== f.id); saveFavs(); if (typeof renderFavs === 'function') renderFavs(); drawFavs(); });
     const go = () => {
-      const meal = (document.querySelector('input[name=dfMeal]:checked') || {}).value || ml;
+      const meal = chipPicked.dfMeal || mealForFoods([f]);   // each favorite gets its own suggestion until a chip is tapped
       const copy = JSON.parse(JSON.stringify(f)); delete copy.menuKey; delete copy.mine;
       Object.assign(copy, { id: Date.now(), meal, hall: f.hall || '', favId: f.id });
       if (f.menuKey && f.hall && !f.mine) copy.src = 'menu';
@@ -372,8 +371,7 @@ window.openDining = openDining;
 function openFavorites(){
   if (activeDay && activeDay > dayKey()) selectDay(dayKey());
   $('#dhToast').hidden = true; back = 'close';
-  const ml = mealFor(new Date());
-  document.querySelectorAll('input[name=dfMeal]').forEach(r => r.checked = r.value === ml);
+  resetChips('dfMeal'); suggestChip('dfMeal', mealForFoods([]));
   drawFavs(); show('favs'); dlg.showModal();
 }
 window.openFavorites = openFavorites;
