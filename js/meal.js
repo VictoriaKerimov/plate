@@ -133,7 +133,7 @@ $('#msLog').onclick = () => { if (ms && !ms.loading && ms.items.length) logMeal(
 msD.addEventListener('close', () => { $('#msTrash').classList.remove('confirm'); if (ms) ms.dismissed = true; });
 
 function logMeal(){
-  const meal = ms.meal || mealFor(ms.when), k = dayKey(ms.when), t = Date.now();
+  const meal = mealNow(), k = dayKey(ms.when), t = Date.now();
   const made = ms.items.map((it, i) => {
     const e = { ...it.e }; delete e.ai;
     const amt = it.qty * ms.mult, f = amt / (it.q0 || 1);
@@ -159,7 +159,9 @@ function logMeal(){
 function closeAll(){ ms = null; [maD, miD, tD, msD].forEach(d => { if (d.open) d.close(); }); if (window.closeCapture) closeCapture(); }
 
 /* time sheet: Date and Time boxes, meal chips following the time until one is picked */
-function setMealChips(){ const m = ms.meal || mealFor(ms.when); document.querySelectorAll('input[name=msMeal]').forEach(r => r.checked = r.value === m); }
+/* the meal the person picked, or the one these foods and this time suggest */
+const mealNow = () => ms.meal || mealForFoods(ms.items.map(it => ({ name: it.name, cat: it.src === 'usda' ? it.cat : '', kind: it.swapped ? '' : it.e.kind, ing: it.swapped ? null : it.e.ing, autoName: it.e.autoName, hall: it.e.hall, kcal: val(it, 'kcal') * ms.mult })), ms.when);
+function setMealChips(){ const m = mealNow(); document.querySelectorAll('input[name=msMeal]').forEach(r => r.checked = r.value === m); }
 $('#msWhen').onclick = () => {
   if (!ms) return;
   const d = ms.when, loc = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString();

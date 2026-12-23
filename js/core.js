@@ -22,7 +22,8 @@ const aiKey = () => !profile ? '' : ((aiProv() === 'gemini' ? profile.keyG : pro
 const aiModel = () => !profile ? DEF_MODEL.gemini : ((aiProv() === 'gemini' ? profile.modelG : profile.modelA) || DEF_MODEL[aiProv()]);
 
 const pad = n => String(n).padStart(2, '0');
-/* Default meal for a time: before 10:30 breakfast, until 3 PM lunch, until 9 PM dinner, otherwise snack. Only a default. */
+/* Which dining hall menu is being served at a time (before 10:30 breakfast, until 3 PM lunch, until 9 PM dinner, otherwise
+   all day). The meal a food is logged under comes from suggestMeal (js/mealtype.js) instead. */
 function mealFor(d){ const m = d.getHours() * 60 + d.getMinutes(); return m < 630 ? 'Breakfast' : m < 900 ? 'Lunch' : m < 1260 ? 'Dinner' : 'Snack'; }
 /* Older foods without a meal type get one from the time they were logged (ids are timestamps).
    Only fills a missing field; nothing else is changed. */
@@ -41,6 +42,24 @@ let activeDay = null;
 const isViewingToday = () => !activeDay || activeDay === dayKey();
 const today = () => (days[activeDay || dayKey()] ||= { entries: [], water: 0, adds: [] });
 const saveDays = () => store.set('plate.days', days);
+/* The meal for foods about to be logged, from the time, the foods and what was eaten earlier that day. */
+const mealForFoods = (foods, when = new Date()) => suggestMeal(foods, when, (days[dayKey(when)] || {}).entries);
+/* Meal chips (radios sharing a name) follow the suggestion until the person taps one. */
+const chipPicked = {};
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('.mealseg input[type=radio]')) chipPicked[e.target.name] = e.target.value; });
+const resetChips = name => { delete chipPicked[name]; };
+function suggestChip(name, meal){
+  const m = chipPicked[name] || meal;
+  document.querySelectorAll(`input[name=${name}]`).forEach(r => { r.checked = r.value === m; });
+  return m;
+}
+/* Once per phone (and after importing an older backup): sort foods the old clock-only rule placed. Old meals are kept in plate.mealSort. */
+(function resortOldFoods(){
+  if (store.get('plate.mealSort', null)) return;
+  const was = resortDays(days);
+  if (Object.keys(was).length) saveDays();
+  store.set('plate.mealSort', { v: 1, was });
+})();
 /* Cartoon icon set (spec 2c): every UI icon comes from img/icons/sprite.svg. */
 const ico = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-${n}"/></svg>`;
 const num = v => Number.isFinite(+v) ? +v : 0;

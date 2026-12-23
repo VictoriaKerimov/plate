@@ -106,7 +106,8 @@ window.stationsSection = (h, q) => {
 const dlg = $('#stDlg');
 let cur = null;   // { h, id, st, edit, rows (own items, per unit, for the editor), main, own, added, sides, name, typed }
 const ownPart = i => ({ name: i.name, serving: `1 ${i.unit || 'serving'}`, key: 'own|' + i.name, amt: num(i.qty) || 1, on: false, per: { cal: num(i.kcal), p: num(i.p), c: num(i.c), f: num(i.f), fiber: 0, sugar: 0, sodium: 0 } });
-const chosenMeal = () => (document.querySelector('input[name=stMeal]:checked') || {}).value || mealFor(new Date());
+/* the menu to fill from: a tapped meal chip, otherwise the one being served now */
+const chosenMeal = () => chipPicked.stMeal || mealFor(new Date());
 async function refill(){
   const id = cur.id, m = await loadMenu(cur.h);
   if (!cur || cur.id !== id) return;
@@ -121,8 +122,7 @@ async function openStation(h, id, edit, fresh){
   const st = fresh || stationsOf(h).find(s => s.id === id); if (!st) return;
   id = st.id;
   cur = { h, id, st: clone(st), edit, rows: (st.ing || []).map(i => ({ ...i })), main: [], sides: [], added: [], own: (st.ing || []).map(ownPart), name: '', typed: false, loaded: false };
-  const ml = mealFor(new Date());
-  document.querySelectorAll('input[name=stMeal]').forEach(r => r.checked = r.value === ml);
+  resetChips('stMeal');
   draw(); dlg.showModal();
   refill();
 }
@@ -133,12 +133,15 @@ const autoName = () => ingName(picked().map(r => r.name)) || cur.st.name;
 function totals(){
   return picked().reduce((t, r) => { const a = num(r.amt); NUTR.forEach(k => { t[k] += num(r.per[k]) * a; }); return t; }, Object.fromEntries(NUTR.map(k => [k, 0])));
 }
+/* what the ticked items would be logged as, for the meal suggestion */
+const suggested = () => mealForFoods(picked().map(r => ({ name: r.name, kcal: num(r.per.cal) * num(r.amt), hall: cur.h })));
 function drawTotals(){
   const t = totals();
   $('#stToRecipe').hidden = !picked().length;   // Save as recipe once the person has built something
   $('#stKcal').innerHTML = `${Math.round(t.cal).toLocaleString()}<small> kcal</small>`;
   $('#stMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
   $('#stLog').disabled = !picked().length;
+  suggestChip('stMeal', suggested());
   const ni = $('#stNameIn'); if (ni && !cur.typed){ ni.value = picked().length ? autoName() : ''; }
 }
 function editRow(r, i){
@@ -222,7 +225,7 @@ $('#stLog').onclick = () => {
   const rows = picked(); if (!rows.length) return;
   const ing = rows.map(r => { const a = num(r.amt), b = parseServing(r.serving), w = b && !b.unit.startsWith('×');
     return { name: r.name, qty: w ? r1(a * b.qty) : r1(a), unit: w ? b.unit : 'serving', kcal: r.per.cal * a, p: r.per.p * a, c: r.per.c * a, f: r.per.f * a, fiber: num(r.per.fiber) * a, sugar: num(r.per.sugar) * a, sodium: num(r.per.sodium) * a }; });
-  const meal = chosenMeal();
+  const meal = suggestChip('stMeal', suggested());
   const t = ingTotals(ing), own = cur.typed && cur.name.trim();
   const e = { id: Date.now(), name: (own || autoName()).slice(0, 80), ...t, kcal: Math.round(t.kcal), meal, hall: cur.h, src: 'station' };
   if (own) e.ownName = true; else e.autoName = true;
