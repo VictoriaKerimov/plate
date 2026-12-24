@@ -66,6 +66,18 @@ function applyFood(e, fd, it){
   e.ai = { ...(e.ai || {}), unit: portion.unit, g: portion.g, qty: portion.qty, units: portion.units, fid: fd.id, cat: fd.cat };
 }
 window.applyFood = applyFood;
+/* A food from the meal planner's pantry: the pantry's numbers for that portion. False when the portion's weight isn't known. */
+function applyPantry(e, food, it){
+  const portion = Pantry.portion(it, food);
+  if (!portion) return false;
+  ['kcal', 'p', 'c', 'f', 'fiber', 'sodium'].forEach(k => { e[k] = portion[k]; });
+  e.sugar = Math.min(num(e.sugar), e.c);   // the pantry has no sugar number, so the AI's stays
+  Object.assign(e, { name: food.name, src: 'pantry', simple: true });
+  delete e.est; delete e.ing; delete e.base; delete e.portion;
+  e.ai = { ...(e.ai || {}), unit: portion.unit, g: portion.g, qty: portion.qty, units: portion.units };
+  return true;
+}
+const pantryFoods = () => window.yumApi ? yumApi.pantry() : [];
 
 /* ---------- Menu vs AI estimate ---------- */
 const CMP = { kcalAbs: 150, kcalPct: .4, macAbs: 15, macPct: .5 };  // how far apart counts as "considerable"
@@ -129,9 +141,10 @@ function resolveDiffs(made, diffs){
 async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
   const atHall = !!hall && hall !== 'none';
   const mi = atHall ? await menuItems(meal, hall) : [];
+  const pantry = atHall ? [] : pantryFoods();   // food at a dining hall isn't from home
   const content = [];
   if (img) content.push({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: img.split(',')[1] } });
-  content.push({ type:'text', text: `Meal: ${meal}\nWhat I ate: ${text || '(see photo)'}${atHall ? `\nI ate at the ${hallName(hall)} dining hall at ${schoolName(hall)}.` : ''}${menuContext(mi, hall, meal)}` });
+  content.push({ type:'text', text: `Meal: ${meal}\nWhat I ate: ${text || '(see photo)'}${atHall ? `\nI ate at the ${hallName(hall)} dining hall at ${schoolName(hall)}.` : ''}${menuContext(mi, hall, meal)}${Pantry.context(pantry)}` });
   let out;
   try { const raw = await callAI(SYSTEM, content, 3000); out = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); }
   catch (err) { throw err instanceof SyntaxError ? new Error('Got a confusing reply. Try again.') : err; }
@@ -164,11 +177,17 @@ async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
     }
     return e;
   });
-  /* spec 8c: look each AI food up in the bundled database and use its numbers for that weight when the match is confident */
+  /* the meal planner's pantry comes first: its numbers are from the package the person has at home */
+  const fromPantry = new Set();
+  made.forEach((e, i) => {
+    const it = (out.items || [])[i], food = Pantry.find(it, pantry);
+    if (food && applyPantry(e, food, it)) fromPantry.add(e.id);
+  });
+  /* spec 8c: look each other AI food up in the bundled database and use its numbers for that weight when the match is confident */
   if (window.FoodDB){
     await FoodDB.load().catch(() => null);
     if (FoodDB.ready()) made.forEach((e, i) => {
-      if (menuIds.has(e.id) || (e.ing && e.ing.length > 1)) return;
+      if (menuIds.has(e.id) || fromPantry.has(e.id) || (e.ing && e.ing.length > 1)) return;
       const it = (out.items || [])[i] || {}, fd = FoodDB.match(String(it.terms || ''), String(it.name || e.name));
       if (fd) applyFood(e, fd, it);
     });
