@@ -21,7 +21,7 @@ const amtLine = (unit, g, q, kcal) => {
   const a = `${fmt(q)} ${plural(unit, q)}`, w = g > 0 && !/^(oz|ounces?|g|grams?|lb|lbs)$/i.test(unit) ? weightOf(g, q) : '';
   return `${a}${w && w !== a ? ` (${w})` : ''} · ${Math.round(kcal)} kcal`;
 };
-const srcTag = it => it.src === 'off' ? '' : it.src === 'hall' && it.e && it.e.hall ? ' · ' + shortHall(it.e.hall) : it.src === 'ai' ? ' · est.' : '';
+const srcTag = it => it.src === 'off' ? '' : it.src === 'hall' && it.e && it.e.hall ? ' · ' + shortHall(it.e.hall) : it.src === 'pantry' ? ' · Pantry' : it.src === 'ai' ? ' · est.' : '';
 const shortHall = h => { const n = hallName(h) || ''; const m = n.match(/\(([^)]+)\)/); return m ? m[1] : n; };
 
 function itemOf(e){
@@ -29,7 +29,7 @@ function itemOf(e){
   KS.forEach(k => { per[k] = num(e[k]) / q; });
   const units = a.units && a.units.length ? a.units.map(x => ({ ...x })) : (a.g > 0 ? [{ u: a.unit || 'serving', g: a.g }] : []);
   return { e, name: e.name, unit: a.unit || 'serving', g: a.g || 0, qty: q, q0: q, per, units, alts: a.alts || [], own: false, swapped: false,
-    src: e.src === 'usda' ? 'usda' : e.src === 'off' ? 'off' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
+    src: ['usda', 'off', 'pantry'].includes(e.src) ? e.src : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
 }
 const val = (it, k) => it.per[k] * it.qty;
 const total = k => ms.items.reduce((a, it) => a + val(it, k), 0) * ms.mult;
@@ -140,7 +140,7 @@ function logMeal(){
     e.id = t + i; e.meal = meal; e.at = ms.when.getTime(); e.name = it.name;
     KS.forEach(x => { e[x] = x === 'kcal' ? Math.round(it.per[x] * amt) : Math.round(it.per[x] * amt * 10) / 10; });
     if (it.swapped || it.own){ delete e.ing; delete e.portion; delete e.base; e.simple = true; }
-    if (it.src === 'usda'){ e.src = 'usda'; e.fid = it.fid; e.cat = it.cat; delete e.est; } else { delete e.src; delete e.fid; if (it.src === 'ai') e.est = true; }
+    if (it.src === 'usda'){ e.src = 'usda'; e.fid = it.fid; e.cat = it.cat; delete e.est; } else { delete e.src; delete e.fid; if (it.src === 'pantry'){ e.src = 'pantry'; delete e.est; } else if (it.src === 'ai') e.est = true; }
     if (it.own) delete e.est;
     else if (e.ing && Math.abs(f - 1) > 1e-6) e.ing = e.ing.map(g => { const n = { ...g }; ['qty', 'kcal', 'p', 'c', 'f', 'fiber', 'sugar', 'sodium'].forEach(x => { if (x in n) n[x] = Math.round(num(n[x]) * f * 100) / 100; }); return n; });
     if (!e.ing){ e.base = { qty: 1, unit: it.unit }; e.portion = +amt.toFixed(2); e.simple = true; if (it.g > 0) e.ug = it.g; if (it.units && it.units.length) e.units = it.units.slice(0, 4); }
@@ -235,7 +235,7 @@ function drawItem(){
     l.append(r, s); seg.append(l);
   });
   seg.hidden = opts.length < 2;
-  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : d.src === 'ai' ? 'Estimated' : '';
+  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'pantry' ? 'Your pantry' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : d.src === 'ai' ? 'Estimated' : '';
   $('#miPic').outerHTML = pic(true, d).replace('class="mi-pic', 'id="miPic" class="mi-pic');
   drawNums(); drawAmt();
 }
@@ -316,7 +316,7 @@ function openEdit(id, pending, after, k){
   }
   qty = +qty.toFixed(2) || 1;
   const per = {}; KS.forEach(x => { per[x] = num(e[x]) / qty; });
-  const src = e.src === 'usda' ? 'usda' : e.src === 'off' ? 'off' : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : e.est ? 'ai' : 'other';
+  const src = ['usda', 'off', 'pantry'].includes(e.src) ? e.src : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : e.est ? 'ai' : 'other';
   const it = { e, name: e.name, unit, g, qty, q0: qty, per, units, alts: [], own: false, swapped: false, src, fid: e.fid, cat: e.cat, favId: e.favId };
   const at = new Date(e.at || (e.id > 1e12 ? e.id : Date.now()));
   cur = { d: { ...draftOf(it), item: null }, mode: modeOf(it), logged: { e, k: k || dayKey(), pending: pending || null, after: after || null, ing: comp ? e.ing.map(x => ({ ...x })) : null,
@@ -391,7 +391,7 @@ function saveLogged(){
   }
   if (d.swapped){
     e.hall = d.e.hall || '';
-    if (d.src === 'usda'){ e.src = 'usda'; e.fid = d.fid; e.cat = d.cat; delete e.est; } else { delete e.src; delete e.fid; delete e.cat; if (d.src === 'ai') e.est = true; else delete e.est; }
+    if (d.src === 'usda'){ e.src = 'usda'; e.fid = d.fid; e.cat = d.cat; delete e.est; } else { delete e.src; delete e.fid; delete e.cat; if (d.src === 'pantry') e.src = 'pantry'; if (d.src === 'ai') e.est = true; else delete e.est; }
   }
   if (d.own){ e.own = true; delete e.est; }
   if (d.favId) e.favId = d.favId; else delete e.favId;
@@ -456,7 +456,7 @@ function results(){
 }
 function altRow(a, chosen, onPick){
   const row = document.createElement('div'); row.className = 'ma-row' + (chosen ? ' on' : ''); row.tabIndex = 0; row.setAttribute('role', 'button');
-  const tag = a.src === 'ai' ? ' · estimated' : a.src === 'hall' && a.hall ? ' · ' + hallName(a.hall) : '';
+  const tag = a.src === 'ai' ? ' · estimated' : a.src === 'pantry' ? ' · Pantry' : a.src === 'hall' && a.hall ? ' · ' + hallName(a.hall) : '';
   row.innerHTML = `${pic(false, a)}<div class="ms-info"><b>${esc(a.name)}</b><small>${esc(amtLine(a.unit, a.g, a.qty, a.kcal) + tag)}</small></div><span class="ma-chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>`;
   row.onclick = onPick; row.onkeydown = ev => { if (ev.key === 'Enter') onPick(); };
   return row;
@@ -482,8 +482,8 @@ function pick(a){
   if (sameG > 0){ same = { u: d.unit, g: sameG }; units = [same, ...units]; }
   let qty = q, unit = a.unit, g = a.g;
   if (same && same.g > 0){ unit = same.u; g = same.g; qty = d.qty; }                                  // keep the amount when the unit exists
-  else if (d.g > 0 && a.g > 0 && a.src === 'usda'){ qty = +(d.qty * d.g / a.g).toFixed(2) || q; }     // otherwise keep the weight
-  const perU = { kcal: a.kcal / q, p: a.p / q, c: a.c / q, f: a.f / q, fiber: num(a.fib) / q, sugar: 0, sodium: 0 }, f = (g > 0 && a.g > 0) ? g / a.g : 1;
+  else if (d.g > 0 && a.g > 0 && (a.src === 'usda' || a.src === 'pantry')){ qty = +(d.qty * d.g / a.g).toFixed(2) || q; }     // otherwise keep the weight
+  const perU = { kcal: a.kcal / q, p: a.p / q, c: a.c / q, f: a.f / q, fiber: num(a.fib) / q, sugar: 0, sodium: num(a.sodium) / q }, f = (g > 0 && a.g > 0) ? g / a.g : 1;
   d.per = {}; KS.forEach(k => { d.per[k] = perU[k] * f; });
   Object.assign(d, { name: a.name, unit, g, qty, q0: qty, units, swapped: true, own: false, src: a.src === 'usda' ? 'usda' : a.src || 'ai', fid: a.fid, cat: a.cat });
   d.e = { ...d.e, hall: a.hall || (a.src === 'hall' ? d.e.hall : '') };
@@ -506,9 +506,10 @@ async function aiSearch(q){
   } catch { if (seq !== aSeq || !ad) return; ad.ai = []; }
   ad.aiBusy = false; results();
 }
-/* The dining hall foods already loaded, the foods the user added and the favourites (ahead of generic foods). */
+/* The meal planner's pantry foods, the dining hall foods already loaded, the foods the user added and the favourites (ahead of generic foods). */
 function localFoods(q){
   q = q.toLowerCase(); const out = [], seen = new Set();
+  (window.yumApi ? Pantry.search(q, yumApi.pantry()) : []).map(Pantry.helping).forEach(x => { seen.add(x.name.toLowerCase()); out.push({ ...x, fib: x.fiber, src: 'pantry' }); });
   const add = (name, serving, kcal, p, c, f, src, hall) => {
     const k = String(name).toLowerCase(); if (!k.includes(q) || seen.has(k)) return; seen.add(k);
     const b = typeof parseServing === 'function' ? parseServing(serving || '') : null;

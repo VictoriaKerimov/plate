@@ -1,6 +1,7 @@
 /* ---------- Connected apps: Yum!, the meal planner (spec 16) ----------
    Plate sends the calorie and macro goals, diet, allergies, disliked foods and which planned meals were logged.
-   It reads the meals planned in Yum! and lists today's in the Meals tab, where one tap logs them.
+   It reads the meals planned in Yum! and lists today's in the Meals tab, where one tap logs them, and the pantry's
+   nutrition, used when a pantry food is logged (js/pantry.js).
    Nothing here runs until SYNC_URL (js/config.js) is set and a sync code has been entered. */
 (function(){
 const CONN = 'plate.sync', PLAN = 'plate.yum', ME = 'plate';
@@ -96,6 +97,8 @@ function todaysMeals(){
     return { ...m, logged: i >= 0 };
   });
 }
+/* The meal planner's pantry foods with known nutrition; empty when it isn't connected. */
+const pantry = () => connected() ? Pantry.clean((store.get(PLAN, null) || {}).pantry) : [];
 function logPlanned(m){
   const e = { id: Date.now(), name: String(m.name).slice(0, 80), meal: MEALS.includes(m.slot) ? m.slot : mealFor(new Date()), at: Date.now(), hall: '',
     kcal: Math.round(num(m.kcal)), p: +num(m.p).toFixed(1), c: +num(m.c).toFixed(1), f: +num(m.f).toFixed(1), fiber: +num(m.fiber).toFixed(1), sodium: Math.round(num(m.sodium)),
@@ -128,6 +131,6 @@ addEventListener('visibilitychange', () => { if (document.hidden && timer){ clea
 addEventListener('pageshow', sync);
 addEventListener('online', sync);
 setInterval(() => { if (!document.hidden) sync(); }, PULL_EVERY);
-window.yumApi = { available, connected, code: () => (conn() || {}).code || '', connect, disconnect, status, sync, render: renderPlan };
+window.yumApi = { available, connected, pantry, code: () => (conn() || {}).code || '', connect, disconnect, status, sync, render: renderPlan };
 renderPlan();
 })();

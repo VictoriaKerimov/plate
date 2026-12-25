@@ -140,6 +140,7 @@ async function pickerItems(){
   const meals = ['Breakfast', 'Lunch', 'Dinner'], first = meals.includes(pick.meal) ? pick.meal : null;
   /* everything at the hall for this meal first (station items and sides included), then its other meals */
   [first, ...meals.filter(x => x !== first)].filter(Boolean).forEach(ml => (((m && m.meals) || {})[ml] || []).forEach(i => add(menuItem(i))));
+  (window.yumApi ? yumApi.pantry() : []).map(Pantry.helping).forEach(x => add({ name: x.name, serving: `${x.qty} ${x.unit}`, station: 'Your pantry', cal: x.kcal, p: x.p, c: x.c, f: x.f, fiber: x.fiber, sugar: 0, sodium: x.sodium }));
   (window.myFoods ? myFoods() : []).forEach(i => add({ ...menuItem(i), station: 'Added by you' }));
   (window.recipeFoods ? recipeFoods(pick.hall) : []).forEach(add);
   (typeof favs !== 'undefined' ? favs : []).forEach(f => add({ name: f.name, serving: f.base ? `${+(num(f.base.qty) * (num(f.portion) || 1)).toFixed(2)} ${f.base.unit}` : '1 serving', station: 'Favorite', cal: num(f.kcal), p: num(f.p), c: num(f.c), f: num(f.f), fiber: num(f.fiber), sugar: num(f.sugar), sodium: num(f.sodium) }));
