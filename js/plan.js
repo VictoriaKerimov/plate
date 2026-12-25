@@ -129,7 +129,7 @@ function cheatWords(){
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
-  const base = num(P().calGoal) || 2000, burn = (d.workouts || []).reduce((a, w) => a + num(w.kcal), 0);
+  const base = num(P().calGoal) || 2000, burn = Workouts.burned(d.workouts);
   const fromBurn = workMode() === 'all' ? burn : Math.max(0, burn - base), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
   const cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
   return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };

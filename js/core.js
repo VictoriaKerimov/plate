@@ -116,12 +116,15 @@ function render(){
     const row = document.createElement('div'); row.className = 'entry';
     const info = document.createElement('div');
     const s = document.createElement('strong'); s.textContent = w.name;
-    const m = document.createElement('small'); m.textContent = w.src;
+    const m = document.createElement('small'); m.textContent = Workouts.line(w, d.workouts);
     info.append(s, m);
     const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(w.kcal);
     const del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + w.name);
     del.onclick = () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); };
-    row.append(info, kc, del); wl.append(row);
+    /* A synced workout is deleted in the workout app; here it would only come back. */
+    row.append(info, kc);
+    if (!w.app || !(window.yumApi && yumApi.connected())) row.append(del);
+    wl.append(row);
   });
 
   if (typeof renderMealLog === 'function') renderMealLog($('#foodLog'), d.entries, dayKey());
