@@ -50,7 +50,7 @@ function renderDetail(){
     const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Nothing logged this day.'; box.append(p);
   }
   const t = { kcal:0, p:0, c:0, f:0 }; es.forEach(e => { t.kcal += num(e.kcal); t.p += num(e.p); t.c += num(e.c); t.f += num(e.f); });
-  const burn = ws.reduce((a, w) => a + num(w.kcal), 0);
+  const burn = Workouts.burned(ws);
   const sum = document.createElement('p'); sum.className = 'dsum';
   sum.textContent = [`${Math.round(t.kcal).toLocaleString()} cal eaten`, `P ${Math.round(t.p)}g · C ${Math.round(t.c)}g · F ${Math.round(t.f)}g`, water ? `${water} oz water` : '', burn ? `${Math.round(burn).toLocaleString()} cal burned` : ''].filter(Boolean).join(' · ');
   if (es.length || ws.length || water) box.append(sum);

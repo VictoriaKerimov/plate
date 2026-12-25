@@ -1,6 +1,6 @@
 /* lat/lng are used by "Guess dining hall from location". Leave null to skip a hall.
    Get them from Google Maps: long-press the hall entrance and copy the numbers at the top. */
-const APP_VERSION = '0.58';
+const APP_VERSION = '0.59';
 /* The sync server's address (see server/README.md). Empty: syncing with other apps is off and hidden. */
 const SYNC_URL = 'https://yum-sync.vkerimov.workers.dev';
 const SCHOOLS = {

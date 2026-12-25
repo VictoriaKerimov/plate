@@ -1,7 +1,8 @@
-/* ---------- Connected apps: Yum!, the meal planner (spec 16) ----------
+/* ---------- Connected apps: the Yum! meal planner and the workout app (spec 16) ----------
    Plate sends the calorie and macro goals, diet, allergies, disliked foods and which planned meals were logged.
    It reads the meals planned in Yum! and lists today's in the Meals tab, where one tap logs them, and the pantry's
    nutrition, used when a pantry food is logged (js/pantry.js).
+   From the workout app it reads the finished workouts, which js/workouts.js adds to the days they were done.
    Nothing here runs until SYNC_URL (js/config.js) is set and a sync code has been entered. */
 (function(){
 const CONN = 'plate.sync', PLAN = 'plate.yum', ME = 'plate';
@@ -45,7 +46,14 @@ async function syncOnce(){
   const others = await Sync.pull(SYNC_URL, r, ME);
   if (!connected() || conn().code !== code) return;   // disconnected while waiting
   store.set(PLAN, others.yum || null);
-  store.set(CONN, { code, at: Date.now() });
+  store.set(CONN, { code, at: Date.now(), workouts: !!others.workouts });
+  addWorkouts(others.workouts);
+}
+function addWorkouts(doc){
+  const weight = lastWeight(), lb = (weight && weight.lb) || num(profile.body && profile.body.lb);
+  if (!Workouts.merge(days, doc, lb)) return;
+  saveDays(); render();
+  if (!$('#tabData').hidden) renderCal();
 }
 /* One sync at a time; a change made during one starts another straight after it. */
 function sync(){
@@ -75,16 +83,19 @@ async function disconnect(){
   if (!connected()) return;
   const r = getRoom();
   localStorage.removeItem(CONN); localStorage.removeItem(PLAN); clearTimeout(timer);
-  renderPlan();
+  render();
   try { if (running) await running; await Sync.leave(SYNC_URL, await r, ME); } catch {}
   room = null;
 }
-function status(){
+/* Whether that app ('planner' or 'workouts') has been seen under this code. */
+const linked = app => connected() && !!(app === 'workouts' ? conn().workouts : store.get(PLAN, null));
+function status(app){
   if (!connected()) return '';
   if (failed) return "Couldn't reach the sync server. It will try again by itself.";
   if (!conn().at) return 'Connecting…';
-  if (!store.get(PLAN, null)) return 'Waiting for your meal planner. Enter this code in its Settings, under Connect Calorie Tracker.';
-  return `Your meal planner is connected. Last synced ${new Date(conn().at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
+  const name = app === 'workouts' ? 'workout app' : 'meal planner';
+  if (!linked(app)) return `Waiting for your ${name}. Enter this code in its Settings, under ${app === 'workouts' ? 'Calorie Tracker' : 'Connect Calorie Tracker'}.`;
+  return `Your ${name} is connected. Last synced ${new Date(conn().at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
 }
 
 /* ---------- Today's planned meals (Meals tab) ---------- */
@@ -119,18 +130,18 @@ function planRow(m){
 }
 function renderPlan(){
   const box = $('#yumPlan'); if (!box) return;
-  box.hidden = !connected(); box.innerHTML = '';
+  box.hidden = !linked('planner'); box.innerHTML = '';
   if (box.hidden) return;
   const list = todaysMeals();
   box.append(h('p', { class: 'yum-lbl', text: "Today's meal plan" }));
   if (list.length) list.forEach(m => box.append(planRow(m)));
-  else box.append(h('p', { class: 'hint', text: store.get(PLAN, null) ? 'Nothing planned for today.' : status() }));
+  else box.append(h('p', { class: 'hint', text: 'Nothing planned for today.' }));
 }
 
 addEventListener('visibilitychange', () => { if (document.hidden && timer){ clearTimeout(timer); timer = 0; } sync(); });
 addEventListener('pageshow', sync);
 addEventListener('online', sync);
 setInterval(() => { if (!document.hidden) sync(); }, PULL_EVERY);
-window.yumApi = { available, connected, pantry, code: () => (conn() || {}).code || '', connect, disconnect, status, sync, render: renderPlan };
+window.yumApi = { available, connected, linked, pantry, code: () => (conn() || {}).code || '', connect, disconnect, status, sync, render: renderPlan };
 renderPlan();
 })();
