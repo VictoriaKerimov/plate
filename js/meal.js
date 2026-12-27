@@ -29,8 +29,10 @@ function itemOf(e){
   KS.forEach(k => { per[k] = num(e[k]) / q; });
   const units = a.units && a.units.length ? a.units.map(x => ({ ...x })) : (a.g > 0 ? [{ u: a.unit || 'serving', g: a.g }] : []);
   return { e, name: e.name, unit: a.unit || 'serving', g: a.g || 0, qty: q, q0: q, per, units, alts: a.alts || [], own: false, swapped: false,
-    src: ['usda', 'off', 'pantry'].includes(e.src) ? e.src : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
+    src: a.src ? a.src : ['usda', 'off', 'pantry'].includes(e.src) ? e.src : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : 'ai', fid: e.fid, cat: e.cat };
 }
+/* a food made of ingredients ("coffee: milk, sugar"), unless it was swapped or given its own numbers */
+const isMade = it => !!(it.e && Array.isArray(it.e.ing) && it.e.ing.length > 1 && !it.swapped && !it.own);
 const val = (it, k) => it.per[k] * it.qty;
 const total = k => ms.items.reduce((a, it) => a + val(it, k), 0) * ms.mult;
 
@@ -48,7 +50,7 @@ function draw(){
   const list = $('#msList'); list.innerHTML = '';
   ms.items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'ms-row'; row.tabIndex = 0; row.setAttribute('role', 'button');
-    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult) + srcTag(it))}</small>${it.src === 'off' ? '<small class="ms-credit">Nutrition data: Open Food Facts</small>' : ''}</div>`;
+    row.innerHTML = `${pic(false, it)}<div class="ms-info"><b>${esc(it.name)}</b><small>${esc(amtLine(it.unit, it.g, it.qty * ms.mult, val(it, 'kcal') * ms.mult).replace(isMade(it) ? /^1 serving · / : /^$/, '') + (isMade(it) ? ` · ${it.e.ing.length} ingredients` : '') + srcTag(it))}</small>${it.src === 'off' ? '<small class="ms-credit">Nutrition data: Open Food Facts</small>' : ''}</div>`;
     const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'ms-pen'; pen.setAttribute('aria-label', 'Adjust ' + it.name); pen.innerHTML = ico('pencil');
     pen.onclick = ev => { ev.stopPropagation(); openAdjust(draftOf(it), 'row'); };
     row.onclick = () => openItem(it);
@@ -184,7 +186,9 @@ const byWeight = d => Portion.isWeight(d.unit) && d.g > 0;
 const modeOf = d => byWeight(d) ? 'wt' : 'nat';
 function openItem(it, d){
   const draft = d || draftOf(it);
-  cur = { d: draft, mode: modeOf(draft), edit: false };
+  /* its ingredients can be changed before logging too; the list is for one serving */
+  const parts = isMade(draft) && draft.q0 === 1 ? { ing: draft.e.ing.map(g => ({ ...g })) } : null;
+  cur = { d: draft, mode: modeOf(draft), edit: false, parts };
   drawItem(); if (!miD.open) miD.showModal();
   requestAnimationFrame(() => setRuler(true));
 }
@@ -210,7 +214,7 @@ function drawNums(){
 function editNutrition(){
   if (!cur || !window.openNutrition) return;
   const d = cur.d, now = {}; KS.forEach(k => { now[k] = val(d, k); });
-  const put = v => { if (!cur || cur.d !== d) return; const q = d.qty || 1; KS.forEach(k => { d.per[k] = num(v[k]) / q; }); d.own = true; drawNums(); if (cur.logged) drawIng(); };
+  const put = v => { if (!cur || cur.d !== d) return; const q = d.qty || 1; KS.forEach(k => { d.per[k] = num(v[k]) / q; }); d.own = true; drawNums(); drawIng(); };
   openNutrition(now, put, put);
 }
 function drawItem(){
@@ -219,7 +223,6 @@ function drawItem(){
   $('#miName').classList.toggle('edit', !!cur.logged);
   $('#miLogged').hidden = !cur.logged;
   $('#miDel').setAttribute('aria-label', cur.logged ? 'Remove this food' : 'Remove from meal');
-  drawIng();
   $('#miStar').classList.toggle('on', isFavD());
   const seg = $('#miUnits'); seg.innerHTML = '';
   const nats = (d.units && d.units.length ? d.units : [{ u: d.unit, g: d.g }]).filter(x => !(x.g > 0 && Portion.isWeight(x.u))).sort((a, b) => (b.u === d.unit) - (a.u === d.unit)).slice(0, 3);
@@ -248,7 +251,7 @@ function drawAmt(){
   const other = cur.mode === 'wt' && d.unit === wtU() ? (d.units || []).find(x => x.g > 0 && !Portion.isWeight(x.u)) : { u: d.unit, g: d.g };
   const otherQty = other && d.g > 0 ? Math.round(d.qty * d.g / other.g * 100) / 100 : 0;
   $('#miEq').textContent = !otherQty ? '' : '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${fmt(otherQty)} ${plural(other.u, otherQty)}`);
-  drawNums();
+  drawNums(); drawIng();
 }
 function setAmt(v){
   const st = stepOf(); v = Math.max(st, Math.round(v / st) * st);
@@ -293,6 +296,11 @@ $('#miDone').onclick = () => {
   if (cur && cur.logged) return saveLogged();
   const d = cur.d, it = d.item; if (!ms || !it) return miD.close();
   ['name', 'unit', 'g', 'qty', 'q0', 'per', 'units', 'alts', 'own', 'swapped', 'e', 'favId', 'src', 'fid', 'cat'].forEach(k => { it[k] = d[k]; });
+  if (cur.parts && isMade(it)){
+    it.e = { ...it.e, ing: cur.parts.ing };
+    /* no longer an estimate once the estimated ingredients are gone */
+    if (it.src === 'ai' && !it.e.ing.some(g => g.src === 'ai')){ it.src = 'mix'; delete it.e.est; }
+  }
   if (!d.favId) delete it.favId;
   miD.close(); draw();
 };
@@ -331,8 +339,9 @@ function openEdit(id, pending, after, k){
 }
 window.openEdit = openEdit;
 /* ingredient rows (composed foods): amounts follow the amount card; tap one to edit its numbers, x removes it */
+const ING_SRC = { pantry: ' · Pantry', usda: ' · USDA', ai: ' · est.' };   // where each ingredient's numbers came from
 function drawIng(){
-  const box = $('#miIng'), L = cur && cur.logged, list = L && L.ing;
+  const box = $('#miIng'), L = cur && (cur.logged || cur.parts), list = L && L.ing;
   box.hidden = !list || cur.d.own || cur.d.swapped; box.innerHTML = '';
   if (box.hidden) return;
   const f = cur.d.qty || 1;
@@ -340,12 +349,13 @@ function drawIng(){
     const row = document.createElement('div'); row.className = 'mi-ingr';
     const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mi-ingb';
     const q = num(g.qty) * f;
-    bt.innerHTML = `<b>${esc(g.name || 'Ingredient')}</b><small>${q > 0 ? esc(`${fmt(Math.round(q * 100) / 100)} ${g.unit ? plural(g.unit, q) : ''}`.trim()) + ' · ' : ''}${Math.round(num(g.kcal) * f)} kcal</small>`;
+    bt.innerHTML = `<b>${esc(g.name || 'Ingredient')}</b><small>${q > 0 ? esc(`${fmt(Math.round(q * 100) / 100)} ${g.unit ? plural(g.unit, q) : ''}`.trim()) + ' · ' : ''}${Math.round(num(g.kcal) * f)} kcal${ING_SRC[g.src] || ''}</small>`;
     /* tap: the ingredient's amount on the ruler (its pencil opens the Nutrition editor) */
     bt.onclick = () => {
       const q0 = num(g.qty), base = {}; KS.forEach(k => { base[k] = num(g[k]) * f; });
+      const was = JSON.stringify(base);
       const part = { name: g.name || 'Ingredient', serving: `${+(q0 * f).toFixed(2) || 1} ${g.unit || 'serving'}`, per: base, amt: 1 };
-      openIngAmount(part, p => { KS.forEach(k => { g[k] = num(p.per[k]) * num(p.amt) / f; }); if (q0 > 0) g.qty = +(q0 * num(p.amt)).toFixed(2); reIng(); });
+      openIngAmount(part, p => { if (JSON.stringify(p.per) !== was) delete g.src; KS.forEach(k => { g[k] = num(p.per[k]) * num(p.amt) / f; }); if (q0 > 0) g.qty = +(q0 * num(p.amt)).toFixed(2); reIng(); });
     };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'mi-ingx'; x.innerHTML = ico('close'); x.setAttribute('aria-label', 'Remove ' + (g.name || 'ingredient'));
     x.onclick = () => { if (list.length < 2) return; list.splice(i, 1); reIng(); };
@@ -354,7 +364,7 @@ function drawIng(){
   });
 }
 function reIng(){
-  const L = cur.logged, t = ingSum(L.ing); KS.forEach(k => { cur.d.per[k] = t[k]; });
+  const L = cur.logged || cur.parts, t = ingSum(L.ing); KS.forEach(k => { cur.d.per[k] = t[k]; });
   /* a food named from its ingredients keeps following them until the person types a name */
   if (L.auto){ cur.d.name = ingName(L.ing.map(g => g.name)) || cur.d.name; $('#miName').textContent = cur.d.name; }
   drawNums(); drawIng();
