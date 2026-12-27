@@ -49,6 +49,18 @@ test('Apple Health numbers win, and nothing is counted twice', () => {
   assert.equal(burned([w, { id: 2, kcal: 50, src: 'Entered' }]), 362);
   assert.equal(burned(undefined), 0);
 });
+test('a workout Apple Health missed is added on top, and stays that way after a sync', () => {
+  const days = {}, health = { id: 1, kcal: 500, src: 'Apple Health' };
+  merge(days, doc(run), 154);
+  const list = days['2026-12-24'].workouts;
+  list.unshift(health);
+  assert.equal(burned(list), 500);
+  list[1].extra = true;
+  assert.equal(burned(list), 727);
+  assert.equal(merge(days, doc(run), 154), false);
+  merge(days, doc({ ...run, minutes: 60 }), 154);
+  assert.equal(burned(days['2026-12-24'].workouts), 954);
+});
 test('the line under a workout says how long and what kind', () => {
   const app = more => ({ app: true, name: 'Full body', kind: 'Workout', type: 'Strength', minutes: 48, ...more });
   assert.equal(line(app()), '48 min, strength');

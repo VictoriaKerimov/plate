@@ -32,7 +32,8 @@ function merge(days, doc, lb){
       if (w.warm && w.warm.minutes > 0) made.warm = { kind: String(w.warm.kind), minutes: Math.round(w.warm.minutes) };
       const old = had.find(x => x.id === made.id);
       const same = old && ['minutes', 'kind', 'type', 'given'].every(p => old[p] === made[p]) && JSON.stringify(old.warm) === JSON.stringify(made.warm);
-      return { ...made, kcal: made.given || (same ? old.kcal : Math.min(5000, estimate(made, lb))), src: 'Workout app' };
+      return { ...made, kcal: made.given || (same ? old.kcal : Math.min(5000, estimate(made, lb))), src: 'Workout app',
+        ...(old && old.extra ? { extra: true } : {}) };   // the person's own choice, see counts()
     }));
     if (JSON.stringify(next) === JSON.stringify(had)) return;
     (days[k] ||= { entries: [], water: 0, adds: [] }).workouts = next;
@@ -40,10 +41,10 @@ function merge(days, doc, lb){
   });
   return changed;
 }
-/* A pasted Apple Health number is all the active calories of the day, so it takes the place of every other workout.
-   Those stay in the list with their own number, but aren't counted. */
+/* A pasted Apple Health number is all the active calories of the day, so it takes the place of the other workouts.
+   Those stay in the list with their own number, but aren't counted, unless the person said Apple Health missed one (`extra`). */
 const hasHealth = list => list.some(w => w.src === HEALTH);
-const counts = (w, list) => w.src === HEALTH || !hasHealth(list);
+const counts = (w, list) => w.src === HEALTH || !!w.extra || !hasHealth(list);
 const burned = (list = []) => list.reduce((sum, w) => sum + (counts(w, list) ? +w.kcal || 0 : 0), 0);
 /* 65 as "1 hr 5 min". */
 const time = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ''}`;

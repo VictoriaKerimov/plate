@@ -211,7 +211,10 @@ main>header .icon,main>header .streak{background:var(--card);border:none;box-sha
 .wk-sum b{display:block;font:700 26px/1.1 var(--display);letter-spacing:-.02em}
 .wk-sum span{font-size:14px;font-weight:700}
 .wk-row{display:flex;align-items:center;gap:12px;padding:12px 0;min-width:0}
-.wk-row+.wk-row{border-top:1px solid var(--hair)}
+.wk-row+.wk-row,.wk-row+.wk-item,.wk-item+.wk-row,.wk-item+.wk-item{border-top:1px solid var(--hair)}
+.wk-item .wk-row{padding-bottom:0}
+.wk-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 0 8px 64px;color:var(--ink2);font-size:14px}
+.wk-in .sw input{top:-7px;height:44px}
 .wk-row:last-child{padding-bottom:0}
 .wk-pic{flex:0 0 auto;display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-pic)}
 .wk-pic svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

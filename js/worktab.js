@@ -34,6 +34,18 @@ function workRow(w, note, onDelete, off){
   }
   return row;
 }
+/* Under a workout on a day with an Apple Health number: whether that number already has this workout in it. */
+function healthSwitch(w){
+  const input = h('input', { type: 'checkbox', 'aria-label': `${w.name} is included in Apple Health` });
+  input.checked = !w.extra;
+  input.onchange = () => { if (input.checked) delete w.extra; else w.extra = true; saveDays(); render(); };
+  return h('div', { class: 'wk-in' }, h('span', { text: 'Included in Apple Health' }), h('label', { class: 'sw' }, input, h('span')));
+}
+/* A workout's row, with the switch under it when the day has an Apple Health number. */
+function workItem(w, list, note, onDelete){
+  const row = workRow(w, note, onDelete, !Workouts.counts(w, list));
+  return w.src !== 'Apple Health' && Workouts.hasHealth(list) ? h('div', { class: 'wk-item' }, row, healthSwitch(w)) : row;
+}
 function workTile(value, label){ return h('div', {}, h('b', { text: value }), h('span', { text: label })); }
 
 /* Today's workout from the plan in the workout app, until it is done. On a rest day, the next one. */
@@ -49,7 +61,7 @@ function renderPlanned(d){
   box.append(workRow({ name: 'Rest day', kind: 'Yoga' }, `Next: ${next.name}, ${when}`));
 }
 function renderToday(d, G){
-  const box = $('#wToday'), list = [...d.workouts].sort((a, b) => Workouts.counts(b, d.workouts) - Workouts.counts(a, d.workouts));
+  const box = $('#wToday'), list = [...d.workouts].sort((a, b) => (b.src === 'Apple Health') - (a.src === 'Apple Health'));
   box.hidden = !list.length; box.replaceChildren();
   if (box.hidden) return;
   const minutes = list.reduce((sum, w) => sum + (w.minutes || 0), 0), burn = `${Math.round(G.burn).toLocaleString()} kcal`;
@@ -60,10 +72,10 @@ function renderToday(d, G){
   box.append(sum);
   /* A synced workout is deleted in the workout app; here it would only come back. */
   const synced = !!(window.yumApi && yumApi.connected());
-  list.forEach(w => box.append(workRow(w, Workouts.line(w), w.app && synced ? null
-    : () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); }, !Workouts.counts(w, list))));
+  list.forEach(w => box.append(workItem(w, list, Workouts.line(w), w.app && synced ? null
+    : () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); })));
   if (Workouts.hasHealth(list)){
-    if (list.length > 1) box.append(h('p', { class: 'hint', text: 'Apple Health already includes your workouts. After another one, paste again to update it.' }));
+    if (list.length > 1) box.append(h('p', { class: 'hint', text: 'Turn a workout off if Apple Health missed it, and its calories are added. After another workout, paste again.' }));
   } else if (list.some(w => w.app && !w.given)) box.append(h('p', { class: 'hint', text: 'Calories are estimated from the time and your weight.' }));
 }
 function renderWeek(){
@@ -71,7 +83,7 @@ function renderWeek(){
   for (let back = 1; back <= WEEK_DAYS; back++){
     const date = new Date(); date.setDate(date.getDate() - back);
     const day = back === 1 ? 'Yesterday' : date.toLocaleDateString(undefined, { weekday: 'long' });
-    ((days[dayKey(date)] || {}).workouts || []).forEach((w, i, list) => rows.push(workRow(w, `${day}, ${Workouts.line(w)}`, null, !Workouts.counts(w, list))));
+    ((days[dayKey(date)] || {}).workouts || []).forEach((w, i, list) => rows.push(workItem(w, list, `${day}, ${Workouts.line(w)}`, null)));
   }
   box.hidden = !rows.length;
   box.replaceChildren(h('h2', { text: 'Earlier this week' }), ...rows);
