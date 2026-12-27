@@ -115,7 +115,7 @@ label.sw{display:block;position:relative;flex:0 0 auto;width:50px;height:30px;ma
 .work h2{font-size:17px}
 .lrow input{flex:1;min-width:0}
 #wStatus{min-height:20px}
-#wStatus.err{color:var(--accent2)}
+#wStatus.err,#wPasteStatus.err{color:var(--accent2)}
 .streak{display:inline-flex;align-items:center;gap:5px;background:var(--s1);border:1px solid var(--line);border-radius:99px;padding:3px 12px 3px 9px;color:var(--accent2);font:600 14px var(--font);cursor:pointer}
 .streak.zero{color:var(--muted)}
 .streak.zero .fl{filter:grayscale(1);opacity:.6}

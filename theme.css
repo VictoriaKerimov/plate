@@ -204,6 +204,10 @@ main>header .icon,main>header .streak{background:var(--card);border:none;box-sha
 #tabWork{gap:16px;margin-top:4px}
 #tabWork .wtop h2{font-size:20px;font-weight:700}
 /* Today's workouts, and the ones earlier this week */
+#wStatus:empty{display:none}
+.wk-paste .btn{width:100%;margin:0}
+.wk-paste .hint{margin:8px 4px 0}
+.wk-paste .hint:empty{display:none}
 .wk h2{margin:0 0 12px;font-size:20px;font-weight:700}
 .wk-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
 .wk-sum div{padding:14px 16px;border-radius:var(--r-pic);background:var(--sky);color:var(--sky-ink)}
