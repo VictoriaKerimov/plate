@@ -185,7 +185,7 @@ function mainPage(c){
   c.append(goalsCard(), activityCard(), diningCard(), appCard(), aboutCard(), supportCard(), otherCard(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner or workout app, an encrypted copy of what the apps share leave it.' }));
 }
 
 /* 2. Goals */
@@ -625,16 +625,18 @@ function otherCard(){
     row('sparkle', 'AI and API key', { value: provName(aiProv()), tap: aiSheet }),
     row('export', 'Export', { value: last ? new Date(last).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Never', tap: exportData }),
     row('import', 'Import', { tap: () => { $('#sxImport').value = ''; $('#sxImport').click(); } }),
-    window.yumApi && yumApi.available() ? row('shortcut', 'Connect meal planner', { value: yumApi.connected() ? 'On' : 'Off', tap: syncSheet }) : null,
+    window.yumApi && yumApi.available() ? row('shortcut', 'Connect meal planner', { value: yumApi.linked('planner') ? 'On' : 'Off', tap: () => syncSheet('planner') }) : null,
+    window.yumApi && yumApi.available() ? row('workout', 'Connect workout app', { value: yumApi.linked('workouts') ? 'On' : 'Off', tap: () => syncSheet('workouts') }) : null,
     row('data', 'Share anonymous usage count', { toggle: { get: () => P().shareUsage !== false, set: v => { profile.shareUsage = v; save(); } } }),
     row('book', 'Nutrition advice sources', { tap: () => open('Nutrition advice sources', 'book', sourcesPage) }),
     row('info', 'App version', { value: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '' }),
     del);
 }
-/* Connect the Yum! meal planner (spec 16): make a sync code here or type the one Yum! made; once connected, show it and Disconnect. */
-function syncSheet(){
+/* Connect the meal planner or the workout app (spec 16). All apps share one code: make it here or type the one the planner made; once
+   there is one, show it to enter in the other app, and Disconnect. */
+function syncSheet(app){
   let typed = '';
-  sheet('Connect meal planner', el => {
+  sheet(app === 'workouts' ? 'Connect workout app' : 'Connect meal planner', el => {
     const draw = () => {
       el.innerHTML = '';
       if (!yumApi.connected()){
@@ -646,9 +648,10 @@ function syncSheet(){
       const copy = h('button', { type: 'button', class: 'sync-btn', text: 'Copy code' });
       copy.onclick = () => navigator.clipboard.writeText(yumApi.code()).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Press and hold the code to copy it'; });
       el.append(h('p', { class: 'sync-code', text: yumApi.code() }), copy,
-        h('p', { class: 'hint', role: 'status', text: yumApi.status() }),
+        h('p', { class: 'hint', role: 'status', text: yumApi.status(app) }),
+        h('p', { class: 'hint', text: app === 'workouts' ? 'Workouts you finish there show in the Workouts tab here, with an estimate of the calories they burned.' : 'Planned meals show in the Meals tab here, ready to log.' }),
         h('p', { class: 'hint', text: 'Anyone with this code can read what your apps share, so keep it private.' }),
-        h('div', { class: 'sx-card flat' }, row('close', 'Disconnect', { chev: false, cls: 'sx-act', tap: r => {
+        h('div', { class: 'sx-card flat' }, row('close', yumApi.linked('planner') && yumApi.linked('workouts') ? 'Disconnect both apps' : 'Disconnect', { chev: false, cls: 'sx-act', tap: r => {
           if (!r.classList.contains('confirm')){ r.classList.add('confirm'); r.querySelector('.sx-lbl').textContent = 'Tap again to disconnect'; return; }
           yumApi.disconnect(); draw();
         } })));
@@ -658,7 +661,7 @@ function syncSheet(){
   }, () => {
     if (yumApi.connected() || !typed.trim()) return;
     if (!Sync.cleanCode(typed)) return 'That code doesn’t look right. It has 26 letters and numbers.';
-    yumApi.connect(typed).then(() => toast(yumApi.status()));
+    yumApi.connect(typed).then(() => toast(yumApi.status(app)));
   });
 }
 function aiSheet(){
@@ -692,6 +695,7 @@ function sourcesPage(c){
     ['Calorie needs', 'Mifflin-St Jeor equation (Mifflin and others, 1990)'],
     ['Macro ranges', 'Dietary Reference Intakes, National Academies'],
     ['Healthy eating', 'Dietary Guidelines for Americans, 2020 to 2025'],
+    ['Workout calories', '2024 Adult Compendium of Physical Activities'],
     ['Food numbers', 'USDA FoodData Central'],
     ['Dining hall foods', 'UMD Dining nutrition labels'],
     ['Barcode data', 'Open Food Facts (openfoodfacts.org), open database licence'],
@@ -700,7 +704,7 @@ function sourcesPage(c){
   c.append(h('div', { class: 'sx-card' }, ...src.map(([a, b]) => h('div', { class: 'sx-src' }, h('strong', { text: a }), h('span', { text: b })))), pictureCredits(),
     h('p', { class: 'sx-foot', text: 'Nutrition data: USDA FoodData Central' }),
     h('p', { class: 'sx-foot' }, 'Barcode data: ', h('a', { href: 'https://world.openfoodfacts.org', target: '_blank', rel: 'noopener', text: 'Open Food Facts' })),
-    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner, an encrypted copy of what the two apps share leave it.' }));
+    h('p', { class: 'sx-foot', text: 'Yum! keeps your data on this phone. Only the AI request, the barcode number when you scan one and, if you connect your meal planner or workout app, an encrypted copy of what the apps share leave it.' }));
 }
 
 /* ---------- Export and import (spec 15) ---------- */
