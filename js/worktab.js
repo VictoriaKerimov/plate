@@ -74,9 +74,7 @@ function renderToday(d, G){
   const synced = !!(window.yumApi && yumApi.connected());
   list.forEach(w => box.append(workItem(w, list, Workouts.line(w), w.app && synced ? null
     : () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); })));
-  if (Workouts.hasHealth(list)){
-    if (list.length > 1) box.append(h('p', { class: 'hint', text: 'Turn a workout off if Apple Health missed it, and its calories are added. After another workout, paste again.' }));
-  } else if (list.some(w => w.app && !w.given)) box.append(h('p', { class: 'hint', text: 'Calories are estimated from the time and your weight.' }));
+  if (!Workouts.hasHealth(list) && list.some(w => w.app && !w.given)) box.append(h('p', { class: 'hint', text: 'Calories are estimated from the time and your weight.' }));
 }
 function renderWeek(){
   const box = $('#wWeek'), rows = [];
