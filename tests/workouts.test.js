@@ -46,8 +46,14 @@ test('Apple Health numbers win, and nothing is counted twice', () => {
   const list = [w, { id: 1, kcal: 500, src: 'Apple Health' }];
   assert.equal(burned(list), 500);
   assert.equal(burned([w, { id: 2, kcal: 50, src: 'Entered' }]), 362);
-  assert.match(line(w, list), /counted in Apple Health/);
   assert.equal(burned(undefined), 0);
+});
+test('the line under a workout says how long and what kind', () => {
+  const app = more => ({ app: true, name: 'Full body', kind: 'Workout', type: 'Strength', minutes: 48, ...more });
+  assert.equal(line(app()), '48 min, strength');
+  assert.equal(line(app({ minutes: 65, warm: { kind: 'Run', minutes: 30 } })), '1 hr 5 min, with 30 min of running');
+  assert.equal(line(app({ name: 'Run', kind: 'Run' })), '48 min');
+  assert.equal(line({ name: 'Dance', src: 'Entered' }), 'Entered');
 });
 test('a missing or broken document changes nothing', () => {
   const days = { '2026-12-24': day([{ id: 'wa', app: true, kcal: 90 }]) };

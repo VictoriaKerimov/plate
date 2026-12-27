@@ -158,8 +158,10 @@
   </section>
 
   <section class="tab" id="tabWork" data-tab="work" hidden>
+    <section class="card wk" id="wToday" aria-label="Today's workouts" hidden></section>
+    <section class="card wk" id="wWeek" aria-label="Workouts earlier this week" hidden></section>
     <section class="card work">
-      <div class="wtop"><h2>Log a workout</h2><span id="burnText"></span></div>
+      <div class="wtop"><h2>Log a workout</h2></div>
       <input type="text" id="wName" placeholder="e.g. 30 min easy run" aria-label="Workout">
       <div class="lrow" style="margin-top:10px">
         <input type="number" id="wCal" inputmode="numeric" placeholder="Calories (optional)" aria-label="Calories burned, optional">
@@ -167,7 +169,6 @@
       </div>
       <button class="btn" id="wPaste" style="width:100%;margin-top:8px">Paste from Apple Health</button>
       <p id="wStatus" class="hint" role="status"></p>
-      <div id="wList"></div>
     </section>
   </section>
 
@@ -593,6 +594,7 @@
 <script src="js/pantry.js"></script>
 <script src="js/dish.js"></script>
 <script src="js/log.js"></script>
+<script src="js/worktab.js"></script>
 <script src="js/water.js"></script>
 <script src="js/fasting.js"></script>
 <script src="js/settings.js"></script>

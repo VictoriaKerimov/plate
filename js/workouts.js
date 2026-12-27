@@ -43,13 +43,18 @@ function merge(days, doc, lb){
 /* Apple Health's number for the day already has every workout in it, so synced workouts aren't added on top of it. */
 const hasHealth = list => list.some(w => w.src === HEALTH);
 const burned = (list = []) => list.reduce((sum, w) => sum + (w.app && hasHealth(list) ? 0 : +w.kcal || 0), 0);
-/* The small line under a workout's name. */
-function line(w, list){
+/* 65 as "1 hr 5 min". */
+const time = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ''}`;
+const WARM_WORD = { Walk: 'walking', Run: 'running', Bike: 'biking', Row: 'rowing' };
+/* The small line under a workout's name: how long, and what kind when the name doesn't say it. */
+function line(w){
   if (!w.app) return w.src;
-  return `${w.minutes} min · ${w.src}${hasHealth(list) ? ' · counted in Apple Health' : w.given ? '' : ' · estimated'}`;
+  const warm = w.warm && w.warm.minutes > 0 ? Math.min(w.warm.minutes, w.minutes) : 0;
+  const kind = w.kind === 'Workout' ? w.type : w.kind;
+  return [time(w.minutes), warm ? `with ${time(warm)} of ${WARM_WORD[w.warm.kind] || 'cardio'}` : kind && kind !== w.name ? kind.toLowerCase() : ''].filter(Boolean).join(', ');
 }
 
-const api = { merge, estimate, burned, line };
+const api = { merge, estimate, burned, hasHealth, time, line };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Workouts = api;
 })(typeof window !== 'undefined' ? window : globalThis);
