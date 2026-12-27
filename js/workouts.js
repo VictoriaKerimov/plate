@@ -12,7 +12,10 @@ const LB_PER_KG = 2.20462, AVERAGE_LB = 150, HEALTH = 'Apple Health';
 /* Calories burned on top of resting, because the daily goal already counts resting. */
 function estimate(w, lb){
   const met = w.kind === 'Workout' ? MET_TYPE[w.type] || 3.5 : MET[w.kind] || 4;
-  return Math.round((met - 1) * (lb > 0 ? lb : AVERAGE_LB) / LB_PER_KG * w.minutes / 60);
+  /* A cardio warm-up is part of the workout's minutes, but burns at its own rate. */
+  const warm = w.warm && w.warm.minutes > 0 ? Math.min(w.warm.minutes, w.minutes) : 0;
+  const effort = (met - 1) * (w.minutes - warm) + (warm ? ((MET[w.warm.kind] || 4) - 1) * warm : 0);
+  return Math.round(effort * (lb > 0 ? lb : AVERAGE_LB) / LB_PER_KG / 60);
 }
 const fits = w => !!w && !!w.id && /^\d{4}-\d\d-\d\d$/.test(w.date) && w.minutes > 0 && w.minutes <= 1440;
 /* Makes the synced workouts in `days` the same as the workout app's document, for the days it covers. True when anything
@@ -26,8 +29,9 @@ function merge(days, doc, lb){
     const had = (days[k] && days[k].workouts) || [], mine = had.filter(w => !w.app);
     const next = mine.concat((byDay[k] || []).map(w => {
       const made = { id: 'w' + w.id, name: String(w.name || w.kind).slice(0, 60), minutes: Math.round(w.minutes), kind: w.kind, type: w.type || '', given: w.kcal > 0 ? Math.min(5000, Math.round(w.kcal)) : 0, app: true };
+      if (w.warm && w.warm.minutes > 0) made.warm = { kind: String(w.warm.kind), minutes: Math.round(w.warm.minutes) };
       const old = had.find(x => x.id === made.id);
-      const same = old && ['minutes', 'kind', 'type', 'given'].every(p => old[p] === made[p]);
+      const same = old && ['minutes', 'kind', 'type', 'given'].every(p => old[p] === made[p]) && JSON.stringify(old.warm) === JSON.stringify(made.warm);
       return { ...made, kcal: made.given || (same ? old.kcal : Math.min(5000, estimate(made, lb))), src: 'Workout app' };
     }));
     if (JSON.stringify(next) === JSON.stringify(had)) return;

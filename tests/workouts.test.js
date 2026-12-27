@@ -11,6 +11,7 @@ const day = workouts => ({ entries: [{ id: 1, kcal: 200 }], water: 8, adds: [], 
 test('calories come from the kind, the minutes and the weight, without resting calories', () => {
   assert.equal(estimate(run, 154), 227);
   assert.equal(estimate(lift, 154), 175);
+  assert.equal(estimate({ ...lift, warm: { kind: 'Run', minutes: 30 } }, 154), 314);   // half an hour each
   assert.ok(estimate(run, 200) > estimate(run, 120));
   assert.equal(estimate(run, 0), estimate(run, 150));
 });
