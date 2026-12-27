@@ -48,6 +48,7 @@ async function syncOnce(){
   store.set(PLAN, others.yum || null);
   store.set(CONN, { code, at: Date.now(), workouts: !!others.workouts });
   addWorkouts(others.workouts);
+  if (window.syncMealsTab) syncMealsTab();   // the meal planner may have just joined
 }
 function addWorkouts(doc){
   const weight = lastWeight(), lb = (weight && weight.lb) || num(profile.body && profile.body.lb);

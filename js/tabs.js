@@ -24,7 +24,7 @@
   }
   window.goTab = go;
   /* The Meals tab shows the dining halls and the connected meal planner. With neither, it has nothing to show and is hidden. */
-  const mealsShown = () => asks() || !!(window.yumApi && yumApi.connected());
+  const mealsShown = () => asks() || !!(window.yumApi && yumApi.linked('planner'));
   window.syncMealsTab = () => {
     const on = mealsShown();
     document.querySelector('.tb[data-go="meals"]').hidden = !on; $('#mealsHalls').hidden = !asks();
