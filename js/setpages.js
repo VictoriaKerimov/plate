@@ -63,10 +63,7 @@ function confirmTap(r, ask, act){
 function makePage(title, icon, draw, direct){
   const back = h('button', { type: 'button', class: 'icon sx-back', 'aria-label': 'Back', html: ico('back') });
   const content = h('div', { class: 'sx-content' });
-  /* The Settings page has a round back arrow and a round X (both go back); pages opened from a row only a back arrow. */
-  const x = icon ? null : h('button', { type: 'button', class: 'icon sx-back sx-x', 'aria-label': 'Close settings', html: ico('close') });
-  if (x) x.onclick = () => D.close();
-  const top = icon ? h('div', { class: 'sx-head' }, back) : h('div', { class: 'sx-head sx-bar' }, back, h('h2', { class: 'sx-btitle', text: title }), x);
+  const top = icon ? h('div', { class: 'sx-head' }, back) : h('div', { class: 'sx-head sx-bar' }, back, h('h2', { class: 'sx-btitle', text: title }));
   const scroll = h('div', { class: 'sx-scroll' },
     icon ? h('div', { class: 'sx-title' }, h('span', { class: 'sx-ic sx-ic-title', html: ico(icon) }), h('h2', { text: title })) : null,
     content);

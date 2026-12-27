@@ -3,7 +3,7 @@
 const CACHE = 'yum-app-v1';
 const WAIT = 4000;             // a slow connection gets this long before the kept copy is used
 const EXTRA = ['manifest.json', 'img/icons/sprite.svg', 'img/app-180.png', 'data/food-images.json',
-  'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2', 'vendor/zxing.min.js'];
+  'fonts/dm-sans-latin.woff2', 'fonts/bricolage-latin.woff2', 'fonts/dm-sans-latin-ext.woff2', 'fonts/bricolage-latin-ext.woff2', 'vendor/zxing.min.js'];
 
 /* First visit: keep the page and every script and stylesheet it names. */
 self.addEventListener('install', event => {
