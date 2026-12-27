@@ -337,6 +337,8 @@
   <div id="dhFavs" hidden>
     <p class="lbl mealq">Add as</p>
     <div class="seg mealseg" role="radiogroup" aria-label="Meal"><label><input type="radio" name="dfMeal" value="Breakfast"><span>Breakfast</span></label><label><input type="radio" name="dfMeal" value="Lunch"><span>Lunch</span></label><label><input type="radio" name="dfMeal" value="Dinner"><span>Dinner</span></label><label><input type="radio" name="dfMeal" value="Snack"><span>Snack</span></label></div>
+    <div id="favUsuals" hidden></div>
+    <p class="us-h" id="favSaved" hidden>Saved</p>
     <div id="dhFavList"></div>
   </div>
   <p class="dh-toast" id="dhToast" role="status" hidden></p>
@@ -453,7 +455,6 @@
 
 <dialog id="lfDlg" class="sheet lf" aria-label="Log food">
   <div class="edhead"><h2>Log food</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
-  <div id="lfUsuals" hidden></div>
   <div class="lf-opts">
     <button type="button" class="lf-opt" id="lfScan"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-camera"/></svg><span>Scan food</span></button>
     <button type="button" class="lf-opt" id="lfDescribe"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg><span>Describe</span></button>

@@ -361,16 +361,12 @@ svg.ic.on,.on>svg.ic{--icf:#ffd24d}
 .us-i strong,.us-i small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .us-i strong{font-weight:700}
 .us-i small{color:var(--ink2);font-size:14px;font-weight:600}
-.us-h{margin:16px 0 2px;color:var(--ink2);font-size:14px;font-weight:700}
+.us-h{margin:18px 0 6px;color:var(--ink2);font-size:14px;font-weight:700}
 .us-row{min-height:60px;padding:6px 0;background:none}
 .us-row+.us-row{border-top:1px solid var(--hair)}
 .us-row .mi-sm{flex:0 0 auto}
 .us-add{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--soft)}
 .us-add svg{width:20px;height:20px;fill:none;stroke:var(--brand-line);stroke-width:2.6;stroke-linecap:round}
-#lfUsuals:not([hidden])+.lf-opts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
-#lfUsuals:not([hidden])+.lf-opts .lf-opt{min-height:56px;padding:10px 14px;gap:10px;font-size:16px}
-#lfUsuals:not([hidden])+.lf-opts .lf-opt svg.ic{width:26px;height:26px}
-#lfUsuals:not([hidden])+.lf-opts .lf-opt::after{display:none}
 .home-toast.act{display:flex;align-items:center;gap:14px;padding:6px 8px 6px 20px}
 .home-toast.act[hidden]{display:none}
 .home-toast button{min-height:44px;padding:0 14px;border:none;border-radius:999px;background:none;color:inherit;font:700 16px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -386,5 +382,3 @@ svg.ic.on,.on>svg.ic{--icf:#ffd24d}
 .mh-i strong{font-size:18px;font-weight:700}
 .mh-i small{color:var(--ink2);font-size:14px}
 .tb[hidden]{display:none}
-/* over a sheet the message sits at the top, clear of the buttons */
-.sheet .home-toast.act{top:calc(env(safe-area-inset-top) + 16px);bottom:auto}

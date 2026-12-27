@@ -59,6 +59,7 @@ function show(v){
 $('#dhBack').onclick = () => { if (view === 'halls' || (view === 'favs' && back === 'close')) dlg.close(); else if (view === 'favs') { show(back); if (back === 'hall') drawHall(); } else show('halls'); };
 $('#dhStar').onclick = () => {
   back = view; resetChips('dfMeal'); suggestChip('dfMeal', mealForFoods([]));
+  hideUsuals();
   drawFavs(); show('favs');
 };
 
@@ -385,7 +386,7 @@ function openFavorites(){
   if (activeDay && activeDay > dayKey()) selectDay(dayKey());
   $('#dhToast').hidden = true; back = 'close';
   resetChips('dfMeal'); suggestChip('dfMeal', mealForFoods([]));
-  drawFavs(); show('favs'); dlg.showModal();
+  drawFavs(); drawUsuals(); show('favs'); dlg.showModal();
 }
 window.openFavorites = openFavorites;
 $('#svEdit').onclick = () => { const id = sv.m.id; $('#svDlg').close(); openAddFood(id); };

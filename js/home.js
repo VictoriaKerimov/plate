@@ -31,7 +31,7 @@ function ring(box, frac, text){
 /* act: { label, run } adds a button, such as Undo, and keeps the message up longer. */
 function homeToast(t, act){
   /* Shown in whatever is on top (Settings, a sheet), since anything under an open dialog can't be seen. */
-  const n = $('#homeToast'), top = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
+  const n = $('#homeToast'), seen = document.elementFromPoint(innerWidth / 2, innerHeight / 2), top = (seen && seen.closest('dialog[open]')) || [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
   if (n.parentNode !== top) top.append(n);
   n.textContent = t; n.classList.toggle('act', !!act);
   if (act){ const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = () => { n.hidden = true; act.run(); }; n.append(b); }
@@ -266,7 +266,6 @@ $('#wtLog').onclick = () => {
    buttons: Scan food, Describe and Dining hall (the same screens as the quick menu) and Favorites. */
 function openLogPage(){
   if (isFuture()) selectDay(dayKey());
-  drawUsuals();
   $('#lfDlg').showModal();
 }
 /* The options open on top of this page, so their close button comes back here (no replay of the petting).
