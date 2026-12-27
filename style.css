@@ -747,25 +747,16 @@ html{background:var(--bg)}
 .cups{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:var(--cupgap,8px)}
 .cups .cup{flex:0 0 var(--cupw,40px);width:var(--cupw,40px);min-width:0;padding:0}
 .cups .cup svg{width:100%;max-width:none;height:auto}
-/* ---- Pinned card headers (spec: Home cards and Data sections) ----
-   Each header is position:sticky. Its container is stretched past its visible bottom (an empty ::after block plus an
-   equal negative margin; sticky stops at the content box, so padding would not do), so the strip stays pinned until the next card's top reaches the pin line; the next card is
-   later in the DOM and slides over it. js/pin.js fades the old strip out over that last stretch. */
-:root{--pin:calc(env(safe-area-inset-top) + 12px);--strip:56px}
+/* ---- Card headers (Home cards and Data sections) ----
+   Cards scroll like any other page content: nothing sticks to the top, tucks away or fades (docs/plate-spec.md, Dec 27). */
 .hcards>.dsec{position:relative;z-index:1}
-.hcards>.dsec>.hcard{--ext:calc(var(--strip) + 36px);background:none;isolation:isolate;margin-bottom:calc(-1 * var(--ext))}
-.hcards>.dsec>.hcard::before{content:"";position:absolute;inset:0 0 var(--ext);background:var(--cbg,var(--card));border-radius:var(--r);z-index:-1;pointer-events:none}
-.hcards>.dsec>.hcard::after{content:"";display:block;height:var(--ext);pointer-events:none}
-.hcards .chead{position:sticky;top:var(--pin);z-index:2;min-height:var(--strip);margin:-20px -20px 4px;padding:12px 20px 0;align-items:flex-start;background:var(--card);border-radius:var(--r);will-change:opacity}
+.hcards>.dsec>.hcard{background:none;isolation:isolate}
+.hcards>.dsec>.hcard::before{content:"";position:absolute;inset:0;background:var(--cbg,var(--card));border-radius:var(--r);z-index:-1;pointer-events:none}
+.hcards .chead{min-height:56px;margin:-20px -20px 4px;padding:12px 20px 0;align-items:flex-start}
 .hcards .chead .clbl{line-height:44px}
-.hcards .hcard>.cplus{position:absolute;top:12px;right:20px;z-index:3;will-change:opacity}
-#dataSecs>.dsec{position:relative;z-index:1;margin-bottom:calc(-1 * (var(--strip) + 18px))}
-#dataSecs>.dsec::after{content:"";display:block;height:calc(var(--strip) + 18px);pointer-events:none}
-#dataSecs .dsec-bar{position:sticky;top:var(--pin);z-index:2;min-height:var(--strip);margin:0 0 6px;padding:0 16px;border-radius:var(--r);will-change:opacity}
-#dataSecs .dsec-bar.pinned{background:var(--s1);box-shadow:0 1px 0 var(--line)}
-/* Above the pin line the page colour shows, never card content. */
-.pinband{position:fixed;left:0;right:0;top:0;height:var(--pin);z-index:4;background:var(--page);opacity:0;pointer-events:none}
-body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}
+.hcards .hcard>.cplus{position:absolute;top:12px;right:20px;z-index:3}
+#dataSecs>.dsec{position:relative;z-index:1}
+#dataSecs .dsec-bar{min-height:56px}
 /* Matching icon sizes (spec): one icon box per place. Scene bottom row = 40x40, shared by the calendar picture, 🔥 and 🛒.
    The calendar image is trimmed to its drawing, and the emoji are tuned so each drawn shape is about 36px across. */
 /* Cards: one 24px box for the +, swap and ... icons. */
@@ -799,12 +790,11 @@ body:not([data-tab=home]):not([data-tab=data]) .pinband{display:none}
 .fs-darc{fill:none;stroke:#b9b4cc;stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:24px 24px}
 .fs-darc.ok{stroke:#34b36b}
 /* ---- Ground colour behind the cards on every tab (spec: gradual background change, same purple on every tab) ----
-   One page colour for every tab, the bottom fade and the strip above pinned headers, so no edge ever shows. */
+   One page colour for every tab, so no edge ever shows. */
 :root{--page:var(--bg);--ontext:var(--ink);--onmuted:var(--ink2)}
 html,body{background:var(--page)}
 main>header,main>header h1{color:var(--ontext)}
 main>header #date,.homefoot,.homefoot a{color:var(--onmuted)}
-#dataSecs .dsec-bar:not(.pinned) h2{color:var(--ontext)}
 .fs-cols[hidden],.fs-done[hidden]{display:none}
 .fs-cols{grid-template-columns:auto auto;justify-content:start;column-gap:clamp(16px,6vw,36px)}
 .fs-col b{font-size:clamp(15px,4.6vw,18px)}
@@ -831,18 +821,14 @@ svg.ic{display:block;width:24px;height:24px;fill:none!important;stroke:none!impo
 .lf-opt{display:flex;align-items:center;gap:16px;min-height:76px;padding:16px 20px;border:none;border-radius:var(--r);background:var(--card);color:var(--ink);font:700 20px var(--font);text-align:left;cursor:pointer;transition:transform .12s}
 .lf-opt:active{transform:scale(.98)}
 .lf-opt svg.ic{width:40px;height:40px}
-/* ---- Pinned headers keep rounded corners (spec): the strip is drawn by ::after (white, rounded); while pinned,
-   ::before paints the page colour behind its top corners so the card body sliding under it never squares them. ---- */
-.hcards .chead,#dataSecs .dsec-bar{background:none!important;box-shadow:none!important}
-.hcards .chead::after,#dataSecs .dsec-bar::after{content:"";position:absolute;inset:0;background:var(--cbg,var(--card));border-radius:var(--r);z-index:-1;pointer-events:none}
 /* ---- White cards on Data, Workouts and Meals (spec: one card component, cards stay white on the purple) ---- */
 #dataSecs>.dsec,#tabWork .card,#tabMeals .card{--text:var(--ink);--muted:var(--ink2);--s1:var(--card);--s2:var(--fill);--line:var(--hair);--accent2:var(--brand-ink);--on:var(--on-brand);color:var(--text)}
 #tabWork .card,#tabMeals .card{background:var(--card);border:none}
 #dataSecs{gap:12px}
 #dataSecs>.dsec{padding:0 20px 20px;isolation:isolate;border-radius:var(--r)}
-#dataSecs>.dsec::before{content:"";position:absolute;inset:0 0 calc(var(--strip) + 18px);background:var(--card);border-radius:var(--r);z-index:-1;pointer-events:none}
+#dataSecs>.dsec::before{content:"";position:absolute;inset:0;background:var(--card);border-radius:var(--r);z-index:-1;pointer-events:none}
 #dataSecs .dsec-bar{margin:0 -20px 4px;padding:0 20px}
-#dataSecs .dsec-bar h2,#dataSecs .dsec-bar:not(.pinned) h2{font-size:15px;font-weight:600;color:var(--muted)}
+#dataSecs .dsec-bar h2{font-size:15px;font-weight:600;color:var(--muted)}
 #dataSecs .dsec-body>.card{background:none;border:none;border-radius:0;padding:0;box-shadow:none}
 #dataSecs .hero{background:none}
 /* The cartoon icons have dark outlines, so the tab pill is white (with its faint grey outline) to keep them readable. */
@@ -904,9 +890,7 @@ dialog.pk .dh-search{margin:6px 0 12px}
 input[type=date],input[type=time]{max-width:100%;box-sizing:border-box}
 dialog.sheet{overflow-x:hidden}
 #fastStartDlg{overflow-x:hidden}
-/* Seamless handover: the old card fades as one element and is clipped at the pin line (js/pin.js); cards are opaque white with no halo. */
-.hcards>.dsec>.hcard,#dataSecs>.dsec{will-change:opacity,clip-path;box-shadow:none}
-.hcards .chead,#dataSecs .dsec-bar{will-change:auto}
+.hcards>.dsec>.hcard,#dataSecs>.dsec{box-shadow:none}
 /* Card +: 64px light lavender circle with a bold plus in the ground purple (spec 2b). */
 .hcard .cplus,.hcards .hcard>.cplus{width:64px;height:64px;background:var(--soft);top:8px;right:14px}
 .cplus svg.cpl{width:30px;height:30px;fill:none;stroke:var(--brand-line);stroke-width:4;stroke-linecap:round}
@@ -930,35 +914,8 @@ dialog.desc .desc-send,dialog.desc .desc-err{position:absolute}
 .sv-torec{display:block;margin:12px auto 0;min-height:44px}
 #svRDel.confirm{color:var(--brand-ink)}
 #svBuild .switchrow{padding-top:0}
-/* ---- Smooth scrolling (spec 8): composited fixed layers, CSS scroll-driven fades where supported ---- */
-@keyframes sfadeIn{from{opacity:0}to{opacity:1}}
-@supports (animation-timeline: scroll()){
-  body[data-tab=home] .pinband{animation:sfadeIn linear both;animation-timeline:scroll(root);animation-range:0 280px}
-  body[data-tab=data] .pinband{opacity:1}
-}
 #svDlg [hidden],#stDlg [hidden],#afDlg [hidden]{display:none!important}
-/* ---- Fast-scroll fix (spec item 9): nothing about the strip's look is set from a scroll handler ----
-   The strip is the card's own sticky header with its own opaque white background and 28px corners on all four sides,
-   painted by the browser in the same frame as the scroll, above the card body. One fixed top mask (#pinBand, page colour)
-   hides whatever has scrolled past the pin line; its two inverse-corner pieces sit just under it, at the card column's
-   edges, so the strip's top corners stay round over the body sliding under it (they are smaller than any card's own
-   corner, so they never bite into a card that has not reached the pin line). Each card fades as one element with a CSS
-   scroll-driven animation whose range js/pin.js measures once per layout change. */
-.hcards>.dsec>.hcard,#dataSecs>.dsec{will-change:auto;clip-path:none}
-.hcards .chead,#dataSecs .dsec-bar{z-index:2;background:var(--cbg,var(--card))!important;border-radius:var(--r)}
-.hcards .chead::after,#dataSecs .dsec-bar::after{display:none}
-.hcards .hcard>.cplus,#hc-fast .fs-ctl{z-index:3;will-change:auto}
-@keyframes pinfade{from{opacity:1}to{opacity:0}}
-.pinfade{animation:pinfade linear both;animation-timeline:scroll(root);animation-range:var(--fade0,0px) var(--fade1,1px)}
-.pinband::before,.pinband::after{content:"";position:absolute;top:100%;width:var(--r);height:var(--r);pointer-events:none}
-.pinband::before{left:calc(50% - min(50vw,240px) + 20px);background:radial-gradient(circle at 100% 100%,transparent calc(var(--r) - .5px),var(--page) var(--r))}
-.pinband::after{right:calc(50% - min(50vw,240px) + 20px);background:radial-gradient(circle at 0 100%,transparent calc(var(--r) - .5px),var(--page) var(--r))}
-@supports (animation-timeline: scroll()){
-  body[data-tab=home] .pinband{animation:sfadeIn linear both;animation-timeline:scroll(root);animation-range:0 var(--mask1,280px)}
-}
-/* Fallback (no scroll-driven animations): pinning is off. Cards scroll normally with their own rounded corners. */
-.nopin .hcards .chead,.nopin #dataSecs .dsec-bar{position:static}
-.nopin .pinband{display:none}
+.hcards .hcard>.cplus,#hc-fast .fs-ctl{z-index:3}
 /* ---- Meal summary (spec: My meal, item sheet, Adjust item) — white sheets, 28px corners, accent buttons ---- */
 #msDlg,#msTimeDlg,#miDlg,#maDlg{--text:var(--ink);--muted:var(--ink2);--s1:var(--card);--s2:var(--fill);--line:var(--hair);--accent2:var(--brand-ink);--on:var(--on-brand);--accent:var(--brand);background:var(--card);color:var(--text);border:none}
 #msDlg .btn.primary,#miDlg .btn.primary,#msTimeDlg .btn.primary{background:var(--accent);color:var(--on-brand)}

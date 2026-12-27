@@ -62,7 +62,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .foot a{text-decoration:none;font-weight:700}
 /* small labels: one style everywhere */
 .lbl,.field>label,.field>.lbl,.mealq,.sbody .lbl,.sbody .field>label,.cupedit .lbl,.mi-logged .lbl,.af .three label,.tdrow label{color:var(--ink2);font-size:14px;font-weight:700}
-.clbl,#dataSecs .dsec-bar h2,#dataSecs .dsec-bar:not(.pinned) h2,.sx-clbl,.lg-ch span,.lg-tl,.st-group,.dh-st{color:var(--ink2);font-weight:700;letter-spacing:0;text-transform:none}
+.clbl,#dataSecs .dsec-bar h2,.sx-clbl,.lg-ch span,.lg-tl,.st-group,.dh-st{color:var(--ink2);font-weight:700;letter-spacing:0;text-transform:none}
 .mealq{margin:16px 0 8px}
 
 /* One pick out of a few: a quiet track with the picked one raised */
@@ -171,11 +171,6 @@ main>header .icon svg.ic{width:24px;height:24px}
 #openSettings.dot::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px var(--card)}
 main>header .icon,main>header .streak{background:var(--card);border:none;box-shadow:var(--lift)}
 .streak{color:var(--ink);font-weight:700}
-
-/* the pinned headers' corner masks also cover the cards' edge line, which sits just outside the card */
-.pinband::before,.pinband::after{width:calc(var(--r) + 2px)}
-.pinband::before{left:calc(50% - min(50vw,240px) + 18px)}
-.pinband::after{right:calc(50% - min(50vw,240px) + 18px)}
 
 /* ---------- Data ---------- */
 #left{font-size:clamp(30px,9vw,38px);font-weight:700;letter-spacing:-.03em}
@@ -369,7 +364,7 @@ svg.ic.on,.on>svg.ic{--icf:#ffd24d}
 /* ---------- Matching the meal planner: titles and big numbers, pictures, pages ---------- */
 .bignum,.fs-timer,.fs-ready,#left,.stitle,.dh-title,.sx-title h2,.sx-bar .sx-btitle,.ms-title,.where-h,.padval,.rl-val,.mi-amt b,.msl-val,.gp-big,.lg-kc,.lg-qw,#hScore,.lf-opt{font-family:var(--display)}
 /* a card that holds a list is headed by a title, a card that holds a number by a small label */
-#hc-food .clbl,#dataSecs .dsec-bar h2,#dataSecs .dsec-bar:not(.pinned) h2,.sx-clbl{color:var(--ink);font:700 18px/1.3 var(--display);letter-spacing:-.01em}
+#hc-food .clbl,#dataSecs .dsec-bar h2,.sx-clbl{color:var(--ink);font:700 18px/1.3 var(--display);letter-spacing:-.01em}
 dialog{border-radius:24px}
 dialog.sheet{border-radius:var(--r-sheet) var(--r-sheet) 0 0}
 dialog.full{border-radius:0}
