@@ -86,4 +86,7 @@ function renderWeek(){
   box.hidden = !rows.length;
   box.replaceChildren(h('h2', { text: 'Earlier this week' }), ...rows);
 }
-function renderWorkouts(d, G){ renderPlanned(d); renderToday(d, G); renderWeek(); }
+function renderWorkouts(d, G){
+  renderPlanned(d); renderToday(d, G); renderWeek();
+  $('#wLog').hidden = !!(window.yumApi && yumApi.linked('workouts'));   // workouts are logged in the workout app then
+}
