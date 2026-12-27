@@ -204,7 +204,7 @@ function drawNums(){
     return w;
   };
   const row = document.createElement('div'); row.className = 'mi-mac';
-  row.append(fld('c', 'Carbs', 'mc'), fld('f', 'Fat', 'mf'), fld('p', 'Protein', 'mp'));
+  row.append(fld('p', 'Protein', 'mp'), fld('c', 'Carbs', 'mc'), fld('f', 'Fat', 'mf'));
   box.append(fld('kcal', 'Calories', 'kc'), row);
 }
 function editNutrition(){

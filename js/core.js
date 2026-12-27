@@ -69,8 +69,8 @@ const volText = oz => isMetric() ? `${Math.round(num(oz) * 29.5735 / 10) * 10} m
 const massNum = lb => isMetric() ? +(num(lb) * 0.45359237).toFixed(1) : num(lb);
 const massText = lb => `${massNum(lb)} ${isMetric() ? 'kg' : 'lb'}`;
 
-/* The header of the Workouts and Meals tabs names the tab (Home says Today, Data opens on its sections). */
-const TAB_TITLES = { work: 'Workouts', meals: 'Meals' };
+/* The header of the Meals, Workouts and Data tabs names the tab (Home says Today). */
+const TAB_TITLES = { work: 'Workouts', meals: 'Meals', data: 'Data' };
 function drawHeader(){ $('#hi').textContent = TAB_TITLES[document.body.dataset.tab] || 'Today'; }
 
 /* ---------- Render ---------- */
@@ -105,12 +105,12 @@ function render(){
   setRing('#ringP', 59, fr(sum.p, tp)); setRing('#ringC', 46, fr(sum.c, tc)); setRing('#ringF', 33, fr(sum.f, tf));
   const tfi = T.fiber, tsu = T.sugar;
   $('#mlist').innerHTML = [['Protein','p',tp,'g','var(--rp)'],['Carbs','c',tc,'g','var(--rc)'],['Fat','f',tf,'g','var(--rf)'],['Fiber','fiber',tfi,'g','var(--rfi)'],['Sugar','sugar',tsu,'g','var(--neutral)']]
-    .map(([n,k,t,u,c]) => `<div class="mi"><i style="background:${c}"></i><span>${n}</span><b>${Math.round(sum[k])}<small>${G.nogoal ? u : '/' + t + u}</small></b></div>`).join('');
+    .map(([n,k,t,u,c]) => `<div class="mi"><i style="background:${c}"></i><span>${n}</span><b>${Math.round(sum[k])}<small>${G.nogoal ? ' ' + u : ' / ' + t + ' ' + u}</small></b></div>`).join('');
 
   renderWater(d);
   if (typeof renderHome === 'function') renderHome({ d, sum, goal, left, T: macroGoals(goal), G });
   syncNoKey();
-  $('#burnText').textContent = burn ? `${Math.round(burn).toLocaleString()} cal burned${extra ? ', added to goal' : ''}` : '';
+  $('#burnText').textContent = burn ? `${Math.round(burn).toLocaleString()} kcal burned${extra ? ', added to goal' : ''}` : '';
   const wl = $('#wList'); wl.innerHTML = '';
   d.workouts.forEach(w => {
     const row = document.createElement('div'); row.className = 'entry';
@@ -129,6 +129,7 @@ function render(){
 
   if (typeof renderMealLog === 'function') renderMealLog($('#foodLog'), d.entries, dayKey());
   if (window.yumApi) yumApi.render();
+  if (window.syncMealsTab) syncMealsTab();
 }
 
 /* Water logging lives in js/water.js */

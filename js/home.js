@@ -28,6 +28,7 @@ function ring(box, frac, text){
   svg.querySelector('.rg-x').textContent = text || '';
 }
 
+/* act: { label, run } adds a button, such as Undo, and keeps the message up longer. */
 function homeToast(t){
   /* Shown in whatever is on top (Settings, a sheet), since anything under an open dialog can't be seen. */
   const n = $('#homeToast'), top = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
@@ -45,7 +46,7 @@ const weights = () => store.get('plate.weights', []);
 const lastWeight = () => { const w = weights(); return w.length ? w[w.length - 1] : null; };
 
 /* ---- cards ---- */
-let calMode = store.get('plate.calMode', 'eaten');
+let calMode = store.get('plate.calMode', 'left');
 $('#calSwap').onclick = () => { calMode = calMode === 'eaten' ? 'left' : 'eaten'; store.set('plate.calMode', calMode); render(); };
 function renderHome(x){
   if (!profile) return;
@@ -58,15 +59,17 @@ function renderHome(x){
   $('#hc-cal .clbl').textContent = ng ? 'Cheat day' : mode === 'eaten' ? 'Calories eaten' : (over ? 'Calories over' : 'Calories left');
   $('#calSwap').hidden = ng;
   $('#calBig').innerHTML = `${fmt(mode === 'eaten' ? sum.kcal : Math.abs(left))}<small> kcal</small>`;
-  $('#calGoal').textContent = ng ? '' : `Goal: ${fmt(goal)} kcal`;
-  $('#calBars').innerHTML = [['Carbs', 'c', T.c, 'var(--rc)'], ['Fats', 'f', T.f, 'var(--rf)'], ['Proteins', 'p', T.p, 'var(--rp)']]
-    .map(([nm, k, t, c]) => `<div class="mb"><span>${nm}</span><i><b style="width:${ng ? 0 : Math.min(100, sum[k] / t * 100).toFixed(1)}%;background:${c}"></b></i><small>${Math.round(sum[k])}${ng ? '' : '/' + t}g</small></div>`).join('');
+  $('#calGoal').textContent = ng ? '' : mode === 'eaten' ? `of ${fmt(goal)} kcal` : `${fmt(sum.kcal)} eaten of ${fmt(goal)}`;
+  $('#calBars').innerHTML = [['Protein', 'p', T.p, 'var(--rp)'], ['Carbs', 'c', T.c, 'var(--rc)'], ['Fat', 'f', T.f, 'var(--rf)']]
+    .map(([nm, k, t, c]) => `<div class="mb"><span>${nm}</span><i><b style="width:${ng ? 0 : Math.min(100, sum[k] / t * 100).toFixed(1)}%;background:${c}"></b></i><small>${Math.round(sum[k])}${ng ? '' : ' / ' + t} g</small></div>`).join('');
   /* One quiet line: the cheat day's extra calories, or the workout calories added by the smart plan. */
   const note = [G.cheatKcal ? `+${fmt(G.cheatKcal)} kcal cheat day` : '', G.fromBurn ? `+${fmt(G.fromBurn)} kcal from workouts` : ''].filter(Boolean).join(' · ');
   $('#calNote').textContent = note; $('#calNote').hidden = !note;
   /* Cheat day reminder: a red dot on the Settings gear while this month's days are not picked. */
   const dot = typeof cheatNeedsPick === 'function' && cheatNeedsPick();
   $('#openSettings').classList.toggle('dot', dot); $('#openSettings').setAttribute('aria-label', dot ? 'Settings. Pick your cheat days.' : 'Settings');
+
+  if (typeof renderHomeFood === 'function') renderHomeFood($('#homeFood'), d.entries, selKey());
 
   /* Food quality */
   const sc = dayScore(d);
@@ -280,6 +283,7 @@ function openQuick(){
   const eaten = d.entries.reduce((a, e) => a + num(e.kcal), 0), left = goal - eaten;
   $('#qmWeight').textContent = w ? massText(w.lb) : 'Not logged yet';
   $('#qmWater').textContent = `${volText(waterTotals(d).total)} ${isViewingToday() ? 'today' : 'that day'}`;
+  $('#qmWork').textContent = G.burn ? `${fmt(G.burn)} kcal burned today` : 'Log a workout';
   $('#qmFastRow').hidden = !fastOn();
   const f = curFast(), fb = $('#qmFastBtn');
   $('#qmFast').textContent = f ? `Goal ${whenText(f.start + f.goal * 36e5)}` : `${goalText(fastHours())} goal`;
@@ -290,8 +294,7 @@ function openQuick(){
 $('#plusBtn').onclick = openQuick;
 const qm = fn => () => { $('#quickMenu').close(); fn(); };
 $('#qmWeightBtn').onclick = qm(openWeight);
-/* Workout is a placeholder until phase 4: a small friendly message, like the shop's. */
-$('#qmWorkoutBtn').onclick = qm(() => homeToast('Workout logging is coming later'));
+$('#qmWorkoutBtn').onclick = qm(() => { goTab('work'); $('#wName').focus({ preventScroll: true }); });
 $('#qmWaterBtn').onclick = qm(openWater);
 $('#qmFastBtn').onclick = qm(() => curFast() ? endFast() : startFast(fastHours()));
 $('#qmFavs').onclick = qm(() => openFavorites());
@@ -303,7 +306,7 @@ $('#qmDining').onclick = qm(() => openDining());
 /* ---- Home card order and visibility (edited in Settings > Layout) ---- */
 let homeL = null;
 homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#homeList'), reset: $('#homeLayoutReset'), hiddenByDefault: ['weight'],
-  names: { cal: 'Calories', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' } });
+  names: { cal: 'Calories', food: 'Today’s food', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' } });
 window.homeLayout = homeL;
 /* Change order (bottom of Home): Settings > Widgets > Change order. */
 $('#changeOrder').onclick = () => openSettingsAt('order');

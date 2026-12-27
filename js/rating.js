@@ -8,11 +8,17 @@ const known = v => v !== undefined && v !== null && v !== '' && isFinite(parseFl
 const WHOLE = new Set(['fruit', 'vegetables', 'beans and legumes', 'nuts and seeds', 'eggs', 'fish and seafood', 'poultry']);
 const NATURAL_SUGAR = new Set(['fruit', 'vegetables', 'beans and legumes']);
 
+/* Fruit and vegetables that did not come from the USDA database (a dining hall, a favorite, the pantry) are known by name.
+   Anything that says it is sweetened, a drink or a dessert is not plain fruit. */
+const FRUIT = /\b(apples?|bananas?|oranges?|clementines?|mandarins?|tangerines?|grapes|(straw|blue|rasp|black)?berr(y|ies)|melons?|watermelon|cantaloupe|honeydew|pineapples?|mango(es)?|peach(es)?|pears?|plums?|kiwis?|cherries|grapefruits?|fruit (salad|cup)|carrots?|tomato(es)?|(bell |sweet )?peppers?)\b/i;
+const NOT_PLAIN = /\b(juice|pie|crisp|cobbler|cake|bread|muffin|smoothie|shake|yogh?urt|parfait|ice cream|sorbet|candy|candied|gumm(y|ies)|syrup|dried|chips?|jam|jelly|sauce|ketchup|soup|sweetened|glazed|chocolate|split|pudding|bars?|cereal|oatmeal|oats|granola|drink|soda|sparkling|tart|cookies?|pancakes?|waffles?|toast|sandwich|salsa|dressing|cheese|chicken|pork|beef|pizza|pasta|and|with|flavou?red)\b|&|,.*,/i;
+const plainFruit = e => { const name = String((e && e.name) || ''); return FRUIT.test(name) && !NOT_PLAIN.test(name); };
+
 /* The parts of a food's rating, worked out per 100 kcal so the portion size does not change it. null = not rated. */
 function ratingParts(e){
   const kcal = n(e && e.kcal);
   if (kcal <= 5) return null;
-  const per = 100 / kcal, cat = e.src === 'usda' ? String(e.cat || '') : '';
+  const per = 100 / kcal, cat = e.src === 'usda' ? String(e.cat || '') : plainFruit(e) ? 'fruit' : '';
   const parts = { protein: 0, fiber: 0, sugar: 0, sodium: 0, whole: 0 };
   if (known(e.p)) parts.protein = Math.min(20, 2 * n(e.p) * per);
   if (known(e.fiber)) parts.fiber = Math.min(15, 3 * n(e.fiber) * per);

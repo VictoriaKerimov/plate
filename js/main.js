@@ -31,3 +31,6 @@ addEventListener('focus', checkNewDay);
   const n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2);
   setTimeout(() => { checkNewDay(); atMidnight(); }, next - n);
 })();
+
+/* Keeps a copy of the app on the phone so it opens without internet (sw.js). */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

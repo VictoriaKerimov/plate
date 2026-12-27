@@ -1,6 +1,8 @@
 # Yum! - Calorie Tracker
 Yum! - Calorie Tracker (called Plate until December 2026, which is why the repository and the saved data still use that name) runs as a home-screen web app. Your data stays on your phone. It shares its colours with the [Yum! meal planner](https://github.com/VictoriaKerimov/meal-planner).
 
+It opens without internet after the first visit (`sw.js` keeps a copy). AI logging, new barcodes and new menus still need a connection.
+
 ## What leaves the phone
 - **AI requests** (Describe, Scan food) go to the AI service you set up, with your own key. If the meal planner is connected, the names of the foods in your pantry go with them, so the AI can say which one you ate.
 - **Barcode lookups** send only the barcode number to [Open Food Facts](https://world.openfoodfacts.org). Nothing about you is sent.

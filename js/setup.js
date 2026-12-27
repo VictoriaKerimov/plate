@@ -250,7 +250,7 @@ const PAGES = [
         const est = h('p', { class: 'res' });
         const showEst = () => {
           const pl = planCalories(b, act, { type: g.type, pace: g.pace });
-          est.textContent = pl.clamped ? `About ${fmt(pl.target)} cal a day. This is the fastest pace that stays above a safe minimum.` : `About ${fmt(pl.target)} cal a day.`;
+          est.textContent = pl.clamped ? `About ${fmt(pl.target)} kcal a day. This is the fastest pace that stays above a safe minimum.` : `About ${fmt(pl.target)} kcal a day.`;
         };
         add(box, field('Target weight', massRuler(g.target, v => { g.target = v; }, { label: 'Target weight' })),
           field(lose ? 'Pace' : 'Pace (slow gains are mostly muscle)', paceRuler(b, g.type, g.pace, v => { g.pace = v; showEst(); })),
@@ -450,7 +450,7 @@ function drawPlan(el){
   const days = d.training.days.length || d.activity.perWeek;
   add(el, h('h2', { class: 'stitle', text: 'Here’s your plan' }),
     h('div', { class: 'plan' },
-      h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Yum! keeps you at or above ${fmt(pl.floor)} cal a day.` : '') })),
+      h('div', { class: 'prow' }, h('span', { text: 'Calories' }), h('b', { text: `${fmt(pl.target)} a day` }), h('small', { text: goalLine + (pl.clamped ? ` Yum! keeps you at or above ${fmt(pl.floor)} kcal a day.` : '') })),
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),

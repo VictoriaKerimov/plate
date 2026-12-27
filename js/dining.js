@@ -62,19 +62,32 @@ $('#dhStar').onclick = () => {
   drawFavs(); show('favs');
 };
 
+const openHall = id => { hall = id; $('#dhSearch').value = ''; show('hall'); drawHall(); };
+const menuNote = d => !d ? 'Menu not available' : d.date === dayKey() ? 'Today’s menu' : `Menu from ${dayText(d.date)}`;
 async function drawHalls(){
   const box = $('#dhHallBoxes'); box.innerHTML = '';
   for (const [id, name] of DH){
     const b = el('button', 'dh-box'); b.type = 'button';
     const t = el('strong', '', name), s = el('small', '', ' ');
     b.append(t, s, el('span', 'dh-chev')); b.querySelector('.dh-chev').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-    b.onclick = () => { hall = id; $('#dhSearch').value = ''; show('hall'); drawHall(); };
+    b.onclick = () => openHall(id);
     box.append(b);
-    loadMenu(id).then(d => {
-      s.textContent = !d ? 'Menu not available' : d.date === dayKey() ? 'Today’s menu' : `Menu from ${dayText(d.date)}`;
-    });
+    loadMenu(id).then(d => { s.textContent = menuNote(d); });
   }
 }
+/* The Meals tab lists the halls too; a tap opens that hall's page. */
+function drawMealsHalls(){
+  const box = $('#mealsHallList'); box.innerHTML = '';
+  for (const [id, name] of DH){
+    const b = el('button', 'mh-row'), info = el('span', 'mh-i'), note = el('small', '', ' '), chev = el('span', 'sx-chev'); b.type = 'button';
+    info.append(el('strong', '', name), note); chev.innerHTML = ico('back');
+    b.append(info, chev);
+    b.onclick = () => { openDining(); openHall(id); };
+    box.append(b);
+    loadMenu(id).then(d => { note.textContent = menuNote(d); });
+  }
+}
+window.drawMealsHalls = drawMealsHalls;
 
 let menuData = null;
 async function drawHall(){

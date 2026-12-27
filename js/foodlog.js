@@ -19,7 +19,7 @@ function renderMealLog(box, entries, k){
     const id = 'ml-' + Math.random().toString(36).slice(2, 8); head.setAttribute('aria-controls', id);
     const nm = document.createElement('span'); nm.className = 'meal-n'; nm.textContent = meal;
     if (meal === 'Snack'){ const h = document.createElement('small'); h.textContent = ' & dessert'; nm.append(h); }
-    const meta = document.createElement('span'); meta.className = 'meal-m'; meta.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${Math.round(cal).toLocaleString()} cal`;
+    const meta = document.createElement('span'); meta.className = 'meal-m'; meta.textContent = items.length ? `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${Math.round(cal).toLocaleString()} kcal` : '';
     const chev = document.createElement('i'); chev.className = 'chev'; chev.setAttribute('aria-hidden', 'true');
     head.append(nm, meta, chev);
     const body = document.createElement('div'); body.className = 'meal-b'; body.id = id; body.hidden = !open[meal];
@@ -58,6 +58,24 @@ function entryRow(e, k){
   row.onkeydown = ev => { if (ev.key === 'Enter') openEdit(e.id, null, null, k); };
   row.onclick = () => openEdit(e.id, null, null, k);
   row.append(FoodPics.node(e, 'mi-sm'), info, kc, chev); return row;
+}
+
+/* Home's "Today's food" card: the meals eaten so far, one short line per food. Tapping a food edits it. */
+function renderHomeFood(box, entries, k){
+  box.innerHTML = '';
+  if (!entries.length){ box.append(h('p', { class: 'hf-none', text: 'Nothing logged yet. Tap + above to add your first food.' })); return; }
+  MEALS.forEach(meal => {
+    const items = entries.filter(e => mealOf(e) === meal); if (!items.length) return;
+    const total = Math.round(items.reduce((a, e) => a + num(e.kcal), 0));
+    box.append(h('div', { class: 'hf-meal' }, h('span', { text: meal }), h('b', { text: `${total.toLocaleString()} kcal` })));
+    items.forEach(e => {
+      const kcal = Math.round(num(e.kcal));
+      const row = h('button', { type: 'button', class: 'hf-row', 'aria-label': `Edit ${e.name}, ${kcal} kcal` },
+        FoodPics.node(e, 'mi-sm'), h('span', { class: 'hf-n', text: e.name }), h('span', { class: 'hf-k', text: String(kcal) }));
+      row.onclick = () => openEdit(e.id, null, null, k);
+      box.append(row);
+    });
+  });
 }
 
 /* One-tap meal picker in the log sheet. The hidden #meal input keeps the value the rest of the code reads. */

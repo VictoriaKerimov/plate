@@ -38,7 +38,7 @@
 }
 body{-webkit-font-smoothing:antialiased;font-weight:600}
 h1,h2,h3{letter-spacing:-.015em}
-strong,b{font-weight:800}
+strong,b{font-weight:700}
 
 /* ---------- Focus: a ring for keyboards only; a focused field gets a coloured edge ---------- */
 html:not(.kbd) :focus-visible{outline:none!important}
@@ -46,16 +46,16 @@ html:not(.kbd) .seg input:focus-visible+span,html:not(.kbd) .sw input:focus-visi
 textarea:focus,input:not([type=range]):not([type=checkbox]):not([type=radio]):focus{border-color:var(--brand)}
 
 /* ---------- Buttons and fields ---------- */
-.btn{border-radius:999px;border-color:transparent;background:var(--fill);color:var(--ink);font-weight:800;min-height:50px}
-.btn.primary,#msDlg .btn.primary,#miDlg .btn.primary,#msTimeDlg .btn.primary{background:var(--brand);color:var(--on-brand);font-weight:800;box-shadow:0 6px 16px var(--glow)}
+.btn{border-radius:999px;border-color:transparent;background:var(--fill);color:var(--ink);font-weight:700;min-height:50px}
+.btn.primary,#msDlg .btn.primary,#miDlg .btn.primary,#msTimeDlg .btn.primary{background:var(--brand);color:var(--on-brand);font-weight:700;box-shadow:0 6px 16px var(--glow)}
 .btn.primary:disabled{box-shadow:none}
-.sfoot .btn,.sheet .btn.wide,.ms-log,.lg-foot .btn,#miDlg .mi-ai,#miDlg .mi-done{min-height:54px;border-radius:999px;font-weight:800;font-size:17px}
+.sfoot .btn,.sheet .btn.wide,.ms-log,.lg-foot .btn,#miDlg .mi-ai,#miDlg .mi-done{min-height:54px;border-radius:999px;font-weight:700;font-size:17px}
 .btn.ghost{box-shadow:none}
 textarea,input[type=text],input[type=number],input[type=password],input[type=search],input[type=date],input[type=time],select{background:var(--fill);border:1.5px solid transparent}
 ::placeholder{color:var(--placeholder);opacity:1}
 select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e5578' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") right 12px center/20px no-repeat}
 .icon,.sheet .edhead .icon,.dh-head .icon,.ma-head .icon{border:none;background:var(--fill);color:var(--ink)}
-.rec,.linkbtn,.st-edit{color:var(--brand-ink);font-weight:800;text-decoration:none}
+.rec,.linkbtn,.st-edit{color:var(--brand-ink);font-weight:700;text-decoration:none}
 .foot a{text-decoration:none;font-weight:700}
 /* small labels: one style everywhere */
 .lbl,.field>label,.field>.lbl,.mealq,.sbody .lbl,.sbody .field>label,.cupedit .lbl,.mi-logged .lbl,.af .three label,.tdrow label{color:var(--ink2);font-size:14px;font-weight:700}
@@ -66,11 +66,11 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .seg:not(.col):not(.af-multi){gap:2px;padding:4px;border-radius:18px;background:var(--fill)}
 .seg:not(.col):not(.af-multi) label{min-width:0}
 .seg:not(.col):not(.af-multi) span,.mi-units label span{border:none;background:none;border-radius:14px;min-height:40px;padding:6px 2px;color:var(--ink2);font-weight:700;font-size:15px;transition:background .2s,color .2s,box-shadow .2s}
-.seg:not(.col):not(.af-multi) input:checked+span,.mi-units input:checked+span{background:var(--seg-on,var(--card));color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(42,31,77,.1),0 3px 10px rgba(42,31,77,.1)}
+.seg:not(.col):not(.af-multi) input:checked+span,.mi-units input:checked+span{background:var(--seg-on,var(--card));color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(42,31,77,.1),0 3px 10px rgba(42,31,77,.1)}
 #dhFavs .seg,.lgx .seg{background:var(--soft)}
 /* Several picks: tinted chips */
 .af-multi span,.schip,.chip,.sbody .schip{border:1.5px solid transparent;background:var(--fill);font-weight:700;color:var(--ink)}
-.af-multi input:checked+span,.schip.on,.sbody .schip.on{background:var(--soft);border-color:var(--brand);color:var(--brand-ink);font-weight:800}
+.af-multi input:checked+span,.schip.on,.sbody .schip.on{background:var(--soft);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
 .schip.on small{color:var(--brand-ink)}
 .schip{border-radius:999px;padding:10px 18px}
 .schips.col .schip{border-radius:20px}
@@ -170,7 +170,7 @@ main>header .icon svg.ic{width:28px;height:28px}
 /* Cheat days not picked yet this month: a dot, on the gear only */
 #openSettings.dot::after{content:"";position:absolute;top:0;right:0;width:12px;height:12px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px var(--card)}
 main>header .icon,main>header .streak{background:var(--card);border:none;box-shadow:var(--lift)}
-.streak{color:var(--ink);font-weight:800}
+.streak{color:var(--ink);font-weight:700}
 
 /* the pinned headers' corner masks also cover the cards' edge line, which sits just outside the card */
 .pinband::before,.pinband::after{width:calc(var(--r) + 2px)}
@@ -183,28 +183,28 @@ main>header .icon,main>header .streak{background:var(--card);border:none;box-sha
 .ringwrap circle{stroke-width:9.5}
 .track-c{stroke:var(--hair)}
 .mi span{color:var(--ink);font-weight:700}
-.mi b{font-weight:800}
+.mi b{font-weight:700}
 .dsec[data-soon]{display:none}
 .meal{border-color:var(--hair)}
-.meal-n{font-weight:800}
+.meal-n{font-weight:700}
 .meal-m,.flog small{color:var(--ink2);font-weight:600}
 .chev{border-color:var(--ink3)}
-.entry .kc{color:var(--ink);font-weight:800}
+.entry .kc{color:var(--ink);font-weight:700}
 .meal-b .entry{border-color:var(--hair)}
 .cgrid button{font-weight:700}
 .cgrid button.logged{background:var(--fill);border-color:transparent}
 .cgrid button.today{border:2px solid var(--brand)}
-.cgrid button.sel{background:var(--brand);color:var(--on-brand);font-weight:800}
+.cgrid button.sel{background:var(--brand);color:var(--on-brand);font-weight:700}
 .cgrid button.sel::after{background:var(--on-brand)}
-.calnav h2{font-weight:800}
+.calnav h2{font-weight:700}
 .calnav .icon{color:var(--ink)}
 .hline{background:linear-gradient(90deg,#f29ab8,#ffd84d 45%,#6fcf9b)}
 
 /* ---------- Workouts and Meals ---------- */
 #tabWork{gap:16px;margin-top:4px}
-#tabWork .wtop h2{font-size:20px;font-weight:800}
+#tabWork .wtop h2{font-size:20px;font-weight:700}
 .epage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:7vh 16px 0;color:var(--ontext)}
-.epage h2{font-size:26px;font-weight:800;line-height:1.15;margin:18px 0 8px;text-wrap:balance}
+.epage h2{font-size:26px;font-weight:700;line-height:1.15;margin:18px 0 8px;text-wrap:balance}
 .epage p{margin:0 0 22px;max-width:320px;color:var(--onmuted);font-size:16px;text-wrap:pretty}
 html.nodining .epage .btn{display:none}
 /* Today's meals from Yum!. With them showing, the "will live here" text would be wrong, so only its button stays. */
@@ -218,12 +218,12 @@ dialog.qmenu{background:var(--card);color:var(--ink);box-shadow:var(--float);pad
 .qm-rows{gap:0}
 .qm-row{background:none;border-radius:0;padding:8px 8px 8px 12px;position:relative}
 .qm-row+.qm-row::before{content:"";position:absolute;left:12px;right:8px;top:0;height:1px;background:var(--hair)}
-.qm-row strong{font-size:17px;font-weight:800}
+.qm-row strong{font-size:17px;font-weight:700}
 .qm-row small{font-size:14px;color:var(--ink2);font-weight:600}
 .qm-ic,.qm-ic.qm-word:not(.end){background:var(--fill);color:var(--ink)}
 .qm-word.end{background:var(--soft);color:var(--brand-ink)}
 .qm-btns{gap:8px;margin-top:8px}
-.qm-btns button{background:var(--fill);color:var(--ink);border-radius:20px;font-weight:800;gap:4px;padding:10px 6px}
+.qm-btns button{background:var(--fill);color:var(--ink);border-radius:20px;font-weight:700;gap:4px;padding:10px 6px}
 .qm-btns .qm-ic{background:none;height:40px}
 .qm-scan{margin-top:8px;border-radius:22px;background:var(--brand);color:var(--on-brand)}
 .qm-scan small{color:inherit;opacity:.85}
@@ -241,17 +241,17 @@ dialog.setx{--sxbg:var(--paper)}
 .dh-chev{background:var(--fill)}
 .dh-chev svg{stroke:var(--ink2)}
 .dh-row,.ig-row,.st-row{border-color:var(--hair)}
-.st-chip strong,.dh-info strong{font-weight:800}
+.st-chip strong,.dh-info strong{font-weight:700}
 .st-add{border-color:var(--knob);color:var(--ink2)}
 .lf-opts{gap:10px}
-.lf-opt{font-weight:800;font-size:18px;min-height:68px;border-radius:22px;background:var(--fill);box-shadow:none}
+.lf-opt{font-weight:700;font-size:18px;min-height:68px;border-radius:22px;background:var(--fill);box-shadow:none}
 .lf-opt svg.ic{width:36px;height:36px}
 .lf-opt::after{content:"";width:9px;height:9px;margin-left:auto;border:solid var(--ink3);border-width:2.4px 2.4px 0 0;border-radius:1px;transform:rotate(45deg)}
 .sx-ic{background:var(--fill)}
 .sx-ic-title{background:var(--card);box-shadow:var(--lift)}
 .sx-row{font-weight:700}
 .sx-val{color:var(--ink2)}
-.sx-bar .sx-btitle{font-weight:800}
+.sx-bar .sx-btitle{font-weight:700}
 .sx-card:not(.flat){overflow:hidden}
 .sx-chev svg.ic{width:14px;height:14px}
 .lg-rb{box-shadow:var(--lift)}
@@ -309,7 +309,59 @@ dialog.ma[open]{animation:maIn .36s var(--slide)}
 .th-head:first-child{margin-top:0}
 .th-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .th-tile{display:grid;gap:10px;align-content:space-between;min-width:0;min-height:88px;padding:14px;border:none;border-radius:20px;box-shadow:0 0 0 1.5px var(--hair);font:inherit;text-align:left;cursor:pointer}
-.th-tile b{font-size:16px;font-weight:800;line-height:1.2}
+.th-tile b{font-size:16px;font-weight:700;line-height:1.2}
 .th-tile.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--brand)}
 .th-dots{display:flex;gap:6px}
 .th-dots i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+
+/* ---------- Icons: one line style everywhere, like the bottom bar. --icf hides what sits behind an icon's front shapes ---------- */
+svg.ic{--icf:var(--card)}
+.sx-ic,.qm-ic{--icf:var(--fill);color:var(--ink)}
+.sx-ic svg.ic,.qm-ic svg.ic,.lf-opt svg.ic{--icf:transparent}
+.sx-danger .sx-ic{color:var(--danger-ink)}
+svg.ic.on,.on>svg.ic{--icf:#ffd24d}
+
+/* ---------- Home: Calories leads, everything else is smaller ---------- */
+#hc-cal .bignum{font-size:clamp(56px,17vw,72px)}
+.calof{margin:0;color:var(--ink2);font-size:17px;font-weight:700}
+.calof:empty{display:none}
+.calrow{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-right:-8px}
+#hc-cal .minibars{margin-top:8px}
+.qm-cam{color:var(--cam-ink,#2a1f4d)}
+.mb{grid-template-columns:62px 1fr auto}
+.mb small{min-width:76px}
+#hc-water .bignum{font-size:30px}
+#hc-water .chead,#hc-fast .chead,#hc-quality .chead,#hc-weight .chead{margin-bottom:-4px}
+#hc-water .cups{margin-top:10px}
+.hcards #hc-water>.cplus,.hcards #hc-weight>.cplus{width:48px;height:48px}
+#hc-water>.cplus svg.cpl,#hc-weight>.cplus svg.cpl{width:22px;height:22px}
+#hc-water .cfoot,#hc-fast .cfoot,#hc-weight .cfoot{margin-top:2px;min-height:40px}
+#hc-fast .fs-ctl,#hc-fast .fs-btn{width:72px;height:72px}
+#hc-fast .fs-btn span{font-size:15px}
+#hc-fast .fs-timer{font-size:34px}
+#hc-fast .fs-ready{font-size:24px}
+#hc-fast .fs-top{min-height:48px;padding-right:84px}
+#hc-fast .fs-cols{margin-top:8px}
+#hc-weight .bignum{font-size:30px}
+#hc-quality .ringbox{width:56px;height:56px}
+.hf-meal{display:flex;justify-content:space-between;margin-top:12px;padding-bottom:4px;color:var(--ink2);font-size:14px;font-weight:700}
+.hf-meal:first-child{margin-top:0}
+.hf-meal b{font-weight:700}
+.hf-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 0;border:none;background:none;color:var(--ink);font:600 16px var(--font);text-align:left;cursor:pointer}
+.hf-row .mi-sm{flex:0 0 auto;width:36px;height:36px}
+.hf-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hf-k{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums}
+.hf-none{margin:0;color:var(--ink2);font-size:16px}
+
+
+/* ---------- Meals: the dining halls ---------- */
+.mhalls{margin-top:4px}
+.yum:not([hidden])+.mhalls{margin-top:20px}
+.mhalls h2{margin:0 4px 10px;font-size:20px;font-weight:700}
+.mh-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 0;border:none;background:none;color:var(--ink);font:600 16px var(--font);text-align:left;cursor:pointer}
+.mh-row+.mh-row{border-top:1px solid var(--hair)}
+.mh-i{flex:1;min-width:0}
+.mh-i strong,.mh-i small{display:block}
+.mh-i strong{font-size:18px;font-weight:700}
+.mh-i small{color:var(--ink2);font-size:14px}
+.tb[hidden]{display:none}
