@@ -29,14 +29,12 @@ function ring(box, frac, text){
 }
 
 /* act: { label, run } adds a button, such as Undo, and keeps the message up longer. */
-function homeToast(t, act){
+function homeToast(t){
   /* Shown in whatever is on top (Settings, a sheet), since anything under an open dialog can't be seen. */
-  const n = $('#homeToast'), seen = document.elementFromPoint(innerWidth / 2, innerHeight / 2), top = (seen && seen.closest('dialog[open]')) || [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
+  const n = $('#homeToast'), top = [...document.querySelectorAll('dialog[open]')].pop() || document.querySelector('main');
   if (n.parentNode !== top) top.append(n);
-  n.textContent = t; n.classList.toggle('act', !!act);
-  if (act){ const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = () => { n.hidden = true; act.run(); }; n.append(b); }
-  n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
-  clearTimeout(homeToast.t); homeToast.t = setTimeout(() => { n.hidden = true; }, act ? 6000 : 2200);
+  n.textContent = t; n.hidden = false; n.classList.remove('in'); void n.offsetWidth; n.classList.add('in');
+  clearTimeout(homeToast.t); homeToast.t = setTimeout(() => { n.hidden = true; }, 2200);
 }
 
 /* Home always shows today: no week strip or month picker (spec). Past days are in Data > Streak calendar. */
