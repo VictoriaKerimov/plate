@@ -32,7 +32,8 @@ function merge(days, doc, lb){
       if (w.warm && w.warm.minutes > 0) made.warm = { kind: String(w.warm.kind), minutes: Math.round(w.warm.minutes) };
       const old = had.find(x => x.id === made.id);
       const same = old && ['minutes', 'kind', 'type', 'given'].every(p => old[p] === made[p]) && JSON.stringify(old.warm) === JSON.stringify(made.warm);
-      return { ...made, kcal: made.given || (same ? old.kcal : Math.min(5000, estimate(made, lb))), src: 'Workout app' };
+      return { ...made, kcal: made.given || (same ? old.kcal : Math.min(5000, estimate(made, lb))), src: 'Workout app',
+        ...(old && old.extra ? { extra: true } : {}) };   // the person's own choice, see counts()
     }));
     if (JSON.stringify(next) === JSON.stringify(had)) return;
     (days[k] ||= { entries: [], water: 0, adds: [] }).workouts = next;
@@ -40,16 +41,24 @@ function merge(days, doc, lb){
   });
   return changed;
 }
-/* Apple Health's number for the day already has every workout in it, so synced workouts aren't added on top of it. */
+/* A pasted Apple Health number is all the active calories of the day, so it takes the place of the other workouts.
+   Those stay in the list with their own number, but aren't counted, unless the person said Apple Health missed one (`extra`). */
 const hasHealth = list => list.some(w => w.src === HEALTH);
-const burned = (list = []) => list.reduce((sum, w) => sum + (w.app && hasHealth(list) ? 0 : +w.kcal || 0), 0);
-/* The small line under a workout's name. */
-function line(w, list){
+const counts = (w, list) => w.src === HEALTH || !!w.extra || !hasHealth(list);
+const burned = (list = []) => list.reduce((sum, w) => sum + (counts(w, list) ? +w.kcal || 0 : 0), 0);
+/* 65 as "1 hr 5 min". */
+const time = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ''}`;
+const WARM_WORD = { Walk: 'walking', Run: 'running', Bike: 'biking', Row: 'rowing' };
+/* The small line under a workout's name: how long, and what kind when the name doesn't say it. */
+function line(w){
+  if (w.src === HEALTH) return 'All active calories';
   if (!w.app) return w.src;
-  return `${w.minutes} min · ${w.src}${hasHealth(list) ? ' · counted in Apple Health' : w.given ? '' : ' · estimated'}`;
+  const warm = w.warm && w.warm.minutes > 0 ? Math.min(w.warm.minutes, w.minutes) : 0;
+  const kind = w.kind === 'Workout' ? w.type : w.kind;
+  return [time(w.minutes), warm ? `with ${time(warm)} of ${WARM_WORD[w.warm.kind] || 'cardio'}` : kind && kind !== w.name ? kind.toLowerCase() : ''].filter(Boolean).join(', ');
 }
 
-const api = { merge, estimate, burned, line };
+const api = { merge, estimate, burned, counts, hasHealth, time, line };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Workouts = api;
 })(typeof window !== 'undefined' ? window : globalThis);

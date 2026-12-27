@@ -79,7 +79,7 @@ function render(){
   const d = today(); d.workouts ||= [];
   const sum = { kcal:0, p:0, c:0, f:0, fiber:0, sugar:0, sodium:0 };
   d.entries.forEach(e => { for (const k in sum) sum[k] += num(e[k]); });
-  const G = dayGoal(d), burn = G.burn, extra = G.fromBurn;
+  const G = dayGoal(d);
   const goal = G.goal, left = G.nogoal ? 0 : goal - sum.kcal;
   document.documentElement.classList.toggle('nodining', !asks());   // Campus dining None: no dining hall pages or buttons
 
@@ -110,22 +110,7 @@ function render(){
   renderWater(d);
   if (typeof renderHome === 'function') renderHome({ d, sum, goal, left, T: macroGoals(goal), G });
   syncNoKey();
-  $('#burnText').textContent = burn ? `${Math.round(burn).toLocaleString()} kcal burned${extra ? ', added to goal' : ''}` : '';
-  const wl = $('#wList'); wl.innerHTML = '';
-  d.workouts.forEach(w => {
-    const row = document.createElement('div'); row.className = 'entry';
-    const info = document.createElement('div');
-    const s = document.createElement('strong'); s.textContent = w.name;
-    const m = document.createElement('small'); m.textContent = Workouts.line(w, d.workouts);
-    info.append(s, m);
-    const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(w.kcal);
-    const del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label', 'Delete ' + w.name);
-    del.onclick = () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); };
-    /* A synced workout is deleted in the workout app; here it would only come back. */
-    row.append(info, kc);
-    if (!w.app || !(window.yumApi && yumApi.connected())) row.append(del);
-    wl.append(row);
-  });
+  if (typeof renderWorkouts === 'function') renderWorkouts(d, G);
 
   if (typeof renderMealLog === 'function') renderMealLog($('#foodLog'), d.entries, dayKey());
   if (window.yumApi) yumApi.render();

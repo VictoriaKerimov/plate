@@ -280,7 +280,7 @@ $('#wPaste').onclick = async () => {
     const t = await navigator.clipboard.readText(), m = String(t).match(/\d+(\.\d+)?/), kcal = m ? Math.round(+m[0]) : 0;
     if (!(kcal > 0 && kcal <= 5000)) return wStatus('Run your Health shortcut first so the calories are copied, then tap this.', true);
     const d = today(); d.workouts = (d.workouts || []).filter(w => w.src !== 'Apple Health');
-    wStatus('Added from Apple Health.');
+    wStatus('Today now uses your Apple Health calories.');
     pushWorkout({ id: Date.now(), name: 'Apple Health activity', kcal, src: 'Apple Health' });
   } catch { wStatus('Couldn’t read the clipboard. Tap Paste if your phone asks.', true); }
 };
