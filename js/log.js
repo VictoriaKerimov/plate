@@ -1,7 +1,8 @@
 /* ---------- Log food with AI ---------- */
 const SYSTEM = `You are a careful nutrition estimator inside a calorie tracking app. The user describes food and/or sends a photo. Reply with ONLY a JSON object, no prose and no code fences, in exactly this shape:
-{"items":[{"name":"Chicken breast, cooked","terms":"chicken breast cooked","grams":0,"unit":"breast","qty":1,"unit_g":0,"calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"kind":"meal","amount":"1 breast","alts":[]}],"water_oz":0}
+{"items":[{"name":"Chicken breast, cooked","terms":"chicken breast cooked","grams":0,"unit":"breast","qty":1,"unit_g":0,"calories":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0,"health":0,"kind":"meal","amount":"1 breast","dish":"","alts":[]}],"water_oz":0}
 Deconstruct the meal: split what the user ate into its separate component foods, one item each, never one combined item. "Chicken and rice" is two items, "Chicken breast, cooked" and "Rice, cooked". "2 boiled eggs and avocado toast" is eggs, bread (toast) and avocado. A burrito bowl is its parts (rice, beans, chicken, salsa, cheese and so on). A prepared dish named as one thing ("pad thai", "lasagna") is split into its main parts too, with typical portions. Name each part as a plain generic food ("Rice, cooked", "Chicken breast, cooked"), give each part its own natural unit and amount, and make the parts add up to a normal serving of what was described (if the user gave a total weight, split it by typical proportions). Do not split a food that is already one ingredient (an apple, a banana, a glass of milk) or a packaged or branded product the user names as one product unless they list its parts. Include oils, sauces, butter and cheese as their own items only when the user mentions them or the dish clearly has them. At most about 8 items. The one exception: when the user says they ate at a dining hall and a food is a dish on that day's menu, keep it as that one menu dish.
+When the user writes a food's name, a colon and then what is in it ("coffee: oat milk, 2 tsp sugar"), still give one item per ingredient, and set dish to that name exactly as the user wrote it ("coffee") on every one of those items, so the app can log them as one food. If the food has an obvious base the user did not list (the brewed coffee in a coffee), add it as one more item with the same dish. Water that is an ingredient is not an item and does not count toward water_oz. Leave dish empty for every other food, when the name is only a meal or a time ("lunch: eggs and toast"), and when only an amount follows the colon ("chicken: 4 oz").
 For every item: name is the plain food name; terms is a couple of short search words for a food database (for example "chicken breast cooked"); grams is how much the portion weighs in grams; unit is the food's natural unit in the singular (breast, cup, slice, piece, tbsp, egg and so on); qty is how many of that unit (may be fractional); unit_g is what one unit weighs in grams, and grams must equal qty times unit_g; when the user gives an amount, copy it exactly ("3 chips" is unit "chip", qty 3; "1 tsp" is unit "tsp", qty 1; "4 oz" is unit "oz", qty 4) and never convert it to another unit or adjust the number; amount is qty plus unit as text; calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g and sodium_mg are your own estimate for that portion; health is a whole number from 1 to 100 rating how healthy that food is: about 90 to 100 for vegetables, fruit, legumes, whole grains, fish and lean protein; 60 to 80 for decent mixed foods; 30 to 50 for refined carbs, processed meats and rich desserts; 5 to 25 for fried food, candy, soda and heavily ultra-processed items (rate the food, not the portion); kind is "dessert" for sweets, "snack" for packaged or savory snack foods, "light" for fruit, yogurt, bars, pastries and drinks, and "meal" for everything else; alts is up to 4 other plausible foods it could be, each {"name","unit","qty","unit_g","calories","protein_g","carbs_g","fat_g"} for one default serving of qty units. Round calories to whole numbers and macros to one decimal. Estimate realistic portions from the description or photo. Set water_oz only if the user mentions drinking plain water, otherwise 0, and never also count that plain water as an item. If the input has no food at all, return {"items":[],"water_oz":0}.`;
 
 function setStatus(t, err){ const s = $('#status'); s.textContent = t; s.className = err ? 'err' : ''; }
@@ -78,6 +79,28 @@ function applyPantry(e, food, it){
   return true;
 }
 const pantryFoods = () => window.yumApi ? yumApi.pantry() : [];
+
+/* Joins the foods of one "name: ingredients" dish into a single food with an ingredient list (js/dish.js). Each ingredient
+   keeps the numbers it already got (menu, pantry, database or AI) and where they came from. */
+function joinDishes(made, dishes, menuIds){
+  const out = [];
+  made.forEach((e, i) => {
+    const name = dishes[i];
+    if (!name) return out.push(e);
+    if (dishes.indexOf(name) !== i) return;          // already joined with the first one
+    const parts = made.filter((x, j) => dishes[j] === name);
+    if (parts.length < 2) return out.push(e);
+    const list = parts.map(x => {
+      const menu = menuIds.has(x.id) && x.base, a = x.ai || {};
+      return { name: x.name, qty: menu ? +(x.base.qty * (x.portion || 1)).toFixed(2) : a.qty || 1, unit: menu ? x.base.unit : a.unit || 'serving',
+        ...Object.fromEntries(KEYS.map(k => [k, num(x[k])])), src: x.est ? 'ai' : x.src || 'menu' };
+    });
+    const est = list.some(g => g.src === 'ai');
+    out.push({ id: e.id, meal: e.meal, hall: e.hall, name, ...Dish.combine(list), health: dayScore({ entries: parts }), kind: groupKind(parts), ...(est ? { est: true } : {}),
+      ai: { unit: 'serving', qty: 1, g: 0, grams: 0, alts: [], src: est ? 'ai' : list.every(g => g.src === 'menu') ? 'hall' : 'mix' } });
+  });
+  return out;
+}
 
 /* ---------- Menu vs AI estimate ---------- */
 const CMP = { kcalAbs: 150, kcalPct: .4, macAbs: 15, macPct: .5 };  // how far apart counts as "considerable"
@@ -206,7 +229,7 @@ async function estimateFood({ text = '', photo: img = null, meal, hall = '' }){
       : d && d.kind === 'mac' && d.macros.some(k => e[k] === d.ai[k]) ? 'On menu, some macros from AI'
       : 'On menu');
   });
-  return { made, w, msg, tags };
+  return { made: joinDishes(made, Dish.dishesOf(out.items || [], text), menuIds), w, msg, tags };
 }
 
 $('#logBtn').onclick = async () => {
