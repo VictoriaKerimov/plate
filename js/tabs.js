@@ -19,10 +19,17 @@
       void page.offsetWidth; page.classList.add(to > from ? 'in-r' : 'in-l');
     }
     cur = id;
+    if (id === 'meals') drawMealsHalls();
     if (id === 'data' && typeof renderCal === 'function') renderCal();
   }
   window.goTab = go;
-  $('#mealsDining').onclick = () => openDining();
+  /* The Meals tab shows the dining halls and the connected meal planner. With neither, it has nothing to show and is hidden. */
+  const mealsShown = () => asks() || !!(window.yumApi && yumApi.connected());
+  window.syncMealsTab = () => {
+    const on = mealsShown();
+    document.querySelector('.tb[data-go="meals"]').hidden = !on; $('#mealsHalls').hidden = !asks();
+    if (!on && cur === 'meals') go('home');
+  };
   document.body.dataset.tab = 'home';
   btns.forEach(b => b.onclick = () => go(b.dataset.go));
 
@@ -41,7 +48,8 @@
     if (sx == null) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 800) return;
-    const i = ORDER.indexOf(cur) + (dx < 0 ? 1 : -1);
+    let i = ORDER.indexOf(cur) + (dx < 0 ? 1 : -1);
+    if (ORDER[i] === 'meals' && !mealsShown()) i += dx < 0 ? 1 : -1;
     if (i >= 0 && i < ORDER.length) go(ORDER[i]);
   }, { passive: true });
   main.addEventListener('touchcancel', () => { sx = null; }, { passive: true });

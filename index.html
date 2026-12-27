@@ -32,9 +32,15 @@
         <div class="card hcard" id="hc-cal">
           <div class="chead"><span class="chl"><span class="clbl">Calories eaten</span><button type="button" class="swapbtn" id="calSwap" aria-label="Switch between calories eaten and calories left"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-swap"/></svg></button></span></div><button type="button" class="cplus" id="calPlus" aria-label="Log food"><svg class="cpl" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M3 16h26"/></svg></button>
           <div class="bignum" id="calBig">0</div>
+          <div class="calrow"><p class="calof" id="calGoal"></p><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
           <div class="minibars" id="calBars"></div>
           <p class="calnote" id="calNote" hidden></p>
-          <div class="cfoot"><span id="calGoal">Goal</span><button type="button" class="cmenu" data-menu="cal" aria-label="Calories settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-more"/></svg></button></div>
+        </div>
+      </section>
+      <section class="dsec" data-sec="food">
+        <div class="card hcard" id="hc-food">
+          <div class="chead"><span class="clbl">Today’s food</span></div>
+          <div id="homeFood"></div>
         </div>
       </section>
       <section class="dsec" data-sec="water">
@@ -166,10 +172,9 @@
 
   <section class="tab" id="tabMeals" data-tab="meals" hidden>
     <section class="card yum" id="yumPlan" aria-label="Planned meals from the meal planner" hidden></section>
-    <section class="epage">
-      <h2>Your meal plan will live here</h2>
-      <p>Planning, your pantry and dining hall picks are on the way. For now you can see what the halls are serving today.</p>
-      <button type="button" class="btn primary" id="mealsDining">See dining menus</button>
+    <section class="mhalls" id="mealsHalls">
+      <h2>Dining halls</h2>
+      <div class="dh-card" id="mealsHallList"></div>
     </section>
   </section>
 
@@ -448,6 +453,7 @@
 
 <dialog id="lfDlg" class="sheet lf" aria-label="Log food">
   <div class="edhead"><h2>Log food</h2><button type="button" class="icon" data-close aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-close"/></svg></button></div>
+  <div id="lfUsuals" hidden></div>
   <div class="lf-opts">
     <button type="button" class="lf-opt" id="lfScan"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-camera"/></svg><span>Scan food</span></button>
     <button type="button" class="lf-opt" id="lfDescribe"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-describe"/></svg><span>Describe</span></button>
@@ -458,7 +464,7 @@
 
 <dialog id="quickMenu" class="qmenu" aria-label="Quick add">
   <div class="qm-rows">
-    <div class="qm-row"><div><strong>Workout</strong><small>Coming later</small></div><button type="button" class="qm-ic" id="qmWorkoutBtn" aria-label="Log workout"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-workout"/></svg></button></div>
+    <div class="qm-row"><div><strong>Workout</strong><small id="qmWork">Log a workout</small></div><button type="button" class="qm-ic" id="qmWorkoutBtn" aria-label="Log workout"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-workout"/></svg></button></div>
     <div class="qm-row"><div><strong>Weight</strong><small id="qmWeight"></small></div><button type="button" class="qm-ic" id="qmWeightBtn" aria-label="Log weight"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-weight"/></svg></button></div>
     <div class="qm-row"><div><strong>Water</strong><small id="qmWater"></small></div><button type="button" class="qm-ic" id="qmWaterBtn" aria-label="Log water"><svg class="ic" aria-hidden="true" focusable="false"><use href="img/icons/sprite.svg#i-water"/></svg></button></div>
     <div class="qm-row" id="qmFastRow"><div><strong>Fasting</strong><small id="qmFast"></small></div><button type="button" class="qm-ic qm-word" id="qmFastBtn">Start</button></div>
@@ -578,6 +584,7 @@
 <script src="js/config.js"></script>
 <script src="js/mealtype.js"></script>
 <script src="js/core.js"></script>
+<script src="js/usuals.js"></script>
 <script src="js/rating.js"></script>
 <script src="js/feedback.js"></script>
 <script src="js/ruler.js"></script>
@@ -613,6 +620,7 @@
 <script src="js/tabs.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/home.js"></script>
+<script src="js/quicklog.js"></script>
 <script src="js/pin.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/yum.js"></script>

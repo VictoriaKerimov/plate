@@ -193,7 +193,7 @@ function goalsCard(){
   const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW();
   return card('Goals', h('span', { 'data-card': 'goals', class: 'sx-anchor' }),
     row('target', 'Goal', { value: `${fmt(P().calGoal || 2000)} kcal`, tap: () => open('Goal', 'target', goalPage) }),
-    row('macros', 'Macros', { value: `${g.c}/${g.p}/${g.f} g`, tap: macroSheet }),
+    row('macros', 'Macros', { value: `P ${g.p}  C ${g.c}  F ${g.f}`, tap: macroSheet }),
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
     row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
     row('water', 'Water', { value: volText(P().waterGoal || 64), tap: () => open('Water', 'water', waterPage) }),
@@ -437,10 +437,7 @@ function waterGoalSheet(){
 function activityCard(){
   const a = P().activity || {}, t = P().training || {};
   return card('Activity',
-    row('activity', 'Activity level', { value: (ACTIVITY[a.level] || {}).name || 'Not set', tap: () => setupSheet('Activity level', ['activity'], d => { profile.activity = d.activity; recalc(); }) }),
-    /* Training plans are in progress: the row holds the place and only shows a message (spec 11b). */
-    row('training', 'Training plan', { value: 'In progress', chev: false, tap: () => toast('Training plans are in progress') }),
-    row('thermo', 'Warm-up and cool-down', { value: 'Coming later' }));
+    row('activity', 'Activity level', { value: (ACTIVITY[a.level] || {}).name || 'Not set', tap: () => setupSheet('Activity level', ['activity'], d => { profile.activity = d.activity; recalc(); }) }));
 }
 
 /* Cheat day sheet: the switch, what happens, the extra calories and the month calendar. */
@@ -585,7 +582,7 @@ function themeSheet(){
 }
 function layoutPage(c){
   c.append(card('', row('swap', 'Change order', { tap: () => open('Change order', 'swap', orderPage) })));
-  const rows = [['water', 'Water', 'water'], fastOn() ? ['fasting', 'Fasting', 'fast'] : null, ['heart', 'Food quality', 'quality'], ['weight', 'Weight', 'weight']].filter(Boolean);
+  const rows = [['meals', 'Today’s food', 'food'], ['water', 'Water', 'water'], fastOn() ? ['fasting', 'Fasting', 'fast'] : null, ['heart', 'Food quality', 'quality'], ['weight', 'Weight', 'weight']].filter(Boolean);
   c.append(card('Show on Home', ...rows.map(([ic, n, k]) => row(ic, n, { toggle: { get: () => shown(k), set: v => setShown(k, v) } }))));
 }
 function orderPage(c){

@@ -57,3 +57,9 @@ test('keep doing lists foods rated 85 or more', () => {
   assert.deepStrictEqual(R.goodThings({ entries: [chicken] }, null, null, false), ['Chicken breast, cooked is a great pick']);
   assert.deepStrictEqual(R.goodThings({ entries: [sourPatch] }, null, null, false), []);
 });
+test('plain fruit is never marked down for sugar, wherever it was logged', () => {
+  const banana = { name: 'Banana', kcal: 105, p: 1.3, c: 27, fiber: 3, sugar: 14, sodium: 1, src: 'menu' };
+  assert.deepStrictEqual(R.scoreLowerers({ entries: [banana] }), []);
+  assert.ok(R.foodRating({ ...banana, name: 'Strawberry candy' }) < R.foodRating(banana));
+  assert.ok(R.foodRating({ ...banana, name: 'Apple juice' }) < R.foodRating(banana));
+});

@@ -23,7 +23,7 @@ function confirmLog(made, w, tags = new Map()){
         m.textContent = [amtText(e) || (e.ing && e.ing.length > 1 ? e.ing.length + ' ingredients' : ''), `P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`].filter(Boolean).join(' · ');
         info.append(s, m);
         if (tags.has(e.id)){ const tg = document.createElement('small'); tg.textContent = tags.get(e.id); info.append(tg); }
-        const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal) + ' cal';
+        const kc = document.createElement('span'); kc.className = 'kc'; kc.textContent = Math.round(e.kcal) + ' kcal';
         row.append(info, kc); box.append(row);
       });
       if (w > 0){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = `Also adds ${w} oz of water.`; box.append(p); }
@@ -83,7 +83,7 @@ const pantryFoods = () => window.yumApi ? yumApi.pantry() : [];
 const CMP = { kcalAbs: 150, kcalPct: .4, macAbs: 15, macPct: .5 };  // how far apart counts as "considerable"
 const MAC = [['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat']];
 const differs = (a, b, abs, pct) => { const d = Math.abs(a - b); return d >= abs && d >= pct * Math.max(a, b); };
-const sumLine = e => `${Math.round(e.kcal)} cal · P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`;
+const sumLine = e => `${Math.round(e.kcal)} kcal · P ${Math.round(e.p)}g · C ${Math.round(e.c)}g · F ${Math.round(e.f)}g`;
 function compareEntries(menu, ai){
   if (!(ai.kcal > 0)) return null;
   if (differs(menu.kcal, ai.kcal, CMP.kcalAbs, CMP.kcalPct)) return { kind: 'cal' };

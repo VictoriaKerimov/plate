@@ -212,10 +212,10 @@ function cleanCups(st, goal){
    (a capped single row is centred). */
 const CUP_H_MAX = 120, CUP_RATIO = 24 / 28, CUP_GAP = 8;
 function layoutCups(){
-  const box = $('#cups'), n = box.children.length, w = box.clientWidth;
+  const box = $('#cups'), n = box.children.length, w = box.clientWidth, PER_ROW = Math.max(CUPS_PER_ROW, Math.min(8, n));
   if (!n || !w) return;
-  const cols = Math.min(n, CUPS_PER_ROW), cw = Math.min((w - (cols - 1) * CUP_GAP) / cols, CUP_H_MAX * CUP_RATIO);
+  const cols = PER_ROW, cw = Math.min((w - (cols - 1) * CUP_GAP) / cols, CUP_H_MAX * CUP_RATIO);
   box.style.setProperty('--cupgap', CUP_GAP + 'px'); box.style.setProperty('--cupw', cw.toFixed(2) + 'px');
-  box.style.justifyContent = n <= CUPS_PER_ROW ? 'center' : 'flex-start';
+  box.style.justifyContent = 'flex-start';
 }
 if (window.ResizeObserver) new ResizeObserver(layoutCups).observe($('#cups'));
