@@ -222,6 +222,8 @@ main>header .icon,main>header .streak{background:var(--card);border:none;box-sha
 .wk-kc small{display:block;color:var(--ink2);font-size:13px}
 .wk-del{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;margin:0 -12px 0 -8px;border:none;background:none;color:var(--ink2);cursor:pointer}
 .wk-del svg{width:20px;height:20px}
+.wk-row.off .wk-pic{opacity:.55}
+.wk-row.off strong,.wk-row.off .wk-kc{color:var(--ink2);font-weight:600}
 .wk .hint{margin:10px 0 0}
 .epage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:7vh 16px 0;color:var(--ontext)}
 .epage h2{font-size:26px;font-weight:700;line-height:1.15;margin:18px 0 8px;text-wrap:balance}

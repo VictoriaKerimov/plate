@@ -46,10 +46,14 @@ async function syncOnce(){
   const others = await Sync.pull(SYNC_URL, r, ME);
   if (!connected() || conn().code !== code) return;   // disconnected while waiting
   store.set(PLAN, others.yum || null);
-  store.set(CONN, { code, at: Date.now(), workouts: !!others.workouts });
+  const before = JSON.stringify(workoutPlan()), plan = (others.workouts && others.workouts.plan) || [];
+  store.set(CONN, { code, at: Date.now(), workouts: !!others.workouts, plan });
   addWorkouts(others.workouts);
+  if (JSON.stringify(plan) !== before) render();
   if (window.syncMealsTab) syncMealsTab();   // the meal planner may have just joined
 }
+/* The planned workouts the workout app sent, from the day it sent them: { date, name, type, minutes }. */
+const workoutPlan = () => (conn() && conn().plan) || [];
 function addWorkouts(doc){
   const weight = lastWeight(), lb = (weight && weight.lb) || num(profile.body && profile.body.lb);
   if (!Workouts.merge(days, doc, lb)) return;
@@ -143,6 +147,6 @@ addEventListener('visibilitychange', () => { if (document.hidden && timer){ clea
 addEventListener('pageshow', sync);
 addEventListener('online', sync);
 setInterval(() => { if (!document.hidden) sync(); }, PULL_EVERY);
-window.yumApi = { available, connected, linked, pantry, code: () => (conn() || {}).code || '', connect, disconnect, status, sync, render: renderPlan };
+window.yumApi = { available, connected, linked, pantry, workoutPlan, code: () => (conn() || {}).code || '', connect, disconnect, status, sync, render: renderPlan };
 renderPlan();
 })();

@@ -1,4 +1,4 @@
-/* The two lists on the Workouts tab: today's workouts with their totals, and the ones from the six days before.
+/* The lists on the Workouts tab: today's planned workout, today's workouts with their totals, and the ones from the six days before.
    They hold workouts logged here and workouts synced from the workout app (js/workouts.js). */
 const WEEK_DAYS = 6;
 /* Colour and line drawing for each kind of workout, the same as in the workout app. */
@@ -16,15 +16,17 @@ const WORK_PICS = {
   Sport: ['mint', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M5.5 5.7c3.5 3.5 3.5 9.1 0 12.6M18.5 5.7c-3.5 3.5-3.5 9.1 0 12.6M3 12h18M12 3v18'],
   Climb: ['mint', 'M2.5 19.5L9 6.5l4.2 7.5 2.3-3 6 8.5z'],
 };
-const workPic = w => WORK_PICS[w.kind] || WORK_PICS.Strength;
+const HEALTH_PIC = ['pink', 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'];
+const workPic = w => w.src === 'Apple Health' ? HEALTH_PIC : WORK_PICS[w.kind] || WORK_PICS.Strength;
 
-function workRow(w, note, onDelete){
-  const [color, path] = workPic(w), row = h('div', { class: 'wk-row' }), pic = h('span', { class: 'wk-pic' });
+/* `off`: shown, but not counted. Without calories the row has no number. */
+function workRow(w, note, onDelete, off){
+  const [color, path] = workPic(w), row = h('div', { class: 'wk-row' + (off ? ' off' : '') }), pic = h('span', { class: 'wk-pic' });
   pic.style.cssText = `background:var(--${color});color:var(--${color}-ink)`;
   pic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${path}"/></svg>`;
   row.append(pic,
-    h('div', { class: 'wk-t' }, h('strong', { text: w.name }), h('small', { text: note })),
-    h('div', { class: 'wk-kc' }, Math.round(w.kcal).toLocaleString(), h('small', { text: 'kcal' })));
+    h('div', { class: 'wk-t' }, h('strong', { text: w.name }), h('small', { text: off ? `${note}, not counted` : note })));
+  if (w.kcal != null) row.append(h('div', { class: 'wk-kc' }, Math.round(w.kcal).toLocaleString(), h('small', { text: 'kcal' })));
   if (onDelete){
     const del = h('button', { type: 'button', class: 'wk-del', 'aria-label': 'Delete ' + w.name });
     del.innerHTML = ico('trash'); del.onclick = onDelete;
@@ -34,8 +36,20 @@ function workRow(w, note, onDelete){
 }
 function workTile(value, label){ return h('div', {}, h('b', { text: value }), h('span', { text: label })); }
 
+/* Today's workout from the plan in the workout app, until it is done. On a rest day, the next one. */
+function renderPlanned(d){
+  const box = $('#wPlan'), key = dayKey(), done = d.workouts.some(w => w.app && w.kind === 'Workout');
+  const plan = (window.yumApi ? yumApi.workoutPlan() : []).filter(p => p && p.name && p.date >= key), now = plan.find(p => p.date === key), next = plan[0];
+  box.hidden = done || !next; box.replaceChildren();
+  if (box.hidden) return;
+  box.append(h('h2', { text: "Today's plan" }));
+  if (now) return box.append(workRow({ name: now.name, kind: 'Workout' }, Workouts.line({ ...now, kind: 'Workout', app: true })));
+  const [y, m, day] = next.date.split('-').map(Number), away = Math.round((new Date(y, m - 1, day) - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+  const when = away === 1 ? 'tomorrow' : new Date(y, m - 1, day).toLocaleDateString(undefined, away < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' });
+  box.append(workRow({ name: 'Rest day', kind: 'Yoga' }, `Next: ${next.name}, ${when}`));
+}
 function renderToday(d, G){
-  const box = $('#wToday'), list = d.workouts;
+  const box = $('#wToday'), list = [...d.workouts].sort((a, b) => Workouts.counts(b, d.workouts) - Workouts.counts(a, d.workouts));
   box.hidden = !list.length; box.replaceChildren();
   if (box.hidden) return;
   const minutes = list.reduce((sum, w) => sum + (w.minutes || 0), 0), burn = `${Math.round(G.burn).toLocaleString()} kcal`;
@@ -47,19 +61,19 @@ function renderToday(d, G){
   /* A synced workout is deleted in the workout app; here it would only come back. */
   const synced = !!(window.yumApi && yumApi.connected());
   list.forEach(w => box.append(workRow(w, Workouts.line(w), w.app && synced ? null
-    : () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); })));
-  const app = list.filter(w => w.app);
-  if (app.length && Workouts.hasHealth(list)) box.append(h('p', { class: 'hint', text: 'Apple Health already has the workouts from the workout app, so they are counted once.' }));
-  else if (app.some(w => !w.given)) box.append(h('p', { class: 'hint', text: 'Calories are estimated from the time and your weight.' }));
+    : () => { d.workouts = d.workouts.filter(x => x.id !== w.id); saveDays(); render(); }, !Workouts.counts(w, list))));
+  if (Workouts.hasHealth(list)){
+    if (list.length > 1) box.append(h('p', { class: 'hint', text: 'Apple Health already includes your workouts. After another one, paste again to update it.' }));
+  } else if (list.some(w => w.app && !w.given)) box.append(h('p', { class: 'hint', text: 'Calories are estimated from the time and your weight.' }));
 }
 function renderWeek(){
   const box = $('#wWeek'), rows = [];
   for (let back = 1; back <= WEEK_DAYS; back++){
     const date = new Date(); date.setDate(date.getDate() - back);
     const day = back === 1 ? 'Yesterday' : date.toLocaleDateString(undefined, { weekday: 'long' });
-    ((days[dayKey(date)] || {}).workouts || []).forEach(w => rows.push(workRow(w, `${day}, ${Workouts.line(w)}`)));
+    ((days[dayKey(date)] || {}).workouts || []).forEach((w, i, list) => rows.push(workRow(w, `${day}, ${Workouts.line(w)}`, null, !Workouts.counts(w, list))));
   }
   box.hidden = !rows.length;
   box.replaceChildren(h('h2', { text: 'Earlier this week' }), ...rows);
 }
-function renderWorkouts(d, G){ renderToday(d, G); renderWeek(); }
+function renderWorkouts(d, G){ renderPlanned(d); renderToday(d, G); renderWeek(); }

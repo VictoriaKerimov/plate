@@ -45,6 +45,7 @@ test('Apple Health numbers win, and nothing is counted twice', () => {
   assert.equal(w.kcal, 312);
   const list = [w, { id: 1, kcal: 500, src: 'Apple Health' }];
   assert.equal(burned(list), 500);
+  assert.equal(burned([...list, { id: 3, kcal: 120, src: 'Entered' }]), 500);   // everything else is already in it
   assert.equal(burned([w, { id: 2, kcal: 50, src: 'Entered' }]), 362);
   assert.equal(burned(undefined), 0);
 });
