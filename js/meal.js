@@ -238,7 +238,7 @@ function drawItem(){
     l.append(r, s); seg.append(l);
   });
   seg.hidden = opts.length < 2;
-  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'pantry' ? 'Your pantry' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : d.src === 'ai' ? 'Estimated' : '';
+  const tag = $('#miTag'); tag.textContent = d.src === 'usda' ? 'USDA' : d.src === 'pantry' ? 'Your pantry' : d.src === 'hall' ? hallName(d.e.hall) : d.src === 'mine' ? 'Added by you' : d.src === 'off' ? 'Open Food Facts' : d.src === 'typed' ? 'Your calories' : d.src === 'ai' ? 'Estimated' : '';
   $('#miPic').outerHTML = pic(true, d).replace('class="mi-pic', 'id="miPic" class="mi-pic');
   drawNums(); drawAmt();
 }
