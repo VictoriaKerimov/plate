@@ -46,10 +46,10 @@ async function syncOnce(){
   const others = await Sync.pull(SYNC_URL, r, ME);
   if (!connected() || conn().code !== code) return;   // disconnected while waiting
   store.set(PLAN, others.yum || null);
-  const before = JSON.stringify(workoutPlan()), plan = (others.workouts && others.workouts.plan) || [];
+  const before = JSON.stringify(workoutPlan()), wasLinked = linked('workouts'), plan = (others.workouts && others.workouts.plan) || [];
   store.set(CONN, { code, at: Date.now(), workouts: !!others.workouts, plan });
   addWorkouts(others.workouts);
-  if (JSON.stringify(plan) !== before) render();
+  if (JSON.stringify(plan) !== before || linked('workouts') !== wasLinked) render();
   if (window.syncMealsTab) syncMealsTab();   // the meal planner may have just joined
 }
 /* The planned workouts the workout app sent, from the day it sent them: { date, name, type, minutes }. */
