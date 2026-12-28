@@ -1,7 +1,7 @@
 /* ---------- Bottom tab bar and the log sheet ---------- */
 (function(){
   const tabs = document.querySelectorAll('.tab'), btns = document.querySelectorAll('.tabbar .tb[data-go]');
-  const ORDER = ['home', 'meals', 'work', 'data'];   // the same order as the bar, for swiping
+  const ORDER = ['home', 'data', 'work', 'meals'];   // the same order as the bar, for swiping
   let cur = 'home';
   function go(id){
     const from = ORDER.indexOf(cur), to = ORDER.indexOf(id);
