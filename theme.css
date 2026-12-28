@@ -413,7 +413,7 @@ dialog.full{border-radius:0}
 @media (max-width:350px){#hc-fast .fs-cols{column-gap:10px}#hc-fast .fs-col b{font-size:15px}}
 
 /* My meal: the x that takes one food out, and its Undo line */
-.ms-x{flex:0 0 44px;width:44px;height:44px;margin:0 -10px 0 -12px;border:none;border-radius:50%;background:none;color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer}
+.ms-x{flex:0 0 44px;width:44px;height:44px;margin:0 -4px 0 -12px;border:none;border-radius:50%;background:none;color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer}
 .ms-x svg.ic{width:20px;height:20px}
 .ms-x:active{transform:scale(.92)}
 .ms-undo{display:flex;align-items:center;gap:12px;margin-top:8px;padding:0 6px 0 14px;border-radius:14px;background:var(--fill);color:var(--ink2);font-size:15px}
