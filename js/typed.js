@@ -7,6 +7,7 @@ const NUTRIENTS = ['p', 'c', 'f', 'fiber', 'sugar', 'sodium'];
 const NUM = '(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)';
 const AFTER = new RegExp(`(?<![\\d.,/])${NUM}[\\s-]*(?:k?cals?|kilocalories|calories|calorie)\\b`, 'gi');     // "25 cal"
 const BEFORE = new RegExp(`\\b(?:k?cals?|calories)\\s*[:=]\\s*${NUM}(?![\\d/]|\\s*k?cal)`, 'gi');              // "calories: 25"
+const LABEL = new RegExp(`\\bcalories\\s+${NUM}(?=[^\\S\\n]*(?:\\n|$))`, 'gi');                                    // "Calories 1,010" on a line of its own
 const NOT_FOOD = /^\W*(left|remaining|goal|budget|limit|deficit|burned|burnt|under|over)\b/i;                  // "500 cal left"
 const EACH = /^[\s),.]*(each|apiece)\b/i;                                                                     // "3 cookies, 50 cal each"
 const PER = /^[\s)]*(per\b|\/)/i;                                                                             // "90 cal per 100 g"
@@ -20,6 +21,7 @@ function numbers(text){
   const s = String(text || ''), found = [];
   for (const m of s.matchAll(AFTER)) found.push({ m, rest: s.slice(m.index + m[0].length), pack: PACK.test(s.slice(m.index)) });
   for (const m of s.matchAll(BEFORE)) found.push({ m, rest: s.slice(m.index + m[0].length), pack: false });
+  for (const m of s.matchAll(LABEL)) if (!/\d\s*$/.test(s.slice(0, m.index))) found.push({ m, rest: '', pack: false });
   return found.filter(x => !NOT_FOOD.test(x.rest)).sort((a, b) => a.m.index - b.m.index).map(x => ({
     n: parseFloat(x.m[1].replace(/,/g, '')),
     kind: EACH.test(x.rest) ? 'each' : PER.test(x.rest) || x.pack && !/^\s*(total|altogether)\b/i.test(x.rest) ? 'per' : 'plain'
@@ -65,8 +67,10 @@ function caloriesOf(items, text){
     who.forEach((i, k) => { out[i] = parts[k]; });
   });
   /* a total for several foods ("chicken and rice, 500 cal") comes back as shares that add up to it */
-  const left = plain.filter(x => !used.has(x.n)), total = sum(left.map(x => x.n)), said = sum(rest.map(x => x.v));
-  if (left.length && rest.length && Math.abs(said - total) <= Math.max(2, total * .05)){
+  const left = plain.filter(x => !used.has(x.n)), said = sum(rest.map(x => x.v));
+  /* all the numbers together, or one of them: a pasted recipe can mention other calories too */
+  const total = [sum(left.map(x => x.n)), ...left.map(x => x.n)].find(v => Math.abs(said - v) <= Math.max(2, v * .05));
+  if (left.length && rest.length && total !== undefined){
     share(total, rest.map(x => x.v)).forEach((v, k) => { out[rest[k].i] = v; });
   } else if (typed.some(x => x.kind === 'per')) rest.forEach(({ i, v }) => { if (v > 0) out[i] = Math.round(v); });
   return out;

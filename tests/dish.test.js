@@ -1,9 +1,10 @@
 // Tests for js/dish.js: "coffee: oat milk, sugar" is one food made of its ingredients. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { wholeName, dishesOf, combine } = require('../js/dish.js');
+const { wholeName, settle, combine } = require('../js/dish.js');
+const dishesOf = (items, text) => settle(items, text).map(it => it.dish);
 
-const blank = count => Array.from({ length: count }, () => ({}));
+const blank = count => Array.from({ length: count }, (_, i) => ({ name: 'Food ' + 'abc'[i] }));
 
 test('a name, a colon and ingredients is one food', () => {
   assert.equal(wholeName('coffee: oat milk, sugar'), 'Coffee');
@@ -21,11 +22,11 @@ test('text that may hold another food is left to the AI', () => {
 });
 test('the AI marks which foods belong together', () => {
   const text = 'coffee: milk, sugar\neggs and toast';
-  assert.deepEqual(dishesOf([{ dish: 'coffee' }, { dish: 'Coffee' }, { dish: '' }, {}], text), ['Coffee', 'Coffee', '', '']);
+  assert.deepEqual(dishesOf([{ name: 'Milk', dish: 'coffee' }, { name: 'Sugar', dish: 'Coffee' }, { name: 'Eggs', dish: '' }, { name: 'Toast' }], text), ['Coffee', 'Coffee', '', '']);
 });
 test('a mark for a name the person did not write that way is ignored', () => {
-  assert.deepEqual(dishesOf([{ dish: 'Burrito bowl' }, { dish: 'Burrito bowl' }], 'burrito bowl'), ['', '']);
-  assert.deepEqual(dishesOf([{ dish: 'Lunch' }, { dish: 'Lunch' }], 'lunch: eggs, toast'), ['', '']);
+  assert.deepEqual(dishesOf([{ name: 'Rice', dish: 'Burrito bowl' }, { name: 'Beans', dish: 'Burrito bowl' }], 'burrito bowl'), ['', '']);
+  assert.deepEqual(dishesOf([{ name: 'Eggs', dish: 'Lunch' }, { name: 'Toast', dish: 'Lunch' }], 'lunch: eggs, toast'), ['', '']);
 });
 test('it still works when the AI marks nothing', () => {
   assert.deepEqual(dishesOf(blank(3), 'coffee: milk, sugar'), ['Coffee', 'Coffee', 'Coffee']);
@@ -34,4 +35,56 @@ test('it still works when the AI marks nothing', () => {
 test('the numbers are the sum of the ingredients', () => {
   const r = combine([{ name: 'Oat milk', kcal: 60, p: 1.5, c: 8 }, { name: 'Sugar', kcal: 32, c: 8.4 }]);
   assert.deepEqual([r.kcal, r.p, r.c, r.f, r.ing.length], [92, 1.5, 16.4, 0, 2]);
+});
+
+/* ---------- recipes: no ingredient is logged as an extra food ---------- */
+const LIST = '3 large eggs, 2 tbsp brown sugar, 1 cup 2% milk, ½ cup fat-free milk, 1 cup scooped flour, about ½ tsp oil';
+const CARD = `Homemade crepes\nFull batch, no toppings (estimate)\n\nCalories\n1,010\n\nProtein\n46 g\nSugar\n43 g\n\n${LIST}`;
+const crepes = (dish, skip) => [['Eggs, whole', 215], ['Brown sugar', 104], ['Milk, 2%', 122], ['Milk, fat free', 42], ['All-purpose flour', 455], ['Vegetable oil', 20]]
+  .map(([name, calories]) => ({ name, calories, dish: name === skip ? '' : dish }));
+const names = items => items.map(it => it.name + '>' + it.dish);
+
+test('an ingredient the AI forgot to mark goes back into the recipe', () => {
+  const texts = [['homemade crepes', 'Homemade crepes: ' + LIST], ['Homemade crepes', CARD], ['Homemade crepes', 'Homemade crepes\nIngredients:\n' + LIST.replace(/, /g, '\n')],
+    ['Homemade crepes', `Homemade crepes: ${LIST}\nCalories: 1010`], ['crepes', `crepes: ${LIST}\n\n1 banana`], ['crepes', `crepes: ${LIST}\nWhisk the eggs and brown sugar, then add flour.`]];
+  texts.forEach(([dish, text]) => ['Eggs, whole', 'Brown sugar', 'Milk, fat free', 'Vegetable oil'].forEach(skip => {
+    const got = settle(crepes(dish, skip), text);
+    assert.equal(got.length, 6, text); assert.equal(new Set(got.map(it => it.dish)).size, 1, skip + ' in ' + text);
+  }));
+});
+test('an ingredient counted twice is counted once', () => {
+  [CARD, 'Homemade crepes: ' + LIST].forEach(text => ['', 'Homemade crepes'].forEach(dish => {
+    assert.equal(settle([...crepes('Homemade crepes'), { name: 'Brown sugar', calories: 104, dish }], text).length, 6);
+  }));
+});
+test('the whole recipe and its own brown sugar is just the recipe', () => {
+  [CARD, 'Homemade crepes: ' + LIST].forEach(text => ['', 'Homemade crepes'].forEach(dish => {
+    assert.deepEqual(settle([{ name: 'Homemade crepes', calories: 1010, dish }, { name: 'Brown sugar', calories: 104, dish: '' }], text).map(it => it.name), ['Homemade crepes']);
+  }));
+});
+test('the whole recipe next to all its ingredients is dropped, and its typed calories kept', () => {
+  const got = settle([{ name: 'Crepes', calories: 1010, said_calories: 1010, dish: '' }, ...crepes('Homemade crepes')], CARD);
+  assert.equal(got.length, 6);
+  assert.equal(Math.round(got.reduce((a, it) => a + it.said_calories, 0)), 1010);
+});
+test('foods beside a recipe stay separate', () => {
+  const banana = { name: 'Banana', calories: 105, dish: '' }, sugar = { name: 'Brown sugar', calories: 17, dish: '' };
+  [`crepes: ${LIST}\n1 banana`, `crepes: ${LIST}, plus a banana`, `crepes: (${LIST}), a banana`].forEach(text =>
+    assert.equal(settle([...crepes('crepes'), banana], text)[6].dish, '', text));
+  assert.equal(settle([...crepes('Homemade crepes'), banana], CARD + '\n\nand a banana')[6].dish, '');
+  assert.equal(settle([...crepes('crepes'), sugar], `crepes: ${LIST}\noatmeal with 1 tsp brown sugar`)[6].dish, '');
+});
+test('the coffee in a coffee stays an ingredient', () => {
+  assert.deepEqual(names(settle([{ name: 'Coffee, brewed', calories: 2 }, { name: 'Milk', calories: 60, dish: 'coffee' }, { name: 'Sugar', calories: 32, dish: 'coffee' }], 'coffee: milk, sugar')),
+    ['Coffee, brewed>Coffee', 'Milk>Coffee', 'Sugar>Coffee']);
+});
+test('a recipe read from a photo is one food', () => {
+  assert.equal(new Set(settle(crepes('Homemade crepes'), '', true).map(it => it.dish)).size, 1);
+  assert.equal(settle([...crepes('Homemade crepes'), { name: 'Brown sugar', dish: 'Homemade crepes' }], '', true).length, 6);
+});
+test('a plain list of foods is left alone', () => {
+  const list = [{ name: 'Chicken breast', calories: 200 }, { name: 'Rice', calories: 200 }, { name: 'Banana', calories: 105 }, { name: 'Milk', calories: 120 }];
+  ['chicken breast with 1 cup rice, 1 banana, 1 cup milk', 'chicken breast, 1 cup rice, 1 banana, 1 cup milk'].forEach(text =>
+    assert.deepEqual(names(settle(list, text)), names(list.map(it => ({ ...it, dish: '' })))));
+  assert.deepEqual(settle(undefined, 'x'), []);
 });
