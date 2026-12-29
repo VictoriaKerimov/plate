@@ -430,4 +430,11 @@ dialog.full{border-radius:0}
 .netrow span{display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600}
 .netrow span i{width:10px;height:10px;border-radius:50%;background:var(--brand)}
 .netrow b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.netbar s{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.netmaint{margin:4px 0 8px;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.netmaint span{color:var(--ink);font-size:17px;font-weight:700}
+.netmaint span s{width:4px;height:18px;border-radius:2px;background:var(--ink)}
+.netmaint b{font:700 22px/1.2 var(--display)}
 @media (prefers-reduced-motion:reduce){.netbar b{transition:none}}
+#netAim[hidden]+.netmaint span s{display:none}
+@media (max-width:350px){.netmaint span{font-size:15px}.netmaint b{font-size:18px}}

@@ -41,17 +41,19 @@ function renderProgress(){
   const today = dayNet();
   document.querySelector('#homeCards > [data-sec=net]').classList.toggle('gated', !today);
   if (!today) return;
-  const { eaten, burned, net, floor } = today, goal = dayGoal(days[dayKey()], dayKey());
+  const { burned, net, floor } = today, goal = dayGoal(days[dayKey()], dayKey());
   $('#netBig').innerHTML = `${signed(net)}<small> kcal net</small>`;
-  $('#netSub').textContent = `${whole(eaten)} eaten - ${whole(burned)} burned`;
+  $('#netMaint').textContent = `${whole(burned)} kcal`;   // eating this much keeps the weight steady: a net of 0
   /* A "No goal" cheat day has nothing to aim for. */
-  $('#netAim').hidden = goal.nogoal;
+  $('#netAim').hidden = $('#netRows').hidden = goal.nogoal;
   if (goal.nogoal) return;
   const { low, high } = netRange({ goal: goal.goal - goal.cheatKcal, burned, floor, cheat: goal.cheatKcal });
-  /* The bar runs from nothing eaten to a bit past the range, so the dot moves right as food is logged. */
-  const end = Math.max(high + 300, net), at = n => Math.max(0, Math.min(100, (n + burned) / (end + burned) * 100));
+  /* The bar runs from nothing eaten to a bit past the range and maintenance, so the dot moves right as food is logged.
+     Eating far past them stretches the bar, so the dot never leaves it. */
+  const end = Math.max(high + 300, 400, net), at = n => Math.max(0, Math.min(100, (n + burned) / (end + burned) * 100));
   $('#netBand').style.left = `${at(low)}%`;
   $('#netBand').style.width = `${at(high) - at(low)}%`;
+  $('#netLine').style.left = `${at(0)}%`;
   $('#netDot').style.left = `${at(net)}%`;
   $('#netRange').textContent = `${signed(low)} to ${signed(high)}`;
   $('#netEat').textContent = `${whole(burned + low)} to ${whole(burned + high)}`;

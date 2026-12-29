@@ -132,14 +132,20 @@ function dayMovement(d){
   const move = Burn.movementOn(level, health, others);
   return { level, health, others, move, extra: move - level };
 }
-/* The day's calorie goal: the saved goal, plus all active calories burned (dayMovement), plus the cheat-day extra.
+/* What the safe minimum adds to the calculated goal before any exercise (0 with My own number). */
+function planMinimum(){
+  const b = planBody();
+  return smartOn() && bodyOk(b) ? Burn.breakdown(planCalories(b, P().activity, P().goal), 0).minimum : 0;
+}
+/* The day's calorie goal: the saved goal, plus the active calories burned (dayMovement) once they have used up what the
+   safe minimum adds (minimum: what is left of it), plus the cheat-day extra.
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
   const base = num(P().calGoal) || 2000, burn = Workouts.burned(d.workouts);
-  const fromBurn = dayMovement(d).extra, cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
+  const { minimum, added: fromBurn } = Burn.addToGoal(planMinimum(), dayMovement(d).extra), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
   const cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
-  return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
+  return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, minimum, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
 Object.assign(window, { smartOn, dayMovement, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
