@@ -232,7 +232,7 @@ function goalPage(c){
   if (!(smartOn() && from) && (G.fromBurn || G.cheat)){
     if (G.fromBurn) rows.push(line('Active calories', `+${fmt(G.fromBurn)} kcal`));
     if (G.cheatKcal) rows.push(line('Cheat day', `+${fmt(G.cheatKcal)} kcal`));
-    rows.push(line('Your goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total'));
+    rows.push(line('Goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total'));
   }
   c.append(h('div', { class: 'sx-card sx-pad gp-card' },
     h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Calories' }), h('b', { class: 'gp-big', text: `${fmt(kcal)} kcal` }), h('small', { class: 'gp-src', text: srcLine() })), pen('Change calorie goal', calPopup)),
@@ -282,14 +282,14 @@ function burnCard(kcal){
     line('Resting', `${fmt(r.rest)} kcal`),
     line('Everyday movement', signed(m.move), split),
     line('Digesting food', signed(r.digest)),
-    total(m.extra ? 'You burn today' : 'You burn in a day', `${fmt(r.total + m.extra)} kcal`)
+    total(m.extra ? 'Burn today' : 'Daily burn', `${fmt(r.total + m.extra)} kcal`)
   ];
   if (smartOn()){
     if (r.change) rows.push(line(planWords(), signed(r.change)));
     if (r.minimum) rows.push(line('Safe minimum', signed(r.minimum)));
     if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
-    rows.push(total(m.extra || today.cheat ? 'Your goal today' : 'Your calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`));
+    rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`));
   }
   return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows, digestLine());
 }
