@@ -420,3 +420,21 @@ dialog.full{border-radius:0}
 .ms-undo[hidden]{display:none}
 .ms-undo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-undo button{min-height:44px;padding:0 10px;border:none;background:none;color:var(--accent2);font:700 15px var(--font);cursor:pointer}
+
+/* ---------- Progress card on Home ---------- */
+#hc-net .bignum{font-size:34px}
+.netbar{position:relative;height:12px;margin:18px 10px 12px;border-radius:99px;background:var(--hair)}
+.netbar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--brand)}
+.netbar b{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--card);border:4px solid var(--ink);transition:left .6s var(--ease)}
+.netrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;font-size:15px}
+.netrow span{display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600}
+.netrow span i{width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.netrow b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.netbar s{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.netmaint{margin:4px 0 8px;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.netmaint span{color:var(--ink);font-size:17px;font-weight:700}
+.netmaint span s{width:4px;height:18px;border-radius:2px;background:var(--ink)}
+.netmaint b{font:700 22px/1.2 var(--display)}
+@media (prefers-reduced-motion:reduce){.netbar b{transition:none}}
+#netAim[hidden]+.netmaint span s{display:none}
+@media (max-width:350px){.netmaint span{font-size:15px}.netmaint b{font-size:18px}}

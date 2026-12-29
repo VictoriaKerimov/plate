@@ -25,12 +25,19 @@ The owner asked for a simpler app that looks like a real product: **no backgroun
 
 ### Polish, Dec 27 (at the owner's request to make the app feel finished)
 
-- **Home has one main thing.** Calories is first and biggest, opens on calories left ("582 eaten of 1,930" under it), and shows Protein, Carbs, Fat. **Today's food** sits right under it: what was eaten, by meal; tap a food to edit it. It can be hidden in Settings > Home layout. This replaces "the logged-food list no longer appears on Home". Water, Fasting, Food quality and Weight follow and are more compact; water shows up to 8 cups in a row.
+- **Home has one main thing.** Calories is first and biggest, opens on calories left ("582 eaten of 1,930" under it), and shows Protein, Carbs, Fat. **Today's food** sits right under it: what was eaten, by meal; tap a food to edit it. It can be hidden in Settings > Home layout. This replaces "the logged-food list no longer appears on Home". **Progress** comes next (Dec 29, below). Water, Fasting, Food quality and Weight follow and are more compact; water shows up to 8 cups in a row.
 - **Log food keeps its four big buttons and Favorites stays the plain saved list.** On Dec 27 the owner tried suggested usual foods and "Same lunch as yesterday" in both places and asked for them to be taken out: do not bring them back unless asked.
 - **Nothing says "coming later".** The Training plan and Warm-up rows are out of Settings until they work. Workout in the "+" menu opens the Workouts tab. The Meals tab lists today's planned meals and the dining halls, and is hidden when there is no campus dining and no meal planner connected.
 - **One wording.** "kcal" everywhere, and Protein, Carbs, Fat in that order.
 - **Opens without internet** (`sw.js`). The app always takes the newest version when online and falls back to the copy kept on the phone. AI, new barcodes and new menus still need a connection.
 - **Food rating.** Fruit is never marked down for its own sugar, wherever its numbers came from.
+
+### Progress card on Home, Dec 29 (at the owner's request; `js/progress.js`)
+
+After Today's food; can be hidden in Settings > Home layout. Labels and numbers only. It shows today's **net** (the same Net total as the Goal page: eaten minus the whole day's burn, without the calculation under it, at the owner's request), a bar with the range to aim for, a line at maintenance and a dot that moves right as food is logged, then a highlighted **Maintenance** row ("2,370 kcal", the whole day's burn), **Aim for** ("-750 to -250") and **Eat today** (the same range as calories to eat). Eating far over only moves the dot past the line: no red, no warning, no praise for going lower, and nothing is taken off the next day. The "..." opens the Goal page.
+
+- **The range** is today's goal minus the burn, give or take 250 kcal (half a pound a week), or 120 kcal when maintaining. It never goes below -1,000 (2 lb a week, the top of the CDC's steady pace) or above +500, never means eating under the safe minimum, and stays at or under 0 for losing and at or over 0 for gaining.
+- A **Higher goal** cheat day raises the top end by its extra calories. A **No goal** one shows only the net. Without height, weight and age the card is hidden.
 
 ### Matched to the meal planner again, Dec 27 (at the owner's request)
 
