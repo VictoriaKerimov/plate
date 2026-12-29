@@ -411,3 +411,12 @@ dialog.full{border-radius:0}
 .mi-pic:has(img)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--hair);pointer-events:none}
 .tdrow input[type=date],.tdrow input[type=time]{background:var(--card);border:1px solid var(--knob)}
 @media (max-width:350px){#hc-fast .fs-cols{column-gap:10px}#hc-fast .fs-col b{font-size:15px}}
+
+/* My meal: the x that takes one food out, and its Undo line */
+.ms-x{flex:0 0 44px;width:44px;height:44px;margin:0 -4px 0 -12px;border:none;border-radius:50%;background:none;color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer}
+.ms-x svg.ic{width:20px;height:20px}
+.ms-x:active{transform:scale(.92)}
+.ms-undo{display:flex;align-items:center;gap:12px;margin-top:8px;padding:0 6px 0 14px;border-radius:14px;background:var(--fill);color:var(--ink2);font-size:15px}
+.ms-undo[hidden]{display:none}
+.ms-undo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-undo button{min-height:44px;padding:0 10px;border:none;background:none;color:var(--accent2);font:700 15px var(--font);cursor:pointer}
