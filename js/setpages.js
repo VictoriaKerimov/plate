@@ -241,28 +241,28 @@ function goalPage(c){
   if (from) c.append(from);
   if (window.predictCard) c.append(predictCard());
 }
-/* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last time, and never
+/* Today's digestion so far (10% of the food logged today) out of the full day's, which is what the total
+   under it counts. It counts up from the number shown last time, and never
    changes the goal. */
 let digestShown = { day: '', kcal: 0 };
-function digestLine(){
+function digestLine(full){
   const day = dayKey();
   const eaten = ((days[day] || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0);
   const to = Burn.digestOf(eaten), from = digestShown.day === day ? digestShown.kcal : 0;
   digestShown = { day, kcal: to };
-  const value = h('b', { text: `${fmt(to)} kcal` });
+  const words = n => `${fmt(n)} of ${fmt(full)} kcal`, value = h('b', { text: words(to) });
   if (from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     let start = 0;
     const step = now => {
       start = start || now;
       const part = Math.min(1, (now - start) / 1200);
-      value.textContent = `${fmt(Math.round(from + (to - from) * (1 - (1 - part) ** 3)))} kcal`;
+      value.textContent = words(Math.round(from + (to - from) * (1 - (1 - part) ** 3)));
       if (part < 1 && value.isConnected) requestAnimationFrame(step);
     };
-    value.textContent = `${fmt(from)} kcal`;
+    value.textContent = words(from);
     setTimeout(() => requestAnimationFrame(step), 350);   // after the page has slid in
   }
-  return h('div', { class: 'gp-digest' },
-    h('span', { text: 'Digested so far today' }), value);
+  return h('div', { class: 'sx-planrow gp-digest' }, h('span', { text: 'Digested so far' }), value);
 }
 /* "Where your goal comes from": each part of today's burn, then the goal's change, adding up to
    today's goal. Workouts come from the Workouts tab. With My own number only the burn is
@@ -281,7 +281,7 @@ function burnCard(kcal){
   const rows = [
     line('Resting', `${fmt(r.rest)} kcal`),
     line('Everyday movement', signed(m.move), split),
-    line('Digesting food', signed(r.digest)),
+    digestLine(r.digest),
     total(m.extra ? 'Burn today' : 'Daily burn', `${fmt(r.total + m.extra)} kcal`)
   ];
   if (smartOn()){
@@ -291,7 +291,7 @@ function burnCard(kcal){
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
     rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`));
   }
-  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows, digestLine());
+  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows);
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */
 function tiles(list, get, set, wide){

@@ -1440,9 +1440,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-burn .sx-planrow span{min-width:0}
 .gp-burn .sx-planrow b{flex:0 0 auto}
 .gp-burn .sx-planrow small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.35}
-.gp-digest{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)}
-.gp-digest span{min-width:0;font-size:15px;font-weight:700}
-.gp-digest b{flex:0 0 auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .gp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
 .gp-tiles.wide{grid-template-columns:1fr}
 .gp-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:22px;border:2px solid var(--hair);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
