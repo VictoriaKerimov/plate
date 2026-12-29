@@ -35,5 +35,8 @@ addEventListener('focus', checkNewDay);
   setTimeout(() => { checkNewDay(); atMidnight(); }, next - n);
 })();
 
+/* The day's burn and goal climb with the time, so what is on screen follows every few minutes. */
+setInterval(() => { if (profile && !document.hidden && !document.querySelector('dialog[open]')) checkNewDay(); }, 5 * 60000);
+
 /* Keeps a copy of the app on the phone so it opens without internet (sw.js). */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,13 +1,9 @@
 // Tests for js/burn.js: where the daily calorie goal comes from. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, startLevel, movementSoFar, breakdown } = require('../js/burn.js');
+const { FACTORS, dailyBurn, digestOf, movementOn, startLevel, dayPart, burnedOn, goalFor } = require('../js/burn.js');
 const body = { kg: 68, cm: 165, age: 20, sex: 'f' };
-/* The same shape planCalories (js/setup.js) returns. */
-function plan(level, delta, floor = 1200){
-  const burn = dailyBurn(body, level), raw = Math.round((burn.maint + delta) / 10) * 10;
-  return { ...burn, delta, raw, target: Math.max(floor, raw) };
-}
+const at = (h, m) => dayPart(new Date(2026, 11, 29, h, m));
 
 test('resting burn is Mifflin-St Jeor', () => {
   assert.equal(dailyBurn(body, 'light').bmr, 10 * 68 + 6.25 * 165 - 100 - 161);
@@ -35,11 +31,20 @@ test('an Apple Health number replaces the activity level instead of adding to it
   assert.equal(movementOn(349, 600, 0), 600);
   assert.equal(movementOn(349, 600, 90), 690);
 });
-test('movement starts the day at 0 and climbs to the full amount', () => {
-  const at = (h, m) => movementSoFar(574, new Date(2026, 11, 29, h, m));
-  assert.equal(at(0, 0), 0);
-  assert.equal(at(12, 0), 287);
-  assert.equal(at(23, 59), 574);
+test('a day starts with resting only, and movement and digestion are added as they happen', () => {
+  const burn = dailyBurn(body, 'low'), on = (part, eaten, health = 0, others = 0) => burnedOn({ burn, part, eaten, health, others });
+  const rest = Math.round(burn.bmr), move = Math.round(burn.move);
+  assert.deepEqual(on(at(0, 0), 0), { rest, move: 0, digest: 0, total: rest });
+  assert.equal(on(at(12, 0), 0).move, Math.round(burn.move / 2));
+  assert.equal(on(at(12, 0), 500).digest, 50);
+  assert.equal(on(1, 0).total, rest + move);
+  assert.equal(on(at(6, 0), 0, 600).move, 600);   // Apple Health doesn't climb
+  assert.equal(on(at(6, 0), 0, 600, 300).move, 900);
+  assert.equal(on(1, 0, 20).move, move);          // and never leaves less than the least movement
+});
+test('eating the goal all day ends at the same burn as the full-day plan', () => {
+  const burn = dailyBurn(body, 'low');
+  assert.ok(Math.abs(burnedOn({ burn, part: 1, health: 0, others: 0, eaten: burn.maint }).total - burn.maint) <= 2);
 });
 test('the activity level is only used when nothing measures the day', () => {
   assert.equal(startLevel('moderate', 0, false), 'moderate');
@@ -50,25 +55,14 @@ test('the activity level is only used when nothing measures the day', () => {
 test('a blank activity level means moderate', () => {
   assert.deepEqual(dailyBurn(body), dailyBurn(body, 'moderate'));
 });
-test('the rows on screen always add up to the goal', () => {
-  [['low', -1000], ['light', -475], ['moderate', 0], ['high', 125], ['extra', 500]].forEach(([level, delta]) => [0, -60, 100].forEach(adj => {
-    const pl = plan(level, delta), r = breakdown(pl, pl.target + adj);
-    assert.equal(r.rest + r.move + r.digest, r.total);
-    assert.equal(r.total + r.change + r.minimum + r.adjust, pl.target + adj);
-    assert.ok(Math.abs(r.total - pl.maint) <= 5);
-  }));
-});
-test('a pace below the safe minimum shows what the minimum adds back', () => {
-  const pl = plan('low', -1000), r = breakdown(pl, pl.target);
-  assert.equal(r.goal, 1200);
-  assert.ok(r.minimum > 0);
+test('the goal follows the burn, never goes under the safe minimum, and its rows add up', () => {
+  [900, 1300, 1700, 2400].forEach(total => [-1000, -500, 0, 250].forEach(change => [0, -60, 100].forEach(adj => {
+    const g = goalFor(total, change, 1200, adj);
+    assert.ok(g.goal >= 1200 && g.minimum >= 0);
+    assert.equal(total + g.change + g.minimum + g.adjust, g.goal);
+  })));
+  assert.equal(goalFor(1700, 0, 1200, 0).goal, 1700);
 });
 test('exercise uses up the safe minimum before it raises the goal', () => {
-  const pl = plan('low', -1000), r = breakdown(pl, pl.target);
-  [0, 100, r.minimum, r.minimum + 1, 900].forEach(extra => {
-    const day = addToGoal(r.minimum, extra), goal = pl.target + day.added;
-    assert.equal(goal, Math.max(1200, pl.raw + extra));
-    assert.equal(r.total + extra + r.change + day.minimum, goal);
-  });
-  assert.deepEqual(addToGoal(0, 300), { minimum: 0, added: 300 });
+  assert.deepEqual([0, 200, 400, 700].map(extra => goalFor(1300 + extra, -500, 1200, 0).goal), [1200, 1200, 1200, 1500]);
 });

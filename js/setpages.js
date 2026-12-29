@@ -189,7 +189,7 @@ function mainPage(c){
 function goalsCard(){
   const g = macroGoals(P().calGoal || 2000), fs = fastSettings(), w = lastW();
   return card('Goals', h('span', { 'data-card': 'goals', class: 'sx-anchor' }),
-    row('target', 'Goal', { value: `${fmt(P().calGoal || 2000)} kcal`, tap: () => open('Goal', 'target', goalPage) }),
+    row('target', 'Goal', { value: `${fmt(goalNow(dayGoal()))} kcal`, tap: () => open('Goal', 'target', goalPage) }),
     row('macros', 'Macros', { value: `P ${g.p}  C ${g.c}  F ${g.f}`, tap: macroSheet }),
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
     row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
@@ -223,12 +223,14 @@ function srcLine(){
   const t = num(P().calOwnAt);
   return 'Typed by you' + (t ? ` · ${new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : '');
 }
+/* The goal shown in Settings: a calculated one is today's so far, a typed one the typed number. */
+const goalNow = G => smartOn() && !G.nogoal ? G.goal : num(P().calGoal) || 2000;
 function goalPage(c){
   const line = (k, v, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') }, h('span', { text: k }), h('b', { text: v }));
   const pen = (label, fn) => { const b = h('button', { type: 'button', class: 'gp-pen', 'aria-label': label, html: ico('pencil') }); b.onclick = fn; return b; };
-  const kcal = num(P().calGoal) || 2000, G = dayGoal();
+  const G = dayGoal(), kcal = goalNow(G);
   /* With a calculated goal, today's numbers are in the card below. Otherwise only what is added today shows here. */
-  const from = burnCard(kcal), rows = [];
+  const from = burnCard(), rows = [];
   if (!(smartOn() && from) && (G.fromBurn || G.cheat)){
     if (G.fromBurn) rows.push(line('Active calories', `+${fmt(G.fromBurn)} kcal`));
     if (G.cheatKcal) rows.push(line('Cheat day', `+${fmt(G.cheatKcal)} kcal`));
@@ -242,8 +244,7 @@ function goalPage(c){
   if (window.predictCard) c.append(predictCard());
 }
 const eatenToday = () => ((days[dayKey()] || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0);
-/* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last
-   time. The totals under it count the full day's digestion, so it never changes the goal. */
+/* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last time. */
 let digestShown = { day: '', kcal: 0 };
 function digestLine(){
   const day = dayKey();
@@ -263,35 +264,33 @@ function digestLine(){
   }
   return h('div', { class: 'sx-planrow gp-digest' }, h('span', { text: 'Digested so far' }), value);
 }
-/* "Where your goal comes from": each part of today's burn, then the goal's change, adding up to
+/* "Where your goal comes from": each part of today's burn so far, then the goal's change, adding up to
    today's goal. Workouts come from the Workouts tab. With My own number only the burn is
    shown, because the goal was typed. */
-function burnCard(kcal){
+function burnCard(){
   const b = planBody(); if (!bodyOk(b)) return null;
-  const today = dayGoal(days[dayKey()], dayKey());
-  const r = Burn.breakdown(dayPlan(days[dayKey()]), today.base), m = dayMovement(days[dayKey()]);
+  const day = days[dayKey()], today = dayGoal(day), r = dayBurn(day), m = dayMovement(day);
   const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
   const line = (name, value, small) => h('div', { class: 'sx-planrow' },
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
   const total = (name, value, cls = '') => h('div', { class: 'sx-planrow total ' + cls }, h('span', { text: name }), h('b', { text: value }));
-  /* Movement so far today, and where it came from when anything was logged. The totals count the full day's. */
-  const soFar = Burn.movementSoFar(m.level, new Date());
-  const base = m.health > soFar ? `${fmt(m.health)} Apple Health` : fmt(soFar);
-  const split = m.others ? `${base} + ${fmt(m.others)} workouts` : m.health > soFar ? base : '';
+  /* Where the movement came from, when anything was logged. */
+  const base = m.health > m.level ? `${fmt(m.health)} Apple Health` : fmt(m.level);
+  const split = m.others ? `${base} + ${fmt(m.others)} workouts` : m.health > m.level ? base : '';
   const rows = [
     line('Resting', `${fmt(r.rest)} kcal`),
-    line('Movement', `${fmt(Burn.movementOn(soFar, m.health, m.others))} kcal`, split),
+    line('Movement', `${fmt(r.move)} kcal`, split),
     digestLine(),
-    total(m.extra ? 'Burn today' : 'Daily burn', `${fmt(r.total + m.extra)} kcal`)
+    total('Burn today', `${fmt(r.total)} kcal`)
   ];
   if (smartOn()){
-    if (r.change) rows.push(line(planWords(), signed(r.change)));
+    if (today.change) rows.push(line(planWords(), signed(today.change)));
     if (today.minimum) rows.push(line('Safe minimum', signed(today.minimum)));
-    if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
+    if (today.adjust) rows.push(line('Adjustment', signed(today.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
-    rows.push(total(m.extra || today.cheat || today.goal !== kcal ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
+    rows.push(total('Goal today', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
   }
-  /* What was eaten today against the whole day's burn. */
+  /* What was eaten today against what was burned. */
   const { eaten, burned, net } = dayNet();
   rows.push(h('div', { class: 'sx-planrow gp-net' },
     h('span', {}, 'Net total', h('small', { text: `${fmt(eaten)} eaten - ${fmt(burned)} burned` })), h('b', { text: net ? signed(net) : '0 kcal' })));
@@ -321,7 +320,7 @@ function calPopup(){
     const showLive = () => {
       if (d.src === 'own'){ live.innerHTML = `Your goal: <b>${fmt(d.own)} kcal</b>`; note.hidden = true; return; }
       const r = calcKcal();
-      live.innerHTML = r ? `Your goal: <b>${fmt(r.kcal)} kcal</b>` : 'Add your age, sex, height and weight in About you first';
+      live.innerHTML = r ? `Your goal by tonight: <b>${fmt(r.kcal)} kcal</b>` : 'Add your age, sex, height and weight in About you first';
       note.textContent = r && r.pl.clamped ? 'Held at the safe minimum' : ''; note.hidden = !note.textContent;
     };
     const drawBody = () => {
