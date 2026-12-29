@@ -1,7 +1,7 @@
 // Tests for js/burn.js: where the daily calorie goal comes from. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { FACTORS, dailyBurn, digestOf, movementOn, breakdown } = require('../js/burn.js');
+const { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, breakdown } = require('../js/burn.js');
 const body = { kg: 68, cm: 165, age: 20, sex: 'f' };
 /* The same shape planCalories (js/setup.js) returns. */
 function plan(level, delta, floor = 1200){
@@ -50,4 +50,13 @@ test('a pace below the safe minimum shows what the minimum adds back', () => {
   const pl = plan('low', -1000), r = breakdown(pl, pl.target);
   assert.equal(r.goal, 1200);
   assert.ok(r.minimum > 0);
+});
+test('exercise uses up the safe minimum before it raises the goal', () => {
+  const pl = plan('low', -1000), r = breakdown(pl, pl.target);
+  [0, 100, r.minimum, r.minimum + 1, 900].forEach(extra => {
+    const day = addToGoal(r.minimum, extra), goal = pl.target + day.added;
+    assert.equal(goal, Math.max(1200, pl.raw + extra));
+    assert.equal(r.total + extra + r.change + day.minimum, goal);
+  });
+  assert.deepEqual(addToGoal(0, 300), { minimum: 0, added: 300 });
 });

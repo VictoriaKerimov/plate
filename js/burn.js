@@ -34,7 +34,14 @@ function movementOn(move, health, others){
   return Math.round(Math.max(move, health || 0) + (others || 0));
 }
 
-const api = { FACTORS, dailyBurn, digestOf, movementOn, breakdown };
+/* How a day's active calories change the goal. When the plan is held up by the safe minimum, exercise first replaces what
+   the minimum adds, so the goal stays at the minimum; only the rest raises it. */
+function addToGoal(minimum, extra){
+  const used = Math.min(Math.max(0, minimum || 0), Math.max(0, extra || 0));
+  return { minimum: Math.max(0, minimum || 0) - used, added: Math.max(0, extra || 0) - used };
+}
+
+const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, breakdown };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Burn = api;
 })(typeof window !== 'undefined' ? window : globalThis);
