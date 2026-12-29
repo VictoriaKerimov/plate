@@ -747,6 +747,8 @@ Favorites is **not** in this card; it stays reachable from the star in the Dinin
 
 **Goal (the page behind the Goal row; it replaces the old Calories row and the old Smart plan row and page).** Back arrow, the `target` icon and **Goal** as the large title. Top to bottom:
 
+**No explanations on this page or its popup (Dec 29, at the owner's request; wins over the wording below).** Labels and numbers only. The widget is the calorie number with a short source line ("Calculated · 20 weeks to 140 lb" or "Typed by you · Dec 7"). Baseline, weekly change and today's goal are not repeated there: the "Where your goal comes from" card holds them, with a Cheat day row when there is one. With My own number the widget shows Active calories, Cheat day and Your goal today only on days something is added. The prediction card is titled "Weight estimate" (which replaces its honest note), and its legend shows only when there are logged weights. The popup's tiles have only their names, and the safe-minimum note reads "Held at the safe minimum".
+
 1. **The goal widget** (one white card at the top). It shows the calorie goal as a row with a pencil on the right:
    - **Calories.** A grey label, then the number big and bold, "**2,004 kcal**", and under it a small grey **source line that says where the number came from**: **"Calculated from your plan · Lose 1 lb/wk"** (or "Maintain", "Gain 0.5 lb/wk"), or **"Typed by you · Dec 7"** (the day it was typed). A round grey `pencil` button at the right opens the **Calories popup** (below).
    - ~~Workout mode~~ removed on Dec 29 at the owner's request, with its popup: **every active calorie counts toward the day's goal** (see "Active calories" below).

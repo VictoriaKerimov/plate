@@ -77,12 +77,12 @@ function summary(f){
 /* The card. Returns an element; drawing waits until it is in the page (it needs its width). */
 function predictCard(){
   const card = el('div', 'sx-card sx-pad pr-card');
-  card.append(el('h3', 'sx-clbl', 'Prediction'));
+  card.append(el('h3', 'sx-clbl', 'Weight estimate'));
   const f = profile && forecast();
   if (!f){
     const b = el('button', 'btn wide pr-add', 'Log your weight'); b.type = 'button';
     b.onclick = () => { if (window.openWeight) openWeight(); };
-    card.append(el('p', 'pr-none', 'Add your weight in About you to see a prediction'), b);
+    card.append(b);
     return card;
   }
   const wrap = el('div', 'pr-chart'), yax = el('div', 'pr-y'), sc = el('div', 'pr-scroll'), tip = el('div', 'pr-tip');
@@ -90,9 +90,10 @@ function predictCard(){
   const bar = el('div', 'pr-bar'), track = el('div', 'pr-track'), thumb = el('div', 'pr-thumb'), nowB = el('button', 'pr-now');
   nowB.type = 'button'; nowB.setAttribute('aria-label', 'Scroll to now'); nowB.innerHTML = ico('target'); nowB.hidden = true;
   track.append(thumb); bar.append(track, nowB); bar.hidden = true;
-  const legend = el('div', 'pr-leg'); legend.innerHTML = `<span><i class="pr-ld"></i>Logged (weekly average)</span><span><i class="pr-lp"></i>Prediction</span>`;
+  const legend = el('div', 'pr-leg'); legend.innerHTML = `<span><i class="pr-ld"></i>Logged</span><span><i class="pr-lp"></i>Estimate</span>`;
   const sum = el('p', 'pr-sum'); sum.innerHTML = summary(f);
-  card.append(wrap, bar, sum, legend, el('p', 'pr-honest', 'This is an estimate. Real results change from week to week.'));
+  card.append(wrap, bar, sum);
+  if (f.past.length) card.append(legend);
   const go = () => { if (!card.isConnected) return requestAnimationFrame(go); draw(); };
   requestAnimationFrame(go);
 

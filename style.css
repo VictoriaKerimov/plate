@@ -1351,7 +1351,6 @@ dialog.lgx.still .lg-in{opacity:1;transform:none;transition:none}
 .sx-planrow+.sx-planrow{border-top:1px solid var(--hair)}
 .sx-planrow span{color:var(--ink2);font-weight:600}
 .sx-planrow b{font-size:20px;font-weight:700}
-.sx-planweeks{margin:8px 2px 0;color:var(--ink2);font-weight:600}
 .sx-content > input[type=search]{width:100%;box-sizing:border-box}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
 .cal-month{margin:0;font-size:20px;font-weight:700}
@@ -1449,7 +1448,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:22px;border:2px solid var(--hair);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .gp-tile.on{border-color:var(--accent);background:var(--soft)}
 .gp-tile b{font-size:17px;font-weight:700}
-.gp-tile small{color:var(--ink2);font-size:13px;font-weight:600;line-height:1.35}
 .gp-tic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin-bottom:4px}
 .gp-tic svg.ic{width:24px;height:24px}
 .gp-chk{position:absolute;top:10px;right:10px;width:24px;height:24px;opacity:0;transition:opacity .15s ease}
@@ -1500,8 +1498,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .pr-leg span{display:inline-flex;align-items:center;gap:6px}
 .pr-ld{width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .pr-lp{width:16px;height:3px;border-radius:2px;background:var(--brand-line)}
-.pr-honest{margin:4px 2px 2px;font-size:12px;font-weight:600;color:var(--ink3)}
-.pr-none{margin:6px 2px 10px;color:var(--ink2);font-weight:600}
 .pr-add{background:var(--fill);color:var(--ink);border:none}
 .pr-chart{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pr-colband{fill:var(--accent);opacity:.14}

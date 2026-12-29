@@ -121,7 +121,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .cup-w{fill:var(--cup-water)}.cup-b{fill:var(--cup-glass)}
 .wover{border:none;background:var(--tint-plus);color:var(--water-ink)}
 /* numbers and notes people read are never the faint shade */
-.st-kc,.pr-y span,.pr-honest,.sx-later,.rl-band span{color:var(--ink2)}
+.st-kc,.pr-y span,.sx-later,.rl-band span{color:var(--ink2)}
 .pr-dl{fill:var(--ink2)}
 /* page text that sits straight on the page colour */
 .homefoot a{color:var(--onmuted)}

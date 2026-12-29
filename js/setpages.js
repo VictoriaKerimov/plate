@@ -209,8 +209,17 @@ function recalcPlan(){
 }
 /* Goal page (spec 11b): the goal widget (Calories with its source line, today's numbers), Recalculate
    now while the goal is Calculated, where the goal comes from, and the prediction. */
+/* "20 weeks to 140 lb", or nothing when there is no target ahead. */
+function weeksLeft(){
+  const g = P().goal || {}, b = planBody(), lose = g.type === 'lose', target = num(g.target);
+  if (!bodyOk(b) || !target || (!lose && g.type !== 'gain')) return '';
+  const pace = planCalories(b, P().activity, g).effPace, left = lose ? num(b.lb) - target : target - num(b.lb);
+  if (!pace || left <= 0) return '';
+  const weeks = Math.max(1, Math.round(left / pace));
+  return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} to ${massText(target)}`;
+}
 function srcLine(){
-  if (smartOn()) return `Calculated from your plan · ${planWords()}`;
+  if (smartOn()) return ['Calculated', weeksLeft()].filter(Boolean).join(' · ');
   const t = num(P().calOwnAt);
   return 'Typed by you' + (t ? ` · ${new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : '');
 }
@@ -218,23 +227,18 @@ function goalPage(c){
   const line = (k, v, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') }, h('span', { text: k }), h('b', { text: v }));
   const pen = (label, fn) => { const b = h('button', { type: 'button', class: 'gp-pen', 'aria-label': label, html: ico('pencil') }); b.onclick = fn; return b; };
   const kcal = num(P().calGoal) || 2000, G = dayGoal();
-  const rows = [line('Baseline', `${fmt(kcal)} kcal`), line('Active calories today', `+${fmt(G.fromBurn)} kcal`)];
-  if (G.cheatKcal) rows.push(line('Cheat day extra', `+${fmt(G.cheatKcal)} kcal`));
-  rows.push(line("Today's goal", G.nogoal ? 'No goal today' : `${fmt(G.goal)} kcal`, 'total'));
-  if (smartOn()){
-    const g = P().goal || {}, b = planBody(), moving = g.type === 'lose' || g.type === 'gain', lose = g.type === 'lose';
-    const pl = bodyOk(b) ? planCalories(b, P().activity, g) : null, pace = pl ? pl.effPace : num(g.pace);
-    const paceU = metric() ? +(pace * 0.45359237).toFixed(1) : +pace.toFixed(2);
-    rows.push(line('Weekly change', !moving || !pace ? 'No change' : `${lose ? '-' : '+'}${paceU} ${metric() ? 'kg' : 'lb'}`));
-    const ahead = moving && num(g.target) && (lose ? num(b.lb) > num(g.target) : num(b.lb) < num(g.target));
-    const weeks = ahead && pace ? Math.max(1, Math.round(Math.abs(num(b.lb) - num(g.target)) / pace)) : 0;
-    if (weeks) rows.push(h('p', { class: 'sx-planweeks', text: `About ${weeks} ${weeks === 1 ? 'week' : 'weeks'} to reach ${massText(num(g.target))}` }));
+  /* With a calculated goal, today's numbers are in the card below. Otherwise only what is added today shows here. */
+  const from = burnCard(kcal), rows = [];
+  if (!(smartOn() && from) && (G.fromBurn || G.cheat)){
+    if (G.fromBurn) rows.push(line('Active calories', `+${fmt(G.fromBurn)} kcal`));
+    if (G.cheatKcal) rows.push(line('Cheat day', `+${fmt(G.cheatKcal)} kcal`));
+    rows.push(line('Your goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total'));
   }
   c.append(h('div', { class: 'sx-card sx-pad gp-card' },
     h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Calories' }), h('b', { class: 'gp-big', text: `${fmt(kcal)} kcal` }), h('small', { class: 'gp-src', text: srcLine() })), pen('Change calorie goal', calPopup)),
-    h('div', { class: 'gp-today' }, ...rows)));
+    rows.length ? h('div', { class: 'gp-today' }, ...rows) : null));
   if (smartOn()) c.append(card('', row('reset', 'Recalculate now', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) })));
-  const from = burnCard(kcal); if (from) c.append(from);
+  if (from) c.append(from);
   if (window.predictCard) c.append(predictCard());
 }
 /* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last time, and never
@@ -261,15 +265,16 @@ function digestLine(){
     h('span', { text: 'Digested so far today' }), value);
 }
 /* "Where your goal comes from": each part of today's burn, then the goal's change, adding up to
-   today's goal (before any cheat day extra). Workouts come from the Workouts tab. With My own number only the burn is
+   today's goal. Workouts come from the Workouts tab. With My own number only the burn is
    shown, because the goal was typed. */
 function burnCard(kcal){
   const b = planBody(); if (!bodyOk(b)) return null;
   const r = Burn.breakdown(planCalories(b, P().activity, P().goal), kcal), m = dayMovement(days[dayKey()]);
+  const today = dayGoal(days[dayKey()], dayKey());
   const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
   const line = (name, value, small) => h('div', { class: 'sx-planrow' },
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
-  const total = (name, value) => h('div', { class: 'sx-planrow total' }, h('span', { text: name }), h('b', { text: `${fmt(value)} kcal` }));
+  const total = (name, value) => h('div', { class: 'sx-planrow total' }, h('span', { text: name }), h('b', { text: value }));
   /* Where today's movement came from, only when there is more than the activity level in it. */
   const base = m.health > m.level ? `${fmt(m.health)} Apple Health` : fmt(m.level);
   const split = !m.extra ? '' : m.others ? `${base} + ${fmt(m.others)} workouts` : base;
@@ -277,23 +282,24 @@ function burnCard(kcal){
     line('Resting', `${fmt(r.rest)} kcal`),
     line('Everyday movement', signed(m.move), split),
     line('Digesting food', signed(r.digest)),
-    total(m.extra ? 'You burn today' : 'You burn in a day', r.total + m.extra)
+    total(m.extra ? 'You burn today' : 'You burn in a day', `${fmt(r.total + m.extra)} kcal`)
   ];
   if (smartOn()){
     if (r.change) rows.push(line(planWords(), signed(r.change)));
     if (r.minimum) rows.push(line('Safe minimum', signed(r.minimum)));
     if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
-    rows.push(total(m.extra ? 'Your goal today' : 'Your calorie goal', r.goal + m.extra));
+    if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
+    rows.push(total(m.extra || today.cheat ? 'Your goal today' : 'Your calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`));
   }
   return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows, digestLine());
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */
 function tiles(list, get, set, wide){
   const box = h('div', { class: 'gp-tiles' + (wide ? ' wide' : ''), role: 'radiogroup' });
-  const draw = () => { box.innerHTML = ''; list.forEach(([k, icon, name, text]) => {
+  const draw = () => { box.innerHTML = ''; list.forEach(([k, icon, name]) => {
     const on = get() === k;
     const b = h('button', { type: 'button', class: 'gp-tile' + (on ? ' on' : ''), role: 'radio', 'aria-checked': String(on) },
-      h('span', { class: 'gp-tic', html: ico(icon) }), h('b', { text: name }), h('small', { text }), h('span', { class: 'gp-chk', html: ico('check') }));
+      h('span', { class: 'gp-tic', html: ico(icon) }), h('b', { text: name }), h('span', { class: 'gp-chk', html: ico('check') }));
     b.onclick = () => { if (get() !== k){ set(k); draw(); if (window.fx) fx.tick(); } };
     box.append(b);
   }); };
@@ -312,7 +318,7 @@ function calPopup(){
       if (d.src === 'own'){ live.innerHTML = `Your goal: <b>${fmt(d.own)} kcal</b>`; note.hidden = true; return; }
       const r = calcKcal();
       live.innerHTML = r ? `Your goal: <b>${fmt(r.kcal)} kcal</b>` : 'Add your age, sex, height and weight in About you first';
-      note.textContent = r && r.pl.clamped ? 'This is the fastest pace that stays above a safe minimum' : ''; note.hidden = !note.textContent;
+      note.textContent = r && r.pl.clamped ? 'Held at the safe minimum' : ''; note.hidden = !note.textContent;
     };
     const drawBody = () => {
       body.innerHTML = '';
@@ -338,7 +344,7 @@ function calPopup(){
       }
       body.append(note, live); showLive();
     };
-    el.append(tiles([['calc', 'smart', 'Calculated', 'We work it out from your body, activity and goal, and keep it up to date'], ['own', 'pencil', 'My own number', 'You choose the number']],
+    el.append(tiles([['calc', 'smart', 'Calculated'], ['own', 'pencil', 'My own number']],
       () => d.src, v => { d.src = v; drawBody(); }), body);
     drawBody();
   }, () => {
