@@ -49,3 +49,10 @@ test('typed calories are not part of a dish name', () => {
   assert.equal(strip('coffee (120 cal): milk, sugar'), 'coffee: milk, sugar');
   assert.equal(strip('coffee: (milk, sugar)'), 'coffee: (milk, sugar)');
 });
+
+test('a pasted recipe card: "Calories" with the number under it is a typed total', () => {
+  assert.deepEqual(numbers('Homemade crepes\nCalories\n1,010\nProtein\n46 g').map(x => x.n), [1010]);
+  assert.deepEqual(numbers('jam 25 calories\n2 eggs').map(x => x.n), [25]);
+  const items = [{ said_calories: 700, calories: 700 }, { said_calories: 310, calories: 300 }];
+  assert.deepEqual(caloriesOf(items, 'Crepes\nCalories\n1,010\nabout 1,010 calories, under my earlier 1,035 calories'), [700, 310]);
+});
