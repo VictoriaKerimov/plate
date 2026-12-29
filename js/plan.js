@@ -1,6 +1,6 @@
 /* ---------- Smart plan and cheat days (spec 11b) ----------
    The smart plan works out the calorie goal from the person's body, activity and goal (planCalories in setup.js),
-   keeps it current when a weight is logged, and adds workout calories by the workout mode. Cheat days are picked per month in a
+   keeps it current when a weight is logged, and adds every active calorie burned to the day's goal. Cheat days are picked per month in a
    calendar; on one the goal is higher (or there is none), the pet is excited, and the plan skips that day. */
 (function(){
 const P = () => profile || {};
@@ -19,19 +19,16 @@ if (profile && !profile.smartV){
   profile.smartV = 1; store.set('plate.profile', profile);
 }
 
-/* The Goal page (spec 11b) splits the old Smart plan switch in two: where the calorie goal comes from
-   (calSrc 'calc' = Calculated, 'own' = My own number, with calOwnAt the day it was typed) and the workout mode
-   (workMode 'smart' = only calories burned past the baseline goal are added, 'all' = every calorie burned is added). */
+/* The old Smart plan switch became where the calorie goal comes from: calSrc 'calc' = Calculated, 'own' = My own
+   number, with calOwnAt the day it was typed. */
 if (profile && !profile.goalV){
   profile.calSrc = profile.addBurn === false ? 'own' : 'calc';
   if (profile.calSrc === 'own' && !profile.calOwnAt) profile.calOwnAt = Date.now();
-  profile.workMode = profile.workMode || 'smart';
   delete profile.addBurn; profile.goalV = 1; store.set('plate.profile', profile);
 }
 
 /* ---------- calculated goal ---------- */
 const smartOn = () => P().calSrc !== 'own';   // the goal is Calculated (kept up to date)
-const workMode = () => P().workMode === 'all' ? 'all' : 'smart';
 /* The body used for the plan: setup's answers with the latest logged weight. */
 function planBody(){
   const b = Object.assign({}, P().body || {}), w = window.lastWeight && lastWeight();
@@ -125,16 +122,26 @@ function cheatWords(){
   return m === 'none' ? 'None this month' : Array.isArray(m) && m.length ? `${m.length} this month` : 'Not picked';
 }
 
-/* The day's calorie goal: the saved goal, plus workout calories by the workout mode, plus the cheat-day extra.
+/* A day's movement: level (the activity level's part, already in the goal), health (an Apple Health number), others
+   (every other workout that counts), move (all of it together) and extra (the active calories past level). */
+function dayMovement(d){
+  const list = (d && d.workouts) || [], b = planBody();
+  const level = bodyOk(b) ? Burn.breakdown(planCalories(b, P().activity, P().goal), 0).move : 0;
+  const health = list.filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
+  const others = Workouts.burned(list) - health;
+  const move = Burn.movementOn(level, health, others);
+  return { level, health, others, move, extra: move - level };
+}
+/* The day's calorie goal: the saved goal, plus all active calories burned (dayMovement), plus the cheat-day extra.
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
   const base = num(P().calGoal) || 2000, burn = Workouts.burned(d.workouts);
-  const fromBurn = workMode() === 'all' ? burn : Math.max(0, burn - base), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
+  const fromBurn = dayMovement(d).extra, cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
   const cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
   return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
-Object.assign(window, { smartOn, workMode, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
+Object.assign(window, { smartOn, dayMovement, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
   cheatSet, monthKey, cheatMonth, setCheatMonth, isCheatDay, cheatNeedsPick, cheatWords, dayGoal });
 })();

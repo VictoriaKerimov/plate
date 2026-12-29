@@ -1,8 +1,8 @@
 /* ---------- Daily burn (spec 11b, "How the goal is worked out") ----------
    Total burn = resting + everyday movement + digesting food + exercise. Resting is Mifflin-St Jeor. The standard activity
    factors already give resting, movement and digestion together, so digestion (10% of the calories eaten to stay at the
-   same weight) is split out of that total, never added on top, which would count it twice. Workouts from the Workouts tab
-   are added to the day's movement; how much of them the goal gets is up to the workout mode. */
+   same weight) is split out of that total, never added on top, which would count it twice. Active calories from the Workouts tab
+   are added to the day's movement and to that day's goal. */
 (function(root){
 const DIGEST = 0.1;
 const FACTORS = { low: 1.2, light: 1.375, moderate: 1.55, high: 1.725, extra: 1.9 };

@@ -453,7 +453,7 @@ function drawPlan(el){
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),
-    h('p', { class: 'smart', text: 'Your calorie goal is calculated for you and kept up to date. If a workout burns more than your daily goal, the extra is added.' }),
+    h('p', { class: 'smart', text: 'Your calorie goal is calculated for you and kept up to date. The calories you burn in workouts are added to that day.' }),
     !S.key && !S.hadKey ? h('p', { class: 'hint', text: 'No AI key yet, so photo and describe logging are off for now. Add one anytime in settings.' }) : null,
     h('p', { class: 'hint', text: 'All of this can be changed anytime in settings.' }));
 }
@@ -518,7 +518,7 @@ function finishSetup(){
     theme: base.theme || 'lavender', light: !!base.light, provider: prov,
     keyG: prov === 'gemini' && key ? key : (base.keyG || ''), keyA: prov === 'anthropic' && key ? key : (base.keyA || ''),
     modelG: base.modelG || '', modelA: base.modelA || '',
-    calSrc: 'calc', calOwnAt: null, workMode: base.workMode || 'smart', goalV: 1, smartV: 1, planAdj: 0, confirmLog: base.confirmLog !== false,
+    calSrc: 'calc', calOwnAt: null, goalV: 1, smartV: 1, planAdj: 0, confirmLog: base.confirmLog !== false,
     goal: d.goal, activity: d.activity, training: d.training, food: d.food, mainCup: cons.main, containers: cons.extra, setupDone: true
   });
   store.set('plate.profile', profile);

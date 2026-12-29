@@ -207,9 +207,8 @@ function recalcPlan(){
   if (!r.err) profile.waterGoal = water;
   save(); toast('Plan recalculated');
 }
-/* Goal page (spec 11b): the goal widget (Calories with its source line, Workout mode, today's numbers), Recalculate
-   now while the goal is Calculated, and a note on what else the goal depends on. */
-const MODES = { smart: ['Smart', 'Only calories burned past your daily goal are added'], all: ['Add all calories burned', 'Every calorie you burn is added to your goal'] };
+/* Goal page (spec 11b): the goal widget (Calories with its source line, today's numbers), Recalculate
+   now while the goal is Calculated, where the goal comes from, and the prediction. */
 function srcLine(){
   if (smartOn()) return `Calculated from your plan · ${planWords()}`;
   const t = num(P().calOwnAt);
@@ -218,8 +217,8 @@ function srcLine(){
 function goalPage(c){
   const line = (k, v, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') }, h('span', { text: k }), h('b', { text: v }));
   const pen = (label, fn) => { const b = h('button', { type: 'button', class: 'gp-pen', 'aria-label': label, html: ico('pencil') }); b.onclick = fn; return b; };
-  const kcal = num(P().calGoal) || 2000, G = dayGoal(), m = MODES[workMode()];
-  const rows = [line('Baseline', `${fmt(kcal)} kcal`), line('Workout extra today', `+${fmt(G.fromBurn)} kcal`)];
+  const kcal = num(P().calGoal) || 2000, G = dayGoal();
+  const rows = [line('Baseline', `${fmt(kcal)} kcal`), line('Active calories today', `+${fmt(G.fromBurn)} kcal`)];
   if (G.cheatKcal) rows.push(line('Cheat day extra', `+${fmt(G.cheatKcal)} kcal`));
   rows.push(line("Today's goal", G.nogoal ? 'No goal today' : `${fmt(G.goal)} kcal`, 'total'));
   if (smartOn()){
@@ -233,11 +232,9 @@ function goalPage(c){
   }
   c.append(h('div', { class: 'sx-card sx-pad gp-card' },
     h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Calories' }), h('b', { class: 'gp-big', text: `${fmt(kcal)} kcal` }), h('small', { class: 'gp-src', text: srcLine() })), pen('Change calorie goal', calPopup)),
-    h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Workout mode' }), h('b', { class: 'gp-mode', text: m[0] }), h('small', { class: 'gp-src', text: m[1] })), pen('Change workout mode', workPopup)),
     h('div', { class: 'gp-today' }, ...rows)));
   if (smartOn()) c.append(card('', row('reset', 'Recalculate now', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) })));
   const from = burnCard(kcal); if (from) c.append(from);
-  c.append(h('p', { class: 'gp-note', text: 'Your goal also depends on your activity level, sex, age, height and weight, which you can change in About you and Activity.' }));
   if (window.predictCard) c.append(predictCard());
 }
 /* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last time, and never
@@ -261,41 +258,34 @@ function digestLine(){
     setTimeout(() => requestAnimationFrame(step), 350);   // after the page has slid in
   }
   return h('div', { class: 'gp-digest' },
-    h('span', {}, 'Digesting today’s food', h('small', { text: eaten ? 'Goes up as you log. Your goal doesn’t change with it.' : 'Goes up as you log food' })), value);
+    h('span', { text: 'Digested so far today' }), value);
 }
-/* "Where your number comes from": each part of today's burn, then what the goal and the workout mode do to it, adding up
-   to today's goal (before any cheat day extra). Workouts come from the Workouts tab. With My own number only the burn is
+/* "Where your goal comes from": each part of today's burn, then the goal's change, adding up to
+   today's goal (before any cheat day extra). Workouts come from the Workouts tab. With My own number only the burn is
    shown, because the goal was typed. */
 function burnCard(kcal){
   const b = planBody(); if (!bodyOk(b)) return null;
-  const g = P().goal || {}, r = Burn.breakdown(planCalories(b, P().activity, g), kcal);
-  const level = (ACTIVITY[(P().activity || {}).level] || ACTIVITY.moderate).name;
-  const day = days[dayKey()] || {}, workouts = day.workouts || [];
-  const burned = Workouts.burned(workouts), added = dayGoal(day, dayKey()).fromBurn;
-  const health = workouts.filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
-  const others = burned - health;
-  const move = Burn.movementOn(r.move, health, others), more = move - r.move;
+  const r = Burn.breakdown(planCalories(b, P().activity, P().goal), kcal), m = dayMovement(days[dayKey()]);
   const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
-  const line = (name, why, value, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') },
-    h('span', {}, name, why ? h('small', { text: why }) : null), h('b', { text: value }));
-  const moveFrom = health > r.move ? `Apple Health: ${fmt(health)}` : `${level}: ${fmt(r.move)}`;
+  const line = (name, value, small) => h('div', { class: 'sx-planrow' },
+    h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
+  const total = (name, value) => h('div', { class: 'sx-planrow total' }, h('span', { text: name }), h('b', { text: `${fmt(value)} kcal` }));
+  /* Where today's movement came from, only when there is more than the activity level in it. */
+  const base = m.health > m.level ? `${fmt(m.health)} Apple Health` : fmt(m.level);
+  const split = !m.extra ? '' : m.others ? `${base} + ${fmt(m.others)} workouts` : base;
   const rows = [
-    line('Resting', 'What your body burns doing nothing, from your sex, age, height and weight', `${fmt(r.rest)} kcal`),
-    line('Everyday movement', others ? `${moveFrom}. Workouts today: ${fmt(others)}` : moveFrom, signed(move)),
-    line('Digesting food', 'About 10% of what you would eat to stay at your weight', signed(r.digest)),
-    line(burned ? 'You burn today' : 'You burn in a day', '', `${fmt(r.total + more)} kcal`, 'total')
+    line('Resting', `${fmt(r.rest)} kcal`),
+    line('Everyday movement', signed(m.move), split),
+    line('Digesting food', signed(r.digest)),
+    total(m.extra ? 'You burn today' : 'You burn in a day', r.total + m.extra)
   ];
   if (smartOn()){
-    if (r.change) rows.push(line(planWords(), 'Your goal', signed(r.change)));
-    if (r.minimum) rows.push(line('Safe minimum', 'Your goal never goes below it', signed(r.minimum)));
-    if (r.adjust) rows.push(line('Adjustment', 'From how your weight has been changing', signed(r.adjust)));
-    if (added < more) rows.push(line('Workouts not added', 'Smart mode only adds calories burned past your daily goal', signed(added - more)));
-    if (added > more) rows.push(line('Rest of Apple Health', 'Your workout mode adds the whole number', signed(added - more)));
-    rows.push(line(burned ? 'Your goal today' : 'Your calorie goal', '', `${fmt(r.goal + added)} kcal`, 'total'));
+    if (r.change) rows.push(line(planWords(), signed(r.change)));
+    if (r.minimum) rows.push(line('Safe minimum', signed(r.minimum)));
+    if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
+    rows.push(total(m.extra ? 'Your goal today' : 'Your calorie goal', r.goal + m.extra));
   }
-  const why = smartOn() ? '' : 'You typed your own goal, so this is only to compare. ';
-  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: 'Where your number comes from' }), ...rows, digestLine(),
-    h('p', { class: 'gp-why', text: why + 'Movement goes up when you log a workout in the Workouts tab.' }));
+  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows, digestLine());
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */
 function tiles(list, get, set, wide){
@@ -361,15 +351,6 @@ function calPopup(){
     }
     save();
   }, 'Save', null, true);
-}
-/* Workout mode popup: Smart (default) or Add all calories burned. */
-function workPopup(){
-  let m = workMode();
-  sheet('Workout mode', el => {
-    el.append(tiles([['smart', 'smart', 'Smart', 'If you burn more than your daily goal, only the extra is added. For example, with a goal of 1,000 and 1,200 burned, your goal becomes 1,200. Nothing is ever taken away.'],
-      ['all', 'fire', 'Add all calories burned', 'Every calorie burned in a logged workout is added to that day’s goal.']], () => m, v => { m = v; }, true),
-      h('p', { class: 'gp-warn', text: 'Workout calorie numbers are estimates, so this can overstate how much you can eat.' }));
-  }, () => { profile.workMode = m; save(); }, 'Save', null, true);
 }
 /* Macros: one colour-coded slider card per macro, colours matching the Home rings (spec 11b). Grams set here stay as
    set; "Use the recommended split" goes back to the recommended percentages. */

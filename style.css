@@ -1433,7 +1433,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gp-lbl{color:var(--ink2);font-weight:700;font-size:14px}
 .gp-big{font-size:30px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.gp-mode{font-size:19px;font-weight:700;color:var(--ink)}
 .gp-src{color:var(--ink2);font-weight:600;font-size:13px;line-height:1.35}
 .gp-pen{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:none;background:var(--fill);display:grid;place-items:center;padding:0;cursor:pointer}
 .gp-pen svg.ic{width:22px;height:22px}
@@ -1444,10 +1443,7 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-burn .sx-planrow small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.35}
 .gp-digest{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)}
 .gp-digest span{min-width:0;font-size:15px;font-weight:700}
-.gp-digest small{display:block;margin-top:2px;color:var(--ink2);font-size:13px;font-weight:500;line-height:1.35}
 .gp-digest b{flex:0 0 auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.gp-why{margin:10px 2px 0;color:var(--ink2);font-size:13px;font-weight:500;line-height:1.4}
-.gp-note{margin:4px 6px 18px;color:var(--ink2);font-size:14px;font-weight:600;line-height:1.4}
 .gp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
 .gp-tiles.wide{grid-template-columns:1fr}
 .gp-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:22px;border:2px solid var(--hair);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
@@ -1462,7 +1458,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-tiles.wide .gp-tile{padding-right:44px}
 .gp-live{margin:14px 2px 4px;font-size:16px;font-weight:600;color:var(--ink2)}
 .gp-live b{color:var(--ink);font-size:20px;font-weight:700}
-.gp-warn{margin:2px 4px 8px;color:var(--ink2);font-size:13px;font-weight:600;line-height:1.4}
 .sx-cancel{margin-top:10px;background:var(--fill);color:var(--ink);border:none}
 .sx-cancel[hidden]{display:none}
 /* ---- Goal page: weight prediction chart ---- */
