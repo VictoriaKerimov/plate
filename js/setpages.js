@@ -408,7 +408,7 @@ function eatingWindow(changed){
     if (dailyWin()) skipBox.append(row('skip', 'Skip tonight', { toggle: { get: skippedTonight, set: v => skipTonight(!v) } }));
   };
   const put = () => {
-    saveFastSettings({ daily: dailyPatch(fastSettings().daily, on && start && end && start !== end, start, end) });
+    saveFastWindow(!!(on && start && end && start !== end), start, end);
     drawSkip();
     changed();
   };

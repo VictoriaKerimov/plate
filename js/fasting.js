@@ -1,7 +1,8 @@
 /* ---------- Intermittent fasting: fasts the user starts and ends ----------
    profile.food.fasting = { on, hours, daily }   hours = default goal length from setup (12 when blank)
      daily = { on, start:'21:00', end:'07:00', since }   optional nightly window, may cross midnight
-   plate.fastNow = { start, goal, daily?, until? }   the fast running now (ms timestamp, goal in hours)
+   plate.fastNow = { start, goal, daily?, until?, auto? }   the fast running now (ms timestamp, goal in hours);
+     auto = started by the nightly window and not edited, so it follows changes to the window
    plate.fasts = [{ start, end, goal, daily? }]      every finished fast, kept on the device for Trends (phase 3)
    plate.fastDaily = { last, skip:[] }               last window handled, and windows the user skipped
    No streak, score or warning. Logging food is always allowed. */
@@ -31,13 +32,29 @@ function deleteFast(){ store.set(FAST_KEY, null); render(); }
 /* A nightly fast keeps its end time: editing the start changes its goal, changing the goal moves its end. */
 function setFastPatch(p){
   const f = curFast(); if (!f) return;
-  Object.assign(f, p);
+  Object.assign(f, p); delete f.auto;
   if (f.until){ if (p.start != null && p.goal == null) f.goal = Math.round((f.until - f.start) / 36e5 * 100) / 100; else if (p.goal != null) f.until = f.start + f.goal * 36e5; }
   store.set(FAST_KEY, f); render();
 }
-function saveFastSettings(s){ profile.food = Object.assign({}, profile.food || {}, { fasting: Object.assign({}, fastSettings(), s) }); delete profile.food.fast; store.set('plate.profile', profile); syncDailyFast(); render(); }
+function storeFastSettings(s){ profile.food = Object.assign({}, profile.food || {}, { fasting: Object.assign({}, fastSettings(), s) }); delete profile.food.fast; store.set('plate.profile', profile); }
+function saveFastSettings(s){ storeFastSettings(s); syncDailyFast(); render(); }
+/* The nightly window was switched or its times changed. When it is already that time of night, tonight's fast shows at
+   once and follows the new times. One the user ended tonight only comes back when they switch the window on again. */
+function saveFastWindow(on, start, end){
+  const old = fastSettings().daily, turnedOn = on && !(old && old.on), now = Date.now(), f = curFast();
+  const followed = !!(on && f && f.auto);
+  if (followed) store.set(FAST_KEY, null);
+  storeFastSettings({ daily: Object.assign(dailyPatch(old, on, start, end), { since: on ? now : null }) });
+  const x = tonightWin(now);
+  if (x && x.start <= now){
+    const st = store.get(DAILY_KEY, {}), ended = store.get(FASTS_KEY, []).some(d => d.end > x.start && d.end <= now);
+    st.last = turnedOn || followed || !ended ? Math.min(st.last || 0, x.start - 1) : Math.max(st.last || 0, x.start);
+    store.set(DAILY_KEY, st);
+  }
+  syncDailyFast(now); render();
+}
 
-/* New daily settings. `since` is when the window was switched on, so nights before that are never filled in. */
+/* New daily settings. `since` is when the window was switched on or changed, so nights that ended before that are never filled in. */
 function dailyPatch(old, on, start, end){ old = old || {}; return { on: !!on, start: start || old.start || '21:00', end: end || old.end || '07:00', since: on ? (old.on && old.since ? old.since : Date.now()) : null }; }
 
 /* ---------- Daily night window ----------
@@ -72,7 +89,7 @@ function skipTonight(undo){
   const st = store.get(DAILY_KEY, {}); let skip = (st.skip || []).filter(s => s > Date.now() - 3 * 864e5 && s !== t.start);
   if (!undo){
     skip.push(t.start);
-    const f = curFast(); if (f && f.daily && f.start === t.start) store.set(FAST_KEY, null);
+    const f = curFast(); if (f && f.daily) store.set(FAST_KEY, null);
   } else if (t.start <= Date.now() && (st.last || 0) >= t.start && !curFast()){
     st.last = t.start - 1;   // tonight's window is already running: let it start now
   }
@@ -90,14 +107,16 @@ function syncDailyFast(now = Date.now()){
   let last = st.last || 0;
   for (let k = -14; k <= 0; k++){
     const x = winOn(w, now, k);
-    if (x.start < w.since || x.start <= last || x.start > now) continue;
+    if (x.end <= w.since || x.start <= last || x.start > now) continue;   // switched on mid-window: tonight still counts
     last = x.start;
     if (skip.includes(x.start)) continue;
     if (now >= x.end){
       /* The whole window passed while the app was closed: save it, unless another fast already covered it. */
       if (!done.some(d => d.start <= x.start && x.start < d.end) && !(f && f.start <= x.start)){ saveDoneFast({ start: x.start, end: x.end, goal: Math.round((x.end - x.start) / 36e5 * 100) / 100, daily: true }); changed = true; }
     } else if (!f){
-      f = { start: x.start, goal: Math.round((x.end - x.start) / 36e5 * 100) / 100, until: x.end, daily: true };
+      /* From the window's start, or from the end of a fast already finished tonight, so no hour counts twice. */
+      const from = done.reduce((t, d) => d.end <= now ? Math.max(t, d.end) : t, x.start);
+      f = { start: from, goal: Math.round((x.end - from) / 36e5 * 100) / 100, until: x.end, daily: true, auto: true };
       store.set(FAST_KEY, f); changed = true;
     }
   }
