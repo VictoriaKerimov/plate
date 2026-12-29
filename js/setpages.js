@@ -242,15 +242,14 @@ function goalPage(c){
   if (window.predictCard) c.append(predictCard());
 }
 const eatenToday = () => ((days[dayKey()] || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0);
-/* Today's digestion so far (10% of the food logged today) out of the full day's, which is what the total
-   under it counts. It counts up from the number shown last time, and never
-   changes the goal. */
+/* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last
+   time. The totals under it count the full day's digestion, so it never changes the goal. */
 let digestShown = { day: '', kcal: 0 };
-function digestLine(full){
+function digestLine(){
   const day = dayKey();
   const to = Burn.digestOf(eatenToday()), from = digestShown.day === day ? digestShown.kcal : 0;
   digestShown = { day, kcal: to };
-  const words = n => `${fmt(n)} of ${fmt(full)} kcal`, value = h('b', { text: words(to) });
+  const words = n => `${fmt(n)} kcal`, value = h('b', { text: words(to) });
   if (from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     let start = 0;
     const step = now => {
@@ -281,7 +280,7 @@ function burnCard(kcal){
   const rows = [
     line('Resting', `${fmt(r.rest)} kcal`),
     line('Everyday movement', signed(m.move), split),
-    digestLine(r.digest),
+    digestLine(),
     total(m.extra ? 'Burn today' : 'Daily burn', `${fmt(r.total + m.extra)} kcal`)
   ];
   if (smartOn()){
