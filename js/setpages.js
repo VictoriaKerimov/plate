@@ -275,7 +275,7 @@ function burnCard(kcal){
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
   const total = (name, value, cls = '') => h('div', { class: 'sx-planrow total ' + cls }, h('span', { text: name }), h('b', { text: value }));
   /* Where today's movement came from, only when there is more than the activity level in it. */
-  const base = m.health && m.move - m.others > m.level ? `${fmt(m.health)} Apple Health${m.later ? ` + ${fmt(m.later)} rest of day` : ''}` : fmt(m.level);
+  const base = m.health && m.move - m.others > m.level ? `${fmt(m.health)} Apple Health${m.later ? ` + ${fmt(m.later)} later` : ''}` : fmt(m.level);
   const split = !m.extra ? '' : m.others ? `${base} + ${fmt(m.others)} workouts` : base;
   const rows = [
     line('Resting', `${fmt(r.rest)} kcal`),
