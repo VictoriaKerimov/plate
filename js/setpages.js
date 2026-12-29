@@ -232,7 +232,7 @@ function goalPage(c){
   if (!(smartOn() && from) && (G.fromBurn || G.cheat)){
     if (G.fromBurn) rows.push(line('Active calories', `+${fmt(G.fromBurn)} kcal`));
     if (G.cheatKcal) rows.push(line('Cheat day', `+${fmt(G.cheatKcal)} kcal`));
-    rows.push(line('Goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total'));
+    rows.push(line('Goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total gp-goal'));
   }
   c.append(h('div', { class: 'sx-card sx-pad gp-card' },
     h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Calories' }), h('b', { class: 'gp-big', text: `${fmt(kcal)} kcal` }), h('small', { class: 'gp-src', text: srcLine() })), pen('Change calorie goal', calPopup)),
@@ -241,14 +241,14 @@ function goalPage(c){
   if (from) c.append(from);
   if (window.predictCard) c.append(predictCard());
 }
+const eatenToday = () => ((days[dayKey()] || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0);
 /* Today's digestion so far (10% of the food logged today) out of the full day's, which is what the total
    under it counts. It counts up from the number shown last time, and never
    changes the goal. */
 let digestShown = { day: '', kcal: 0 };
 function digestLine(full){
   const day = dayKey();
-  const eaten = ((days[day] || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0);
-  const to = Burn.digestOf(eaten), from = digestShown.day === day ? digestShown.kcal : 0;
+  const to = Burn.digestOf(eatenToday()), from = digestShown.day === day ? digestShown.kcal : 0;
   digestShown = { day, kcal: to };
   const words = n => `${fmt(n)} of ${fmt(full)} kcal`, value = h('b', { text: words(to) });
   if (from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -274,7 +274,7 @@ function burnCard(kcal){
   const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
   const line = (name, value, small) => h('div', { class: 'sx-planrow' },
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
-  const total = (name, value) => h('div', { class: 'sx-planrow total' }, h('span', { text: name }), h('b', { text: value }));
+  const total = (name, value, cls = '') => h('div', { class: 'sx-planrow total ' + cls }, h('span', { text: name }), h('b', { text: value }));
   /* Where today's movement came from, only when there is more than the activity level in it. */
   const base = m.health > m.level ? `${fmt(m.health)} Apple Health` : fmt(m.level);
   const split = !m.extra ? '' : m.others ? `${base} + ${fmt(m.others)} workouts` : base;
@@ -289,8 +289,12 @@ function burnCard(kcal){
     if (r.minimum) rows.push(line('Safe minimum', signed(r.minimum)));
     if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
-    rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`));
+    rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
   }
+  /* What was eaten today against the whole day's burn. */
+  const eaten = Math.round(eatenToday()), burned = r.total + m.extra, net = eaten - burned;
+  rows.push(h('div', { class: 'sx-planrow gp-net' },
+    h('span', {}, 'Net total', h('small', { text: `${fmt(eaten)} eaten - ${fmt(burned)} burned` })), h('b', { text: net ? signed(net) : '0 kcal' })));
   return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows);
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */
