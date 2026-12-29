@@ -28,20 +28,10 @@ function breakdown(pl, goal){
 const digestOf = eaten => Math.round(Math.max(0, +eaten || 0) * DIGEST);
 
 /* Movement for one day: the activity level's part plus the day's workouts. An Apple Health number is all of the day's
-   active calories up to when it was pasted, everyday movement included, so it takes the place of the activity level for that
-   part of the day. left is the share of the day after it (dayLeft), which the activity level fills in. Never less than
-   the activity level, so a quiet day doesn't lower the goal.
+   active calories, everyday movement included, so it takes the place of the activity level once it is higher.
    health is that number (0 when there is none), others is every other workout that counts. */
-function movementOn(move, health, others, left = 0){
-  const known = health > 0 ? health + move * left : 0;
-  return Math.round(Math.max(move, known) + (others || 0));
-}
-/* The share (0 to 1) of the active day, 7 AM to 10 PM, still to come at a time on that day. A number pasted at 10 PM or
-   later counts as the whole day. */
-const WAKE = 7, SLEEP = 22;
-function dayLeft(when){
-  const hour = when.getHours() + when.getMinutes() / 60;
-  return Math.max(0, Math.min(1, (SLEEP - hour) / (SLEEP - WAKE)));
+function movementOn(move, health, others){
+  return Math.round(Math.max(move, health || 0) + (others || 0));
 }
 
 /* How a day's active calories change the goal. When the plan is held up by the safe minimum, exercise first replaces what
@@ -51,7 +41,7 @@ function addToGoal(minimum, extra){
   return { minimum: Math.max(0, minimum || 0) - used, added: Math.max(0, extra || 0) - used };
 }
 
-const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, dayLeft, breakdown };
+const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, breakdown };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Burn = api;
 })(typeof window !== 'undefined' ? window : globalThis);

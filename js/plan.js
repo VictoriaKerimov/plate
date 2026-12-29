@@ -123,17 +123,14 @@ function cheatWords(){
 }
 
 /* A day's movement: level (the activity level's part, already in the goal), health (an Apple Health number), others
-   (every other workout that counts), later (the estimate for the part of the day after the Apple Health number was
-   pasted), move (all of it together) and extra (the active calories past level). */
+   (every other workout that counts), move (all of it together) and extra (the active calories past level). */
 function dayMovement(d){
   const list = (d && d.workouts) || [], b = planBody();
   const level = bodyOk(b) ? Burn.breakdown(planCalories(b, P().activity, P().goal), 0).move : 0;
-  const pasted = list.filter(w => w.src === 'Apple Health'), health = pasted.reduce((total, w) => total + num(w.kcal), 0);
+  const health = list.filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
   const others = Workouts.burned(list) - health;
-  /* A pasted number's id is the time it was pasted. */
-  const left = health ? Burn.dayLeft(new Date(Math.max(...pasted.map(w => num(w.id))))) : 0;
-  const move = Burn.movementOn(level, health, others, left);
-  return { level, health, others, later: Math.max(0, move - others - health), move, extra: move - level };
+  const move = Burn.movementOn(level, health, others);
+  return { level, health, others, move, extra: move - level };
 }
 /* What the safe minimum adds to the calculated goal before any exercise (0 with My own number). */
 function planMinimum(){
