@@ -1,7 +1,7 @@
 // Tests for js/burn.js: where the daily calorie goal comes from. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, breakdown } = require('../js/burn.js');
+const { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, dayLeft, breakdown } = require('../js/burn.js');
 const body = { kg: 68, cm: 165, age: 20, sex: 'f' };
 /* The same shape planCalories (js/setup.js) returns. */
 function plan(level, delta, floor = 1200){
@@ -34,6 +34,16 @@ test('an Apple Health number replaces the activity level instead of adding to it
   assert.equal(movementOn(349, 120, 0), 349);
   assert.equal(movementOn(349, 600, 0), 600);
   assert.equal(movementOn(349, 600, 90), 690);
+});
+test('after an Apple Health number was pasted, the activity level fills in the rest of the day', () => {
+  const at = (hour, minute = 0) => dayLeft(new Date(2026, 11, 29, hour, minute));
+  assert.deepEqual([at(0, 30), at(7), at(14, 30), at(19), at(22), at(23, 59)], [1, 1, 0.5, 0.2, 0, 0]);
+  assert.equal(movementOn(400, 600, 0, at(14, 30)), 800);
+  assert.equal(movementOn(400, 600, 90, at(14, 30)), 890);
+  assert.equal(movementOn(400, 600, 0, at(22)), 600);
+  assert.equal(movementOn(400, 250, 0, at(14, 30)), 450);
+  assert.equal(movementOn(400, 100, 0, at(14, 30)), 400);   // a quiet day never goes under the activity level
+  assert.equal(movementOn(400, 0, 0, at(14, 30)), 400);     // nothing pasted
 });
 test('a blank activity level means moderate', () => {
   assert.deepEqual(dailyBurn(body), dailyBurn(body, 'moderate'));
