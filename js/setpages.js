@@ -279,7 +279,7 @@ function burnCard(kcal){
   const split = !m.extra ? '' : m.others ? `${base} + ${fmt(m.others)} workouts` : base;
   const rows = [
     line('Resting', `${fmt(r.rest)} kcal`),
-    line('Everyday movement', signed(m.move), split),
+    line('Movement', signed(m.move), split),
     digestLine(),
     total(m.extra ? 'Burn today' : 'Daily burn', `${fmt(r.total + m.extra)} kcal`)
   ];
