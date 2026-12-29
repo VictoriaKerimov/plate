@@ -240,30 +240,62 @@ function goalPage(c){
   c.append(h('p', { class: 'gp-note', text: 'Your goal also depends on your activity level, sex, age, height and weight, which you can change in About you and Activity.' }));
   if (window.predictCard) c.append(predictCard());
 }
-/* "Where your number comes from": each part of the day's burn, then the goal's change, adding up to the calorie goal.
-   With My own number only the burn is shown, because the goal was typed. */
+/* Today's digestion so far: 10% of the food logged today. It counts up from the number shown last time, and never
+   changes the goal. */
+let digestShown = { day: '', kcal: 0 };
+function digestLine(){
+  const day = dayKey();
+  const eaten = ((days[day] || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0);
+  const to = Burn.digestOf(eaten), from = digestShown.day === day ? digestShown.kcal : 0;
+  digestShown = { day, kcal: to };
+  const value = h('b', { text: `${fmt(to)} kcal` });
+  if (from !== to && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    let start = 0;
+    const step = now => {
+      start = start || now;
+      const part = Math.min(1, (now - start) / 1200);
+      value.textContent = `${fmt(Math.round(from + (to - from) * (1 - (1 - part) ** 3)))} kcal`;
+      if (part < 1 && value.isConnected) requestAnimationFrame(step);
+    };
+    value.textContent = `${fmt(from)} kcal`;
+    setTimeout(() => requestAnimationFrame(step), 350);   // after the page has slid in
+  }
+  return h('div', { class: 'gp-digest' },
+    h('span', {}, 'Digesting today’s food', h('small', { text: eaten ? 'Goes up as you log. Your goal doesn’t change with it.' : 'Goes up as you log food' })), value);
+}
+/* "Where your number comes from": each part of today's burn, then what the goal and the workout mode do to it, adding up
+   to today's goal (before any cheat day extra). Workouts come from the Workouts tab. With My own number only the burn is
+   shown, because the goal was typed. */
 function burnCard(kcal){
   const b = planBody(); if (!bodyOk(b)) return null;
   const g = P().goal || {}, r = Burn.breakdown(planCalories(b, P().activity, g), kcal);
-  const level = ACTIVITY[(P().activity || {}).level] || ACTIVITY.moderate;
+  const level = (ACTIVITY[(P().activity || {}).level] || ACTIVITY.moderate).name;
+  const day = days[dayKey()] || {}, workouts = day.workouts || [];
+  const burned = Workouts.burned(workouts), added = dayGoal(day, dayKey()).fromBurn;
+  const health = workouts.filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
+  const others = burned - health;
+  const move = Burn.movementOn(r.move, health, others), more = move - r.move;
   const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
   const line = (name, why, value, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') },
     h('span', {}, name, why ? h('small', { text: why }) : null), h('b', { text: value }));
+  const moveFrom = health > r.move ? `Apple Health: ${fmt(health)}` : `${level}: ${fmt(r.move)}`;
   const rows = [
     line('Resting', 'What your body burns doing nothing, from your sex, age, height and weight', `${fmt(r.rest)} kcal`),
-    line('Everyday movement', `Your activity level: ${level.name.toLowerCase()}`, signed(r.move)),
+    line('Everyday movement', others ? `${moveFrom}. Workouts today: ${fmt(others)}` : moveFrom, signed(move)),
     line('Digesting food', 'About 10% of what you would eat to stay at your weight', signed(r.digest)),
-    line('You burn in a day', '', `${fmt(r.total)} kcal`, 'total')
+    line(burned ? 'You burn today' : 'You burn in a day', '', `${fmt(r.total + more)} kcal`, 'total')
   ];
   if (smartOn()){
     if (r.change) rows.push(line(planWords(), 'Your goal', signed(r.change)));
     if (r.minimum) rows.push(line('Safe minimum', 'Your goal never goes below it', signed(r.minimum)));
     if (r.adjust) rows.push(line('Adjustment', 'From how your weight has been changing', signed(r.adjust)));
-    rows.push(line('Your calorie goal', '', `${fmt(r.goal)} kcal`, 'total'));
+    if (added < more) rows.push(line('Workouts not added', 'Smart mode only adds calories burned past your daily goal', signed(added - more)));
+    if (added > more) rows.push(line('Rest of Apple Health', 'Your workout mode adds the whole number', signed(added - more)));
+    rows.push(line(burned ? 'Your goal today' : 'Your calorie goal', '', `${fmt(r.goal + added)} kcal`, 'total'));
   }
-  const workouts = workMode() === 'all' ? 'Workouts are the last part: every calorie you burn in one is added that day.' : 'Workouts are the last part: calories burned past your daily goal are added that day.';
-  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: 'Where your number comes from' }), ...rows,
-    h('p', { class: 'gp-why', text: smartOn() ? workouts : `You typed your own goal, so this is only to compare. ${workouts}` }));
+  const why = smartOn() ? '' : 'You typed your own goal, so this is only to compare. ';
+  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: 'Where your number comes from' }), ...rows, digestLine(),
+    h('p', { class: 'gp-why', text: why + 'Movement goes up when you log a workout in the Workouts tab.' }));
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */
 function tiles(list, get, set, wide){

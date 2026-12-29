@@ -1,7 +1,7 @@
 // Tests for js/burn.js: where the daily calorie goal comes from. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { FACTORS, dailyBurn, breakdown } = require('../js/burn.js');
+const { FACTORS, dailyBurn, digestOf, movementOn, breakdown } = require('../js/burn.js');
 const body = { kg: 68, cm: 165, age: 20, sex: 'f' };
 /* The same shape planCalories (js/setup.js) returns. */
 function plan(level, delta, floor = 1200){
@@ -21,6 +21,19 @@ test('digestion is 10% of the total and is not counted twice', () => {
     assert.ok(Math.abs(b.digest - b.maint * 0.1) < 1e-6, level);
     assert.ok(b.move > 0, level);
   });
+});
+test('digestion climbs with the food logged today', () => {
+  assert.deepEqual([0, 300, 1200, 1500].map(digestOf), [0, 30, 120, 150]);
+  assert.equal(digestOf(undefined), 0);
+});
+test('workouts are part of the day\'s movement', () => {
+  assert.equal(movementOn(349, 0, 0), 349);
+  assert.equal(movementOn(349, 0, 300), 649);
+});
+test('an Apple Health number replaces the activity level instead of adding to it', () => {
+  assert.equal(movementOn(349, 120, 0), 349);
+  assert.equal(movementOn(349, 600, 0), 600);
+  assert.equal(movementOn(349, 600, 90), 690);
 });
 test('a blank activity level means moderate', () => {
   assert.deepEqual(dailyBurn(body), dailyBurn(body, 'moderate'));
