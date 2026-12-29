@@ -27,7 +27,8 @@ function keyFor(request, url){
 async function answer(event, key, photo){
   const cache = await caches.open(CACHE), kept = await cache.match(key);
   if (kept && photo) return kept;                          // food photos never change
-  const fresh = fetch(event.request).then(async reply => {
+  // Without this the browser can hand back its own copy, up to 10 minutes old, right after an update.
+  const fresh = fetch(event.request, { cache: 'no-cache' }).then(async reply => {
     if (reply.ok) await cache.put(key, reply.clone()).catch(() => {});
     return reply;
   });
