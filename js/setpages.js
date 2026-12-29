@@ -201,7 +201,7 @@ function recalcPlan(){
   const b = planBody();
   if (!bodyOk(b)){ toast('Add your age, sex, height and weight first'); refresh(); return; }
   profile.planAdj = 0; profile.calSrc = 'calc';
-  const pl = planCalories(b, P().activity, P().goal); profile.calGoal = pl.target; profile.calMode = 'est';
+  const pl = planCalories(b, baseActivity(), P().goal); profile.calGoal = pl.target; profile.calMode = 'est';
   profile.macros = {};
   const water = waterRecOz(+b.lb), r = cleanCups(cupDraft(P()), water);
   if (!r.err) profile.waterGoal = water;
@@ -213,7 +213,7 @@ function recalcPlan(){
 function weeksLeft(){
   const g = P().goal || {}, b = planBody(), lose = g.type === 'lose', target = num(g.target);
   if (!bodyOk(b) || !target || (!lose && g.type !== 'gain')) return '';
-  const pace = planCalories(b, P().activity, g).effPace, left = lose ? num(b.lb) - target : target - num(b.lb);
+  const pace = planCalories(b, baseActivity(), g).effPace, left = lose ? num(b.lb) - target : target - num(b.lb);
   if (!pace || left <= 0) return '';
   const weeks = Math.max(1, Math.round(left / pace));
   return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} to ${massText(target)}`;
@@ -268,8 +268,8 @@ function digestLine(){
    shown, because the goal was typed. */
 function burnCard(kcal){
   const b = planBody(); if (!bodyOk(b)) return null;
-  const r = Burn.breakdown(planCalories(b, P().activity, P().goal), kcal), m = dayMovement(days[dayKey()]);
   const today = dayGoal(days[dayKey()], dayKey());
+  const r = Burn.breakdown(dayPlan(days[dayKey()]), today.base), m = dayMovement(days[dayKey()]);
   const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
   const line = (name, value, small) => h('div', { class: 'sx-planrow' },
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
@@ -289,7 +289,7 @@ function burnCard(kcal){
     if (today.minimum) rows.push(line('Safe minimum', signed(today.minimum)));
     if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
-    rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
+    rows.push(total(m.extra || today.cheat || today.goal !== kcal ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
   }
   /* What was eaten today against the whole day's burn. */
   const { eaten, burned, net } = dayNet();
@@ -314,7 +314,7 @@ function calPopup(){
   const b = planBody();
   const d = { src: smartOn() ? 'calc' : 'own', goal: Object.assign({ type: 'maintain', pace: 0 }, JSON.parse(JSON.stringify(P().goal || {}))), own: num(P().calGoal) || 2000 };
   const g = d.goal;
-  const calcKcal = () => { if (!bodyOk(b)) return null; const pl = planCalories(b, P().activity, g); const adj = sameGoal() ? num(P().planAdj) : 0; return { pl, kcal: adj ? Math.max(pl.floor, pl.target + adj) : pl.target }; };
+  const calcKcal = () => { if (!bodyOk(b)) return null; const pl = planCalories(b, baseActivity(), g); const adj = sameGoal() ? num(P().planAdj) : 0; return { pl, kcal: adj ? Math.max(pl.floor, pl.target + adj) : pl.target }; };
   const was = JSON.stringify(P().goal || {}), sameGoal = () => { const o = P().goal || {}; return o.type === g.type && num(o.pace) === num(g.pace); };
   sheet('Calorie goal', el => {
     const body = h('div'), live = h('p', { class: 'gp-live' }), note = h('p', { class: 'rl-note' });
@@ -481,7 +481,8 @@ function waterGoalSheet(){
 
 /* 3. Activity */
 function activityCard(){
-  const a = P().activity || {}, t = P().training || {};
+  const a = P().activity || {};
+  if (workoutsSynced()) return '';   // the level is not used then (Burn.startLevel)
   return card('Activity',
     row('activity', 'Activity level', { value: (ACTIVITY[a.level] || {}).name || 'Not set', tap: () => setupSheet('Activity level', ['activity'], d => { profile.activity = d.activity; recalc(); }) }));
 }

@@ -38,7 +38,7 @@ function forecast(){
   const g = P.goal || {}, type = g.type === 'lose' || g.type === 'gain' ? g.type : 'maintain', target = num(g.target);
   const calc = smartOn(), own = num(P.calGoal) || 2000, adj = num(P.planAdj);
   const goalAt = lb => {
-    const b = Object.assign({}, b0, { lb }), pl = planCalories(b, P.activity, g);
+    const b = Object.assign({}, b0, { lb }), pl = planCalories(b, baseActivity(), g);
     return { maint: pl.maint, kcal: calc ? (adj ? Math.max(pl.floor, pl.target + adj) : pl.target) : own };
   };
   const now = Date.now(), pts = [{ t: now, lb: start }];

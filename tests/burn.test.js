@@ -1,7 +1,7 @@
 // Tests for js/burn.js: where the daily calorie goal comes from. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, movementSoFar, breakdown } = require('../js/burn.js');
+const { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, startLevel, movementSoFar, breakdown } = require('../js/burn.js');
 const body = { kg: 68, cm: 165, age: 20, sex: 'f' };
 /* The same shape planCalories (js/setup.js) returns. */
 function plan(level, delta, floor = 1200){
@@ -40,6 +40,12 @@ test('movement starts the day at 0 and climbs to the full amount', () => {
   assert.equal(at(0, 0), 0);
   assert.equal(at(12, 0), 287);
   assert.equal(at(23, 59), 574);
+});
+test('the activity level is only used when nothing measures the day', () => {
+  assert.equal(startLevel('moderate', 0, false), 'moderate');
+  assert.equal(startLevel('moderate', 600, false), 'low');
+  assert.equal(startLevel('moderate', 0, true), 'low');
+  assert.equal(startLevel('moderate', 600, true), 'low');
 });
 test('a blank activity level means moderate', () => {
   assert.deepEqual(dailyBurn(body), dailyBurn(body, 'moderate'));

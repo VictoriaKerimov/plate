@@ -49,6 +49,7 @@ async function syncOnce(){
   const before = JSON.stringify(workoutPlan()), wasLinked = linked('workouts'), plan = (others.workouts && others.workouts.plan) || [];
   store.set(CONN, { code, at: Date.now(), workouts: !!others.workouts, plan });
   addWorkouts(others.workouts);
+  if (linked('workouts') !== wasLinked) planRecalc();   // the goal starts from another movement (baseActivity)
   if (JSON.stringify(plan) !== before || linked('workouts') !== wasLinked) render();
   if (window.syncMealsTab) syncMealsTab();   // the meal planner may have just joined
 }
@@ -88,6 +89,7 @@ async function disconnect(){
   if (!connected()) return;
   const r = getRoom();
   localStorage.removeItem(CONN); localStorage.removeItem(PLAN); clearTimeout(timer);
+  planRecalc();
   render();
   try { if (running) await running; await Sync.leave(SYNC_URL, await r, ME); } catch {}
   room = null;
