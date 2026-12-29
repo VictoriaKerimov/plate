@@ -34,10 +34,10 @@ The owner asked for a simpler app that looks like a real product: **no backgroun
 
 ### Progress card on Home, Dec 29 (at the owner's request; `js/progress.js`)
 
-After Today's food; can be hidden in Settings > Home layout. Labels and numbers only. It shows today's **net** (the same Net total as the Goal page: eaten minus the whole day's burn, without the calculation under it, at the owner's request), a bar with the range to aim for, a line at maintenance and a dot that moves right as food is logged, then a highlighted **Maintenance** row ("2,370 kcal", the whole day's burn), **Aim for** ("-750 to -250") and **Eat today** (the same range as calories to eat). Eating far over only moves the dot past the line: no red, no warning, no praise for going lower, and nothing is taken off the next day. The "..." opens the Goal page.
+After Today's food; can be hidden in Settings > Home layout. Labels and numbers only. It shows today's **net** (the same Net total as the Goal page: eaten minus the whole day's burn, without the calculation under it, at the owner's request), **Eat today** right under it (the range as calories to eat, "1,620 to 2,120 kcal"), a bar with the range to aim for, a line at maintenance and a dot that moves right as food is logged, then two highlighted rows, equally bold: **Maintenance** ("2,370 kcal", the whole day's burn) and **Aim for** ("-750 to -250"). Eating far over only moves the dot past the line: no red, no warning, no praise for going lower, and nothing is taken off the next day. The "..." opens the Goal page.
 
 - **The range** is today's goal minus the burn, give or take 250 kcal (half a pound a week), or 120 kcal when maintaining. It never goes below -1,000 (2 lb a week, the top of the CDC's steady pace) or above +500, never means eating under the safe minimum, and stays at or under 0 for losing and at or over 0 for gaining.
-- A **Higher goal** cheat day raises the top end by its extra calories. A **No goal** one shows only the net. Without height, weight and age the card is hidden.
+- A **Higher goal** cheat day raises the top end by its extra calories. A **No goal** one shows only the net and Maintenance. Without height, weight and age the card is hidden.
 
 ### Matched to the meal planner again, Dec 27 (at the owner's request)
 

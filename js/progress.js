@@ -45,7 +45,7 @@ function renderProgress(){
   $('#netBig').innerHTML = `${signed(net)}<small> kcal net</small>`;
   $('#netMaint').textContent = `${whole(burned)} kcal`;   // eating this much keeps the weight steady: a net of 0
   /* A "No goal" cheat day has nothing to aim for. */
-  $('#netAim').hidden = $('#netRows').hidden = goal.nogoal;
+  $('#netEatRow').hidden = $('#netAim').hidden = $('#netAimRow').hidden = goal.nogoal;
   if (goal.nogoal) return;
   const { low, high } = netRange({ goal: goal.goal - goal.cheatKcal, burned, floor, cheat: goal.cheatKcal });
   /* The bar runs from nothing eaten to a bit past the range and maintenance, so the dot moves right as food is logged.
@@ -56,7 +56,7 @@ function renderProgress(){
   $('#netLine').style.left = `${at(0)}%`;
   $('#netDot').style.left = `${at(net)}%`;
   $('#netRange').textContent = `${signed(low)} to ${signed(high)}`;
-  $('#netEat').textContent = `${whole(burned + low)} to ${whole(burned + high)}`;
+  $('#netEat').textContent = `${whole(burned + low)} to ${whole(burned + high)} kcal`;
 }
 Object.assign(root, { dayNet, renderProgress });
 })(typeof window !== 'undefined' ? window : globalThis);
