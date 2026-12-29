@@ -292,7 +292,7 @@ function burnCard(kcal){
     rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
   }
   /* What was eaten today against the whole day's burn. */
-  const eaten = Math.round(eatenToday()), burned = r.total + m.extra, net = eaten - burned;
+  const { eaten, burned, net } = dayNet();
   rows.push(h('div', { class: 'sx-planrow gp-net' },
     h('span', {}, 'Net total', h('small', { text: `${fmt(eaten)} eaten - ${fmt(burned)} burned` })), h('b', { text: net ? signed(net) : '0 kcal' })));
   return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows);
@@ -628,7 +628,7 @@ function themeSheet(){
 }
 function layoutPage(c){
   c.append(card('', row('swap', 'Change order', { tap: () => open('Change order', 'swap', orderPage) })));
-  const rows = [['meals', 'Today’s food', 'food'], ['water', 'Water', 'water'], fastOn() ? ['fasting', 'Fasting', 'fast'] : null, ['heart', 'Food quality', 'quality'], ['weight', 'Weight', 'weight']].filter(Boolean);
+  const rows = [['meals', 'Today’s food', 'food'], ['pace', 'Progress', 'net'], ['water', 'Water', 'water'], fastOn() ? ['fasting', 'Fasting', 'fast'] : null, ['heart', 'Food quality', 'quality'], ['weight', 'Weight', 'weight']].filter(Boolean);
   c.append(card('Show on Home', ...rows.map(([ic, n, k]) => row(ic, n, { toggle: { get: () => shown(k), set: v => setShown(k, v) } }))));
 }
 function orderPage(c){
@@ -737,6 +737,8 @@ function sourcesPage(c){
   const src = [
     ['Calorie needs', 'Mifflin-St Jeor equation (Mifflin and others, 1990)'],
     ['Digesting food', 'About 10% of calories eaten on a mixed diet (Westerterp, Diet induced thermogenesis, 2004)'],
+    ['Pace of weight loss', 'CDC, Steps for Losing Weight: about 1 to 2 lb a week'],
+    ['Pace of weight gain', 'Slater and others, 2019: a surplus of about 360 to 480 kcal a day'],
     ['Macro ranges', 'Dietary Reference Intakes, National Academies'],
     ['Healthy eating', 'Dietary Guidelines for Americans, 2020 to 2025'],
     ['Workout calories', '2024 Adult Compendium of Physical Activities'],

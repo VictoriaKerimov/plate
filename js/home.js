@@ -71,6 +71,8 @@ function renderHome(x){
 
   if (typeof renderHomeFood === 'function') renderHomeFood($('#homeFood'), d.entries, selKey());
 
+  renderProgress();
+
   /* Food quality */
   const sc = dayScore(d);
   ring($('#qRing'), sc / 100, sc ? String(sc) : '');
@@ -306,7 +308,7 @@ $('#qmDining').onclick = qm(() => openDining());
 /* ---- Home card order and visibility (edited in Settings > Layout) ---- */
 let homeL = null;
 homeL = makeLayout({ box: $('#homeCards'), key: 'plate.homeLayout', list: $('#homeList'), reset: $('#homeLayoutReset'), hiddenByDefault: ['weight'],
-  names: { cal: 'Calories', food: 'Today’s food', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' } });
+  names: { cal: 'Calories', food: 'Today’s food', net: 'Progress', water: 'Water', fast: 'Fasting', quality: 'Food quality', weight: 'Weight' } });
 window.homeLayout = homeL;
 /* Change order (bottom of Home): Settings > Widgets > Change order. */
 $('#changeOrder').onclick = () => openSettingsAt('order');
