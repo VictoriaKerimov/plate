@@ -55,10 +55,19 @@ function draw(){
     pen.onclick = ev => { ev.stopPropagation(); openAdjust(draftOf(it), 'row'); };
     row.onclick = () => openItem(it);
     row.onkeydown = ev => { if (ev.key === 'Enter') openItem(it); };
-    row.append(pen); list.append(row);
+    row.append(pen);
+    /* with several foods, each can be taken out right here; the trash at the top deletes the whole meal */
+    if (ms.items.length > 1){
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'ms-x'; x.setAttribute('aria-label', 'Remove ' + it.name); x.innerHTML = ico('close');
+      x.onclick = ev => { ev.stopPropagation(); removeRow(it); };
+      row.append(x);
+    }
+    list.append(row);
   });
   /* One placeholder row while loading, never more: the number of foods isn't known yet. */
   if (ms.loading) for (let n = 0; n < 1; n++){ const s = document.createElement('div'); s.className = 'ms-row shim'; s.innerHTML = `${pic()}<div class="ms-info"><i></i><i></i></div>`; list.append(s); }
+  const un = $('#msUndo'); un.hidden = !ms.gone;
+  if (ms.gone) $('#msUndoTxt').textContent = `Removed ${ms.gone.it.name}`;
   const box = $('#msMsg'); box.innerHTML = '';
   if (ms.err){
     const p = document.createElement('p'); p.textContent = ms.err.message; box.append(p);
@@ -77,6 +86,18 @@ function draw(){
   const tr = $('#msTrash'); tr.classList.remove('confirm');
 }
 
+/* Takes one food out of the meal; the last one removed can be put back until the meal changes in another way. */
+function removeRow(it){
+  const at = ms.items.indexOf(it); if (at < 0) return;
+  ms.items.splice(at, 1); ms.gone = { it, at };
+  if (window.fx) fx.tick();
+  draw();
+}
+$('#msUndoBtn').onclick = () => {
+  if (!ms || !ms.gone) return;
+  ms.items.splice(ms.gone.at, 0, ms.gone.it); ms.gone = null; draw();
+};
+
 /* Opens the sheet at once with shimmering rows, then fills it in. */
 async function openMeal(args){
   const { src, text = '', img = null, hall = '', done } = args;
@@ -86,7 +107,7 @@ async function openMeal(args){
   if (ms && ms.loading && !ms.adding && text && text === ms.text) return;   // the same text is already being estimated: add nothing
   if (!(ms && ms.adding)) ms = { items: [], mult: 1, when: new Date(), meal: null, w: 0, msg: '', src };
   const req = ms.req = ++reqSeq, mine = () => ms && ms.req === req;   // only the latest call may add rows
-  Object.assign(ms, { adding: false, dismissed: false, loading: true, err: null, done, text, src: ms.src || src });
+  Object.assign(ms, { adding: false, dismissed: false, gone: null, loading: true, err: null, done, text, src: ms.src || src });
   ms.retry = () => { if (!ms) return; ms.adding = ms.items.length > 0; openMeal(args); };
   if (!msD.open) msD.showModal();
   draw();
@@ -113,7 +134,7 @@ function dropBlank(){ setTimeout(() => { if (!ms || maD.open || miD.open) return
 /* A scanned product (js/barcode.js): the same My meal sheet with that one food, no AI. Later scans join the meal. */
 function openMealItems({ src, entries, done }){
   if (!(ms && ms.adding)) ms = { items: [], mult: 1, when: new Date(), meal: null, w: 0, msg: '', src };
-  Object.assign(ms, { adding: false, dismissed: false, loading: false, err: null, done, text: '', retry: null, req: ++reqSeq });
+  Object.assign(ms, { adding: false, dismissed: false, gone: null, loading: false, err: null, done, text: '', retry: null, req: ++reqSeq });
   entries.forEach(e => ms.items.push(itemOf(e)));
   if (!msD.open) msD.showModal();
   draw();
@@ -287,7 +308,7 @@ $('#miStar').onclick = () => {
 $('#miDel').onclick = () => {
   if (cur && cur.logged){ $('#miRmDlg').showModal(); return; }
   if (!ms) return;
-  ms.items = ms.items.filter(x => x !== cur.d.item);
+  ms.items = ms.items.filter(x => x !== cur.d.item); ms.gone = null;
   if (!ms.items.length){ closeAll(); return; }
   miD.close(); draw();
 };
