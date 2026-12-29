@@ -30,10 +30,11 @@ function merge(days, doc, lb){
     const next = mine.concat((byDay[k] || []).map(w => {
       const made = { id: 'w' + w.id, name: String(w.name || w.kind).slice(0, 60), minutes: Math.round(w.minutes), kind: w.kind, type: w.type || '', given: w.kcal > 0 ? Math.min(5000, Math.round(w.kcal)) : 0, app: true };
       if (w.warm && w.warm.minutes > 0) made.warm = { kind: String(w.warm.kind), minutes: Math.round(w.warm.minutes) };
+      if (w.end > 0) made.end = Math.round(w.end);
       const old = had.find(x => x.id === made.id);
       const same = old && ['minutes', 'kind', 'type', 'given'].every(p => old[p] === made[p]) && JSON.stringify(old.warm) === JSON.stringify(made.warm);
       return { ...made, kcal: made.given || (same ? old.kcal : Math.min(5000, estimate(made, lb))), src: 'Workout app',
-        ...(old && old.extra ? { extra: true } : {}) };   // the person's own choice, see counts()
+        ...(old && typeof old.extra === 'boolean' ? { extra: old.extra } : {}) };   // the person's own choice, see onTop()
     }));
     if (JSON.stringify(next) === JSON.stringify(had)) return;
     (days[k] ||= { entries: [], water: 0, adds: [] }).workouts = next;
@@ -42,9 +43,19 @@ function merge(days, doc, lb){
   return changed;
 }
 /* A pasted Apple Health number is all the active calories of the day, so it takes the place of the other workouts.
-   Those stay in the list with their own number, but aren't counted, unless the person said Apple Health missed one (`extra`). */
+   Those stay in the list with their own number, but aren't counted. A workout done after the number was pasted can't be in
+   it, so that one is added on top, until a newer number is pasted. */
 const hasHealth = list => list.some(w => w.src === HEALTH);
-const counts = (w, list) => w.src === HEALTH || !!w.extra || !hasHealth(list);
+/* When a workout was half done, so a minute or two either way doesn't matter. One logged in this app has the time it was
+   logged as its id. 0 when the time isn't known (an older workout app, or a workout pasted there). */
+const middle = w => w.app ? (w.end > 0 ? w.end - w.minutes * 30000 : 0) : +w.id || 0;
+/* Whether a workout is added on top of the day's Apple Health number. The person's own choice (`extra`) wins over the times. */
+function onTop(w, list){
+  if (typeof w.extra === 'boolean') return w.extra;
+  const health = list.find(x => x.src === HEALTH);
+  return !!health && middle(w) > health.id;   // its id is the moment it was pasted
+}
+const counts = (w, list) => w.src === HEALTH || !hasHealth(list) || onTop(w, list);
 const burned = (list = []) => list.reduce((sum, w) => sum + (counts(w, list) ? +w.kcal || 0 : 0), 0);
 /* 65 as "1 hr 5 min". */
 const time = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ''}`;
@@ -58,7 +69,7 @@ function line(w){
   return [time(w.minutes), warm ? `with ${time(warm)} of ${WARM_WORD[w.warm.kind] || 'cardio'}` : kind && kind !== w.name ? kind.toLowerCase() : ''].filter(Boolean).join(', ');
 }
 
-const api = { merge, estimate, burned, counts, hasHealth, time, line };
+const api = { merge, estimate, burned, counts, onTop, hasHealth, time, line };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Workouts = api;
 })(typeof window !== 'undefined' ? window : globalThis);

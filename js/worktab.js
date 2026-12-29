@@ -34,17 +34,18 @@ function workRow(w, note, onDelete, off){
   }
   return row;
 }
-/* Under a workout on a day with an Apple Health number: whether that number already has this workout in it. */
-function healthSwitch(w){
+/* Under a workout on a day with an Apple Health number: whether that number already has this workout in it.
+   It sets itself by the times (Workouts.onTop) until the person changes it. */
+function healthSwitch(w, list){
   const input = h('input', { type: 'checkbox', 'aria-label': `${w.name} is included in Apple Health` });
-  input.checked = !w.extra;
-  input.onchange = () => { if (input.checked) delete w.extra; else w.extra = true; saveDays(); render(); };
+  input.checked = !Workouts.onTop(w, list);
+  input.onchange = () => { w.extra = !input.checked; saveDays(); render(); };
   return h('div', { class: 'wk-in' }, h('span', { text: 'Included in Apple Health' }), h('label', { class: 'sw' }, input, h('span')));
 }
 /* A workout's row, with the switch under it when the day has an Apple Health number. */
 function workItem(w, list, note, onDelete){
   const row = workRow(w, note, onDelete, !Workouts.counts(w, list));
-  return w.src !== 'Apple Health' && Workouts.hasHealth(list) ? h('div', { class: 'wk-item' }, row, healthSwitch(w)) : row;
+  return w.src !== 'Apple Health' && Workouts.hasHealth(list) ? h('div', { class: 'wk-item' }, row, healthSwitch(w, list)) : row;
 }
 function workTile(value, label){ return h('div', {}, h('b', { text: value }), h('span', { text: label })); }
 

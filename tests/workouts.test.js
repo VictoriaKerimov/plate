@@ -45,7 +45,7 @@ test('Apple Health numbers win, and nothing is counted twice', () => {
   assert.equal(w.kcal, 312);
   const list = [w, { id: 1, kcal: 500, src: 'Apple Health' }];
   assert.equal(burned(list), 500);
-  assert.equal(burned([...list, { id: 3, kcal: 120, src: 'Entered' }]), 500);   // everything else is already in it
+  assert.equal(burned([...list, { id: 0.5, kcal: 120, src: 'Entered' }]), 500);   // logged before the paste, so already in it
   assert.equal(burned([w, { id: 2, kcal: 50, src: 'Entered' }]), 362);
   assert.equal(burned(undefined), 0);
 });
@@ -60,6 +60,26 @@ test('a workout Apple Health missed is added on top, and stays that way after a 
   assert.equal(merge(days, doc(run), 154), false);
   merge(days, doc({ ...run, minutes: 60 }), 154);
   assert.equal(burned(days['2026-12-24'].workouts), 954);
+});
+test('a workout after the Apple Health paste is added on top, one before it is not', () => {
+  const at = time => Date.parse(`2026-12-24T${time}:00Z`), health = time => ({ id: at(time), kcal: 500, src: 'Apple Health' });
+  const days = {};
+  merge(days, doc({ ...run, end: at('17:30') }), 154);
+  const [w] = days['2026-12-24'].workouts;
+  assert.equal(burned([health('16:50'), w]), 727);
+  assert.equal(burned([health('17:40'), w]), 500);   // a newer number has it
+  assert.equal(burned([health('17:32'), { ...w, end: at('17:45') }]), 500);   // logged late: most of it was before the paste
+  assert.equal(burned([health('17:40'), { ...w, extra: true }]), 727);   // the switch wins
+  assert.equal(burned([health('16:50'), { ...w, extra: false }]), 500);
+  assert.equal(burned([health('16:50'), { id: at('18:00'), kcal: 100, src: 'Entered' }]), 600);
+  assert.equal(burned([health('16:50'), { ...w, end: undefined }]), 500);   // no time known
+});
+test('switching a later workout off stays after a sync', () => {
+  const days = {}, sent = doc({ ...run, end: 5e12 });
+  merge(days, sent, 154);
+  days['2026-12-24'].workouts[0].extra = false;
+  assert.equal(merge(days, sent, 154), false);
+  assert.equal(days['2026-12-24'].workouts[0].extra, false);
 });
 test('the line under a workout says how long and what kind', () => {
   const app = more => ({ app: true, name: 'Full body', kind: 'Workout', type: 'Strength', minutes: 48, ...more });
