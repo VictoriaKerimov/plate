@@ -34,6 +34,12 @@ function movementOn(move, health, others){
   return Math.round(Math.max(move, health || 0) + (others || 0));
 }
 
+/* The activity level's movement up to this time of day: 0 at midnight, all of it by the next one. Only for the Movement
+   row; the totals and the goal count the full day's. */
+function movementSoFar(move, now){
+  return Math.round(move * (now.getHours() * 60 + now.getMinutes()) / 1440);
+}
+
 /* How a day's active calories change the goal. When the plan is held up by the safe minimum, exercise first replaces what
    the minimum adds, so the goal stays at the minimum; only the rest raises it. */
 function addToGoal(minimum, extra){
@@ -41,7 +47,7 @@ function addToGoal(minimum, extra){
   return { minimum: Math.max(0, minimum || 0) - used, added: Math.max(0, extra || 0) - used };
 }
 
-const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, breakdown };
+const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, movementSoFar, breakdown };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Burn = api;
 })(typeof window !== 'undefined' ? window : globalThis);

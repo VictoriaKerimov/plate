@@ -21,8 +21,11 @@ let shownDay = dayKey();
 function checkNewDay(){
   if (!profile) return;
   const k = dayKey();
-  if (k !== shownDay || activeDay){ shownDay = k; activeDay = null; }
+  const newDay = k !== shownDay;
+  if (newDay || activeDay){ shownDay = k; activeDay = null; }
   render();
+  /* An open Settings page (the Goal page) still shows yesterday. */
+  if (newDay && window.settingsRefresh) settingsRefresh();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDay(); });
 addEventListener('pageshow', checkNewDay);
