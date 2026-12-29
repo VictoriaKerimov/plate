@@ -236,8 +236,34 @@ function goalPage(c){
     h('div', { class: 'gp-row' }, h('div', { class: 'gp-txt' }, h('span', { class: 'gp-lbl', text: 'Workout mode' }), h('b', { class: 'gp-mode', text: m[0] }), h('small', { class: 'gp-src', text: m[1] })), pen('Change workout mode', workPopup)),
     h('div', { class: 'gp-today' }, ...rows)));
   if (smartOn()) c.append(card('', row('reset', 'Recalculate now', { chev: false, cls: 'sx-act', tap: r => confirmTap(r, 'Tap again to recalculate', recalcPlan) })));
+  const from = burnCard(kcal); if (from) c.append(from);
   c.append(h('p', { class: 'gp-note', text: 'Your goal also depends on your activity level, sex, age, height and weight, which you can change in About you and Activity.' }));
   if (window.predictCard) c.append(predictCard());
+}
+/* "Where your number comes from": each part of the day's burn, then the goal's change, adding up to the calorie goal.
+   With My own number only the burn is shown, because the goal was typed. */
+function burnCard(kcal){
+  const b = planBody(); if (!bodyOk(b)) return null;
+  const g = P().goal || {}, r = Burn.breakdown(planCalories(b, P().activity, g), kcal);
+  const level = ACTIVITY[(P().activity || {}).level] || ACTIVITY.moderate;
+  const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
+  const line = (name, why, value, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') },
+    h('span', {}, name, why ? h('small', { text: why }) : null), h('b', { text: value }));
+  const rows = [
+    line('Resting', 'What your body burns doing nothing, from your sex, age, height and weight', `${fmt(r.rest)} kcal`),
+    line('Everyday movement', `Your activity level: ${level.name.toLowerCase()}`, signed(r.move)),
+    line('Digesting food', 'About 10% of what you would eat to stay at your weight', signed(r.digest)),
+    line('You burn in a day', '', `${fmt(r.total)} kcal`, 'total')
+  ];
+  if (smartOn()){
+    if (r.change) rows.push(line(planWords(), 'Your goal', signed(r.change)));
+    if (r.minimum) rows.push(line('Safe minimum', 'Your goal never goes below it', signed(r.minimum)));
+    if (r.adjust) rows.push(line('Adjustment', 'From how your weight has been changing', signed(r.adjust)));
+    rows.push(line('Your calorie goal', '', `${fmt(r.goal)} kcal`, 'total'));
+  }
+  const workouts = workMode() === 'all' ? 'Workouts are the last part: every calorie you burn in one is added that day.' : 'Workouts are the last part: calories burned past your daily goal are added that day.';
+  return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: 'Where your number comes from' }), ...rows,
+    h('p', { class: 'gp-why', text: smartOn() ? workouts : `You typed your own goal, so this is only to compare. ${workouts}` }));
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */
 function tiles(list, get, set, wide){
@@ -687,6 +713,7 @@ function pictureCredits(){
 function sourcesPage(c){
   const src = [
     ['Calorie needs', 'Mifflin-St Jeor equation (Mifflin and others, 1990)'],
+    ['Digesting food', 'About 10% of calories eaten on a mixed diet (Westerterp, Diet induced thermogenesis, 2004)'],
     ['Macro ranges', 'Dietary Reference Intakes, National Academies'],
     ['Healthy eating', 'Dietary Guidelines for Americans, 2020 to 2025'],
     ['Workout calories', '2024 Adult Compendium of Physical Activities'],
