@@ -274,12 +274,13 @@ function burnCard(kcal){
   const line = (name, value, small) => h('div', { class: 'sx-planrow' },
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
   const total = (name, value, cls = '') => h('div', { class: 'sx-planrow total ' + cls }, h('span', { text: name }), h('b', { text: value }));
-  /* Where today's movement came from, only when there is more than the activity level in it. */
-  const base = m.health > m.level ? `${fmt(m.health)} Apple Health` : fmt(m.level);
-  const split = !m.extra ? '' : m.others ? `${base} + ${fmt(m.others)} workouts` : base;
+  /* Movement so far today, and where it came from when anything was logged. The totals count the full day's. */
+  const soFar = Burn.movementSoFar(m.level, new Date());
+  const base = m.health > soFar ? `${fmt(m.health)} Apple Health` : fmt(soFar);
+  const split = m.others ? `${base} + ${fmt(m.others)} workouts` : m.health > soFar ? base : '';
   const rows = [
     line('Resting', `${fmt(r.rest)} kcal`),
-    line('Movement', signed(m.move), split),
+    line('Movement', `${fmt(Burn.movementOn(soFar, m.health, m.others))} kcal`, split),
     digestLine(),
     total(m.extra ? 'Burn today' : 'Daily burn', `${fmt(r.total + m.extra)} kcal`)
   ];
