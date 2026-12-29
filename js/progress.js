@@ -29,7 +29,7 @@ if (typeof module !== 'undefined' && module.exports){ module.exports = { netRang
 function dayNet(){
   const body = planBody();
   if (!bodyOk(body)) return null;
-  const day = days[dayKey()], plan = planCalories(body, profile.activity, profile.goal);
+  const day = days[dayKey()], plan = dayPlan(day);
   const eaten = Math.round(((day || {}).entries || []).reduce((total, entry) => total + num(entry.kcal), 0));
   const burned = Burn.breakdown(plan, 0).total + dayMovement(day).extra;
   return { eaten, burned, net: eaten - burned, floor: plan.floor };

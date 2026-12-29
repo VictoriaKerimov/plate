@@ -27,8 +27,14 @@ function breakdown(pl, goal){
 /* Calories burned digesting food already eaten, for the line that climbs through the day. It never changes the goal. */
 const digestOf = eaten => Math.round(Math.max(0, +eaten || 0) * DIGEST);
 
-/* Movement for one day: the activity level's part plus the day's workouts. An Apple Health number is all of the day's
-   active calories, everyday movement included, so it takes the place of the activity level once it is higher.
+/* The activity level a day's movement starts from. The person's own level is a guess at the whole day, used only when
+   nothing measures it: with an Apple Health number that day, or the workout app connected, it starts from the least
+   anyone moves (the lowest level) and what was measured goes on top. */
+const LEAST = 'low';
+const startLevel = (level, health, synced) => health > 0 || synced ? LEAST : level;
+
+/* Movement for one day: the starting level's part plus the day's workouts. An Apple Health number is all of the day's
+   active calories, everyday movement included, so it takes the place of the starting level once it is higher.
    health is that number (0 when there is none), others is every other workout that counts. */
 function movementOn(move, health, others){
   return Math.round(Math.max(move, health || 0) + (others || 0));
@@ -47,7 +53,7 @@ function addToGoal(minimum, extra){
   return { minimum: Math.max(0, minimum || 0) - used, added: Math.max(0, extra || 0) - used };
 }
 
-const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, movementSoFar, breakdown };
+const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, startLevel, movementSoFar, breakdown };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Burn = api;
 })(typeof window !== 'undefined' ? window : globalThis);

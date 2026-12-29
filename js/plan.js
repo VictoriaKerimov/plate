@@ -38,11 +38,15 @@ function planBody(){
 /* The plan for the current answers, with the small adjustment from "Want me to adjust your plan?". */
 function currentPlan(){
   const b = planBody(); if (!bodyOk(b)) return null;
-  const pl = planCalories(b, P().activity, P().goal);
-  const adj = num(P().planAdj);
-  if (adj) pl.target = Math.max(pl.floor, pl.target + adj);
-  return pl;
+  return adjusted(planCalories(b, baseActivity(), P().goal));
 }
+function adjusted(pl){
+  const adj = num(P().planAdj);
+  return adj ? { ...pl, target: Math.max(pl.floor, pl.target + adj) } : pl;
+}
+/* The activity every day starts from: the person's level, or the least movement while the workout app is connected. */
+const workoutsSynced = () => !!(window.yumApi && yumApi.linked('workouts'));
+const baseActivity = () => ({ ...(P().activity || {}), level: Burn.startLevel((P().activity || {}).level, 0, workoutsSynced()) });
 /* Redo the calorie goal when the smart plan is on. Returns the change in kcal. */
 function planRecalc(){
   if (!smartOn()) return 0;
@@ -122,32 +126,44 @@ function cheatWords(){
   return m === 'none' ? 'None this month' : Array.isArray(m) && m.length ? `${m.length} this month` : 'Not picked';
 }
 
-/* A day's movement: level (the activity level's part, already in the goal), health (an Apple Health number), others
+const healthOf = d => ((d && d.workouts) || []).filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
+/* The plan for one day: an Apple Health number makes it start from the least movement too. */
+const dayPlan = d => planCalories(planBody(), { level: Burn.startLevel(baseActivity().level, healthOf(d)) }, P().goal);
+/* A day's movement: level (the starting level's part, already in that day's plan), health (an Apple Health number), others
    (every other workout that counts), move (all of it together) and extra (the active calories past level). */
 function dayMovement(d){
   const list = (d && d.workouts) || [], b = planBody();
-  const level = bodyOk(b) ? Burn.breakdown(planCalories(b, P().activity, P().goal), 0).move : 0;
-  const health = list.filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
+  const level = bodyOk(b) ? Burn.breakdown(dayPlan(d), 0).move : 0;
+  const health = healthOf(d);
   const others = Workouts.burned(list) - health;
   const move = Burn.movementOn(level, health, others);
   return { level, health, others, move, extra: move - level };
 }
 /* What the safe minimum adds to the calculated goal before any exercise (0 with My own number). */
-function planMinimum(){
-  const b = planBody();
-  return smartOn() && bodyOk(b) ? Burn.breakdown(planCalories(b, P().activity, P().goal), 0).minimum : 0;
+const planMinimum = d => smartOn() && bodyOk(planBody()) ? Burn.breakdown(dayPlan(d), 0).minimum : 0;
+/* The day's goal before active calories. It is the saved goal, unless an Apple Health number replaced the activity level. */
+function dayBase(d){
+  const saved = num(P().calGoal) || 2000;
+  if (!smartOn() || !bodyOk(planBody()) || Burn.startLevel(baseActivity().level, healthOf(d)) === baseActivity().level) return saved;
+  return adjusted(dayPlan(d)).target;
 }
-/* The day's calorie goal: the saved goal, plus the active calories burned (dayMovement) once they have used up what the
+/* The active calories that raise a day's goal. A typed goal already covers the person's usual movement. */
+function dayExtra(d){
+  const m = dayMovement(d);
+  if (smartOn() || !bodyOk(planBody())) return m.extra;
+  return Math.max(0, m.move - dayMovement(null).level);
+}
+/* The day's calorie goal: dayBase, plus the active calories burned (dayMovement) once they have used up what the
    safe minimum adds (minimum: what is left of it), plus the cheat-day extra.
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
-  const base = num(P().calGoal) || 2000, burn = Workouts.burned(d.workouts);
-  const { minimum, added: fromBurn } = Burn.addToGoal(planMinimum(), dayMovement(d).extra), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
+  const base = dayBase(d), burn = Workouts.burned(d.workouts);
+  const { minimum, added: fromBurn } = Burn.addToGoal(planMinimum(d), dayExtra(d)), cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null;
   const cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
   return { goal: base + fromBurn + cheatKcal, base, burn, fromBurn, minimum, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
-Object.assign(window, { smartOn, dayMovement, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
+Object.assign(window, { smartOn, dayMovement, dayPlan, baseActivity, workoutsSynced, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
   cheatSet, monthKey, cheatMonth, setCheatMonth, isCheatDay, cheatNeedsPick, cheatWords, dayGoal });
 })();
