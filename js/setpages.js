@@ -286,7 +286,7 @@ function burnCard(kcal){
   ];
   if (smartOn()){
     if (r.change) rows.push(line(planWords(), signed(r.change)));
-    if (r.minimum) rows.push(line('Safe minimum', signed(r.minimum)));
+    if (today.minimum) rows.push(line('Safe minimum', signed(today.minimum)));
     if (r.adjust) rows.push(line('Adjustment', signed(r.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
     rows.push(total(m.extra || today.cheat ? 'Goal today' : 'Calorie goal', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
