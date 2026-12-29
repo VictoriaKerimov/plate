@@ -5,11 +5,11 @@
 
 /* ---------- Plan math ---------- */
 const ACTIVITY = {
-  low:      { f: 1.2,   name: 'Mostly sitting',    hint: 'Desk, classes, driving. Few steps outside workouts.' },
-  light:    { f: 1.375, name: 'Lightly active',    hint: 'Some walking between classes or errands.' },
-  moderate: { f: 1.55,  name: 'Moderately active', hint: 'On your feet a fair bit, lots of walking.' },
-  high:     { f: 1.725, name: 'Very active',       hint: 'On your feet most of the day, or a physical job.' },
-  extra:    { f: 1.9,   name: 'Extra active',      hint: 'A hard physical job, or training twice a day.' }
+  low:      { name: 'Mostly sitting',    hint: 'Desk, classes, driving. Few steps outside workouts.' },
+  light:    { name: 'Lightly active',    hint: 'Some walking between classes or errands.' },
+  moderate: { name: 'Moderately active', hint: 'On your feet a fair bit, lots of walking.' },
+  high:     { name: 'Very active',       hint: 'On your feet most of the day, or a physical job.' },
+  extra:    { name: 'Extra active',      hint: 'A hard physical job, or training twice a day.' }
 };
 /* Pace in lb a week (spec 11b, Smart plan): Lose 0.25 to 2, Gain 0.25 to 1. */
 const PACE = { lose: [0.25, 2], gain: [0.25, 1] };
@@ -19,20 +19,19 @@ const heightIn = b => b.ft * 12 + (num(b.inch) || 0);
 const minHealthyLb = b => Math.ceil(18.5 * heightIn(b) * heightIn(b) / 703);
 /* Fastest pace for a goal, in lb a week: 2 for Lose (everyone, spec 11b), 1 for Gain. The calorie floor is the only other limit. */
 const maxPace = (b, type) => type === 'gain' ? PACE.gain[1] : PACE.lose[1];
-/* Daily calories (spec 11b, "How the plan is worked out"): Mifflin-St Jeor times the activity factor (blank means
-   moderate), minus 500 kcal for every 1 lb a week of Lose pace, plus that for Gain. Never below 1,200 (female) or
+/* Daily calories (spec 11b, "How the plan is worked out"): the whole day's burn from js/burn.js (resting, everyday
+   movement and digesting food; a blank activity level means moderate), minus 500 kcal for every 1 lb a week of Lose pace, plus that for Gain. Never below 1,200 (female) or
    1,500 (male): when the pace would go below, the floor is used (effPace is the pace that the floor allows). */
 function planCalories(b, activity, goal){
   const kg = b.lb * 0.45359237, cm = heightIn(b) * 2.54;
-  const bmr = 10 * kg + 6.25 * cm - 5 * b.age + (b.sex === 'm' ? 5 : -161);
-  const f = (ACTIVITY[(activity && activity.level) || 'moderate'] || ACTIVITY.moderate).f;
-  const maint = bmr * f, floor = b.sex === 'm' ? 1500 : 1200;
+  const burn = Burn.dailyBurn({ kg, cm, age: b.age, sex: b.sex }, activity && activity.level);
+  const maint = burn.maint, floor = b.sex === 'm' ? 1500 : 1200;
   const type = (goal && goal.type) || 'maintain', pace = type === 'maintain' ? 0 : num(goal && goal.pace);
   const delta = type === 'lose' ? -pace * 500 : type === 'gain' ? pace * 500 : 0;
   const raw = Math.round((maint + delta) / 10) * 10, target = Math.max(floor, raw);
   const clamped = type === 'lose' && raw < floor;
   const effPace = clamped ? Math.max(0, Math.floor((maint - floor) / 500 * 100) / 100) : pace;
-  return { bmr, maint, floor, raw, target, clamped, effPace, type };
+  return { ...burn, floor, delta, raw, target, clamped, effPace, type };
 }
 /* A Lose pace is allowed up to 2 lb a week (the calorie floor is handled by planCalories). */
 function paceOk(b, activity, pace){ return pace <= maxPace(b, 'lose') + 1e-9; }
@@ -454,7 +453,7 @@ function drawPlan(el){
       h('div', { class: 'prow' }, h('span', { text: 'Macros' }), h('b', { text: `P ${macros.p}g · C ${macros.c}g · F ${macros.f}g` }), h('small', { text: `Plus ${macros.fiber}g fiber.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Water' }), h('b', { text: `${water} oz a day` }), h('small', { text: `Recommended for your weight. Your Water card shows it as ${cupCount2(water)}.` })),
       h('div', { class: 'prow' }, h('span', { text: 'Workouts' }), h('b', { text: splitFor(Math.min(6, days), d.training.type) }), h('small', { text: `${d.training.length} min sessions, ${((EQUIP.find(e => e[0] === d.training.equipment) || [])[1] || '').toLowerCase()}.` }))),
-    h('p', { class: 'smart', text: 'Your calorie goal is calculated for you and kept up to date. If a workout burns more than your daily goal, the extra is added.' }),
+    h('p', { class: 'smart', text: 'Your calorie goal is calculated for you and kept up to date. The calories you burn in workouts are added to that day.' }),
     !S.key && !S.hadKey ? h('p', { class: 'hint', text: 'No AI key yet, so photo and describe logging are off for now. Add one anytime in settings.' }) : null,
     h('p', { class: 'hint', text: 'All of this can be changed anytime in settings.' }));
 }
@@ -519,7 +518,7 @@ function finishSetup(){
     theme: base.theme || 'lavender', light: !!base.light, provider: prov,
     keyG: prov === 'gemini' && key ? key : (base.keyG || ''), keyA: prov === 'anthropic' && key ? key : (base.keyA || ''),
     modelG: base.modelG || '', modelA: base.modelA || '',
-    calSrc: 'calc', calOwnAt: null, workMode: base.workMode || 'smart', goalV: 1, smartV: 1, planAdj: 0, confirmLog: base.confirmLog !== false,
+    calSrc: 'calc', calOwnAt: null, goalV: 1, smartV: 1, planAdj: 0, confirmLog: base.confirmLog !== false,
     goal: d.goal, activity: d.activity, training: d.training, food: d.food, mainCup: cons.main, containers: cons.extra, setupDone: true
   });
   store.set('plate.profile', profile);

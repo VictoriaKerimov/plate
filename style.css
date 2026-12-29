@@ -1351,7 +1351,6 @@ dialog.lgx.still .lg-in{opacity:1;transform:none;transition:none}
 .sx-planrow+.sx-planrow{border-top:1px solid var(--hair)}
 .sx-planrow span{color:var(--ink2);font-weight:600}
 .sx-planrow b{font-size:20px;font-weight:700}
-.sx-planweeks{margin:8px 2px 0;color:var(--ink2);font-weight:600}
 .sx-content > input[type=search]{width:100%;box-sizing:border-box}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
 .cal-month{margin:0;font-size:20px;font-weight:700}
@@ -1433,18 +1432,22 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gp-lbl{color:var(--ink2);font-weight:700;font-size:14px}
 .gp-big{font-size:30px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.gp-mode{font-size:19px;font-weight:700;color:var(--ink)}
 .gp-src{color:var(--ink2);font-weight:600;font-size:13px;line-height:1.35}
 .gp-pen{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:none;background:var(--fill);display:grid;place-items:center;padding:0;cursor:pointer}
 .gp-pen svg.ic{width:22px;height:22px}
 .gp-today{border-top:1px solid var(--hair);margin-top:4px;padding-top:4px}
-.gp-note{margin:4px 6px 18px;color:var(--ink2);font-size:14px;font-weight:600;line-height:1.4}
+.gp-burn .sx-planrow{gap:14px}
+.gp-burn .sx-planrow span{min-width:0}
+.gp-burn .sx-planrow b{flex:0 0 auto}
+.gp-burn .sx-planrow small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.35}
+.gp-digest{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.gp-digest span{min-width:0;font-size:15px;font-weight:700}
+.gp-digest b{flex:0 0 auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .gp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
 .gp-tiles.wide{grid-template-columns:1fr}
 .gp-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:22px;border:2px solid var(--hair);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .gp-tile.on{border-color:var(--accent);background:var(--soft)}
 .gp-tile b{font-size:17px;font-weight:700}
-.gp-tile small{color:var(--ink2);font-size:13px;font-weight:600;line-height:1.35}
 .gp-tic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin-bottom:4px}
 .gp-tic svg.ic{width:24px;height:24px}
 .gp-chk{position:absolute;top:10px;right:10px;width:24px;height:24px;opacity:0;transition:opacity .15s ease}
@@ -1453,7 +1456,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .gp-tiles.wide .gp-tile{padding-right:44px}
 .gp-live{margin:14px 2px 4px;font-size:16px;font-weight:600;color:var(--ink2)}
 .gp-live b{color:var(--ink);font-size:20px;font-weight:700}
-.gp-warn{margin:2px 4px 8px;color:var(--ink2);font-size:13px;font-weight:600;line-height:1.4}
 .sx-cancel{margin-top:10px;background:var(--fill);color:var(--ink);border:none}
 .sx-cancel[hidden]{display:none}
 /* ---- Goal page: weight prediction chart ---- */
@@ -1496,8 +1498,6 @@ dialog.cam.bc .cam-shutter{visibility:hidden}
 .pr-leg span{display:inline-flex;align-items:center;gap:6px}
 .pr-ld{width:9px;height:9px;border-radius:50%;background:var(--ink)}
 .pr-lp{width:16px;height:3px;border-radius:2px;background:var(--brand-line)}
-.pr-honest{margin:4px 2px 2px;font-size:12px;font-weight:600;color:var(--ink3)}
-.pr-none{margin:6px 2px 10px;color:var(--ink2);font-weight:600}
 .pr-add{background:var(--fill);color:var(--ink);border:none}
 .pr-chart{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pr-colband{fill:var(--accent);opacity:.14}
