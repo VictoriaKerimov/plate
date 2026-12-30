@@ -22,4 +22,10 @@ test('the range never means eating under the safe minimum', () => {
     assert.ok(burned + low >= floor && low < high && low >= -1000);
   }
 });
+test('losing never aims above maintenance early in the day', () => {
+  const early = burned => { const r = netRange({ goal: 1200, burned, floor: 1200, way: -1 }); return [r.low, r.high]; };
+  assert.deepEqual(early(1360), [-160, 0]);
+  assert.deepEqual(early(1283), [-80, 0]);
+  assert.deepEqual(early(1806), [-600, -350]);
+});
 test('a cheat day raises only the top end', () => assert.deepEqual(range(1800, 2300, 1200, 500), [-750, 250]));

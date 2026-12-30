@@ -1,8 +1,8 @@
 /* ---------- Daily burn (spec 11b, "How the goal is worked out") ----------
    Total burn = resting + everyday movement + digesting food + exercise. Resting is Mifflin-St Jeor. The standard activity
    factors already give resting, movement and digestion together, so digestion (10% of the calories eaten to stay at the
-   same weight) is split out of that total, never added on top, which would count it twice. Active calories from the Workouts tab
-   are added to the day's movement and to that day's goal. */
+   same weight) is split out of that total, never added on top, which would count it twice. That is the plan for a full day.
+   A day itself starts from resting only and adds movement and digestion as they happen (burnedOn), and its goal follows. */
 (function(root){
 const DIGEST = 0.1;
 const FACTORS = { low: 1.2, light: 1.375, moderate: 1.55, high: 1.725, extra: 1.9 };
@@ -15,16 +15,7 @@ function dailyBurn(body, level){
   return { bmr, move: maint - bmr - digest, digest, maint };
 }
 
-/* Whole numbers for the screen that always add up: rest + move + digest = total, and
-   total + change + minimum + adjust = goal. pl is planCalories' answer, goal the calorie goal in use. */
-function breakdown(pl, goal){
-  const total = pl.raw - pl.delta;
-  const rest = Math.round(pl.bmr);
-  const digest = Math.round(pl.digest);
-  return { rest, move: total - rest - digest, digest, total, change: pl.delta, minimum: pl.target - pl.raw, adjust: goal - pl.target, goal };
-}
-
-/* Calories burned digesting food already eaten, for the line that climbs through the day. It never changes the goal. */
+/* Calories burned digesting the food eaten. */
 const digestOf = eaten => Math.round(Math.max(0, +eaten || 0) * DIGEST);
 
 /* The activity level a day's movement starts from. The person's own level is a guess at the whole day, used only when
@@ -40,20 +31,24 @@ function movementOn(move, health, others){
   return Math.round(Math.max(move, health || 0) + (others || 0));
 }
 
-/* The activity level's movement up to this time of day: 0 at midnight, all of it by the next one. Only for the Movement
-   row; the totals and the goal count the full day's. */
-function movementSoFar(move, now){
-  return Math.round(move * (now.getHours() * 60 + now.getMinutes()) / 1440);
+/* How much of a day has gone by: 0 at midnight, 1 at the next one. */
+const dayPart = now => (now.getHours() * 60 + now.getMinutes()) / 1440;
+
+/* What one day has burned, in whole numbers that add up: rest + move + digest = total. Resting is the full day's from the
+   start. Movement climbs through the day (part) and digestion with the food eaten. burn is dailyBurn's answer. */
+function burnedOn({ burn, part, health, others, eaten }){
+  const rest = Math.round(burn.bmr), move = movementOn(burn.move * part, health, others), digest = digestOf(eaten);
+  return { rest, move, digest, total: rest + move + digest };
 }
 
-/* How a day's active calories change the goal. When the plan is held up by the safe minimum, exercise first replaces what
-   the minimum adds, so the goal stays at the minimum; only the rest raises it. */
-function addToGoal(minimum, extra){
-  const used = Math.min(Math.max(0, minimum || 0), Math.max(0, extra || 0));
-  return { minimum: Math.max(0, minimum || 0) - used, added: Math.max(0, extra || 0) - used };
+/* The goal for that burn: total + change + minimum + adjust = goal. change is the plan's kcal a day for its pace, minimum
+   what the safe minimum (floor) adds, adjust the answer to "Want me to adjust your plan?". */
+function goalFor(total, change, floor, adj){
+  const held = Math.max(floor, total + change), goal = Math.max(floor, held + (adj || 0));
+  return { change, minimum: held - total - change, adjust: goal - held, goal };
 }
 
-const api = { FACTORS, dailyBurn, digestOf, addToGoal, movementOn, startLevel, movementSoFar, breakdown };
+const api = { FACTORS, dailyBurn, digestOf, movementOn, startLevel, dayPart, burnedOn, goalFor };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Burn = api;
 })(typeof window !== 'undefined' ? window : globalThis);
