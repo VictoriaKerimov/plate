@@ -82,6 +82,9 @@ UNIT_WORDS = {'cups': 'cup', 'tablespoons': 'tbsp', 'tablespoon': 'tbsp', 'tbsp'
               'containers': 'container', 'bottles': 'bottle', 'cans': 'can', 'sandwiches': 'sandwich', 'tortillas': 'tortilla',
               'muffins': 'muffin', 'cookies': 'cookie', 'bars': 'bar', 'fillets': 'fillet', 'steaks': 'steak', 'chops': 'chop'}
 BAD_UNITS = {'unit', 'units', 'shredded', 'chopped', 'diced', 'sliced', 'grated', 'cubed', 'mashed', 'pieces', 'nfs', 'raw', 'cooked'}
+# the short name must not hide that a food is only the white or the yolk
+NAMES = {'Eggs, Grade A, Large, egg whole': 'Eggs, whole, large', 'Eggs, Grade A, Large, egg white': 'Egg white, large',
+         'Eggs, Grade A, Large, egg yolk': 'Egg yolk, large'}
 SKIP_PORTION = re.compile(r'quantity not specified|guideline amount', re.I)
 
 
@@ -282,7 +285,7 @@ def finish(foods):
         if re.search(r'baby ?food|infant formula|toddler|\bbabies\b', desc, re.I):
             skip('baby'); continue
         survey = f['type'] == 'survey_fndds_food'
-        name = desc if survey else friendly(desc)
+        name = desc if survey else NAMES.get(desc) or friendly(desc)
         cat = category_of(f['cat'], desc)
         if cat is None:
             skip('baby cat'); continue

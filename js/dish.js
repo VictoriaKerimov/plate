@@ -51,6 +51,61 @@ function fit(it, entries){
   return lists.some(l => head.every(w => l.includes(w))) ? 2 : lists.some(l => l.includes(last)) ? 1 : 0;
 }
 
+/* ---------- "2 eggs with cheddar" ---------- */
+const JOIN = /\s(?:with|w\/)\s+/i;
+const SIDE_DRINK = /\b(glass|bottle|mug) of\b|\b(coke|cola|soda|sprite|juice|lemonade|coffee|latte|tea|water|beer|wine|smoothie)\s*$/i;
+const COUNT = /^(?:about |around |~)?(?:(?:\d+(?:[.,/]\d+)?|[¼½¾⅓⅔⅛])[\s-]*)+(?:(?:cups?|tbsps?|tablespoons?|tsps?|teaspoons?|oz|ounces?|g|grams?|ml|lbs?|slices?|pieces?|servings?|scoops?|handfuls?)\b\.?\s*)?(?:of )?/i;
+const CALORIES = /\b(k?cals?|calories?)\b/i;
+/* "and a banana" is the next food, "and a splash of milk" is not */
+const NEXT = /^an? (?!splash|bit|little|pinch|drizzle|handful|dash|spoon|dollop|touch|tbsp|tablespoon|tsp|teaspoon|slice|scoop)/i;
+const uncount = s => s.trim().replace(COUNT, '').replace(ARTICLE, '').trim();
+
+/* Every "food with something" line: { name, called, head, body, all, rest }. head and body are the entries that surely belong together.
+   When the foods are written one per line, the whole line is one food. In a single line of text, a comma or "and" before a
+   new amount starts the next food ("chicken with 1 cup rice, 1 banana"). */
+function withLines(text){
+  const lines = hideTimes(text).split('\n').filter(x => x.trim()), found = [];
+  lines.forEach((line, i) => {
+    if (line.includes(':')) return;
+    const aside = line.search(ASIDE), whole = aside >= 0 ? line.slice(0, aside) : line;
+    const at = whole.search(JOIN);
+    if (at < 0) return;
+    /* only the food right before "with": "toast, 2 eggs with cheese" leaves the toast alone */
+    const before = whole.slice(0, at).split(/[,;]|\.\s|\band\b|&/i).pop().trim().replace(LEAD_IN, '').replace(/ (served|topped|mixed|cooked|made|filled)$/i, '');
+    const head = cleanName(uncount(before).replace(/^(extra large|large|medium|small) /i, ''));
+    const all = whole.slice(at).replace(JOIN, '').split(/[,;()]|\.\s|\band\b|&|\swith\s/i).map(x => x.trim()).filter(x => /[a-z]/i.test(x) && !NUTRIENT.test(x) && !CALORIES.test(x));
+    const next = all.findIndex((x, k) => k > 0 && (NEXT.test(x) || lines.length === 1 && /^(\d|[¼½¾⅓⅔⅛])/.test(x)));
+    const body = (next < 0 ? all : all.slice(0, next)).filter(x => !SIDE_DRINK.test(x));
+    if (!head || !body.length) return;
+    const parts = body.map(uncount).filter(Boolean), last = parts.pop();
+    const full = `${head} with ${parts.length ? parts.join(', ') + ' and ' : ''}${last}`;
+    found.push({ name: full.length <= 60 ? full : head, called: [head, before, uncount(before), full, line].map(norm), head: [before], body,
+      all: [before, ...all.filter(x => !SIDE_DRINK.test(x))], rest: entriesOf([...lines.slice(0, i), ...lines.slice(i + 1), line.slice(0, at - before.length), line.slice(whole.length)].join('\n')).concat(next < 0 ? [] : all.slice(next)) });
+  });
+  return found;
+}
+/* Gives the foods of each such line the same dish. Returns the items it settled. */
+function joinWith(list, text){
+  const done = new Set();
+  withLines(text).forEach(w => {
+    const free = list.filter(it => !done.has(it) && (!it.dish || w.called.includes(norm(it.dish))));
+    const marked = free.filter(it => it.dish && fit(it, w.rest.filter(x => !w.all.includes(x))) <= fit(it, w.all));
+    const mine = new Set(marked);
+    const sure = [...w.head, ...w.body];
+    free.forEach(it => { if (fit(it, sure) > fit(it, w.rest)) mine.add(it); });
+    /* the same food on two lines ("eggs with cheese", "toast with cheese"): one for each */
+    sure.forEach(x => {
+      if ([...mine].some(it => fit(it, [x]))) return;
+      const it = free.find(y => !mine.has(y) && fit(y, [x]) && fit(y, [x]) === fit(y, w.rest));
+      if (it) mine.add(it);
+    });
+    const base = [...mine].some(it => fit(it, w.head)), more = [...mine].some(it => fit(it, w.body));
+    if (mine.size < 2 || !base && !marked.length || !more) return;
+    mine.forEach(it => { it.dish = w.name; done.add(it); });
+  });
+  return done;
+}
+
 /* Where a dish is written: { body, rest, recipe }, or null when the text doesn't write it as a dish.
    With a colon the ingredients are the rest of that line, or the lines under it when the colon ends the line.
    Without one ("Homemade crepes", then the ingredients) it takes a real recipe: three or more ingredients with amounts. */
@@ -73,8 +128,11 @@ function writtenAs(name, text){
     const hit = low.match(new RegExp(pattern));
     if (!hit) return null;
     from = hit.index + hit[0].length; to = src.length;
-    /* "eggs, 1 cup milk, ..." is a list of foods, not a recipe called Eggs */
-    if (!/^[^\S\n]*(\n|\(|with\b|made\b|from\b|using\b|recipe\b)/i.test(src.slice(from)) || amountsIn(src.slice(from)) < RECIPE) return null;
+    /* "eggs, 1 cup milk, ..." is a list of foods, not a recipe called Eggs, and so is "2 eggs with cheddar" with more
+       foods on the lines under it: a recipe's name stands on its own, without an amount or another food before it */
+    const lead = src.slice(src.lastIndexOf('\n', hit.index) + 1, hit.index);
+    if (/^[^\S\n]*\n/.test(src.slice(from)) && (/,|\b(with|and)\b/i.test(lead) || /(\d|[¼½¾⅓⅔⅛])/.test(lead) && !/\b(servings?|batch(es)?|portions?|recipes?) /i.test(lead))) return null;
+    if (!/^[^\S\n]*(\n|\(|made\b|from\b|using\b|recipe\b)/i.test(src.slice(from)) || amountsIn(src.slice(from)) < RECIPE) return null;
   }
   const aside = src.slice(from, to).search(ASIDE);
   if (aside >= 0) to = from + aside;
@@ -94,10 +152,14 @@ function settle(items, text, photo){
   let list = (items || []).filter(it => it && typeof it === 'object').map(it => ({ ...it }));
   const whole = wholeName(text), places = new Map();
   const add = name => { const k = norm(name); if (!places.has(k)) places.set(k, { name, place: writtenAs(name, text) }); return places.get(k); };
+  const joined = joinWith(list, text);
   list.forEach(it => {
+    if (joined.has(it)) return;
     const name = cleanName(String(it.dish || '').replace(/:\s*$/, ''));
     const found = name ? add(name) : null;
     it.dish = found && (found.place || photo) ? found.name : '';
+    /* a food from another line that the AI put in this dish ("coffee ice cream" in the coffee) */
+    if (it.dish && found.place && found.place.colon && fit(it, found.place.rest) === 2 && fit(it, found.place.body) < 2 && !isWhole(it, found.name, found.place)) it.dish = '';
   });
   /* the text is one dish: everything in it belongs together, unless it is named outside the ingredients */
   if (whole){
@@ -124,6 +186,9 @@ function settle(items, text, photo){
     const name = cleanName(String(it.name || '').split(/[,(]/)[0]), place = name && writtenAs(name, text);
     if (!place || !place.recipe || !isWhole(it, name, place)) return;
     const extra = list.filter(x => x !== it && !x.dish && inside(x, place));
+    /* the whole recipe has more calories than a few of its ingredients; otherwise these are foods of their own */
+    if (list.some(x => x.dish && x.dish !== it.dish)) return;     // a list with a coffee in it is not one recipe
+    if (!(n(it.calories) > extra.reduce((a, x) => a + n(x.calories), 0))) return;
     if (extra.length <= place.body.filter(x => AMOUNT.test(x)).length / 2) list = list.filter(x => !extra.includes(x));
   });
   return list;
