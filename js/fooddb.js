@@ -2,7 +2,8 @@
    Loaded the first time a logging screen opens (never at app start), kept in the browser cache so it works offline,
    searched in memory. Numbers are per 100 g; portions are [n, unit, grams]. */
 (function(){
-const URL_ = 'data/foods.json.gz', CACHE = 'plate-food-db', AGE = 7 * 864e5;
+const URL_ = 'data/foods.json.gz?v=2',   // raise the number when the file changes, so phones fetch it again
+   CACHE = 'plate-food-db', AGE = 7 * 864e5;
 let foods = null, cats = [], loading = null;
 const STATE = new Set(['cooked', 'raw', 'fried', 'baked', 'roasted', 'boiled', 'grilled', 'steamed', 'toasted', 'scrambled', 'canned', 'dry', 'plain', 'fresh', 'regular']);
 const STOP = new Set(['and', 'with', 'or', 'of', 'the', 'a', 'in', 'without', 'nfs', 'ns']);
@@ -77,9 +78,16 @@ function confident(fd, q){
   const key = toks(q).filter(t => !STATE.has(t));
   return key.length > 0 && key.every(t => fd.nt.includes(t));
 }
+/* "eggs" and "2 large eggs, fried" are whole eggs, never an egg burrito or egg whites */
+function wholeEggs(q){
+  const words = toks(q);
+  if (!words.includes('egg') || !words.every(w => STATE.has(w) || ['egg', 'whole', 'large', 'medium', 'small'].includes(w))) return q;
+  const state = words.find(w => ['cooked', 'fried', 'baked', 'boiled', 'raw'].includes(w));
+  return words.includes('scrambled') ? 'egg scrambled' : state ? 'egg whole ' + state : 'eggs whole large';
+}
 function match(terms, name){
   if (!foods) return null;
-  for (const q of [terms, name].filter(Boolean)){
+  for (const q of [terms, name].filter(Boolean).map(wholeEggs)){
     const top = search(q, 8).find(fd => confident(fd, q));
     if (top){
       const want = toks(q).filter(t => STATE.has(t));            // prefer the same cooking state when there is a choice

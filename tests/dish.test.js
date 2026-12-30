@@ -84,7 +84,41 @@ test('a recipe read from a photo is one food', () => {
 });
 test('a plain list of foods is left alone', () => {
   const list = [{ name: 'Chicken breast', calories: 200 }, { name: 'Rice', calories: 200 }, { name: 'Banana', calories: 105 }, { name: 'Milk', calories: 120 }];
-  ['chicken breast with 1 cup rice, 1 banana, 1 cup milk', 'chicken breast, 1 cup rice, 1 banana, 1 cup milk'].forEach(text =>
+  ['chicken breast, 1 cup rice, 1 banana, 1 cup milk', 'chicken breast\n1 cup rice\n1 banana\n1 cup milk', 'chicken breast, 1 cup rice, 1 banana, 1 cup milk'].forEach(text =>
     assert.deepEqual(names(settle(list, text)), names(list.map(it => ({ ...it, dish: '' })))));
   assert.deepEqual(settle(undefined, 'x'), []);
+});
+
+/* ---------- a list of foods, one per line ---------- */
+const BREAKFAST = `2 large eggs with sharp cheddar cheese
+1 piece of sourdough bread
+coffee: 1 tsp brown sugar, 1/2 cup 0% fat milk, 1/2 cup filtered coffee
+2/3 cup coffee haagen daz ice cream`;
+const breakfast = (eggs, coffee, ice) => [['Eggs, large', 140, eggs], ['Cheddar cheese, sharp', 110, eggs], ['Sourdough bread', 120, ''], ['Brown sugar', 15, coffee],
+  ['Milk, fat free', 40, coffee], ['Coffee, brewed', 2, coffee], ['Coffee ice cream', 320, ice]].map(([name, calories, dish]) => ({ name, calories, dish }));
+test('no food in a list is left out, and "eggs with cheddar" is one food', () => {
+  ['', 'eggs', '2 large eggs with sharp cheddar cheese', 'eggs with sharp cheddar cheese'].forEach(eggs => ['', 'coffee'].forEach(ice => {
+    assert.deepEqual(settle(breakfast(eggs, 'coffee', ice), BREAKFAST).map(it => it.dish),
+      ['Eggs with sharp cheddar cheese', 'Eggs with sharp cheddar cheese', '', 'Coffee', 'Coffee', 'Coffee', '']);
+  }));
+});
+test('a list with fewer foods found never loses one of them', () => {
+  const text = '2 eggs\n1 slice toast\n1 cup milk\n1 banana\n1 cup rice';
+  const list = [{ name: 'Eggs', calories: 140 }, { name: 'Toast', calories: 80 }];
+  assert.equal(settle(list, text).length, 2);
+  assert.equal(settle([...list, { name: 'Milk', calories: 20, dish: 'coffee' }, { name: 'Sugar', calories: 15, dish: 'coffee' }], text.replace('2 eggs', 'Eggs') + '\ncoffee: milk, sugar').length, 4);
+});
+const pick = (text, ...foods) => settle(foods.map(name => ({ name, calories: 100 })), text).map(it => it.dish);
+test('"with" joins only what goes with the food', () => {
+  assert.deepEqual(pick('oatmeal with banana, honey and walnuts', 'Oatmeal, cooked', 'Banana', 'Honey', 'Walnuts'), Array(4).fill('Oatmeal with banana, honey and walnuts'));
+  assert.deepEqual(pick('chicken breast with 1 cup rice, 1 banana', 'Chicken breast, cooked', 'Rice, cooked', 'Banana'), ['Chicken breast with rice', 'Chicken breast with rice', '']);
+  assert.deepEqual(pick('toast, 2 eggs with cheese and a banana', 'Toast', 'Eggs', 'Cheese', 'Banana'), ['', 'Eggs with cheese', 'Eggs with cheese', '']);
+  assert.deepEqual(pick('chicken served with rice', 'Chicken', 'Rice'), Array(2).fill('Chicken with rice'));
+  assert.deepEqual(pick('burger with a coke', 'Burger', 'Coke'), ['', '']);
+  assert.deepEqual(pick('chicken and rice', 'Chicken breast', 'Rice'), ['', '']);
+  assert.deepEqual(pick('lunch with eggs and toast', 'Eggs', 'Toast'), ['', '']);
+  assert.deepEqual(pick('yogurt with strawberries', 'Strawberry yogurt'), ['']);
+});
+test('the same food on two lines goes to each of them', () => {
+  assert.deepEqual(pick('2 eggs with cheese\ntoast with cheese', 'Eggs', 'Cheese', 'Toast', 'Cheese'), ['Eggs with cheese', 'Eggs with cheese', 'Toast with cheese', 'Toast with cheese']);
 });
