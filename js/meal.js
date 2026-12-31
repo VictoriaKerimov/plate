@@ -10,7 +10,7 @@ let ms = null, reqSeq = 0;      // { items, mult, when, meal, w, msg, src, text,
 let cur = null;     // the item sheet's draft { it, d, mode, edit }
 const wtU = () => (profile && profile.units === 'metric') ? 'g' : 'oz';
 const fmt = v => String(+(+v).toFixed(2));
-const plural = (u, n) => (n === 1 || /s$|^(oz|fl oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
+const plural = (u, n) => ((n > 0 && n <= 1) || /s$|^(oz|fl oz|g|tbsp|tsp|ml)$/i.test(u)) ? u : /(ch|sh|x)$/.test(u) ? u + 'es' : u + 's';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* picture slot (spec 8c): the food's photo by name, or the placeholder (js/foodpics.js) */
 const pic = (big, it) => FoodPics.html(it, big ? 'mi-big' : '');
@@ -18,7 +18,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const weightOf = (g, q) => g > 0 ? (wtU() === 'g' ? `${Math.round(q * g)} g` : `${fmt(Math.round(q * g / OZ_G * 10) / 10)} oz`) : '';
 /* "1 breast (4.9 oz) · 211 kcal"; the bracket only when it says something new ("4 oz · 146 kcal", never "4 oz (4 oz)") */
 const amtLine = (unit, g, q, kcal) => {
-  const a = `${fmt(q)} ${plural(unit, q)}`, w = g > 0 && !/^(oz|ounces?|g|grams?|lb|lbs)$/i.test(unit) ? weightOf(g, q) : '';
+  const a = `${Portion.amountText(q, unit)} ${plural(unit, q)}`, w = g > 0 && !/^(oz|ounces?|g|grams?|lb|lbs)$/i.test(unit) ? weightOf(g, q) : '';
   return `${a}${w && w !== a ? ` (${w})` : ''} · ${Math.round(kcal)} kcal`;
 };
 const srcTag = it => it.src === 'off' ? '' : it.src === 'hall' && it.e && it.e.hall ? ' · ' + shortHall(it.e.hall) : it.src === 'pantry' ? ' · Pantry' : it.src === 'ai' ? ' · est.' : '';
@@ -213,7 +213,7 @@ function openItem(it, d){
   drawItem(); if (!miD.open) miD.showModal();
   requestAnimationFrame(() => setRuler(true));
 }
-const stepOf = () => cur.mode === 'nat' ? .25 : wtU() === 'g' ? 1 : .25;
+const stepOf = () => cur.mode === 'nat' || wtU() !== 'g' ? Portion.TWELFTH : 1;
 const shown = () => cur.mode === 'nat' ? cur.d.qty : cur.d.qty * cur.d.g / (wtU() === 'g' ? 1 : OZ_G);
 const fromShown = v => cur.mode === 'nat' ? v : v * (wtU() === 'g' ? 1 : OZ_G) / cur.d.g;
 const isFavD = () => !!(cur.d.favId && typeof favs !== 'undefined' && favs.some(f => f.id === cur.d.favId));
@@ -234,7 +234,7 @@ function drawNums(){
 }
 function editNutrition(){
   if (!cur || !window.openNutrition) return;
-  const d = cur.d, now = {}; KS.forEach(k => { now[k] = val(d, k); });
+  const d = cur.d, now = {}; KS.forEach(k => { now[k] = d.per[k] * (d.qty || 1); });
   const put = v => { if (!cur || cur.d !== d) return; const q = d.qty || 1; KS.forEach(k => { d.per[k] = num(v[k]) / q; }); d.own = true; drawNums(); drawIng(); };
   openNutrition(now, put, put);
 }
@@ -265,17 +265,19 @@ function drawItem(){
 }
 function drawAmt(){
   const d = cur.d, v = shown();
-  const r = cur.mode === 'nat' ? 100 : wtU() === 'g' ? 1 : 10;
-  $('#miVal').textContent = fmt(Math.round(v * r) / r);
+  /* an amount on the ruler's twelfths is a fraction (2/3); a weight worked out from another unit is rounded (4.9 oz) */
+  const wt = cur.mode === 'wt', r = wtU() === 'g' ? 1 : 10, exact = !wt || (r === 10 && Math.abs(v * 12 - Math.round(v * 12)) < 1e-6);
+  $('#miVal').textContent = Portion.amountText(exact ? v : Math.round(v * r) / r, wt ? wtU() : d.unit);
   $('#miUnit').textContent = cur.mode === 'nat' ? plural(d.unit, +fmt(v)) : wtU();
+  $('#miMinus').disabled = !(v > 0); $('#miDone').disabled = !(v > 0);   // the ruler starts at 0, but nothing is saved as 0
   /* the same amount in the other unit; never the unit already shown above it */
   const other = cur.mode === 'wt' && d.unit === wtU() ? (d.units || []).find(x => x.g > 0 && !Portion.isWeight(x.u)) : { u: d.unit, g: d.g };
   const otherQty = other && d.g > 0 ? Math.round(d.qty * d.g / other.g * 100) / 100 : 0;
-  $('#miEq').textContent = !otherQty ? '' : '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${fmt(otherQty)} ${plural(other.u, otherQty)}`);
+  $('#miEq').textContent = !otherQty ? '' : '= ' + (cur.mode === 'nat' ? weightOf(d.g, d.qty) : `${Portion.amountText(otherQty, other.u)} ${plural(other.u, otherQty)}`);
   drawNums(); drawIng();
 }
 function setAmt(v){
-  const st = stepOf(); v = Math.max(st, Math.round(v / st) * st);
+  const st = stepOf(); v = Math.max(0, st === 1 ? Math.round(v) : Math.round(v * 12) / 12);
   cur.d.qty = fromShown(v); drawAmt();
 }
 holdRepeat($('#miMinus'), () => { if (!cur) return; setAmt(shown() - stepOf()); setRuler(false, true); if (window.fx) fx.tick(); });
@@ -287,21 +289,21 @@ const TICK = 12, track = rulerTrack($('#miRuler'), $('#miTicks'), TICK);
 let rMax = 0;
 function setRuler(rebuild, smooth){
   if (!cur) return;
-  const st = stepOf(), v = shown(), need = Math.max(cur.mode === 'nat' ? 10 : wtU() === 'g' ? 500 : 32, Math.ceil(v * 2.5 / st) * st);
+  const st = stepOf(), v = shown(), need = Math.max(cur.mode === 'nat' ? 10 : wtU() === 'g' ? 500 : 32, Math.ceil(v * 2.5));
   if (rebuild || v > rMax - st * 4){
     rMax = need; const n = Math.round(rMax / st);
-    /* tick i is the amount (i + 1) x step: longer every 5 steps, a number every 10 */
-    track.build(n, 9, i => fmt((i + 1) * st));
+    /* tick i is the amount i x step, from 0 */
+    track.build(n + 1, 0, i => fmt(i * st), false, st !== 1);
   }
-  track.place(Math.round(v / st) - 1, smooth);
+  track.place(Math.round(v / st), smooth);
 }
-track.onIndex(i => { if (!cur) return; const st = stepOf(); setAmt((i + 1) * st); if (window.fx && fx.step) fx.step(); });
+track.onIndex(i => { if (!cur) return; const st = stepOf(); setAmt(i * st); if (window.fx && fx.step) fx.step(); });
 
 $('#miStar').onclick = () => {
   if (typeof favs === 'undefined') return;
   const d = cur.d;
   if (isFavD()){ favs = favs.filter(f => f.id !== d.favId); delete d.favId; }
-  else { const e = { name: d.name, hall: d.e.hall || '', health: d.e.health, base: { qty: 1, unit: d.unit }, portion: +d.qty.toFixed(2), simple: true }; KS.forEach(k => { e[k] = val(d, k); }); const f = favFrom(e); d.favId = f.id; favs.push(f); }
+  else { const q = d.qty || 1, e = { name: d.name, hall: d.e.hall || '', health: d.e.health, base: { qty: 1, unit: d.unit }, portion: +q.toFixed(2), simple: true }; KS.forEach(k => { e[k] = d.per[k] * q; }); const f = favFrom(e); d.favId = f.id; favs.push(f); }
   saveFavs(); if (typeof renderFavs === 'function') renderFavs();
   $('#miStar').classList.toggle('on', isFavD());
 };
@@ -343,7 +345,7 @@ function openEdit(id, pending, after, k){
     const fd = e.fid && window.FoodDB && FoodDB.ready() ? FoodDB.byId(e.fid) : null;   // database foods: their own units
     if (fd && !units.length){ units = FoodDB.units(fd); const m = units.find(x => x.u === unit); if (m && !g) g = m.g; }
   }
-  qty = +qty.toFixed(2) || 1;
+  qty = Portion.snap(+qty.toFixed(2)) || 1;
   const per = {}; KS.forEach(x => { per[x] = num(e[x]) / qty; });
   const src = ['usda', 'off', 'pantry'].includes(e.src) ? e.src : (e.hall && e.hall !== 'none' && !e.est) ? 'hall' : e.est ? 'ai' : 'other';
   const it = { e, name: e.name, unit, g, qty, q0: qty, per, units, alts: [], own: false, swapped: false, src, fid: e.fid, cat: e.cat, favId: e.favId };
@@ -365,17 +367,17 @@ function drawIng(){
   const box = $('#miIng'), L = cur && (cur.logged || cur.parts), list = L && L.ing;
   box.hidden = !list || cur.d.own || cur.d.swapped; box.innerHTML = '';
   if (box.hidden) return;
-  const f = cur.d.qty || 1;
+  const now = cur.d.qty, f = now || 1;
   list.forEach((g, i) => {
     const row = document.createElement('div'); row.className = 'mi-ingr';
     const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mi-ingb';
-    const q = num(g.qty) * f;
-    bt.innerHTML = `<b>${esc(g.name || 'Ingredient')}</b><small>${q > 0 ? esc(`${fmt(Math.round(q * 100) / 100)} ${g.unit ? plural(g.unit, q) : ''}`.trim()) + ' · ' : ''}${Math.round(num(g.kcal) * f)} kcal${ING_SRC[g.src] || ''}</small>`;
+    const q = Portion.snap(num(g.qty)) * now;
+    bt.innerHTML = `<b>${esc(g.name || 'Ingredient')}</b><small>${q > 0 ? esc(`${Portion.amountText(q, g.unit)} ${g.unit ? plural(g.unit, q) : ''}`.trim()) + ' · ' : ''}${Math.round(num(g.kcal) * now)} kcal${ING_SRC[g.src] || ''}</small>`;
     /* tap: the ingredient's amount on the ruler (its pencil opens the Nutrition editor) */
     bt.onclick = () => {
-      const q0 = num(g.qty), base = {}; KS.forEach(k => { base[k] = num(g[k]) * f; });
+      const q0 = Portion.snap(num(g.qty)), base = {}; KS.forEach(k => { base[k] = num(g[k]) * f; });
       const was = JSON.stringify(base);
-      const part = { name: g.name || 'Ingredient', serving: `${+(q0 * f).toFixed(2) || 1} ${g.unit || 'serving'}`, per: base, amt: 1 };
+      const part = { name: g.name || 'Ingredient', base: { qty: q0 * f || 1, unit: g.unit || 'serving' }, per: base, amt: 1 };
       openIngAmount(part, p => { if (JSON.stringify(p.per) !== was) delete g.src; KS.forEach(k => { g[k] = num(p.per[k]) * num(p.amt) / f; }); if (q0 > 0) g.qty = +(q0 * num(p.amt)).toFixed(2); reIng(); });
     };
     const x = document.createElement('button'); x.type = 'button'; x.className = 'mi-ingx'; x.innerHTML = ico('close'); x.setAttribute('aria-label', 'Remove ' + (g.name || 'ingredient'));

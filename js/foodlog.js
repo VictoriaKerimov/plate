@@ -40,9 +40,9 @@ function renderMealLog(box, entries, k){
 const amountText = e => {
   if (e.ing && e.ing.length > 1) return `${e.ing.length} ingredients`;
   const q = e.portion > 0 ? e.portion : 1, b = e.base;
-  if (!b) return `${+q.toFixed(2)} ${q === 1 ? 'serving' : 'servings'}`;
-  const n = +(q * (num(b.qty) || 1)).toFixed(2), u = String(b.unit || 'serving');
-  return `${n} ${n === 1 || /s$|^(oz|g|ml|tbsp|tsp|fl oz)$/i.test(u) ? u : u + 's'}`;
+  if (!b) return `${Portion.amountText(q)} ${q <= 1 ? 'serving' : 'servings'}`;
+  const n = q * (num(b.qty) || 1), u = String(b.unit || 'serving');
+  return `${Portion.amountText(n, u)} ${n <= 1 || /s$|^(oz|g|ml|tbsp|tsp|fl oz)$/i.test(u) ? u : u + 's'}`;
 };
 function entryRow(e, k){
   const row = document.createElement('div'); row.className = 'entry tap flog';
