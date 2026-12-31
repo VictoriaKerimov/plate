@@ -46,3 +46,21 @@ test('unit names and conversions', () => {
   assert.deepStrictEqual(['Teaspoons', 'slices', 'glasses', 'patties', 'cookies', ''].map(unitName), ['tsp', 'slice', 'glass', 'patty', 'cookie', 'serving']);
   assert.strictEqual(unitGrams(chicken, 'tsp'), 0);
 });
+
+const { snap, amountText } = require('../js/portion.js');
+test('every twelfth is written as a fraction in its lowest terms', () => {
+  const shown = Array.from({ length: 13 }, (_, i) => amountText(i / 12));
+  assert.deepStrictEqual(shown, ['0', '1/12', '1/6', '1/4', '1/3', '5/12', '1/2', '7/12', '2/3', '3/4', '5/6', '11/12', '1']);
+  assert.strictEqual(amountText(5 / 3), '1 2/3');
+  assert.strictEqual(amountText(3), '3');
+});
+test('a saved amount rounded to two decimals comes back as the exact twelfth', () => {
+  for (let i = 1; i <= 60; i++) assert.strictEqual(snap(+(i / 12).toFixed(2)), i / 12);
+  assert.strictEqual(amountText(0.67), '2/3');
+});
+test('other amounts keep their decimals, and grams are never fractions', () => {
+  assert.strictEqual(snap(4.9), 4.9);
+  assert.strictEqual(amountText(4.9), '4.9');
+  assert.strictEqual(amountText(0.004), '0');
+  assert.strictEqual(amountText(33.5, 'g'), '33.5');
+});

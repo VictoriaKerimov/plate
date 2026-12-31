@@ -25,13 +25,14 @@ function ingName(names){
 window.ingName = ingName;
 
 /* ---- the ingredient amount sheet ----
-   part: { name, serving ("4 oz", "1 each"), per: nutrition for ONE serving (cal or kcal keys), amt: servings }.
+   part: { name, serving ("4 oz", "1 each") or base ({ qty, unit }), per: nutrition for ONE serving (cal or kcal keys), amt: servings }.
    onChange(part) runs on every change (amt and per are updated in place). */
 const dlg = $('#iaDlg');
 let cur = null;
 const kcalKey = per => 'cal' in per ? 'cal' : 'kcal';
-function unitsOf(serving){
-  const b = parseServing(serving);
+function unitsOf({ serving, base }){
+  const b = base || parseServing(serving);
+  if (b) b.qty = Portion.snap(b.qty);
   if (!b || b.unit.startsWith('×')) return { b: { qty: 1, unit: b ? b.unit.replace(/^×\s*/, '') : (serving || 'serving') }, list: [{ u: 'serving', label: 'Servings', f: 1 }] };
   const u = b.unit, w = u === 'oz' ? G_OZ : u === 'g' ? 1 : u === 'lb' ? 453.592 : 0;
   const list = [{ u, label: u === 'oz' ? 'Ounces' : u === 'g' ? 'Grams' : (typeof plural === 'function' ? plural(u, 2) : u).replace(/^./, c => c.toUpperCase()), f: 1 }];
@@ -44,7 +45,6 @@ function draw(){
   $('#iaName').textContent = part.name;
   /* the ruler works in the chosen unit: amount = servings x serving size, converted */
   const inUnit = num(part.amt) * b.qty * U.f;
-  const step = U.u === 'g' ? 1 : U.u === 'serving' ? 0.25 : 0.25;
   const max = Math.max(U.u === 'g' ? 500 : 20, Math.ceil(inUnit * 3));
   const seg = $('#iaUnits'); seg.innerHTML = ''; seg.hidden = ux.list.length < 2;
   ux.list.forEach((x, i) => {
@@ -55,7 +55,7 @@ function draw(){
   });
   const box = $('#iaRuler'); box.innerHTML = '';
   const unitWord = U.u === 'serving' ? (b.unit === 'serving' ? 'serving' : b.unit) : U.u;
-  box.append(rulerInput({ min: step, max, step, value: Math.max(step, +inUnit.toFixed(2)), label: `Amount of ${part.name}`,
+  box.append(rulerInput({ min: 0, max, step: 1, twelfths: U.u !== 'g', value: inUnit, label: `Amount of ${part.name}`,
     unit: v => typeof plural === 'function' ? plural(unitWord, v) : unitWord,
     onChange: v => { part.amt = v / (b.qty * U.f); live(); } }));
   live();
@@ -65,11 +65,12 @@ function live(){
   const t = x => Math.round(num(per[x]) * a * 10) / 10;
   $('#iaKcal').textContent = `${Math.round(num(per[k]) * a)} kcal`;
   $('#iaMac').textContent = `P ${t('p')} g · C ${t('c')} g · F ${t('f')} g`;
+  $('#iaDone').disabled = !(a > 0);   // the ruler starts at 0, but nothing is saved as 0
   if (cur.onChange) cur.onChange(part);
 }
 window.openIngAmount = (part, onChange) => {
-  const ux = unitsOf(part.serving);
-  cur = { part, onChange, ux, ui: 0 };
+  const ux = unitsOf(part);
+  cur = { part, onChange, ux, ui: 0, was: num(part.amt) || 1 };
   draw();
   if (!dlg.open) dlg.showModal();
 };
@@ -81,13 +82,15 @@ $('#iaPencil').onclick = () => {
   openNutrition(now, put, put);
 };
 $('#iaDone').onclick = () => dlg.close();
+/* swiped away while on 0: the amount it had before comes back */
+dlg.addEventListener('close', () => { if (cur && !(num(cur.part.amt) > 0)){ cur.part.amt = cur.was; live(); } });
 
 /* ---- one ingredient row: tick box, name and amount (tap to set it with the ruler), calories, optional remove ----
    part: { name, serving, per: { cal, ... } for one serving, amt: servings, on }. */
 function amountText(part){
   const b = parseServing(part.serving), a = num(part.amt);
-  if (b && !b.unit.startsWith('×')){ const q = +(a * b.qty).toFixed(2); return `${q} ${typeof plural === 'function' ? plural(b.unit, q) : b.unit}`; }
-  return `${+a.toFixed(2)} × ${part.serving || 'serving'}`;
+  if (b && !b.unit.startsWith('×')){ const q = a * Portion.snap(b.qty); return `${Portion.amountText(q, b.unit)} ${typeof plural === 'function' ? plural(b.unit, q) : b.unit}`; }
+  return `${Portion.amountText(a)} × ${part.serving || 'serving'}`;
 }
 window.ingRow = (part, o = {}) => {
   const row = document.createElement('div'); row.className = 'ig-row' + (part.on ? '' : ' off');

@@ -41,7 +41,7 @@ function parseServing(s){
   if (q < 1 && !MEASURE.test(unit)) return /^[a-z ]{1,12}$/.test(unit) ? { qty: 1, unit: `× ${m[1]} ${unit}` } : null;
   return { qty: q, unit };
 }
-const amtText = e => e.base ? `${+((e.portion > 0 ? e.portion : 1) * e.base.qty).toFixed(2)} ${e.base.unit}` : '';
+const amtText = e => e.base ? `${Portion.amountText((e.portion > 0 ? e.portion : 1) * e.base.qty, e.base.unit)} ${e.base.unit}` : '';
 function applyMenu(o, items){
   const id = Math.round(num(o.menu_id)), m = id >= 1 ? items[id - 1] : null;
   if (!m) return false;

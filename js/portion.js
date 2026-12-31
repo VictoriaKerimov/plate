@@ -36,7 +36,23 @@ function portionOf(ai, units){
   return { unit: name, qty: +qty.toFixed(3), g, grams: g * qty, units: [{ u: name, g }, ...units.filter(x => x.u !== name)] };
 }
 
-const api = { unitName, isWeight, unitGrams, portionOf };
+/* Amounts are set in twelfths, so halves, thirds and quarters are all exact. Saved amounts are rounded to two decimals:
+   snap turns 0.67 back into exactly 2/3, and leaves an amount that isn't close to a twelfth (4.9) alone. */
+const TWELFTH = 1 / 12;
+function snap(n){
+  const near = Math.round(n * 12) / 12;
+  return near > 0 && Math.abs(near - n) <= 0.0051 ? near : n;
+}
+const LOWEST = ['', '1/12', '1/6', '1/4', '1/3', '5/12', '1/2', '7/12', '2/3', '3/4', '5/6', '11/12'];
+/* "2/3", "1 1/2", "4.9"; grams and millilitres are never written as fractions */
+function amountText(n, unit){
+  const parts = Math.round(n * 12);
+  if (/^(g|grams?|ml|kg)$/i.test(unit || '') || parts % 12 === 0 || snap(n) !== parts / 12) return String(+(+n).toFixed(2));
+  const whole = Math.floor(parts / 12);
+  return (whole ? whole + ' ' : '') + LOWEST[parts % 12];
+}
+
+const api = { TWELFTH, snap, amountText, unitName, isWeight, unitGrams, portionOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.Portion = api;
 })(typeof window !== 'undefined' ? window : globalThis);

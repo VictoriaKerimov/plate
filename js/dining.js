@@ -12,7 +12,7 @@ let view = 'halls', hall = null, back = 'halls';
 const keyDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const dayText = k => keyDate(k).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
 const mkey = m => `${m.name}|${m.serving || ''}`;
-const fmtQty = x => +(+x).toFixed(2);
+const fmtQty = (x, unit) => Portion.amountText(x, unit);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const STAR = on => ico('star', on ? 'on' : 'off');
 
@@ -189,8 +189,8 @@ const plain = () => sv.parts.length === 1 && basePart() && basePart().on;
 function svTotals(){ const t = Object.fromEntries(NUTR.map(k => [k, 0])); onParts().forEach(x => NUTR.forEach(k => { t[k] += x.per[k] * num(x.amt); })); return t; }
 function drawServing(){
   const bp = basePart(), s = bp ? num(bp.amt) : 0, t = svTotals(), b = sv.b;
-  $('#svQty').textContent = `${fmtQty(s)} serving${s === 1 ? '' : 's'}`;
-  $('#svAmt').textContent = b ? `${fmtQty(s * b.qty)} ${b.unit}` : '';
+  $('#svQty').textContent = `${fmtQty(s)} serving${s > 0 && s <= 1 ? '' : 's'}`;
+  $('#svAmt').textContent = b ? `${fmtQty(s * b.qty, b.unit)} ${b.unit}` : '';
   $('#svKcal').innerHTML = `${Math.round(t.cal).toLocaleString()}<small> kcal</small>`;
   $('#svMac').textContent = `Protein ${Math.round(t.p)}g · Carbs ${Math.round(t.c)}g · Fat ${Math.round(t.f)}g`;
   $('#svMinus').disabled = !bp || s <= .25; $('#svPlus').disabled = !bp;

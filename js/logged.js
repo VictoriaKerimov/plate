@@ -23,7 +23,7 @@ const atOf = es => { const ts = es.map(e => num(e.at) || num(e.id)).filter(t => 
 
 const pic = (e, cls) => FoodPics.html(e, cls);
 function amount(e){
-  if (e.base && e.base.unit){ const q = +(num(e.portion) || 1) * (num(e.base.qty) || 1); return `${+q.toFixed(2)} ${e.base.unit}`; }
+  if (e.base && e.base.unit){ const q = +(num(e.portion) || 1) * (num(e.base.qty) || 1); return `${Portion.amountText(q, e.base.unit)} ${e.base.unit}`; }
   return e.amount || '';
 }
 /* "Chicken breast & rice"; three or more: "Chicken breast, rice & 1 more". A name set in Name & ingredients wins. */

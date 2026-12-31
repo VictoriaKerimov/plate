@@ -4,7 +4,8 @@
    one tick per step with a longer tick every 5 and a number every 10, native momentum then a snap to the nearest
    tick, a light haptic tick per step). Minus and plus repeat and speed up while held. Tapping the big number opens
    the keypad for typing.
-   rulerInput({ min, max, step, value, unit, words, fmt, tickFmt, label, big, onChange }) returns the element. */
+   rulerInput({ min, max, step, value, unit, words, fmt, tickFmt, label, big, twelfths, onChange }) returns the element.
+   twelfths: a food amount, stepping by 1/12 and shown as a fraction. */
 /* The scrolling part of every ruler (this input and the item sheet's ruler share it). iPhone Safari does not count a
    scroller's right padding as scrollable space, so the centring space is two spacer elements inside the ticks row,
    sized in pixels from the ruler's width: then the first tick can sit under the centre mark at scroll 0 and the last
@@ -20,13 +21,19 @@ function rulerTrack(ruler, ticks, TICK){
   };
   /* One tick per step, a longer tick every 5 steps and a number every 10 (from `phase`, the index of a round value).
      The ticks are one painted band (two repeating gradients), not thousands of elements, so a fine step (1 kcal over
-     800 to 6,000) stays light; only the labels are elements. few: every tick long, no labels (word scales). */
-  function build(n, phase, label, few){
-    const band = document.createElement('div'); band.className = 'rl-band' + (few ? ' few' : '');
+     800 to 6,000) stays light; only the labels are elements. few: every tick long, no labels (word scales).
+     twelfths (food amounts, from 0): the longest tick on whole numbers, longer ones on quarters and thirds, and a
+     label on wholes, thirds and halves. */
+  function build(n, phase, label, few, twelfths){
+    const band = document.createElement('div'); band.className = 'rl-band' + (twelfths ? ' twelfths' : few ? ' few' : '');
     band.style.width = n * TICK + 'px';
     band.style.setProperty('--tk', TICK + 'px');
     band.style.setProperty('--ph', ((phase % 5) + 5) % 5 * TICK + 'px');
-    if (label && !few){
+    if (twelfths){
+      let h = '';
+      for (let i = 0; i < n; i += 2){ if ([0, 4, 6, 8].includes(i % 12)) h += `<span${i % 12 ? '' : ' class="whole"'} style="left:${i * TICK + TICK / 2}px">${Portion.amountText(i % 12 ? i % 12 / 12 : i / 12)}</span>`; }
+      band.innerHTML = h;
+    } else if (label && !few){
       let h = '';
       for (let i = ((phase % 10) + 10) % 10; i < n; i += 10){ const t = label(i); if (t !== '' && t != null) h += `<span style="left:${i * TICK + TICK / 2}px">${t}</span>`; }
       band.innerHTML = h;
@@ -76,10 +83,10 @@ function holdRepeat(btn, fn){
 const NO_SHEET_DRAG = '.rl-ruler, .mi-ruler, input, textarea, select, .msl';
 
 function rulerInput(o){
-  const step = o.step || 1, min = o.min, max = o.max;
-  const n = Math.round((max - min) / step), TICK = n <= 24 ? 28 : 12, dec = (String(step).split('.')[1] || '').length;
+  const tw = !!o.twelfths, step = tw ? Portion.TWELFTH : o.step || 1, min = o.min, max = o.max;
+  const n = Math.round((max - min) / step), TICK = n <= 24 ? 28 : 12, dec = tw ? 10 : (String(step).split('.')[1] || '').length;
   const clamp = v => Math.min(max, Math.max(min, +(Math.round((num(v) - min) / step) * step + min).toFixed(dec)));
-  const fmtV = v => o.fmt ? o.fmt(v) : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : String(+v.toFixed(dec)));
+  const fmtV = v => tw ? Portion.amountText(v) : o.fmt ? o.fmt(v) : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : String(+v.toFixed(dec)));
   let val = clamp(o.value == null || o.value === '' ? min : o.value);
 
   const el = document.createElement('div');
@@ -94,7 +101,7 @@ function rulerInput(o){
   /* a number every 10 steps, on round values (multiples of 10 steps) */
   const phase = ((-Math.round(min / step)) % 10 + 10) % 10;
   const lbl = i => { const v = +(min + i * step).toFixed(dec); return o.tickFmt ? o.tickFmt(v) : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : String(v)); };
-  track.build(n + 1, phase, lbl, n <= 24);
+  track.build(n + 1, phase, lbl, n <= 24, tw);
   if (n <= 24) el.classList.add('few');
   el.setAttribute('role', 'group'); if (o.label) el.setAttribute('aria-label', o.label);
 
@@ -120,7 +127,7 @@ function rulerInput(o){
   numB.onclick = () => {
     const inp = document.createElement('input');
     inp.type = 'number'; inp.inputMode = dec ? 'decimal' : 'numeric'; inp.className = 'rl-type';
-    inp.value = String(val); inp.min = min; inp.max = max; inp.step = step; inp.setAttribute('aria-label', o.label || 'Value');
+    inp.value = String(tw ? +val.toFixed(2) : val); inp.min = min; inp.max = max; inp.step = step; inp.setAttribute('aria-label', o.label || 'Value');
     numB.replaceWith(inp); inp.focus(); inp.select();
     const done = () => { if (!inp.isConnected) return; const v = inp.value === '' ? val : +inp.value; inp.replaceWith(numB); set(v, 'type'); show(); };
     inp.onblur = done; inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); done(); } };
