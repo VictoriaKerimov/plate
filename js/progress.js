@@ -35,13 +35,6 @@ function dayNet(){
   const burned = dayBurn(day).total;
   return { eaten, burned, net: eaten - burned, floor: dayPlan(day).floor };
 }
-/* The burn the range is set against: the day's so far, which a calculated goal follows. A typed goal is for the whole day,
-   so it is set against what the whole day should burn. */
-function aimBurn(burned){
-  if (smartOn()) return burned;
-  const day = days[dayKey()], plan = dayPlan(day), { health, others } = dayMovement(day);
-  return Math.round(plan.bmr + plan.digest + Burn.movementOn(plan.move, health, others));
-}
 const whole = n => Math.round(n).toLocaleString();
 const signed = n => n ? `${n < 0 ? '-' : '+'}${whole(Math.abs(n))}` : '0';
 
@@ -55,7 +48,7 @@ function renderProgress(){
   /* A "No goal" cheat day has nothing to aim for. */
   $('#netEatRow').hidden = $('#netAim').hidden = $('#netAimRow').hidden = goal.nogoal;
   if (goal.nogoal) return;
-  const against = aimBurn(burned);
+  const against = aimBurn(days[dayKey()]);
   const { low, high } = netRange({ goal: goal.goal - goal.cheatKcal, burned: against, floor, cheat: goal.cheatKcal, way: Math.sign(goal.change || 0) });
   /* The bar runs from nothing eaten to a bit past the range and maintenance, so the dot moves right as food is logged.
      Eating far past them stretches the bar, so the dot never leaves it. */
@@ -67,5 +60,5 @@ function renderProgress(){
   $('#netRange').textContent = `${signed(low)} to ${signed(high)}`;
   $('#netEat').textContent = `${whole(against + low)} to ${whole(against + high)} kcal`;
 }
-Object.assign(root, { dayNet, renderProgress });
+Object.assign(root, { netRange, LOWEST_NET: LOWEST, dayNet, renderProgress });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -127,47 +127,104 @@ function cheatWords(){
 }
 
 const healthOf = d => ((d && d.workouts) || []).filter(w => w.src === 'Apple Health').reduce((total, w) => total + num(w.kcal), 0);
+/* The answers a day's goal is worked out from: today's, or the ones kept with a finished day (keepAnswers), so changing the
+   plan or logging a weight doesn't change what an earlier day passes on. typed is the typed goal, 0 when it is calculated. */
+const answersOn = (d, k = dayKey()) => (d && d.answers) || { body: planBody(), level: baseActivity().level, plan: P().goal || {}, adj: num(P().planAdj),
+  typed: smartOn() ? 0 : num(P().calGoal) || 2000, cheat: isCheatDay(k) ? { mode: cheatSet().mode, extra: num(cheatSet().extra) || 500 } : null };
 /* The plan for one day: an Apple Health number makes it start from the least movement too. */
-const dayPlan = d => planCalories(planBody(), { level: Burn.startLevel(baseActivity().level, healthOf(d)) }, P().goal);
+function dayPlan(d){
+  const { body, level, plan } = answersOn(d, dayKey());
+  return planCalories(body, { level: Burn.startLevel(level, healthOf(d)) }, plan);
+}
 const eatenOn = d => ((d && d.entries) || []).reduce((total, e) => total + num(e.kcal), 0);
 /* How much of day k has gone by: all of it for a past day. */
 const partOf = k => k === dayKey() ? Burn.dayPart(new Date()) : 1;
 /* A day's movement: level (the starting level's part so far), health (an Apple Health number), others (every other workout
    that counts) and active (the calories that come from those two). */
 function dayMovement(d, k = dayKey()){
-  const level = bodyOk(planBody()) ? Math.round(dayPlan(d).move * partOf(k)) : 0;
+  const level = bodyOk(answersOn(d, k).body) ? Math.round(dayPlan(d).move * partOf(k)) : 0;
   const health = healthOf(d), others = Workouts.burned((d && d.workouts) || []) - health;
   return { level, health, others, active: others + (health > level ? health : 0) };
 }
 /* What day k has burned (Burn.burnedOn), or null without a height, weight and age. */
 function dayBurn(d, k = dayKey()){
-  if (!bodyOk(planBody())) return null;
+  if (!bodyOk(answersOn(d, k).body)) return null;
   const { health, others } = dayMovement(d, k);
   return Burn.burnedOn({ burn: dayPlan(d), part: partOf(k), health, others, eaten: eatenOn(d) });
 }
 /* Active calories added to a typed goal, which already covers the person's usual full day of movement. */
 function typedExtra(d){
   const { health, others } = dayMovement(d);
-  if (!bodyOk(planBody())) return health + others;
-  return Math.max(0, Burn.movementOn(dayPlan(d).move, health, others) - Math.round(dayPlan(null).move));
+  if (!bodyOk(answersOn(d).body)) return health + others;
+  const usual = dayPlan(d && d.answers ? { answers: d.answers } : null).move;
+  return Math.max(0, Burn.movementOn(dayPlan(d).move, health, others) - Math.round(usual));
+}
+
+/* ---------- carry over calories (Settings > Goals) ----------
+   profile.carryFrom is the day it was turned on. Each day takes in what the day before had left or went over by, measured
+   against that day's own goal with its own carry in it, so eating a changed goal evens things out. Cheat days stay out of it. */
+function dayBefore(k){
+  const d = new Date(`${k}T12:00`);
+  d.setDate(d.getDate() - 1);
+  return dayKey(d);
+}
+function keepAnswers(d, k){
+  if (d.answers) return;
+  d.answers = JSON.parse(JSON.stringify(answersOn(d, k)));
+  saveDays();
+}
+function carryInto(k){
+  if (!P().carryFrom || k < P().carryFrom) return 0;
+  const before = dayBefore(k), d = days[before];
+  if (!d || !eatenOn(d)) return 0;
+  keepAnswers(d, before);
+  const goal = dayGoal(d, before);
+  return goal.cheat ? 0 : Burn.carryOf(goal.goal, eatenOn(d), rangeLow(d, before, goal));
+}
+/* The burn a day's range is set against (js/progress.js): the day's so far, which a calculated goal follows. A typed goal is
+   for the whole day, so it is set against what the whole day should burn. */
+function aimBurn(d, k = dayKey()){
+  if (!answersOn(d, k).typed) return dayBurn(d, k).total;
+  const plan = dayPlan(d), { health, others } = dayMovement(d, k);
+  return Math.round(plan.bmr + plan.digest + Burn.movementOn(plan.move, health, others));
+}
+/* The fewest calories in a day's range. Without a height, weight and age there is no range, so its usual room is used. */
+function rangeLow(d, k, goal){
+  if (!bodyOk(answersOn(d, k).body)) return goal.goal - 250;
+  const burned = aimBurn(d, k), plan = dayPlan(d);
+  return burned + netRange({ goal: goal.goal, burned, floor: plan.floor, way: Math.sign(plan.delta) }).low;
+}
+/* The lowest goal carrying over can lead to: the safe minimum, or the biggest deficit a range can have (none when gaining). */
+function leastGoal(d, k){
+  if (!bodyOk(answersOn(d, k).body)) return 1500;
+  const plan = dayPlan(d);
+  return Math.max(plan.floor, aimBurn(d, k) + (plan.delta > 0 ? 0 : LOWEST_NET));
 }
 /* The day's calorie goal. A calculated one follows the day's burn, so it rises with movement, food and workouts, and never
    goes under the safe minimum. fromBurn is the part that active calories added; change, minimum and adjust are
-   Burn.goalFor's. A typed goal is that number plus active calories. A cheat day adds its extra.
+   Burn.goalFor's. A typed goal is that number plus active calories. A cheat day adds its extra, any other
+   day what yesterday passed on (carry, with carried the part that changed the goal).
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
-  const cs = cheatSet(), cheat = isCheatDay(k) ? cs.mode : null, cheatKcal = cheat === 'higher' ? num(cs.extra) || 500 : 0;
-  const burn = Workouts.burned(d.workouts), burned = smartOn() ? dayBurn(d, k) : null;
-  let parts = {}, plain = num(P().calGoal) || 2000, fromBurn = 0;
+  const answers = answersOn(d, k), cheat = answers.cheat ? answers.cheat.mode : null, cheatKcal = cheat === 'higher' ? answers.cheat.extra : 0;
+  const burn = Workouts.burned(d.workouts), burned = answers.typed ? null : dayBurn(d, k);
+  let parts = {}, plain = answers.typed || num(P().calGoal) || 2000, fromBurn = 0;
   if (burned){
-    const pl = dayPlan(d), goalAt = total => Burn.goalFor(total, pl.delta, pl.floor, num(P().planAdj));
+    const pl = dayPlan(d), goalAt = total => Burn.goalFor(total, pl.delta, pl.floor, answers.adj);
     parts = goalAt(burned.total); plain = parts.goal;
     fromBurn = plain - goalAt(burned.total - dayMovement(d, k).active).goal;
   } else { fromBurn = typedExtra(d); plain += fromBurn; }
-  return { ...parts, goal: plain + cheatKcal, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
+  const carry = cheat ? 0 : carryInto(k);
+  let carried = 0;
+  if (carry){
+    const next = Burn.withCarry(plain, carry, leastGoal(d, k));
+    carried = next - plain;
+    plain = next;
+  }
+  return { ...parts, goal: plain + cheatKcal, carry, carried, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
-Object.assign(window, { smartOn, dayMovement, dayBurn, dayPlan, baseActivity, workoutsSynced, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
+Object.assign(window, { smartOn, dayMovement, dayBurn, aimBurn, dayPlan, baseActivity, workoutsSynced, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
   cheatSet, monthKey, cheatMonth, setCheatMonth, isCheatDay, cheatNeedsPick, cheatWords, dayGoal });
 })();
