@@ -193,6 +193,7 @@ function goalsCard(){
     row('macros', 'Macros', { value: `P ${g.p}  C ${g.c}  F ${g.f}`, tap: macroSheet }),
     row('fasting', 'Fasting', { value: fs.on ? goalText(fastHours()) : 'Off', tap: fastSheet }),
     row('cheat', 'Cheat day', { value: cheatWords(), tap: cheatSheet }),
+    row('skip', 'Carry over calories', { toggle: { get: () => !!P().carryFrom, set: on => { profile.carryFrom = on ? dayKey() : null; save(); } } }),
     row('water', 'Water', { value: volText(P().waterGoal || 64), tap: () => open('Water', 'water', waterPage) }),
     row('weight', 'Weight', { value: w ? massText(w.lb) : 'None', tap: () => window.openWeight && openWeight() }));
 }
@@ -231,8 +232,9 @@ function goalPage(c){
   const G = dayGoal(), kcal = goalNow(G);
   /* With a calculated goal, today's numbers are in the card below. Otherwise only what is added today shows here. */
   const from = burnCard(), rows = [];
-  if (!(smartOn() && from) && (G.fromBurn || G.cheat)){
+  if (!(smartOn() && from) && (G.fromBurn || G.cheat || G.carried)){
     if (G.fromBurn) rows.push(line('Active calories', `+${fmt(G.fromBurn)} kcal`));
+    if (G.carried) rows.push(line('From yesterday', `${G.carried < 0 ? '-' : '+'}${fmt(Math.abs(G.carried))} kcal`));
     if (G.cheatKcal) rows.push(line('Cheat day', `+${fmt(G.cheatKcal)} kcal`));
     rows.push(line('Goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total gp-goal'));
   }
@@ -285,6 +287,7 @@ function burnCard(){
   ];
   if (smartOn()){
     if (today.change) rows.push(line(planWords(), signed(today.change)));
+    if (today.carry) rows.push(line('From yesterday', signed(today.carry)));
     if (today.minimum) rows.push(line('Safe minimum', signed(today.minimum)));
     if (today.adjust) rows.push(line('Adjustment', signed(today.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));

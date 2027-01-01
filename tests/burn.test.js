@@ -1,7 +1,7 @@
 // Tests for js/burn.js: where the daily calorie goal comes from. Run: node --test tests/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { FACTORS, dailyBurn, digestOf, movementOn, startLevel, dayPart, burnedOn, goalFor } = require('../js/burn.js');
+const { FACTORS, dailyBurn, digestOf, movementOn, startLevel, dayPart, burnedOn, goalFor, carryOf, withCarry } = require('../js/burn.js');
 const body = { kg: 68, cm: 165, age: 20, sex: 'f' };
 const at = (h, m) => dayPart(new Date(2026, 11, 29, h, m));
 
@@ -65,4 +65,18 @@ test('the goal follows the burn, never goes under the safe minimum, and its rows
 });
 test('exercise uses up the safe minimum before it raises the goal', () => {
   assert.deepEqual([0, 200, 400, 700].map(extra => goalFor(1300 + extra, -500, 1200, 0).goal), [1200, 1200, 1200, 1500]);
+});
+test('a day passes on what was left or went over, up to 500, and nothing when nothing was logged', () => {
+  assert.equal(carryOf(1800, 1600), 200);
+  assert.equal(carryOf(1800, 2100), -300);
+  assert.equal(carryOf(1800, 4000), -500);
+  assert.equal(carryOf(1800, 300), 500);
+  assert.equal(carryOf(1800, 0), 0);
+});
+test('carried calories never take the goal under the safe minimum', () => {
+  assert.deepEqual(withCarry(1800, 200, 1200), { goal: 2000, held: 0 });
+  assert.deepEqual(withCarry(1800, -300, 1200), { goal: 1500, held: 0 });
+  assert.deepEqual(withCarry(1300, -300, 1200), { goal: 1200, held: 200 });
+  assert.equal(withCarry(1200, 200, 1200).goal, 1400);
+  assert.equal(withCarry(1000, -300, 1200).goal, 1000);   // a typed goal that is already lower
 });
