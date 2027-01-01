@@ -48,16 +48,16 @@ function goalFor(total, change, floor, adj){
   return { change, minimum: held - total - change, adjust: goal - held, goal };
 }
 
-/* What a finished day passes on to the next one: the calories left (+) or eaten past its goal (-), up to CARRY_MOST. A day
-   with nothing logged passes on nothing, because not logging isn't the same as not eating. */
-const CARRY_MOST = 500;
-const carryOf = (goal, eaten) => eaten > 0 ? Math.max(-CARRY_MOST, Math.min(CARRY_MOST, Math.round(goal - eaten))) : 0;
-/* A goal with yesterday's calories in it: goal + carry + held = the new goal. Taking calories off stops at the safe minimum
-   (held is what that gives back), and never raises a typed goal that is already lower. */
-function withCarry(goal, carry, floor){
-  const next = carry < 0 ? Math.max(Math.min(goal, floor), goal + carry) : goal + carry;
-  return { goal: next, held: next - goal - carry };
+/* What a finished day passes on to the next one: the calories left (+) or eaten past its goal (-). Calories left count only
+   down to low, the bottom of that day's range to aim for. A day with nothing logged passes on nothing, because not logging
+   isn't the same as not eating. */
+function carryOf(goal, eaten, low){
+  if (!(eaten > 0)) return 0;
+  return Math.round(eaten >= goal ? goal - eaten : goal - Math.max(eaten, Math.min(low, goal)));
 }
+/* A goal with yesterday's calories in it. Taking calories off stops at least, the lowest goal the range allows, and never
+   raises a goal that is already lower. */
+const withCarry = (goal, carry, least) => carry < 0 ? Math.max(Math.min(goal, Math.round(least)), goal + carry) : goal + carry;
 
 const api = { FACTORS, dailyBurn, digestOf, movementOn, startLevel, dayPart, burnedOn, goalFor, carryOf, withCarry };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

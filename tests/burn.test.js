@@ -66,17 +66,18 @@ test('the goal follows the burn, never goes under the safe minimum, and its rows
 test('exercise uses up the safe minimum before it raises the goal', () => {
   assert.deepEqual([0, 200, 400, 700].map(extra => goalFor(1300 + extra, -500, 1200, 0).goal), [1200, 1200, 1200, 1500]);
 });
-test('a day passes on what was left or went over, up to 500, and nothing when nothing was logged', () => {
-  assert.equal(carryOf(1800, 1600), 200);
-  assert.equal(carryOf(1800, 2100), -300);
-  assert.equal(carryOf(1800, 4000), -500);
-  assert.equal(carryOf(1800, 300), 500);
-  assert.equal(carryOf(1800, 0), 0);
+test('a day passes on everything it went over by, and what was left down to the bottom of its range', () => {
+  assert.equal(carryOf(1800, 1600, 1550), 200);
+  assert.equal(carryOf(1800, 2100, 1550), -300);
+  assert.equal(carryOf(1800, 4000, 1550), -2200);
+  assert.equal(carryOf(1800, 300, 1550), 250);    // under the range: only down to its bottom
+  assert.equal(carryOf(1200, 900, 1200), 0);      // the safe minimum is the bottom of the range
+  assert.equal(carryOf(1200, 900, 1207), 0);
+  assert.equal(carryOf(1800, 0, 1550), 0);
 });
-test('carried calories never take the goal under the safe minimum', () => {
-  assert.deepEqual(withCarry(1800, 200, 1200), { goal: 2000, held: 0 });
-  assert.deepEqual(withCarry(1800, -300, 1200), { goal: 1500, held: 0 });
-  assert.deepEqual(withCarry(1300, -300, 1200), { goal: 1200, held: 200 });
-  assert.equal(withCarry(1200, 200, 1200).goal, 1400);
-  assert.equal(withCarry(1000, -300, 1200).goal, 1000);   // a typed goal that is already lower
+test('carried calories never take the goal under the lowest the range allows', () => {
+  assert.equal(withCarry(1800, 200, 1200), 2000);
+  assert.equal(withCarry(1800, -300, 1200), 1500);
+  assert.equal(withCarry(1800, -2200, 1200), 1200);
+  assert.equal(withCarry(1000, -300, 1200), 1000);   // a typed goal that is already lower
 });

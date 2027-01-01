@@ -287,7 +287,7 @@ function burnCard(){
   ];
   if (smartOn()){
     if (today.change) rows.push(line(planWords(), signed(today.change)));
-    if (today.carry) rows.push(line('From yesterday', signed(today.carry)));
+    if (today.carry) rows.push(line('From yesterday', today.carried ? signed(today.carried) : '0 kcal'));
     if (today.minimum) rows.push(line('Safe minimum', signed(today.minimum)));
     if (today.adjust) rows.push(line('Adjustment', signed(today.adjust)));
     if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));

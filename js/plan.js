@@ -179,7 +179,26 @@ function carryInto(k){
   if (!d || !eatenOn(d)) return 0;
   keepAnswers(d, before);
   const goal = dayGoal(d, before);
-  return goal.cheat ? 0 : Burn.carryOf(goal.goal, eatenOn(d));
+  return goal.cheat ? 0 : Burn.carryOf(goal.goal, eatenOn(d), rangeLow(d, before, goal));
+}
+/* The burn a day's range is set against (js/progress.js): the day's so far, which a calculated goal follows. A typed goal is
+   for the whole day, so it is set against what the whole day should burn. */
+function aimBurn(d, k = dayKey()){
+  if (!answersOn(d, k).typed) return dayBurn(d, k).total;
+  const plan = dayPlan(d), { health, others } = dayMovement(d, k);
+  return Math.round(plan.bmr + plan.digest + Burn.movementOn(plan.move, health, others));
+}
+/* The fewest calories in a day's range. Without a height, weight and age there is no range, so its usual room is used. */
+function rangeLow(d, k, goal){
+  if (!bodyOk(answersOn(d, k).body)) return goal.goal - 250;
+  const burned = aimBurn(d, k), plan = dayPlan(d);
+  return burned + netRange({ goal: goal.goal, burned, floor: plan.floor, way: Math.sign(plan.delta) }).low;
+}
+/* The lowest goal carrying over can lead to: the safe minimum, or the biggest deficit a range can have (none when gaining). */
+function leastGoal(d, k){
+  if (!bodyOk(answersOn(d, k).body)) return 1500;
+  const plan = dayPlan(d);
+  return Math.max(plan.floor, aimBurn(d, k) + (plan.delta > 0 ? 0 : LOWEST_NET));
 }
 /* The day's calorie goal. A calculated one follows the day's burn, so it rises with movement, food and workouts, and never
    goes under the safe minimum. fromBurn is the part that active calories added; change, minimum and adjust are
@@ -199,14 +218,13 @@ function dayGoal(d, k){
   const carry = cheat ? 0 : carryInto(k);
   let carried = 0;
   if (carry){
-    const next = Burn.withCarry(plain, carry, bodyOk(answers.body) ? dayPlan(d).floor : 1200);
-    carried = next.goal - plain;
-    plain = next.goal;
-    parts.minimum = (parts.minimum || 0) + next.held;
+    const next = Burn.withCarry(plain, carry, leastGoal(d, k));
+    carried = next - plain;
+    plain = next;
   }
   return { ...parts, goal: plain + cheatKcal, carry, carried, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
-Object.assign(window, { smartOn, dayMovement, dayBurn, dayPlan, baseActivity, workoutsSynced, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
+Object.assign(window, { smartOn, dayMovement, dayBurn, aimBurn, dayPlan, baseActivity, workoutsSynced, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
   cheatSet, monthKey, cheatMonth, setCheatMonth, isCheatDay, cheatNeedsPick, cheatWords, dayGoal });
 })();
