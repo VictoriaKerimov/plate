@@ -226,15 +226,21 @@ function srcLine(){
 }
 /* The goal shown in Settings: a calculated one is today's so far, a typed one the typed number. */
 const goalNow = G => smartOn() && !G.nogoal ? G.goal : num(P().calGoal) || 2000;
+const signedKcal = n => n ? `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal` : '0 kcal';
+/* "From yesterday" shows whenever Carry over calories is on, also at 0, so it is clear that it counted. */
+const showsCarry = G => !!P().carryFrom && !G.cheat;
+/* What holds the goal up: the safe minimum, or above it the lowest goal in the range to aim for. */
+const minimumName = (G, day) => G.carry < 0 && bodyOk(planBody()) && G.goal > dayPlan(day).floor ? 'Lowest in range' : 'Safe minimum';
 function goalPage(c){
   const line = (k, v, cls) => h('div', { class: 'sx-planrow' + (cls ? ' ' + cls : '') }, h('span', { text: k }), h('b', { text: v }));
   const pen = (label, fn) => { const b = h('button', { type: 'button', class: 'gp-pen', 'aria-label': label, html: ico('pencil') }); b.onclick = fn; return b; };
   const G = dayGoal(), kcal = goalNow(G);
   /* With a calculated goal, today's numbers are in the card below. Otherwise only what is added today shows here. */
   const from = burnCard(), rows = [];
-  if (!(smartOn() && from) && (G.fromBurn || G.cheat || G.carried)){
+  if (!(smartOn() && from) && (G.fromBurn || G.cheat || showsCarry(G))){
     if (G.fromBurn) rows.push(line('Active calories', `+${fmt(G.fromBurn)} kcal`));
-    if (G.carried) rows.push(line('From yesterday', `${G.carried < 0 ? '-' : '+'}${fmt(Math.abs(G.carried))} kcal`));
+    if (showsCarry(G)) rows.push(line('From yesterday', signedKcal(G.carry)));
+    if (G.minimum) rows.push(line(minimumName(G, days[dayKey()]), signedKcal(G.minimum)));
     if (G.cheatKcal) rows.push(line('Cheat day', `+${fmt(G.cheatKcal)} kcal`));
     rows.push(line('Goal today', G.nogoal ? 'No goal' : `${fmt(G.goal)} kcal`, 'total gp-goal'));
   }
@@ -272,7 +278,6 @@ function digestLine(){
 function burnCard(){
   const b = planBody(); if (!bodyOk(b)) return null;
   const day = days[dayKey()], today = dayGoal(day), r = dayBurn(day), m = dayMovement(day);
-  const signed = n => `${n < 0 ? '-' : '+'}${fmt(Math.abs(n))} kcal`;
   const line = (name, value, small) => h('div', { class: 'sx-planrow' },
     h('span', {}, name, small ? h('small', { text: small }) : null), h('b', { text: value }));
   const total = (name, value, cls = '') => h('div', { class: 'sx-planrow total ' + cls }, h('span', { text: name }), h('b', { text: value }));
@@ -286,17 +291,17 @@ function burnCard(){
     total('Burn today', `${fmt(r.total)} kcal`)
   ];
   if (smartOn()){
-    if (today.change) rows.push(line(planWords(), signed(today.change)));
-    if (today.carry) rows.push(line('From yesterday', today.carried ? signed(today.carried) : '0 kcal'));
-    if (today.minimum) rows.push(line('Safe minimum', signed(today.minimum)));
-    if (today.adjust) rows.push(line('Adjustment', signed(today.adjust)));
-    if (today.cheatKcal) rows.push(line('Cheat day', signed(today.cheatKcal)));
+    if (today.change) rows.push(line(planWords(), signedKcal(today.change)));
+    if (showsCarry(today)) rows.push(line('From yesterday', signedKcal(today.carry)));
+    if (today.minimum) rows.push(line(minimumName(today, day), signedKcal(today.minimum)));
+    if (today.adjust) rows.push(line('Adjustment', signedKcal(today.adjust)));
+    if (today.cheatKcal) rows.push(line('Cheat day', signedKcal(today.cheatKcal)));
     rows.push(total('Goal today', today.nogoal ? 'No goal' : `${fmt(today.goal)} kcal`, 'gp-goal'));
   }
   /* What was eaten today against what was burned. */
   const { eaten, burned, net } = dayNet();
   rows.push(h('div', { class: 'sx-planrow gp-net' },
-    h('span', {}, 'Net total', h('small', { text: `${fmt(eaten)} eaten - ${fmt(burned)} burned` })), h('b', { text: net ? signed(net) : '0 kcal' })));
+    h('span', {}, 'Net total', h('small', { text: `${fmt(eaten)} eaten - ${fmt(burned)} burned` })), h('b', { text: signedKcal(net) })));
   return h('div', { class: 'sx-card sx-pad gp-burn' }, h('h3', { class: 'sx-clbl', text: smartOn() ? 'Where your goal comes from' : 'What you burn' }), ...rows);
 }
 /* Two or more big choice tiles, one selected (accent border and a check). */

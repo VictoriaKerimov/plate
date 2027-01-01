@@ -63,7 +63,7 @@ function renderHome(x){
   $('#calBars').innerHTML = [['Protein', 'p', T.p, 'var(--rp)'], ['Carbs', 'c', T.c, 'var(--rc)'], ['Fat', 'f', T.f, 'var(--rf)']]
     .map(([nm, k, t, c]) => `<div class="mb"><span>${nm}</span><i><b style="width:${ng ? 0 : Math.min(100, sum[k] / t * 100).toFixed(1)}%;background:${c}"></b></i><small>${Math.round(sum[k])}${ng ? '' : ' / ' + t} g</small></div>`).join('');
   /* One quiet line: the cheat day's extra calories, or the workout calories added by the smart plan. */
-  const note = [G.cheatKcal ? `+${fmt(G.cheatKcal)} kcal cheat day` : '', G.carried ? `${G.carried < 0 ? '-' : '+'}${fmt(Math.abs(G.carried))} kcal from yesterday` : '',
+  const note = [G.cheatKcal ? `+${fmt(G.cheatKcal)} kcal cheat day` : '', G.carry ? `${G.carry < 0 ? '-' : '+'}${fmt(Math.abs(G.carry))} kcal from yesterday` : '',
     G.fromBurn ? `+${fmt(G.fromBurn)} kcal from workouts` : ''].filter(Boolean).join(' · ');
   $('#calNote').textContent = note; $('#calNote').hidden = !note;
   /* Cheat day reminder: a red dot on the Settings gear while this month's days are not picked. */

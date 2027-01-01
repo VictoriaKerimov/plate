@@ -55,9 +55,13 @@ function carryOf(goal, eaten, low){
   if (!(eaten > 0)) return 0;
   return Math.round(eaten >= goal ? goal - eaten : goal - Math.max(eaten, Math.min(low, goal)));
 }
-/* A goal with yesterday's calories in it. Taking calories off stops at least, the lowest goal the range allows, and never
-   raises a goal that is already lower. */
-const withCarry = (goal, carry, least) => carry < 0 ? Math.max(Math.min(goal, Math.round(least)), goal + carry) : goal + carry;
+/* A goal with yesterday's calories in it: goal before + carry + held = goal. Taking calories off stops at least, the lowest
+   goal the range allows, and never raises a goal that is already lower. held is what that limit puts back, so at the safe
+   minimum the goal stays and the minimum's own part grows by what came from yesterday. */
+function withCarry(goal, carry, least){
+  const next = carry < 0 ? Math.max(Math.min(goal, Math.round(least)), goal + carry) : goal + carry;
+  return { goal: next, held: next - goal - carry };
+}
 
 const api = { FACTORS, dailyBurn, digestOf, movementOn, startLevel, dayPart, burnedOn, goalFor, carryOf, withCarry };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
