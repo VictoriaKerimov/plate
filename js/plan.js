@@ -203,7 +203,7 @@ function leastGoal(d, k){
 /* The day's calorie goal. A calculated one follows the day's burn, so it rises with movement, food and workouts, and never
    goes under the safe minimum. fromBurn is the part that active calories added; change, minimum and adjust are
    Burn.goalFor's. A typed goal is that number plus active calories. A cheat day adds its extra, any other
-   day what yesterday passed on (carry, with carried the part that changed the goal).
+   day what yesterday passed on (carry). Where a limit holds the goal up against that, minimum grows by the same amount.
    On a "No goal" cheat day there is no goal (nogoal: true; goal stays a number for the code that divides by it). */
 function dayGoal(d, k){
   d = d || today(); k = k || dayKey();
@@ -216,13 +216,12 @@ function dayGoal(d, k){
     fromBurn = plain - goalAt(burned.total - dayMovement(d, k).active).goal;
   } else { fromBurn = typedExtra(d); plain += fromBurn; }
   const carry = cheat ? 0 : carryInto(k);
-  let carried = 0;
   if (carry){
     const next = Burn.withCarry(plain, carry, leastGoal(d, k));
-    carried = next - plain;
-    plain = next;
+    plain = next.goal;
+    parts.minimum = (parts.minimum || 0) + next.held;
   }
-  return { ...parts, goal: plain + cheatKcal, carry, carried, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
+  return { ...parts, goal: plain + cheatKcal, carry, burn, fromBurn, cheat, cheatKcal, nogoal: cheat === 'none' };
 }
 
 Object.assign(window, { smartOn, dayMovement, dayBurn, aimBurn, dayPlan, baseActivity, workoutsSynced, planBody, currentPlan, planRecalc, planWords, planAsk: ask, afterWeight,
